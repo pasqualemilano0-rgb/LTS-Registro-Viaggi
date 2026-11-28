@@ -1,6 +1,6 @@
 const BASE = "/LTS-Registro-Viaggi/";
 const PREFIX = "lts-iphone-pages-0aa8d087d02b-";
-const CACHE = PREFIX + '20261124-privacy-v2';
+const CACHE = PREFIX + '20261128-role-documents-v1';
 const CORE = [
   "/LTS-Registro-Viaggi/account-access.mjs",
   "/LTS-Registro-Viaggi/app.css",
@@ -13,6 +13,7 @@ const CORE = [
   "/LTS-Registro-Viaggi/assets/lts-full-photo-hd.webp",
   "/LTS-Registro-Viaggi/assets/lts-scania-s-loader.svg",
   "/LTS-Registro-Viaggi/app.mjs",
+  "/LTS-Registro-Viaggi/shared/payroll-unread.mjs",
   "/LTS-Registro-Viaggi/assets/apple-touch-icon.png",
   "/LTS-Registro-Viaggi/assets/icon-192.png",
   "/LTS-Registro-Viaggi/assets/icon-512.png",
@@ -81,7 +82,7 @@ const PORT_BASE = BASE + 'porti/';
 // not keep serving stale login controls after a secure release. Offline fallback
 // still uses only the current static cache; personal records are never cached.
 const NETWORK_FIRST_CODE = new Set([
-  BASE + 'push-client.mjs',
+  BASE + 'push-client.mjs', BASE + 'shared/payroll-unread.mjs',
   BASE + 'app.css', BASE + 'visual-theme.css',
   BASE + 'app.mjs', BASE + 'driver-session-guard.mjs', BASE + 'porti-access.mjs', BASE + 'account-access.mjs', BASE + 'driver-session-vault.mjs',
   BASE + 'runtime-config.mjs', BASE + 'client-store.mjs', BASE + 'realtime-client.mjs', BASE + 'porti/app.js',
@@ -124,16 +125,16 @@ self.addEventListener('fetch', event => {
     // Always revalidate the Porti document when connected, retaining offline fallback.
     event.respondWith(fetch(request, { cache: isPort ? 'reload' : 'default' }).catch(async () => {
       if (isPort) {
-        const page = await caches.match(PORT_BASE + 'index.html', { ignoreVary: true });
+        const page = await (await caches.open(CACHE)).match(PORT_BASE + 'index.html', { ignoreVary: true });
         if (!page) return Response.error();
         if (url.pathname !== PORT_BASE && url.pathname !== PORT_BASE + 'index.html')
           return Response.redirect(url.origin + PORT_BASE + 'index.html', 302);
         return page;
       }
       if ([BASE+'viaggi/',BASE+'viaggi/index.html'].includes(url.pathname))
-        return (await caches.match(BASE+'viaggi/index.html', { ignoreVary: true })) || Response.error();
+        return (await (await caches.open(CACHE)).match(BASE+'viaggi/index.html', { ignoreVary: true })) || Response.error();
       if (![BASE,BASE+'index.html',BASE+'shell.html',BASE+'shell'].includes(url.pathname)) return Response.error();
-      return (await caches.match(BASE + 'index.html', { ignoreVary: true })) || Response.error();
+      return (await (await caches.open(CACHE)).match(BASE + 'index.html', { ignoreVary: true })) || Response.error();
     }));
     return;
   }
@@ -152,12 +153,12 @@ self.addEventListener('fetch', event => {
           try { await (await caches.open(CACHE)).put(url.pathname, fresh.clone()); } catch {}
           return fresh;
         } catch {
-          return (await caches.match(request, { ignoreVary: true, ignoreSearch: true })) || Response.error();
+          return (await (await caches.open(CACHE)).match(request, { ignoreVary: true, ignoreSearch: true })) || Response.error();
         }
       })());
       return;
     }
-    event.respondWith((async () => (await caches.match(request, { ignoreVary: true, ignoreSearch: true })) || fetch(request))());
+    event.respondWith((async () => (await (await caches.open(CACHE)).match(request, { ignoreVary: true, ignoreSearch: true })) || fetch(request))());
   }
 });
 

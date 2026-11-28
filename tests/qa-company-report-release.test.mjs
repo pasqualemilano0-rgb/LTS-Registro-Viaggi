@@ -14,7 +14,7 @@ test('dashboard accessibile solo dal pannello admin, CSP e versioni coerenti',()
    'pro-city','pro-container','pro-compare-driver','pro-alerts','pro-alert-count',
    'pro-export-pdf','pro-export-xlsx','pro-records'])
    assert.match(html,new RegExp('id="'+id+'"'));
- assert.match(html,/admin\.mjs\?v=20261124-dashboard-flow-v1/);
+ assert.match(html,/admin\.mjs\?v=20261128-role-navigation-v1/);
  assert.match(html,/admin\.css\?v=20261109-alpha-v1/);
  assert.match(js,/account-access\.mjs\?v=20261107-realtime-v1/);
  assert.match(js,/setupReport\(account\)/);
@@ -26,7 +26,7 @@ test('dashboard accessibile solo dal pannello admin, CSP e versioni coerenti',()
  assert.match(report,/function driverProfile\(/);
  assert.match(report,/function driverDirectory\(/);
  assert.match(report,/function renderAmountChart\(/);
- assert.match(js,/report\.mjs\?v=20261124-dashboard-flow-v1/);
+ assert.match(js,/report\.mjs\?v=20261127-partial-v1/);
  assert.match(report,/setupInsights\(account\)/);
  const advanced=read('amministratore/report-insights.mjs');
  const exportsModule=read('amministratore/report-export.mjs');
@@ -62,10 +62,10 @@ test('consultazione aziendale prima della pubblicazione: informativa esplicita',
  const privacy=read('privacy/index.html');
  assert.match(privacy,/Consultazione aziendale dei viaggi sincronizzati/);
  assert.match(privacy,/amministratori autorizzati/);
- assert.match(privacy,/note di viaggio e importi registrati/);
+ assert.match(privacy,/note per l’amministrazione e importi registrati/);
  assert.match(privacy,/non sono consultabili dall'amministratore/);
  assert.match(privacy,/non sostituisce l'informativa e gli adempimenti del datore di lavoro/);
- assert.match(privacy,/Aggiornamento: 24 novembre 2026/);
+ assert.match(privacy,/Aggiornamento: 28 novembre 2026/);
 });
 
 test('anagrafica dashboard: dati verificati dalla sessione, soli campi pubblici, nessun dato simulato', async()=>{
@@ -281,7 +281,7 @@ test('driver trip picker searches Maps, manual company tariffs and personal driv
  assert.match(css,/records-site-results\[hidden\]/);
  assert.match(css,/records-site-option-address/);
  assert.match(html,/driver-records[.]css[?]v=20261110-duplicate-guard-v2/);
- assert.match(report,/driver-records[.]mjs[?]v=20261111-reefer-retired-v3/);
+ assert.match(report,/driver-records[.]mjs[?]v=20261127-partial-v1/);
  assert.doesNotMatch([source,css].join('\n'),/innerHTML|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/);
 });
 
@@ -392,10 +392,22 @@ test('admin archive displays verified operational filters and conservative statu
  assert.doesNotMatch(helper,/deleteRecord|window[.]confirm|localStorage/);
 });
 
- test('informativa aggiornata: documenti, sblocco, cookie, diritti e fornitori',()=>{
+
+test('privacy v2 preserves note boundaries, document receipt semantics and approval gate',()=>{
  const privacy=read('privacy/index.html');
  for(const section of ['basi-giuridiche','documenti','accessi','cookie','destinatari','diritti']) assert.ok(privacy.includes('id="'+section+'"'),section);
- assert.match(privacy,/non equivale a consenso al trattamento/);
- assert.match(privacy,/non immagini del volto o impronte digitali/);
+ assert.match(privacy,/note personali e note per l’amministrazione, distinte e facoltative/);
+ assert.match(privacy,/Importi economici e note personali restano esclusi dal PDF/);
+ assert.match(privacy,/periodo ordinario proposto di 12 mesi/);
+ assert.match(privacy,/conferma esplicita della messa a disposizione precede la prima apertura/);
+ assert.match(privacy,/CU e altri documenti non richiedono tale conferma/);
+ assert.match(privacy,/non richiede biometria, passkey o WebAuthn/);
  assert.match(privacy,/da validare prima della pubblicazione/);
- });
+ assert.match(privacy,/attivazione produttiva per gli autisti resta subordinata al collaudo autenticato/);
+ assert.match(privacy,/IndexedDB/);
+ assert.doesNotMatch(privacy,/<script\\b/i);
+ const policy=read('docs/privacy-security-policy-v2.md');
+ assert.match(policy,/GitHub Actions/);
+ assert.match(policy,/nessun APK, riattivazione CircleCI o ripristino QA remoto/);
+ assert.match(policy,/Approvazione aziendale/);
+});
