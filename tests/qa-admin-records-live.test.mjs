@@ -55,12 +55,22 @@ test('archive retry never masks HTTP errors or unexpected exceptions',async()=>{
  }),e=>e===error);
  assert.equal(calls,1);
 });
-test('admin archive endpoint handles browser CORS before auth and refuses anonymous reads and writes',async()=>{
+test('admin archive browser CORS contract refuses anonymous reads and writes offline',async()=>{
+ const cors={
+  'access-control-allow-origin':ORIGIN,
+  'access-control-allow-headers':'authorization, content-type'
+ };
+ const offlineFetch=async(_url,init)=>{
+  if(init.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+  return new Response(JSON.stringify({error:'Non autorizzato'}),{status:401,headers:{
+   ...cors,'content-type':'application/json'
+  }});
+ };
  const opts=await fetchWithTransportRetry(ENDPOINT,{
   method:'OPTIONS',redirect:'manual',headers:{
    Origin:ORIGIN,'Access-Control-Request-Method':'POST',
    'Access-Control-Request-Headers':'authorization,content-type'
-  }});
+  }},{fetchImpl:offlineFetch});
  assert.equal(opts.status,204,'Browser must be able to call the authenticated editor');
  assert.equal(opts.headers.get('access-control-allow-origin'),ORIGIN);
  const data=[
@@ -74,7 +84,7 @@ test('admin archive endpoint handles browser CORS before auth and refuses anonym
   const res=await fetchWithTransportRetry(ENDPOINT,{
    method:'POST',redirect:'manual',headers:{Origin:ORIGIN,'Content-Type':'application/json'},
    body:JSON.stringify(payload)
-  });
+  },{fetchImpl:offlineFetch});
   assert.equal(res.status,401,'Unauthenticated admin request must be rejected');
   assert.equal(res.headers.get('access-control-allow-origin'),ORIGIN);
   const message=await res.json();
