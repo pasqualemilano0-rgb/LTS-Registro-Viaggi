@@ -27,7 +27,7 @@ Gestire le richieste tramite un canale verificato; non richiedere password, toke
 Riferimenti: GDPR https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=it ; Garante https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9677876 .
 
 ## Checklist di approvazione (da compilare fuori dal repository pubblico)
-- Identità del titolare, recapito e DPO se nominato; ruolo e accordi del gestore del servizio.
+- Contatto ufficiale LTS indicato dal gestore: info@lts-trasporti.it. Verificare operatività del canale, identità e recapito del titolare effettivo (se distinto) e DPO se nominato; ruolo e accordi del gestore del servizio.
 - Mappatura finalità/base giuridica, dati obbligatori, fonti e destinatari; verifica art. 4 Statuto dei lavoratori e necessità DPIA.
 - Matrice di conservazione per categoria: periodo/criterio, motivazione, responsabile, procedura e prova di cancellazione, gestione dei backup e conservazioni per legge. La proposta F52 resta distinta.
 - Inventario cookie/storage, finalità e durata; verificare anche hosting, push e servizi terzi nel browser reale.
