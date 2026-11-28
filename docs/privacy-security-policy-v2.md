@@ -34,3 +34,57 @@ Riferimenti: GDPR https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=it ; Gara
 - Accordi, subfornitori, regioni e garanzie di trasferimento; registrare prove e approvazione aziendale nel canale riservato.
 - Confermare protezione note personali, gate documentale e confini degli archivi multisede; nessuna modifica ai dati, alle tariffe o alle policy di produzione.
 - Non pubblicare questa bozza né attivare funzioni: l'approvazione tecnica e quella del titolare sono gate distinti.
+
+
+## Allegato operativo — matrice di conservazione e basi giuridiche (proposta)
+Ogni criterio qui sotto richiede l'approvazione del titolare e, ove necessario, del consulente del lavoro/privacy. Le basi indicate sono ipotesi da verificare per la finalità specifica, non una dichiarazione definitiva. Gli obblighi civilistici, fiscali, previdenziali e di lavoro vanno individuati per documento; non applicare un termine fiscale generico all'intero registro. Non avviare cancellazioni, job schedulati o migrazioni con questa PR.
+
+| Categoria | Finalità e base da valutare (GDPR art. 6, salvo art. 9 se pertinente) | Periodo o criterio proposto | Responsabile operativo e verifica |
+|---|---|---|---|
+| Viaggi, clienti, servizi e importi | Gestione operativa del rapporto; b/c/f secondo necessità e obblighi | Finché necessari alla gestione e agli obblighi specifici; riesame almeno annuale e alla cessazione | Logistica incaricata; separare dati operativi da documenti obbligatori |
+| Note personali correnti | Funzione personale del registro; necessità e base da verificare | Solo per la finalità del registro; riesame almeno annuale | Autista; nessuna esposizione ordinaria ad altri autisti o amministratori |
+| Note per amministrazione | Comunicazione organizzativa; b/c/f da verificare | Solo finché utili alla finalità; riesame almeno annuale | Autista e amministratori autorizzati con MFA |
+| Storico note sostituite/cancellate | Recupero errori e integrità; f da bilanciare, c se obbligo | 12 mesi dalla sostituzione/cancellazione (F52, proposta non attiva) | Incaricati del recupero; eccezioni motivate, verifica scadenze |
+| Cedolini, CU, altri documenti | Obblighi del rapporto e fiscali; c/b, condizione art. 9 ove pertinente | Periodo imposto per il documento e necessità di accesso/consegna; da definire per categoria con consulente | Amministrazione; eliminazione/revoca distinte; rollout documentale non autorizzato |
+| Conferma messa a disposizione e apertura | Evidenza della consegna e tutela dei diritti; c/f da verificare | Durata necessaria alla prova e agli obblighi specifici; non coincidente automaticamente con il PDF | Amministrazione; eventi distinti, non prova di lettura o pagamento |
+| Account, profilo e ruoli | Accesso e sicurezza del servizio; b/f da verificare | Fino alla cessazione dell'abilitazione, poi conservare solo dati necessari a obblighi e sicurezza | Gestore autorizzato; revoca tempestiva, riesame |
+| Sessioni e token | Autenticazione e sicurezza; b/f da verificare | Validità server, rotazione, revoca, logout; verificare durata effettiva e copie locali | Gestore accessi; nessun token nei log o nei backup pubblici |
+| Log tecnici, audit e storico di recupero | Sicurezza, incidenti, integrità; f/c da verificare | Durata distinta secondo finalità e rischio; definire limite e accessi prima dell'attivazione di procedure di eliminazione | Sicurezza/gestore; minimizzare contenuti e accesso; audit legacy può includere dati di note, non dichiarare già ripulito |
+| Iscrizioni push | Promemoria facoltativi; consenso ove applicabile | Finché iscrizione attiva; rimuovere alla disattivazione o scadenza, da verificare | Gestore notifiche; revoca semplice |
+| Ricerche booking | Consultazione richiesta; b/f da verificare | Solo sessione di consultazione secondo il flusso applicativo; verificare eventuali log dei fornitori | Logistica/gestore; non aggiungere al registro o alle copie dei programmi navi |
+| Assistenza e richieste privacy | Risposta e adempimenti; b/c/f da verificare | Finché necessarie alla gestione della richiesta e alla prova degli adempimenti; minimizzare allegati | Referente privacy; risposte e proroghe secondo art. 12 |
+| Esportazioni locali PDF/CSV/JSON/ZIP/XLSX | Consegna, gestione e recupero; base secondo finalità | Secondo documento, destinazione e obblighi; copie non controllabili dalla PWA dopo il download | Destinatario autorizzato; cancellare copie non più necessarie |
+| Backup operativi | Ripristino e continuità; f/c da verificare | Rotazione proposta 30 giorni (F52) | Incaricato backup; cifratura, integrità, accesso minimo, prove di ripristino |
+| Backup pre-rilascio | Rollback e verifica; f da verificare | Fino al termine verifica, massimo ordinario proposto 90 giorni (F52) | Incaricato rilascio; eccezioni motivate e riesame |
+
+**Regole trasversali:** conservazioni legali e tutela di diritti possono giustificare eccezioni specifiche documentate; riesaminare e limitare gli accessi. Prima di attivare eliminazioni automatiche definire responsabile, evento di decorrenza, scadenza, procedura di verifica e gestione delle copie ripristinate per evitare la reintroduzione di dati cancellati. Distinguere backup codice/configurazione da backup dati/Auth/Storage. Non dichiarare un backup produttivo cifrato e ripristinabile senza evidenza della prova. La patch multisede non autorizza modifica o rimozione di archivi.
+
+## Inventario tecnico preliminare della PWA (analisi del sorgente)
+| Strumento | Funzione e durata osservata o criterio | Evidenza |
+|---|---|---|
+| sessionStorage | Sessione LTS e stato MFA pendente; durata server e ciclo del browser, cancellazione esplicita su logout. Finestra di validità del riferimento MFA pendente: 30 minuti, non garanzia di eliminazione fisica esattamente allo scadere | account-access.mjs |
+| sessionStorage admin | Posizione dell'interfaccia associata all'account; ripristino valido per 30 minuti, non garanzia di eliminazione fisica allo scadere | amministratore/admin-position.mjs |
+| localStorage | Modalità account, preferenze azioni amministrative e segnalazione di cambiamento fra schede; persistenza browser fino a rimozione | account-access.mjs, client-store.mjs, amministratore/control-center-home.mjs |
+| IndexedDB registro | Record e metadati, copie e operazioni locali per sincronizzazione e recupero; fino a rimozione prevista dall'app/browser, salvaguardare modifiche non sincronizzate | client-store.mjs |
+| IndexedDB sessione autista | Credenziale di rinnovo e identificativo cifrati localmente AES-GCM; chiave non estraibile; accesso solo autista, rotazione/logout; non protezione assoluta da XSS della stessa origine | driver-session-vault.mjs |
+| Cache Storage | Risorse statiche PWA e sostituzione cache versionate; non documenti PDF riservati | sw.js e test documentali |
+| Cookie e servizi esterni | Nessuna scrittura document.cookie trovata nella ricerca del codice; inventario non esaustivo, verificare browser reale, intestazioni Set-Cookie, dipendenze, hosting, push e servizi esterni | controllo statico, non scansione runtime |
+
+Classificazione preliminare: funzioni tecniche per servizio richiesto, da validare con inventario completo. Non è dimostrata l'assenza assoluta di cookie/strumenti esterni; non inserire banner di profilazione in mancanza di strumenti non tecnici, ma rivalutare se introdotti.
+
+## Fornitori e trasferimenti — istruttoria del 28 novembre 2026
+| Fornitore / funzione | Evidenza disponibile | Da confermare nel canale aziendale |
+|---|---|---|
+| Supabase (Auth, archivi, API, Storage) | Progetto produzione: regione primaria eu-central-1, verificata via inventario progetti; documentazione DPA e subfornitori pubblica | Accordo applicabile al rapporto LTS, servizi effettivi, regioni di log/Edge/backup e garanzie di trasferimento |
+| Cloudflare (rete, sincronizzazione/Porti e servizi collegati) | Configurazione applicativa e DPA pubblico | Account, servizi, modalità di trattamento, log, subfornitori, DPA e garanzie effettive |
+| GitHub Pages e GitHub Actions (hosting e CI) | Hosting statico e suite sintetica; documentazione Pages dichiara log IP per sicurezza | Termini applicabili, ruoli, durata dei log e trasferimenti; confermare nessun dato operativo/credenziale in repo o CI |
+| Google Maps, terminal e servizi push | Funzioni a richiesta e notifiche opzionali descritte nella PWA | Destinatari effettivi, ruolo, informative, eventuali terze parti e garanzie; verifica reale dei flussi |
+
+Fonti ufficiali consultate: https://supabase.com/legal/customer-resources/data-processing-addendum ; https://supabase.com/legal/customer-resources/subprocessor-list ; https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq ; https://www.cloudflare.com/cloudflare-customer-dpa/ ; https://www.cloudflare.com/gdpr/subprocessors/ ; https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages ; https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement . La presenza di DPA pubblici non certifica accettazione, applicabilità o completezza contrattuale per LTS.
+
+## Evidenze e gate residui
+- Supabase: controllo metadati di produzione in sola lettura, 6 tabelle selezionate (archivi, audit, accesso, documenti) su 6 con RLS attiva; 1 bucket documentale individuato, 0 pubblici. RLS attiva non dimostra la correttezza di tutte le policy, grant o autorizzazioni effettive.
+- F52: note personali separate da quelle amministrative, durate proposte e audit legacy da verificare; nessun purge, migrazione o cambiamento dati effettuato.
+- GitHub Actions verifica contratti sintetici; non sostituisce il collaudo autentico dei documenti o un controllo nel browser reale.
+- La prova di ripristino dati/Auth/Storage, le evidenze contrattuali, la validazione della matrice, il ruolo del titolare e l'approvazione aziendale rimangono aperti. Non dichiarare conformità GDPR certificata.
+- Decisione finale: mantenere PR draft, non pubblicare fino ad approvazione e completamento delle informazioni. Nessuna modifica a produzione, nessun nuovo ambiente/costo, nessuna riattivazione CircleCI o LTS Cloud.

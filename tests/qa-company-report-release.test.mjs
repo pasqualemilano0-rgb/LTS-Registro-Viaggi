@@ -426,3 +426,21 @@ test('privacy draft identifies LTS service without personal technical contact an
  assert.match(privacy,/recapito del titolare effettivo, se distinto, deve essere indicato prima della pubblicazione/);
  assert.match(privacy,/da validare prima della pubblicazione/);
 });
+
+
+test('privacy governance preserves proposed retention, technical inventory and approval gates',()=>{
+ const privacy=read('privacy/index.html');
+ const policy=read('docs/privacy-security-policy-v2.md');
+ assert.match(privacy,/credenziale di rinnovo salvata separatamente in IndexedDB/);
+ assert.match(privacy,/non è una garanzia contro codice malevolo/);
+ assert.match(privacy,/rotazione di 30 giorni/);
+ assert.match(privacy,/massimo ordinario di 90 giorni/);
+ assert.match(privacy,/Sono proposte da approvare, non tempi già attuati/);
+ assert.match(policy,/12 mesi dalla sostituzione\/cancellazione \(F52, proposta non attiva\)/);
+ assert.match(policy,/Inventario tecnico preliminare della PWA/);
+ assert.match(policy,/inventario non esaustivo/);
+ assert.match(policy,/La presenza di DPA pubblici non certifica accettazione/);
+ assert.match(policy,/RLS attiva non dimostra la correttezza/);
+ assert.match(policy,/Non dichiarare conformità GDPR certificata/);
+ assert.match(policy,/mantenere PR draft/);
+});
