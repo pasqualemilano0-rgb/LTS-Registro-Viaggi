@@ -405,7 +405,7 @@ test('privacy v2 preserves note boundaries, document receipt semantics and appro
  assert.match(privacy,/da validare prima della pubblicazione/);
  assert.match(privacy,/attivazione produttiva per gli autisti resta subordinata al collaudo autenticato/);
  assert.match(privacy,/IndexedDB/);
- assert.doesNotMatch(privacy,/<script\\b/i);
+ assert.doesNotMatch(privacy,/<script\b/i);
  const policy=read('docs/privacy-security-policy-v2.md');
  assert.match(policy,/GitHub Actions/);
  assert.match(policy,/nessun APK, riattivazione CircleCI o ripristino QA remoto/);
