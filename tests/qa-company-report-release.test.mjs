@@ -411,3 +411,14 @@ test('privacy v2 preserves note boundaries, document receipt semantics and appro
  assert.match(policy,/nessun APK, riattivazione CircleCI o ripristino QA remoto/);
  assert.match(policy,/Approvazione aziendale/);
 });
+
+
+test('privacy draft identifies LTS service without personal technical contact and preserves legal gate',()=>{
+ const privacy=read('privacy/index.html');
+ assert.match(privacy,/<strong>LTS — Registro Viaggi e LTS Admin<\/strong>/);
+ assert.doesNotMatch(privacy,/mailto:/i);
+ assert.match(privacy,/Recapito ufficiale LTS per assistenza e privacy: da confermare/);
+ assert.match(privacy,/LTS identifica il servizio e il progetto, non necessariamente il titolare/);
+ assert.match(privacy,/recapito privacy ufficiale del titolare, da indicare prima della pubblicazione/);
+ assert.match(privacy,/da validare prima della pubblicazione/);
+});

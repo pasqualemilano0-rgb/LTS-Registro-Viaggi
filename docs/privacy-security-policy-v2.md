@@ -17,7 +17,7 @@ Segnalare immediatamente al titolare, contenere l'incidente, revocare accessi co
 Gestire le richieste tramite un canale verificato; non richiedere password, token o archivi via email. Registrare le scadenze, verificare identità in modo proporzionato e motivare eventuali limitazioni.
 
 ## Gate prima della pubblicazione
-1. Titolare: denominazione, indirizzo, contatti, DPO se nominato; basi giuridiche, obbligatorietà e destinatari.
+1. Identificare LTS come servizio, senza riferimenti personali del referente tecnico. Confermare separatamente il titolare effettivo, la sua denominazione legale e i recapiti ufficiali privacy, DPO se nominato; basi giuridiche, obbligatorietà e destinatari. Non attribuire al marchio una qualifica giuridica non verificata.
 2. Verificare contratti dei fornitori, regioni, subfornitori, trasferimenti, periodi e inventario effettivo cookie/storage.
 3. Verificare separazione ruoli, documenti, conferma esplicita prima del PDF e apertura separata, log e cache con dati sintetici tramite GitHub Actions. LTS è una PWA; nessun APK, riattivazione CircleCI o ripristino QA remoto. Il collaudo HTTP autenticato dei documenti è ancora bloccante per l’attivazione del modulo; i test offline non lo sostituiscono.
 4. Approvazione aziendale e consulente privacy; eventuale informativa lavoratori e adempimenti art. 4. Rimuovere indicazione di bozza solo dopo approvazione e integrazione dei dati.
