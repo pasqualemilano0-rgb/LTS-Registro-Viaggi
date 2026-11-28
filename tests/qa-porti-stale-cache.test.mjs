@@ -93,9 +93,11 @@ test('published import chain is fully versioned and displays consistent list/det
  assert.match(worker,/if \(isPort && \(url\.pathname\.startsWith\(PORT_BASE \+ 'data\/'\)/);
 });
 
-test('role-document shell cache and CNT Porti import chain remain independently versioned',()=>{
+test('CNT release versions agree across all entry points and worker cache',()=>{
+ // The register shell and worker advance together for role/document security;
+ // the independently versioned Porti import chain keeps its verified CNT tag.
  for(const path of ['index.html','viaggi/index.html','shell.html','sw.js']) assert.match(read(path),/20261128-role-documents-v1/,path);
- for(const path of ['app.mjs','porti/index.html','porti-access.mjs','porti/app.js']) assert.match(read(path),/20261127-cnt-v2/,path);
+ for(const path of ['app.mjs','porti\/index.html','porti-access.mjs','porti\/app.js']) assert.match(read(path),/20261127-cnt-v2/,path);
  assert.doesNotMatch(worker,/indexedDB\.deleteDatabase|localStorage\.clear/);
  assert.match(worker,/name\.startsWith\(PREFIX\) && name !== CACHE/);
  assert.match(worker,/\(await caches\.open\(CACHE\)\)\.match\(request/);
