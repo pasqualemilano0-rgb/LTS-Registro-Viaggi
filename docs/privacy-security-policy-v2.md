@@ -27,7 +27,7 @@ Gestire le richieste tramite un canale verificato; non richiedere password, toke
 Riferimenti: GDPR https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=it ; Garante https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9677876 .
 
 ## Checklist di approvazione (da compilare fuori dal repository pubblico)
-- Contatto ufficiale LTS indicato dal gestore: info@lts-trasporti.it. Verificare operatività del canale, identità e recapito del titolare effettivo (se distinto) e DPO se nominato; ruolo e accordi del gestore del servizio.
+- Società individuata per la bozza: L.T.S. (Logistica, Trasporti e Servizi) S.r.l., P.IVA/C.F. 07190331210; sede risultante dalle banche dati pubbliche: Via Tommaso Fasano, 6 — 80143 Napoli (NA). Contatti aziendali indicati: info@lts-trasporti.it, PEC ltstrasporti@pec.it, tel. 081 7522620. Prima del rilascio confermare sede con visura aggiornata, operatività dei recapiti, ruolo effettivo del titolare, eventuale DPO e accordi del gestore. Non allegare documenti operativi o dati dei viaggi al repository.
 - Mappatura finalità/base giuridica, dati obbligatori, fonti e destinatari; verifica art. 4 Statuto dei lavoratori e necessità DPIA.
 - Matrice di conservazione per categoria: periodo/criterio, motivazione, responsabile, procedura e prova di cancellazione, gestione dei backup e conservazioni per legge. La proposta F52 resta distinta.
 - Inventario cookie/storage, finalità e durata; verificare anche hosting, push e servizi terzi nel browser reale.

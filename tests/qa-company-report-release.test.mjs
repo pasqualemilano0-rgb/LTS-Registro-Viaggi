@@ -415,11 +415,14 @@ test('privacy v2 preserves note boundaries, document receipt semantics and appro
 
 test('privacy draft identifies LTS service without personal technical contact and preserves legal gate',()=>{
  const privacy=read('privacy/index.html');
- assert.match(privacy,/<strong>LTS — Registro Viaggi e LTS Admin<\/strong>/);
+ assert.match(privacy,/<strong>L\.T\.S\. \(Logistica, Trasporti e Servizi\) S\.r\.l\.<\/strong>/);
+ assert.match(privacy,/07190331210/);
+ assert.match(privacy,/Via Tommaso Fasano, 6/);
+ assert.match(privacy,/da confermare con visura aggiornata/);
  const contacts=[...privacy.matchAll(/href="mailto:([^"?]+)(?:\?[^"\s]*)?"/gi)].map(m=>m[1].toLowerCase());
- assert.deepEqual(contacts,['info@lts-trasporti.it','info@lts-trasporti.it']);
+ assert.deepEqual(contacts,['info@lts-trasporti.it','ltstrasporti@pec.it','info@lts-trasporti.it']);
  assert.match(privacy,/Recapito ufficiale LTS per assistenza e privacy: <a href="mailto:info@lts-trasporti\.it">/);
- assert.match(privacy,/LTS identifica il servizio e il progetto, non necessariamente il titolare/);
+ assert.match(privacy,/ruolo di titolare del trattamento deve essere confermato dall’azienda/);
  assert.match(privacy,/recapito del titolare effettivo, se distinto, deve essere indicato prima della pubblicazione/);
  assert.match(privacy,/da validare prima della pubblicazione/);
 });
