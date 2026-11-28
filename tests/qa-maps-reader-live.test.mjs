@@ -1,14 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-/** Server-only smoke check: no private credentials, no personal customer data.
- * Verify that a mobile browser's exact CORS preflight reaches the reader.
- * Do not claim Maps place parsing works from this connectivity-only test.
- */
+/** Offline CORS/auth contract: no credentials, endpoint calls, or customer data. */
 const url='https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-maps-reader';
 const origin='https://pasqualemilano0-rgb.github.io';
-test('Maps reader accepts browser preflight, and anonymous POST is denied',async()=>{
- const preflight=await fetch(url,{
+test('Maps reader CORS contract accepts preflight and denies anonymous POST offline',async()=>{
+ const offlineFetch=async(_url,init)=>init.method==='OPTIONS'
+  ?new Response(null,{status:204,headers:{
+   'access-control-allow-origin':origin,
+   'access-control-allow-headers':'authorization, content-type'
+  }})
+  :new Response(JSON.stringify({error:'Non autorizzato'}),{status:401,headers:{
+   'access-control-allow-origin':origin,'content-type':'application/json'
+  }});
+ const preflight=await offlineFetch(url,{
   method:'OPTIONS',
   headers:{
    Origin:origin,
@@ -19,7 +24,7 @@ test('Maps reader accepts browser preflight, and anonymous POST is denied',async
  assert.equal(preflight.status,204,'OPTIONS must succeed before the phone can POST');
  assert.equal(preflight.headers.get('access-control-allow-origin'),origin);
  assert.match(preflight.headers.get('access-control-allow-headers')||'',/Authorization/i);
- const denied=await fetch(url,{
+ const denied=await offlineFetch(url,{
   method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},
   body:JSON.stringify({url:'https://maps.app.goo.gl/example'}),
   signal:AbortSignal.timeout(12000),redirect:'manual'

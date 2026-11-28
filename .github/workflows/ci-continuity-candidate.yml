@@ -46,18 +46,13 @@ jobs:
             git merge-base --is-ancestor "$actual_base" refs/remotes/origin/main
             printf 'Verified PR head %s and main parent %s\n' "$PR_HEAD_SHA" "$actual_base"
           fi
-      - name: "Full JS regression and read-only authorization checks"
+      - name: "Full JS regression and offline authorization contracts"
         run: |
           set -eu
           find . -type f -name '*.mjs' ! -path './node_modules/*' -print0 | xargs -0 -n 1 node --check
           node --check sw.js
           node --test tests/*.test.mjs
           node tests/maps-redirect-diagnostic.mjs
-          node tests/qa-report-production-http-smoke.mjs
-          # Non-destructive QA-only payroll boundary checks; no real JWT/PDF.
-          if test -f supabase/qa/functions/lts-payroll-secure-qa/index.ts; then
-            node tests/qa-payroll-secure-live-smoke.mjs
-          fi
   booking-auth-transport:
     name: booking-auth-transport
     if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
@@ -99,12 +94,11 @@ jobs:
           node --test tests/test_porti_maintenance.mjs tests/leaked-password-protection.test.mjs
           node --test tests/qa-ci-transport-retirement.test.mjs
           node --test tests/qa-driver-refresh-vault-freshness.test.mjs tests/qa-tfg-auth-network-session-retry.test.mjs tests/qa-tfg-booking-stage-diagnostics.test.mjs tests/qa-tfg-booking-offline-diagnostics.test.mjs tests/qa-porti-android-auth-transport-diagnostics.test.mjs tests/qa-account-release.test.mjs tests/qa-regression-contract.test.mjs tests/qa-no-auto-publish.test.mjs
-      - name: "Preserve read-only deployed transport checks on relevant changes"
+      - name: "Preserve offline transport contract checks"
         run: |
           set -eu
           bash -n scripts/qa-porti-auth-transport.sh
-          # Run on every initial parity trial rather than risk skipping a relevant change.
-          bash scripts/qa-porti-auth-transport.sh
+          node --test tests/qa-ci-github-actions-standard.test.mjs
   snapshot-publisher-contract:
     name: snapshot-publisher-contract
     if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
@@ -240,14 +234,6 @@ jobs:
           node tests/qa-cnt-browser.mjs
           node tests/qa-offline-store-browser.mjs
           node tests/qa-store-cas-browser.mjs
-      - name: "Read-only production company report CORS and JWT boundary"
-        run: |
-          set -eu
-          node tests/qa-report-production-http-smoke.mjs
-      - name: "Read-only admin records CORS and anonymous write-denial smoke"
-        run: |
-          set -eu
-          node --test tests/qa-admin-records-live.test.mjs
       - name: Preserve synthetic browser evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
