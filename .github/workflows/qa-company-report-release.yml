@@ -40,7 +40,7 @@ jobs:
           node --check tests/qa-report-production-http-smoke.mjs
           node --test tests/admin-record-operations.test.mjs
           node --test tests/qa-driver-management-fixes.test.mjs tests/qa-manual-customers.test.mjs tests/qa-realtime.test.mjs tests/qa-company-report-release.test.mjs tests/qa-pro-theme.test.mjs tests/qa-account-release.test.mjs tests/qa-trip-editor-safety.test.mjs tests/qa-register-explorer.test.mjs tests/driver-session-vault.test.mjs tests/leaked-password-protection.test.mjs tests/report-export.test.mjs tests/qa-release-versions.test.mjs tests/qa-regression-contract.test.mjs tests/qa-no-auto-publish.test.mjs
-  production-endpoint-smoke:
+  offline-security-contract:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -50,8 +50,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Live no-credentials production report smoke
-        run: node tests/qa-report-production-http-smoke.mjs
+      - name: Synthetic JWT, MFA, RLS and private-document contract
+        run: node --test tests/qa-payroll-documents.test.mjs tests/qa-payroll-isolation-synthetic.test.mjs tests/qa-payroll-pdf-boundary.test.mjs tests/qa-payroll-pre-pdf-confirmation.test.mjs tests/qa-payroll-session-access.test.mjs tests/qa-ci-github-actions-standard.test.mjs
 
   chromium-mobile:
     runs-on: ubuntu-24.04
@@ -99,8 +99,8 @@ jobs:
       - name: Atomic IndexedDB CAS, recovery and account isolation in Chromium
         run: LTS_BROWSER_PLAYWRIGHT="$RUNNER_TEMP/lts-playwright" node tests/qa-store-cas-browser.mjs
 
-      - name: Verify live protected driver records API
-        run: node --test tests/qa-admin-records-live.test.mjs
+      - name: Verify synthetic protected document isolation
+        run: node --test tests/qa-payroll-isolation-synthetic.test.mjs tests/qa-payroll-session-access.test.mjs
 
 
   webkit-safari:
