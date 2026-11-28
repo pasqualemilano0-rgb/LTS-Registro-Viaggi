@@ -1,35 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-11-28T22:30:16.191Z",
+  "acquired_at": "2026-11-28T23:00:16.296Z",
   "rows": [
-    {
-      "vessel": "CONTSHIP ERA",
-      "voyage": "94E",
-      "eta": "27/11/2026 05:00",
-      "closing": "26/11/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "CMA CGM ABIDJAN",
-      "voyage": "MPS0J0W19",
-      "eta": "27/11/2026 07:00",
-      "closing": "26/11/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "AMELIE BORCHARD",
-      "voyage": "0209",
-      "eta": "27/11/2026 20:00",
-      "closing": "27/11/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "DEPARTED"
-    },
     {
       "vessel": "VENTO DI LEVANTE",
       "voyage": "639",
@@ -58,8 +31,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VALUE",
-      "voyage": "MG648W",
+      "vessel": "RMS ROSE",
+      "voyage": "ROS1026E",
       "eta": "29/11/2026 00:00",
       "closing": "28/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -76,8 +49,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "325",
+      "vessel": "VALUE",
+      "voyage": "MG648W",
       "eta": "29/11/2026 00:00",
       "closing": "28/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -85,8 +58,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "RMS ROSE",
-      "voyage": "ROS1026E",
+      "vessel": "MEDKON NLS",
+      "voyage": "325",
       "eta": "29/11/2026 00:00",
       "closing": "28/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -121,19 +94,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GRANDE SCANDINAVIA",
-      "voyage": "GSC0826",
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
       "eta": "30/11/2026 00:00",
-      "closing": "28/11/2026 10:00 CLOSED",
+      "closing": "30/11/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
+      "vessel": "GRANDE SCANDINAVIA",
+      "voyage": "GSC0826",
       "eta": "30/11/2026 00:00",
-      "closing": "30/11/2026 12:00",
+      "closing": "28/11/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -157,10 +130,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GRANDE SVEZIA",
-      "voyage": "GSV0826S",
+      "vessel": "VENTO DI GRECALE",
+      "voyage": "840",
       "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00",
+      "closing": "01/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -184,10 +157,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI GRECALE",
-      "voyage": "840",
+      "vessel": "GRANDE SVEZIA",
+      "voyage": "GSV0826S",
       "eta": "01/12/2026 00:00",
-      "closing": "01/12/2026 12:00",
+      "closing": "30/11/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -317,8 +290,17 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "MIRA",
+      "voyage": "MIR0226E",
+      "eta": "06/12/2026 00:00",
+      "closing": "05/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-11-28T22:30:16.191Z",
-  "data_changed_at": "2026-11-28T11:00:16.193Z"
+  "updated_at": "2026-11-28T23:00:16.296Z",
+  "data_changed_at": "2026-11-28T23:00:16.296Z"
 }
