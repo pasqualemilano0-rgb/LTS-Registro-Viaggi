@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-11-29T06:30:16.238Z",
+  "acquired_at": "2026-11-29T07:00:16.196Z",
   "rows": [
     {
       "vessel": "MSC NIOVI VIII",
@@ -106,23 +106,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC HARMONY III",
-      "voyage": "AC644R",
-      "eta": "2026-11-29 00:00",
-      "vessel_status": "PRE",
-      "category": "PRESENTI",
-      "voyage_id": "202600387",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "NO_ACCETTA_CARICO",
-      "stop_cargo": "S",
-      "external_depot": "",
-      "opening": "2026-11-12 12:00",
-      "closing": "2026-11-27 17:00",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
       "vessel": "TBN",
       "voyage": "AC648A",
       "eta": "2026-11-29 00:00",
@@ -136,6 +119,23 @@
       "external_depot": "",
       "opening": "",
       "closing": "",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
+      "vessel": "MSC HARMONY III",
+      "voyage": "AC644R",
+      "eta": "2026-11-29 04:40",
+      "vessel_status": "ARR",
+      "category": "ORMEGGIATE",
+      "voyage_id": "202600387",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "stop_cargo": "S",
+      "external_depot": "",
+      "opening": "2026-11-12 12:00",
+      "closing": "2026-11-27 17:00",
       "notes": "",
       "source_conflict": false
     },
