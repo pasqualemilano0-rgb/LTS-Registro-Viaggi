@@ -1,30 +1,8 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
   "source_updated_at": "2026-11-29T09:04:37.000Z",
-  "acquired_at": "2026-11-29T22:30:16.201Z",
+  "acquired_at": "2026-11-29T23:00:16.348Z",
   "rows": [
-    {
-      "vessel": "ADRASTOS",
-      "arrival_voyage": "0HWLCE1MA",
-      "departure_voyage": "0HWLCE1MA",
-      "eta": "19/11/26 06:00",
-      "acceptance": "NAVE CHIUSA",
-      "custom_close_time": "18/11/26 15:00:00",
-      "fast_corridor_cut_off": "18/11/2611:00:00",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "X PRESS SAGARMALA",
-      "arrival_voyage": "646E",
-      "departure_voyage": "647W",
-      "eta": "19/11/26 20:00",
-      "acceptance": "NAVE CHIUSA",
-      "custom_close_time": "19/11/26 15:00:00",
-      "fast_corridor_cut_off": "19/11/2612:30:00",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
     {
       "vessel": "MSC PAMIRA III",
       "arrival_voyage": "XXXX",
