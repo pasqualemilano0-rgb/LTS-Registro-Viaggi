@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-11-29T21:00:16.261Z",
+  "acquired_at": "2026-11-29T21:30:16.244Z",
   "rows": [
     {
       "vessel": "VENTO DI LEVANTE",
@@ -301,6 +301,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-11-29T21:00:16.261Z",
+  "updated_at": "2026-11-29T21:30:16.244Z",
   "data_changed_at": "2026-11-29T18:00:16.358Z"
 }
