@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "mcp__cloudflare-api__search",
+      "mcp__cloudflare-api__docs"
+    ],
+    "ask": [
+      "mcp__cloudflare-api__execute",
+      "Bash(wrangler deploy:*)",
+      "Bash(npx wrangler deploy:*)",
+      "Bash(wrangler delete:*)",
+      "Bash(npx wrangler delete:*)",
+      "Bash(wrangler secret:*)",
+      "Bash(npx wrangler secret:*)",
+      "Bash(wrangler kv:*)",
+      "Bash(npx wrangler kv:*)",
+      "Bash(wrangler versions deploy:*)",
+      "Bash(npx wrangler versions deploy:*)",
+      "Bash(wrangler rollback:*)",
+      "Bash(npx wrangler rollback:*)",
+      "Bash(supabase functions deploy:*)",
+      "Bash(supabase db push:*)",
+      "Bash(supabase secrets:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*cloudflare.*__execute",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/cloudflare-mcp-readonly-guard.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
