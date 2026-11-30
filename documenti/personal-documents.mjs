@@ -6,6 +6,8 @@
  */
 import * as account from '../account-access.mjs';
 import * as api from './personal-api.mjs';
+import {denyFramedPage} from '../frame-guard.mjs';
+if(denyFramedPage())throw new Error('Pagina non disponibile in un frame.');
 const $=id=>document.getElementById(id);
 const folderName=new Map(api.FOLDERS);
 let trashView=false,generation=0,busy=false,refreshTimer=null,preview=null;

@@ -2,6 +2,11 @@ import * as account from '../account-access.mjs';
 import runtime from '../runtime-config.mjs';
 import * as api from './document-api.mjs';
 import {personalConfigured} from './personal-api.mjs';
+import {denyFramedPage} from '../frame-guard.mjs';
+// Private documents never run inside another site's frame: GitHub Pages cannot
+// send frame headers and a <meta> frame-ancestors is ignored. The throw stops
+// every listener and request below from being registered.
+if(denyFramedPage())throw new Error('Pagina non disponibile in un frame.');
 const $=id=>document.getElementById(id);
 // A normal href="../" creates a NEW register page and replays the truck
 // splash. When Documents was opened from the LTS profile, use browser history

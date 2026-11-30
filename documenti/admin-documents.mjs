@@ -1,6 +1,9 @@
 import * as account from '../account-access.mjs';
 import runtime from '../runtime-config.mjs';
 import * as api from './document-api.mjs';
+import {denyFramedPage} from '../frame-guard.mjs';
+// Administrator payroll actions never run inside another site's frame.
+if(denyFramedPage())throw new Error('Pagina non disponibile in un frame.');
 const $=id=>document.getElementById(id);
 let roster=[],offset=0,loading=false;
 // Async responses cannot revive private UI after logout or account changes.
