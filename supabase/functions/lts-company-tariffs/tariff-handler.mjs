@@ -7,7 +7,7 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 const HEAD={'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store',
  Pragma:'no-cache',Vary:'Origin','X-Content-Type-Options':'nosniff'};
 const send=(body,status,origin)=>new Response(JSON.stringify(body),{status,headers:{
- ...HEAD,...(origin===ORIGIN?{'Access-Control-Allow-Origin':ORIGIN}:{})}});
+ ...HEAD,...(origin===ORIGIN?{'Access-Control-Allow-Origin':ORIGIN}:{}),...(status===429?{'Retry-After':'60','Access-Control-Expose-Headers':'Retry-After'}:{})}});
 function normalize(value,field,minimum=1){
  if(typeof value!=='string'||value.length>500||/[\u0000-\u001f\u007f]/u.test(value))
   throw {status:422,error:field+' non valido.'};
@@ -110,6 +110,24 @@ async function save(db,input,adminId){
  if(result.error||!result.data)throw {status:503};
  return projection(result.data);
 }
+// Persistent, server-side quota per verified account and operation group.
+// Keep the existing RPC contract (maximum 100 attempts; window 60..3600).
+// The domain-separated hash contains neither a bearer token nor a raw account ID.
+export async function takeApiShieldLimit(db,scope,userId,cryptoImpl=globalThis.crypto){
+ const quotas={read:100,write:40};
+ const max=Object.hasOwn(quotas,scope)?quotas[scope]:null;
+ if(!max||!UUID.test(userId||''))throw {status:503};
+ try{
+  const bytes=new TextEncoder().encode('lts-api-shield:v1:company-tariffs:'+scope+':'+userId.toLowerCase());
+  const digest=new Uint8Array(await cryptoImpl.subtle.digest('SHA-256',bytes));
+  const hash=Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('');
+  const {data,error}=await db.rpc('lts_auth_take_attempt',{
+   p_subject_hash:hash,p_max_attempts:max,p_window_seconds:60
+  });
+  if(error||typeof data!=='boolean')throw {status:503};
+  if(!data)throw {status:429};
+ }catch(e){throw {status:e?.status===429?429:503};}
+}
 export async function handleCompanyTariffs(req,{getClients}={}){
  const origin=req.headers.get('origin');
  if(origin!==ORIGIN)return send({error:'Origine non autorizzata.'},403,origin);
@@ -130,24 +148,27 @@ export async function handleCompanyTariffs(req,{getClients}={}){
   const account=await authorize(req,clients);
   const input=await body(req);
   if(input.action==='list'){
+   await takeApiShieldLimit(clients.admin,'read',account.id);
    const [tariffs,extraRates]=await Promise.all([list(clients.admin),listExtras(clients.admin)]);
    return send({tariffs,extraRates},200,origin);
   }
   if(input.action==='extra-save'&&account.role==='admin'){
+   await takeApiShieldLimit(clients.admin,'write',account.id);
    const extra=await saveExtra(clients.admin,input,account.id);
    return send({extra},200,origin);
   }
   if(input.action==='save'&&account.role==='admin'){
+   await takeApiShieldLimit(clients.admin,'write',account.id);
    const tariff=await save(clients.admin,input,account.id);
    return send({tariff},200,origin);
   }
   throw {status:403};
  }catch(e){
-  const code=[400,401,403,405,409,413,415,422,428,503].includes(e?.status)?e.status:503;
+  const code=[400,401,403,405,409,413,415,422,428,429,503].includes(e?.status)?e.status:503;
   const fallback={400:'Richiesta non valida.',401:'Accedi nuovamente.',403:'Non autorizzato.',
    405:'Metodo non consentito.',409:'Tariffa modificata: aggiorna i dati.',413:'Richiesta troppo grande.',
    415:'Formato non valido.',422:'Cliente, località o importo non valido.',
-   428:'Verifica amministratore MFA obbligatoria.',503:'Tariffario temporaneamente non disponibile.'};
+   428:'Verifica amministratore MFA obbligatoria.',429:'Troppe richieste. Riprova tra un minuto.',503:'Tariffario temporaneamente non disponibile.'};
   return send({error:e?.error||fallback[code]},code,origin);
  }
 }
