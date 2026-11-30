@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-11-30T16:30:16.236Z",
+  "acquired_at": "2026-11-30T17:00:16.389Z",
   "rows": [
     {
       "vessel": "MSC NIOVI VIII",
