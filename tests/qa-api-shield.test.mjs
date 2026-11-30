@@ -120,3 +120,16 @@ test('CI scanner is version/checksum pinned, redacts output, scans fetched histo
  assert.doesNotMatch(conf,/disabledRules|allowlists/);
  assert.match(ci,/bash scripts\/security-gitleaks\.sh/);
 });
+
+test('scheduled Publisher failure stays failed but does not propagate raw exceptions',async()=>{
+ const {safeScheduledFailure,PublishRejected}=await import('../cloudflare/public-snapshot-publisher/index.mjs');
+ const original=new Error('sensitive upstream exception');
+ original.cause={detail:'sensitive exception payload'};
+ const safe=safeScheduledFailure(original);
+ assert.ok(safe instanceof PublishRejected);
+ assert.equal(safe.message,'UNEXPECTED_FAILURE');
+ assert.equal(safe.cause,undefined);
+ assert.doesNotMatch(safe.stack,/sensitive upstream exception/);
+ assert.equal(safeScheduledFailure(new PublishRejected('RECOVERY_POINT_MISSING_cnt')).message,'RECOVERY_POINT_MISSING_cnt');
+ assert.match(read('cloudflare/public-snapshot-publisher/index.mjs'),/reportPublishError\(error\);throw safeScheduledFailure\(error\)/);
+});
