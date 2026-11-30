@@ -450,3 +450,46 @@ test('governance standard is documented and wired into agent instructions',()=>{
   assert.match(readFileSync(join(ROOT,'CLAUDE.md'),'utf8'),/@AGENTS\.md/);
   assert.match(readFileSync(join(ROOT,'README.md'),'utf8'),/docs\/security\/cloudflare-code-mode\.md/);
 });
+
+test('cost control with measurements: KV thresholds, Observability allowance, plan and cron drift',()=>{
+  const measured={...structuredClone(SYNTHETIC_PRIVATE),
+    measurements:{source:'synthetic',measuredAt:'2026-11-29',cronTriggers:2,workerInvocationsPerDay:243,kvWritesPerDay:584,kvWritesPerDayPeak:603},
+  };
+  measured.cloudflare.plan={value:'Workers Free',verified:true};
+  measured.cloudflare.observability={workersEnabled:3,headSamplingRate:1};
+  const r=estimateCosts(policy,measured);
+  assert.deepEqual(blocking(r.findings),[]);
+  assert.equal(r.summary.kvWritesPerDay,603,'peak value is used');
+  assert.equal(r.summary.kvWriteUsagePercent,60.3);
+  assert.ok(r.findings.some(f=>f.severity==='medium'&&/KV writes 603\/day/.test(f.message)));
+  assert.ok(r.summary.observability.usagePercent<1);
+  assert.equal(r.summary.planVerified,true);
+  const worse=structuredClone(measured);
+  worse.measurements.kvWritesPerDayPeak=850;
+  assert.ok(estimateCosts(policy,worse).findings.some(f=>f.severity==='high'&&/KV writes 850/.test(f.message)));
+  worse.cloudflare.observability.ingestionMBPerDay=300;
+  assert.ok(estimateCosts(policy,worse).findings.some(f=>f.severity==='high'&&/Observability ingestion/.test(f.message)));
+  worse.cloudflare.plan={value:'Workers Paid',verified:true};
+  assert.ok(estimateCosts(policy,worse).findings.some(f=>f.severity==='high'&&/not Free/.test(f.message)));
+  worse.measurements.cronTriggers=3;
+  assert.ok(estimateCosts(policy,worse).findings.some(f=>/differ from the baseline/.test(f.message)));
+  worse.measurements.cronTriggers=6;
+  assert.ok(estimateCosts(policy,worse).findings.some(f=>f.severity==='high'&&/exceed the free limit/.test(f.message)));
+});
+
+test('Observability preventive control on repository Worker configs',()=>{
+  withSandbox(dir=>{
+    const path=join(dir,'cloudflare/public-snapshot-publisher/wrangler.jsonc');
+    const cfg=JSON.parse(readFileSync(path,'utf8'));
+    assert.equal(cfg.observability.head_sampling_rate,1,'explicit sampling rate kept equal to the production default');
+    for(const [obs,expect] of [[{enabled:true},/head_sampling_rate/],[{enabled:true,head_sampling_rate:2},/head_sampling_rate/],
+      [{enabled:true,head_sampling_rate:0},/head_sampling_rate/],[{enabled:true,head_sampling_rate:1,traces:{enabled:true}},/traces/]]){
+      writeFileSync(path,JSON.stringify({...cfg,observability:obs}));
+      assert.ok(checkWranglerConfig(dir).some(f=>f.severity==='high'&&expect.test(f.message)),JSON.stringify(obs));
+    }
+    writeFileSync(path,JSON.stringify({...cfg,observability:{enabled:false}}));
+    assert.deepEqual(checkWranglerConfig(dir),[]);
+  });
+  assert.equal(policy.freePlanLimits.observability.includedIngestionGBPerDay,0.5);
+  assert.match(policy.privateBaseline.ref,/^[\w.-]+$/);
+});

@@ -150,6 +150,12 @@ export function checkWranglerConfig(root=ROOT,path='cloudflare/public-snapshot-p
   for(const key of PAID_OR_RISKY_BINDINGS) if(key in cfg) out.push(finding('wrangler','high',`${path}: "${key}" may require a paid plan or adds billable usage`));
   if(cfg.limits?.cpu_ms>10) out.push(finding('wrangler','high',`${path}: cpu_ms above the Workers Free limit`));
   if(cfg.routes||cfg.route) out.push(finding('wrangler','medium',`${path}: zone routes need an approved change ticket`));
+  // Observability is metered from 2026-12-01: the sampling rate must be explicit and traces off unless approved.
+  if(cfg.observability?.enabled){
+    const rate=cfg.observability.head_sampling_rate;
+    if(typeof rate!=='number'||rate<=0||rate>1) out.push(finding('wrangler','high',`${path}: observability enabled without an explicit head_sampling_rate in (0,1]`));
+    if(cfg.observability.traces?.enabled) out.push(finding('wrangler','high',`${path}: Workers traces add billable ingestion and need an approved ticket`));
+  }
   if(findSecretPatterns(read(root,path)).length) out.push(finding('wrangler','critical',`${path}: secret-like value`));
   return out;
 }
@@ -270,31 +276,65 @@ export function validatePrivateBaseline(b){
   return errors;
 }
 
-/** Account-level free-plan estimate. Needs the private baseline. */
+/**
+ * Account-level free-plan check. Needs the private baseline. Uses measured values
+ * (`measurements`, e.g. from a read-only Analytics audit) when present, otherwise estimates.
+ */
 export function estimateCosts(policy,priv){
   const out=[];
-  const limits=policy.freePlanLimits,guards=policy.costGuards;
+  const limits=policy.freePlanLimits,guards=policy.costGuards,obsLimits=limits.observability;
   const errors=validatePrivateBaseline(priv);
   if(errors.length) return {findings:[finding('cost','high','private baseline invalid: '+errors.join('; '))],summary:null};
+  const m=priv.measurements||{};
   const crons=priv.cloudflare.workers.flatMap(w=>w.crons.map(expr=>({worker:w.name,expr})));
+  const cronTriggers=Number.isInteger(m.cronTriggers)?m.cronTriggers:crons.length;
   const cronInvocations=crons.reduce((sum,c)=>sum+cronRunsPerDay(c.expr),0);
-  const kvWrites=priv.cloudflare.kvWriteEstimate.writesPerDay;
-  const cronsVerified=priv.cloudflare.workers.every(w=>w.cronsVerified===true);
-  if(crons.length>limits.cronTriggersPerAccount) out.push(finding('cost','high',`cron triggers ${crons.length} exceed the free limit ${limits.cronTriggersPerAccount}`));
-  else if(crons.length>=guards.warnAtCronTriggers) out.push(finding('cost','medium',`cron triggers ${crons.length}/${limits.cronTriggersPerAccount}: close to the free limit`));
+  const requests=Number.isInteger(m.workerInvocationsPerDay)?m.workerInvocationsPerDay:cronInvocations;
+  const kvWrites=Number.isInteger(m.kvWritesPerDayPeak)?m.kvWritesPerDayPeak:
+    Number.isInteger(m.kvWritesPerDay)?m.kvWritesPerDay:priv.cloudflare.kvWriteEstimate.writesPerDay;
+  const cronsVerified=Number.isInteger(m.cronTriggers)||priv.cloudflare.workers.every(w=>w.cronsVerified===true);
+  const pct=(v,l)=>Math.round(v/l*1000)/10;
+
+  if(Number.isInteger(m.cronTriggers)&&m.cronTriggers!==crons.length)
+    out.push(finding('cost','medium',`measured cron triggers (${m.cronTriggers}) differ from the baseline (${crons.length}): update the private baseline`));
+  if(cronTriggers>limits.cronTriggersPerAccount) out.push(finding('cost','high',`cron triggers ${cronTriggers} exceed the free limit ${limits.cronTriggersPerAccount}`));
+  else if(cronTriggers>=guards.warnAtCronTriggers) out.push(finding('cost','medium',`cron triggers ${cronTriggers}/${limits.cronTriggersPerAccount}: close to the free limit`));
   if(!cronsVerified) out.push(finding('cost','medium','cron triggers of some Workers are not verified: the total may be higher'));
-  if(kvWrites>limits.kvWritesPerDay*guards.kvWriteBudgetPercent/100) out.push(finding('cost','high',`estimated KV writes ${kvWrites}/day exceed ${guards.kvWriteBudgetPercent}% of the free quota`));
-  if(cronInvocations>limits.workerRequestsPerDay*guards.cronRequestBudgetPercent/100) out.push(finding('cost','medium',`cron invocations ${cronInvocations}/day exceed ${guards.cronRequestBudgetPercent}% of the request quota`));
+
+  const kvPct=pct(kvWrites,limits.kvWritesPerDay);
+  if(kvPct>guards.kvWriteBudgetPercent) out.push(finding('cost','high',`KV writes ${kvWrites}/day (${kvPct}%) exceed the ${guards.kvWriteBudgetPercent}% budget of the free quota`));
+  else if(kvPct>=guards.kvWriteWarnPercent) out.push(finding('cost','medium',`KV writes ${kvWrites}/day (${kvPct}% of the free quota): no new periodic KV writes without a reduction plan`));
+
+  const reqPct=pct(requests,limits.workerRequestsPerDay);
+  if(reqPct>=guards.requestWarnPercent) out.push(finding('cost','high',`Worker requests ${requests}/day (${reqPct}%) above ${guards.requestWarnPercent}% of the free quota`));
+  if(pct(cronInvocations,limits.workerRequestsPerDay)>guards.cronRequestBudgetPercent) out.push(finding('cost','medium','cron invocations above the request budget'));
   if(priv.cloudflare.workers.length>limits.workersPerAccount*guards.workerCountWarnPercent/100) out.push(finding('cost','medium','worker count close to the free limit'));
+
+  // Observability (new pricing from 2026-12-01): Free stops ingesting at the daily allowance.
+  const obs=priv.cloudflare.observability||null;
+  let obsSummary=null;
+  if(obs){
+    const allowanceMB=obsLimits.includedIngestionGBPerDay*1024;
+    const ingestion=Number.isFinite(obs.ingestionMBPerDay)?obs.ingestionMBPerDay:null;
+    const estimate=ingestion??(requests*(obs.eventsPerInvocation??3)*(obs.bytesPerEvent??2048)*(obs.headSamplingRate??1)/1048576);
+    const obsPct=pct(estimate,allowanceMB);
+    if(obs.headSamplingRate>guards.maxHeadSamplingRate) out.push(finding('cost','high','head_sampling_rate above 1 is invalid'));
+    if(obsPct>guards.observabilityIngestionBudgetPercent) out.push(finding('cost','high',`Observability ingestion ~${estimate.toFixed(1)} MB/day (${obsPct}%) above ${guards.observabilityIngestionBudgetPercent}% of the free daily allowance: logs would be dropped`));
+    else if(obsPct>=guards.observabilityIngestionWarnPercent) out.push(finding('cost','medium',`Observability ingestion ${obsPct}% of the free daily allowance`));
+    if(ingestion===null) out.push(finding('cost','info','Observability ingestion is an estimate: read Billable Usage after 2026-12-01'));
+    obsSummary={workersEnabled:obs.workersEnabled,headSamplingRate:obs.headSamplingRate,ingestionMBPerDay:Math.round(estimate*100)/100,ingestionMeasured:ingestion!==null,allowanceMBPerDay:allowanceMB,usagePercent:obsPct};
+  }else out.push(finding('cost','medium','Observability usage not recorded in the private baseline'));
+
   if(priv.cloudflare.plan?.verified!==true) out.push(finding('cost','medium','Cloudflare plan not verified'));
+  else if(!/free/i.test(priv.cloudflare.plan.value||'')) out.push(finding('cost','high','Cloudflare plan is not Free: usage beyond allowances is billable'));
   return {findings:out,summary:{
-    cronTriggers:crons.length,cronTriggerLimit:limits.cronTriggersPerAccount,cronsVerified,
-    cronInvocationsPerDay:cronInvocations,requestLimitPerDay:limits.workerRequestsPerDay,
-    kvWritesPerDayEstimate:kvWrites,kvWriteLimitPerDay:limits.kvWritesPerDay,
-    kvWriteUsagePercent:Math.round(kvWrites/limits.kvWritesPerDay*100),
+    source:m.source||'estimate',measuredAt:m.measuredAt||null,
+    cronTriggers,cronTriggerLimit:limits.cronTriggersPerAccount,cronsVerified,
+    workerRequestsPerDay:requests,requestLimitPerDay:limits.workerRequestsPerDay,requestUsagePercent:reqPct,
+    kvWritesPerDay:kvWrites,kvWriteLimitPerDay:limits.kvWritesPerDay,kvWriteUsagePercent:kvPct,
     workers:priv.cloudflare.workers.length,workerLimit:limits.workersPerAccount,
-    estimateVerified:priv.cloudflare.kvWriteEstimate.verified===true,
-    planVerified:priv.cloudflare.plan?.verified===true,
+    observability:obsSummary,
+    plan:priv.cloudflare.plan?.value||null,planVerified:priv.cloudflare.plan?.verified===true,
   }};
 }
 
