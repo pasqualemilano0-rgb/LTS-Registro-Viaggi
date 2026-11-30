@@ -248,3 +248,91 @@ jobs:
           path: browser-evidence
           retention-days: 1
           if-no-files-found: warn
+
+  security-postgres-isolated:
+    name: security-postgres-isolated
+    if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: lts_anti_clone_test
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lts_anti_clone_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify candidate and run isolated PostgreSQL contracts
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGDATABASE: lts_anti_clone_test
+          PGUSER: postgres
+          PGPASSWORD: synthetic-ci-only
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            test "$(git rev-parse HEAD^2)" = "$PR_HEAD_SHA"
+          fi
+          psql -X -c 'select version()'
+          bash scripts/qa-security-postgres-isolated.sh
+  anti-clone-security-audit:
+    name: anti-clone-security-audit
+    if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify candidate and reuse reviewed API Shield Gitleaks scanner
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            test "$(git rev-parse HEAD^2)" = "$PR_HEAD_SHA"
+          fi
+          audit_ref=90d429b8ce1b78a7f9ecf6a360b3645227ec670e
+          git fetch --no-tags origin "$audit_ref"
+          test "$(git rev-parse FETCH_HEAD)" = "$audit_ref"
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          if [ ! -f .gitleaks.toml ]; then
+            git show "$audit_ref":.gitleaks.toml > .gitleaks.toml
+          fi
+          git show "$audit_ref":scripts/security-gitleaks.sh > "$work/gitleaks.sh"
+          bash "$work/gitleaks.sh"
+      - name: Semgrep community scan (local, no report upload)
+        if: always() && !cancelled()
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          python3 -m venv "$work/venv"
+          "$work/venv/bin/pip" install --disable-pip-version-check 'semgrep==1.187.0' > "$work/install.log" 2>&1 || { echo 'Semgrep installation failed'; exit 1; }
+          "$work/venv/bin/semgrep" --version
+          rc=0
+          "$work/venv/bin/semgrep" scan --config p/owasp-top-ten --metrics=off --disable-version-check --error --json --output "$work/results.json" --quiet security-client.mjs security-device-vault.mjs security-protocol.mjs origin-loader.mjs release-integrity.mjs supabase/functions/lts-security-center > "$work/scan.log" 2>&1 || rc=$?
+          if [ -f "$work/results.json" ]; then
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("Semgrep findings:",len(d.get("results",[])),"errors:",len(d.get("errors",[]))); sys.exit(bool(d.get("errors")))' "$work/results.json"
+          else
+            echo 'Semgrep did not produce results'; exit 1
+          fi
+          exit "$rc"
