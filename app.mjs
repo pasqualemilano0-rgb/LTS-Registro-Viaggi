@@ -21,6 +21,7 @@ import {combinedTripCustomerChoices,filterTripCustomerChoices,suggestTripCustome
 import { parseCustomerCsv, mergeCustomerCsv, exportCustomerCsv, MAX_CUSTOMER_CSV_BYTES } from '/LTS-Registro-Viaggi/shared/customer-csv.mjs';
 import {restoreDeletedPersonalCustomer,customerCsvChanges} from '/LTS-Registro-Viaggi/shared/customer-quality.mjs';
 
+if(accountAccess.denyUnofficialAccountPage())throw Error('Indirizzo LTS non autorizzato.');
 const root = document.querySelector('#app');
 // Returning from Control Center is navigation, never permission to restore an account.
 // Keep the gate active across retries and reloads until an explicit verified driver login.
