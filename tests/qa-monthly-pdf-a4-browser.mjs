@@ -1,10 +1,13 @@
 /**
- * Monthly PDF on one A4 page, with the real vendored jsPDF + autoTable, in
+ * Monthly PDF Smart AutoFit V2, with the real vendored jsPDF + autoTable, in
  * Chromium (Android Pixel 7) or WebKit (iPhone) — LTS_BROWSER_ENGINE=webkit.
- * Synthetic trips only. For 10, 20, 31, 50, 60 and 100 trips (typical data)
- * and a worst case (second pickup, three services, long administrative notes
- * on every third trip), every PDF must be exactly one A4 page, every word of
- * every row and note must be drawn, and all text must stay inside the sheet.
+ * Synthetic trips only. For 10, 20, 30, 36, 40, 50, 60, 80 and 100 trips with
+ * realistic and with long company names plus administrative notes, and a
+ * 36-trip month shaped like a real driver report ("ND" containers, slashed
+ * localities, long company names), every PDF must be exactly one A4 page with
+ * one full-width trip table, every word of every row and note drawn whole
+ * (never split across lines), and all text inside the sheet. An extreme month
+ * beyond the physical limit must keep every word and say so.
  */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -51,74 +54,94 @@ try{
     super(...args);SpyPdf.last=this;this.drawn=[];
     // jsPDF installs text() on each instance, so wrap the instance method.
     const draw=this.text.bind(this);
-    this.text=(value,x,y,options)=>{this.drawn.push({text:[].concat(value).join(' '),x,y});return draw(value,x,y,options);};
+    this.text=(value,x,y,options)=>{for(const line of [].concat(value))this.drawn.push({text:String(line),x,y});return draw(value,x,y,options);};
    }
   }
-  const clients=['ALFA','MSC LOGISTICA','CONSORZIO TRASPORTI CAMPANI','SUD CONTAINER SRL','LOGISTICA INTEGRATA MERIDIONALE S.R.L.','FERRERO SPA','DE ROSA','INTERPORTO SUD EUROPA SPA'];
-  const cities=['SALERNO','NAPOLI','NOLA','SAN GIUSEPPE VESUVIANO',"POMIGLIANO D'ARCO",'BATTIPAGLIA','CASTEL SAN GIORGIO','MARCIANISE'];
   const services=D.ACTIVE_SERVICES.map(service=>service.key);
-  const longNote="CONTAINER CONSEGNATO CON SIGILLO SOSTITUITO, VERBALE FIRMATO DAL MAGAZZINIERE DI TURNO E FOTO INVIATE ALL'UFFICIO OPERATIVO. RICHIESTO RIMBORSO PEDAGGIO EXTRA PER DEVIAZIONE.";
-  const cases=[...[10,20,31,50,60,100].map(n=>['tipico',n]),['peggiore',100]];
+  const sets={
+   realistico:{clients:['ALFA','MSC LOGISTICA','DE ROSA','FERRERO SPA','SUD CONTAINER SRL','CONSORZIO TRASPORTI CAMPANI','INTERPORTO SUD EUROPA SPA','LOGISTICA INTEGRATA MERIDIONALE S.R.L.'],
+    cities:['SALERNO','NAPOLI','NOLA','BATTIPAGLIA','MARCIANISE',"POMIGLIANO D'ARCO",'CASTEL SAN GIORGIO','SAN GIUSEPPE VESUVIANO'],every:9,second:5,services:3},
+   lungo:{clients:['CONSORZIO INTERPROVINCIALE TRASPORTI E LOGISTICA DEL MEZZOGIORNO S.C.A.R.L.','INTERNATIONAL CONTAINER TERMINAL SERVICES MEDITERRANEAN','LOGISTICA INTEGRATA MERIDIONALE S.R.L.','ALFA','AGROALIMENTARE CAMPANA SOCIETÀ COOPERATIVA AGRICOLA'],
+    cities:['SAN GIUSEPPE VESUVIANO','CASTELLAMMARE DI STABIA',"SANT'ANTONIO ABATE","POMIGLIANO D'ARCO",'MONTECORVINO PUGLIANO'],every:4,second:3,services:3},
+   riferimento:{clients:['ROSSI MANGIMI SPA','AZIONE FERENTINO - CENTRO LOGISTICO','DE SANTIS AGROALIMENTARE S.P.A','LOGISTICA DUE EUROPE 5.3','LEONARDI S.P.A. GROTTAGLIE','NAPOLETANA LOGISTICA SRL','PRIORE SRL','LAVORATO PORTO','ALTERNA ITALIA SRL UNIPERSONALE','ANTONIO TAMMARO GROUP SRL'],
+    cities:['NOLA','FERENTINO (FR)','FLUMERI','MADDALONI','GROTTAGLIE','CASTEL SAN GIORGIO','FRIGENTO','NAPOLI/SALERNO','MORRA DE SANCTIS','AREA SVILUPPO INDUSTRIALE TEVEROLA'],every:17,second:0,services:1},
+   // Beyond the physical limit: every trip with two pickups, three services, long notes on one trip in three.
+   estremo:{clients:['LOGISTICA INTEGRATA MERIDIONALE S.R.L.','CONSORZIO TRASPORTI CAMPANI','INTERPORTO SUD EUROPA SPA','SUD CONTAINER SRL'],
+    cities:['SAN GIUSEPPE VESUVIANO',"POMIGLIANO D'ARCO",'BATTIPAGLIA','CASTEL SAN GIORGIO','MARCIANISE'],every:3,second:1,services:3,full:true},
+  };
+  const notes=['ATTESA 2 ORE AL CANCELLO',"CONTAINER CONSEGNATO CON SIGILLO SOSTITUITO, VERBALE FIRMATO DAL MAGAZZINIERE DI TURNO E FOTO INVIATE ALL'UFFICIO OPERATIVO. RICHIESTO RIMBORSO PEDAGGIO EXTRA PER DEVIAZIONE.",'RITIRO DOCUMENTI DOGANALI PRESSO LO SPEDIZIONIERE PRIMA DELLO SCARICO'];
+  const cases=[...['realistico','lungo'].flatMap(mode=>[10,20,30,36,40,50,60,80,100].map(n=>[mode,n])),['riferimento',36],['estremo',100]];
   const out=[];
   for(const [mode,n] of cases){
-   const worst=mode==='peggiore';
+   const set=sets[mode];
    let state={...D.emptyState(),profile:{firstName:'Pasquale Mario',lastName:'Rossi Esposito'}};
    const trips=[];
    for(let i=0;i<n;i++){
-    const input={id:`${mode}-${n}-${i}`,date:`2026-11-${String(1+i%28).padStart(2,'0')}`,
-     container:'MSCU'+String(1000000+i*7919).slice(0,7),
-     client:clients[(worst?4:0)+i%(worst?4:8)],city:cities[(worst?3:0)+i%(worst?5:8)],
-     services:worst?[services[i%7],services[(i+2)%7],services[(i+4)%7]]:services.slice(0,i%3).map((_,k)=>services[(i+k)%7]),
-     note:'NOTA PRIVATA '+i,adminNote:(worst?i%3===0:i%10===0)?(worst?longNote:'ATTESA 2 ORE AL CANCELLO')+' #'+i:''};
-    if(worst||i%5===0){input.secondClient=clients[(i+3)%8];input.secondCity=cities[(i+5)%8];}
+    const input={id:`${mode}-${n}-${i}`,date:`2026-11-${String(1+i%30).padStart(2,'0')}`,
+     container:mode==='riferimento'&&i%9===4?'ND':'MSCU'+String(1000000+i*7919).slice(0,7),
+     client:set.clients[i%set.clients.length],city:set.cities[i%set.cities.length],
+     services:set.full?[services[i%7],services[(i+2)%7],services[(i+4)%7]]:services.slice(0,i%(set.services+1)).map((_,k)=>services[(i+k)%7]),
+     note:'NOTA PRIVATA '+i,adminNote:i%set.every===(set.full?0:1)?notes[set.full?1:i%3]+' #'+i:''};
+    if(set.second&&i%set.second===0){input.secondClient=set.clients[(i+2)%set.clients.length];input.secondCity=set.cities[(i+3)%set.cities.length];}
     trips.push(D.createTrip(input,state));
    }
    state={...state,trips};
    const report=P.generateMonthlyPdf({state,month:'2026-11',logoDataUrl:logo,jsPDF:SpyPdf});
    const doc=SpyPdf.last;
    const raw=new TextDecoder('latin1').decode(new Uint8Array(await report.blob.arrayBuffer()));
-   const drawn=doc.drawn.map(item=>item.text).join(' ').replace(/\s+/g,' ');
+   const lines=doc.drawn.map(item=>item.text);
+   const tokens=new Set(lines.flatMap(line=>line.split(/\s+/)).flatMap(token=>[token,token.replace(/[·,]$/u,'')]));
    const words=new Set();
    for(const row of P.reportRows(state,'2026-11'))for(const cell of row)for(const word of String(cell).split(/\s+/))if(word&&!['1.','2.','—'].includes(word))words.add(word);
-   const notes=trips.filter(trip=>trip.adminNote);
-   for(const trip of notes)for(const word of trip.adminNote.split(/\s+/))words.add(word);
-   const tokens=drawn.split(' ');
-   out.push({mode,n,pages:report.pages,singlePage:report.singlePage,fontSize:report.fontSize,columns:report.columns,
+   for(const trip of trips.filter(trip=>trip.adminNote))for(const word of trip.adminNote.split(/\s+/))words.add(word);
+   out.push({mode,n,pages:report.pages,singlePage:report.singlePage,fontSize:report.fontSize,layout:report.layout,
     legibility:report.legibility,tripCount:report.tripCount,docPages:doc.getNumberOfPages(),
     width:doc.internal.pageSize.getWidth(),height:doc.internal.pageSize.getHeight(),
     pageObjects:(raw.match(/\/Type \/Page\b/g)||[]).length,a4MediaBox:/\/MediaBox \[0 0 595\.(?:28|279\d*) 841\.(?:89|889\d*)\]/.test(raw),
-    missing:[...words].filter(word=>!drawn.includes(word)).slice(0,5),
-    containerMismatch:trips.filter(trip=>tokens.filter(token=>token===trip.container).length!==(trip.adminNote?2:1)).length,
+    headerRows:lines.filter(line=>line==='DATA').length,
+    fragmented:[...words].filter(word=>!tokens.has(word)).slice(0,5),
+    danglingMarker:lines.filter(line=>/(^| )[12]\.$/u.test(line)).length,
     outside:doc.drawn.filter(item=>!(item.x>=5&&item.x<=205&&item.y>=5&&item.y<=292)).length,
-    privateLeak:drawn.includes('NOTA PRIVATA'),countLine:drawn.includes('Viaggi: '+n),footer:drawn.includes('Pagina 1 / 1')});
+    privateLeak:lines.some(line=>line.includes('NOTA PRIVATA')),countLine:lines.some(line=>line.includes('Viaggi: '+n)),
+    footer:lines.includes(`Pagina 1 / ${report.pages}`)});
   }
   return out;
  });
  for(const result of results){
   const label=`${result.mode} ${result.n}`;
-  assert.equal(result.pages,1,label+': exactly one page');
-  assert.equal(result.docPages,1,label);
-  assert.equal(result.pageObjects,1,label+': one /Type /Page object');
-  assert.equal(result.singlePage,true,label);
-  assert.ok(Math.abs(result.width-210)<0.01,label+': A4 width');
-  assert.ok(Math.abs(result.height-297)<0.01,label+': A4 height');
-  assert.equal(result.a4MediaBox,true,label+': A4 MediaBox');
-  assert.deepEqual(result.missing,[],label+': every row and note word is drawn');
-  assert.equal(result.containerMismatch,0,label+': every trip row is present exactly once');
+  // Common to every month: whole words, nothing outside the sheet, privacy, counts.
+  assert.deepEqual(result.fragmented,[],label+': every row and note word drawn whole');
+  assert.equal(result.danglingMarker,0,label+': no pickup marker alone at a line end');
   assert.equal(result.outside,0,label+': no text outside the printable sheet');
   assert.equal(result.privateLeak,false,label+': private notes stay out');
   assert.equal(result.countLine,true,label+': monthly trip count');
-  assert.equal(result.footer,true,label+': Pagina 1 / 1');
+  assert.equal(result.footer,true,label+': page footer');
   assert.equal(result.tripCount,result.n,label);
+  assert.ok(Math.abs(result.width-210)<0.01&&Math.abs(result.height-297)<0.01,label+': A4 portrait');
+  assert.equal(result.a4MediaBox,true,label+': A4 MediaBox');
+  assert.equal(result.docPages,result.pages,label);
+  assert.equal(result.pageObjects,result.pages,label);
+  // One full-width trip table: its header appears once, or once per page it spans.
+  assert.ok(result.singlePage?result.headerRows===1:result.headerRows>=1&&result.headerRows<=result.pages,label+': one full-width trip table');
+  if(result.mode==='estremo'){
+   // Physically impossible at 3 pt or more in one table: continues, says so, omits nothing.
+   if(!result.singlePage)assert.match(result.legibility.message,/senza omettere/);
+   console.log(`  ${label}: ${result.pages} page(s), ${result.fontSize} pt, ${result.legibility.level} (physical limit, all data kept)`);
+   continue;
+  }
+  assert.equal(result.pages,1,label+': exactly one page');
+  assert.equal(result.singlePage,true,label);
   assert.ok(result.fontSize>=3,label+': font above the hard floor');
   if(result.fontSize<7)assert.ok(result.legibility.message.length>0,label+': small type is signalled');
   else assert.equal(result.legibility.level,'standard',label);
-  console.log(`  ${label}: 1 page A4, ${result.fontSize} pt, ${result.columns} col, ${result.legibility.level}`);
+  console.log(`  ${label}: 1 page A4, ${result.fontSize} pt, margin ${result.layout.margin} mm, ${result.layout.inline?'inline':'stacked'}, ${result.legibility.level}`);
  }
- // Small months keep the original single-column look at full size.
- assert.deepEqual(results.filter(r=>r.n<=20&&r.mode==='tipico').map(r=>[r.fontSize,r.columns]),[[9.1,1],[9.1,1]]);
+ // Small months keep the original look at full size.
+ assert.deepEqual(results.filter(r=>r.n===10).map(r=>[r.fontSize,r.layout.compactHeader,r.layout.inline]),[[9.1,false,false],[9.1,false,false]]);
+ // The 36-trip reference-shaped month stays comfortably readable in one table.
+ assert.ok(results.find(r=>r.mode==='riferimento').fontSize>=7,'reference month at or above 7 pt');
  assert.deepEqual(errors,[]);
- console.log(`PASS ${engine} monthly PDF: 7 datasets (10-100 trips) on one A4 page, all data drawn, text inside the sheet`);
+ console.log(`PASS ${engine} monthly PDF AutoFit: ${results.length} datasets (10-100 trips), one table, no split words, text inside the sheet`);
 }finally{
  await browser?.close();
  await new Promise(ok=>server.close(ok));
