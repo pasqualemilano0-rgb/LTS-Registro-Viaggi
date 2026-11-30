@@ -182,6 +182,22 @@ test('migration is server-only, rollback is non-destructive and protocol copies 
  assert.match(rollback,/set value='off'/);
 });
 
+test('migration is a single well-formed copy: no duplicated statements or truncated constraints',()=>{
+ const migration=readFileSync(new URL('../supabase/migrations/20261130113708_lts_security_anti_clone_v1.sql',import.meta.url),'utf8');
+ // A JavaScript String.replace with "$'" once re-inserted the remainder of the file.
+ const once=[/create table if not exists public[.]lts_security_installations\b/g,
+  /create or replace function public[.]lts_security_consume_nonce\(/g,
+  /create or replace function public[.]lts_security_revoke_session\(/g,
+  /create or replace function public[.]lts_security_admin_snapshot\(\)/g,
+  /create or replace function public[.]lts_security_guard_installation_binding\(\)/g,
+  /insert into public[.]lts_release_flags/g,/'generatedAt'/g];
+ for(const pattern of once)assert.equal((migration.match(pattern)||[]).length,1,String(pattern));
+ // Every quoted regular expression is closed and anchored on both ends.
+ for(const line of migration.split('\n').filter(l=>/ ~ '\^/.test(l)))
+  assert.match(line,/~ '\^[^']*\$'/,line.trim());
+ assert.match(migration,/signature_base64url is not null and public_key_id is not null\s+and signature_base64url ~ '\^\[A-Za-z0-9_-\]\{80,200\}\$' and public_key_id ~ '\^\[A-Za-z0-9._-\]\{1,80\}\$'/);
+});
+
 test('Security Center UI only renders backend snapshots and transition stays disabled by default',()=>{
  const config=readFileSync(new URL('../runtime-config.mjs',import.meta.url),'utf8');
  const app=readFileSync(new URL('../app.mjs',import.meta.url),'utf8');

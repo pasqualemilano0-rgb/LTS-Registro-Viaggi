@@ -69,6 +69,45 @@ end $$;
 update public.lts_security_installations set revoked_at=now();
 SQL
 register c
+# Anti-replay: nonces are single-use, bound to session, installation, purpose
+# and body hash, expire, and stop working once the session is revoked.
+q <<'SQL'
+insert into auth.sessions(id,user_id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111');
+insert into public.lts_security_nonces(nonce_hash,installation_id,owner_id,session_id,purpose,body_hash,expires_at)
+select repeat(n,64),i.id,i.owner_id,i.session_id,'account-action',repeat('e',64),
+       case when n='2' then now()+interval '1 millisecond' else now()+interval '2 minutes' end
+  from public.lts_security_installations as i, unnest(array['1','2','3']) as n
+ where i.revoked_at is null;
+select pg_sleep(0.05);
+set role service_role;
+do $$
+declare
+  o constant uuid := '11111111-1111-4111-8111-111111111111';
+  s constant uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  i uuid := (select id from public.lts_security_installations where revoked_at is null);
+begin
+  if i is null then raise exception 'Expected one active installation'; end if;
+  if public.lts_security_consume_nonce(o,s,i,repeat('1',64),'account-action',repeat('f',64)) then raise exception 'Tampered body accepted'; end if;
+  if public.lts_security_consume_nonce(o,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',i,repeat('1',64),'account-action',repeat('e',64)) then raise exception 'Foreign session accepted'; end if;
+  if public.lts_security_consume_nonce(o,s,i,repeat('1',64),'other-action',repeat('e',64)) then raise exception 'Wrong purpose accepted'; end if;
+  if not public.lts_security_consume_nonce(o,s,i,repeat('1',64),'account-action',repeat('e',64)) then raise exception 'Valid nonce rejected'; end if;
+  if public.lts_security_consume_nonce(o,s,i,repeat('1',64),'account-action',repeat('e',64)) then raise exception 'Replay accepted'; end if;
+  if public.lts_security_consume_nonce(o,s,i,repeat('2',64),'account-action',repeat('e',64)) then raise exception 'Expired nonce accepted'; end if;
+  if not public.lts_security_revoke_session(s,o) then raise exception 'Revocation failed'; end if;
+  if public.lts_security_consume_nonce(o,s,i,repeat('3',64),'account-action',repeat('e',64)) then raise exception 'Nonce accepted after revocation'; end if;
+  if public.lts_security_revoke_session(s,o) then raise exception 'Revocation of missing session reported success'; end if;
+end $$;
+reset role;
+do $$ begin
+  if exists(select 1 from auth.sessions where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') then raise exception 'Session not deleted'; end if;
+  if not exists(select 1 from public.lts_revoked_sessions where session_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') then raise exception 'Revocation not recorded'; end if;
+  if exists(select 1 from public.lts_security_installations where revoked_at is null) then raise exception 'Installation still active after revocation'; end if;
+  if has_function_privilege('authenticated','public.lts_security_consume_nonce(uuid,uuid,uuid,text,text,text)','EXECUTE')
+     or has_function_privilege('anon','public.lts_security_revoke_session(uuid,uuid)','EXECUTE') then
+    raise exception 'Client can call security RPC';
+  end if;
+end $$;
+SQL
 q -f supabase/rollback/20261130113708_lts_security_anti_clone_v1.down.sql
 q <<'SQL'
 do $$ begin

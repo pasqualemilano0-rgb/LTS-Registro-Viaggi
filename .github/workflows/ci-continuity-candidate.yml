@@ -309,7 +309,8 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             test "$(git rev-parse HEAD^2)" = "$PR_HEAD_SHA"
           fi
-          audit_ref=90d429b8ce1b78a7f9ecf6a360b3645227ec670e
+          # PR #249 head with the reviewed, narrowly scoped publishable-key allowlist.
+          audit_ref=adf3983f492fb9101dc6fdd4d6211835544dda70
           git fetch --no-tags origin "$audit_ref"
           test "$(git rev-parse FETCH_HEAD)" = "$audit_ref"
           work=$(mktemp -d)
@@ -359,7 +360,11 @@ jobs:
           trap 'git worktree remove --force "$work/tree" >/dev/null 2>&1 || true; rm -rf -- "$work"' EXIT
           git worktree add --detach "$work/tree" "$GITHUB_SHA"
           failed=0
-          for spec in 247:74a473060e5247d9e12e714b993399af302f54f5 249:90d429b8ce1b78a7f9ecf6a360b3645227ec670e 251:8615bb41f8b81d0684021292b01161c51765c7fe; do
+          # Release order is 247 -> 249 -> 248 -> 251. PR #251 changes the same
+          # Service Worker cache line and is realigned only after #248 lands; the
+          # combined 247+249+248+251 resolution is validated on the integration
+          # candidate branch, so only the PRs sequenced before #248 are pinned here.
+          for spec in 247:3ceb3bfb57a9ff607e96ce3224bea019a4b75589 249:0cf7203f086eecc3d7ff51d2d193dbf13ef4433d; do
             n=${spec%%:*}; sha=${spec#*:}
             git fetch --no-tags origin "$sha"
             test "$(git rev-parse FETCH_HEAD)" = "$sha"
