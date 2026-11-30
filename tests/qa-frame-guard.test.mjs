@@ -53,3 +53,16 @@ test('every private-document and password page stops before registering anything
     }
   }
 });
+
+test('sensitive HTML loads only the anti-frame loader before application modules',()=>{
+  const pages=['documenti/index.html','viaggi/documenti/index.html',
+    'amministratore/buste-paga/index.html','recupera-password.html'];
+  for(const page of pages){
+    const html=readFileSync(new URL('../'+page,import.meta.url),'utf8');
+    assert.match(html,/<script type="module" src="(?:\.\.?\/)*frame-loader\.mjs\?v=20261130-security-v2" data-frame-modules="[^"]+"><\/script>/,page);
+    assert.doesNotMatch(html,/<script type="module" src="[^"]*(?:driver-documents|personal-documents|admin-documents|recupera-password)\.mjs/,page);
+  }
+  const loader=readFileSync(new URL('../frame-loader.mjs',import.meta.url),'utf8');
+  assert.ok(loader.indexOf('if(!denyFramedPage())')<loader.indexOf('await Promise.all(modules.map(url=>import(url.href)))'));
+  assert.match(loader,/if\(url\.origin!==location\.origin\)throw/);
+});

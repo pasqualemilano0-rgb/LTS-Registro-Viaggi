@@ -1,0 +1,70 @@
+/** Real Chromium cross-origin framing regression; synthetic local pages only. */
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {extname,resolve,sep} from 'node:path';
+
+const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
+const runner=process.env.LTS_BROWSER_PLAYWRIGHT;
+const {chromium}=createRequire(import.meta.url)(runner?runner+'/node_modules/playwright':'playwright');
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8',
+ '.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml'};
+
+const app=createServer(async(req,res)=>{
+ const path=decodeURIComponent(new URL(req.url,'http://local').pathname).replace(/^\/+/, '');
+ const file=resolve(root,path.endsWith('/')||!path?path+'index.html':path);
+ if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return;}
+ try{res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(await readFile(file));}
+ catch{res.writeHead(404).end();}
+});
+await new Promise(ok=>app.listen(0,'127.0.0.1',ok));
+const appOrigin='http://127.0.0.1:'+app.address().port;
+const parent=createServer((req,res)=>{
+ const target=new URL(req.url,'http://local').searchParams.get('target')||'';
+ res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(
+  '<!doctype html><title>hostile parent</title><iframe src="'+target.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></iframe>');
+});
+await new Promise(ok=>parent.listen(0,'127.0.0.1',ok));
+const parentOrigin='http://127.0.0.1:'+parent.address().port;
+
+let browser;
+try{
+ browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const context=await browser.newContext({serviceWorkers:'block'});
+ const forbidden=[];
+ context.on('request',request=>{
+  const url=request.url();
+  if(/(?:driver-documents|personal-documents|admin-documents|recupera-password)\.mjs/.test(url)||
+     url.includes('.supabase.co/'))forbidden.push(url);
+ });
+ const page=await context.newPage();
+ for(const path of ['documenti/','viaggi/documenti/','amministratore/buste-paga/','recupera-password.html']){
+  const target=appOrigin+'/'+path;
+  await page.goto(parentOrigin+'/?target='+encodeURIComponent(target));
+  const frame=page.frames().find(candidate=>candidate.url()===target);
+  assert.ok(frame,'framed target loaded: '+path);
+  await frame.waitForSelector('main[role="alert"]');
+  assert.match(await frame.locator('body').innerText(),/Apri LTS direttamente/);
+  assert.equal(await frame.locator('input, form, #content, #workspace').count(),0,path);
+ }
+ assert.deepEqual(forbidden,[],'application modules and private APIs must not run in a frame');
+ const topLevel=[
+  ['documenti/','driver-documents.mjs'],
+  ['viaggi/documenti/','driver-documents.mjs'],
+  ['amministratore/buste-paga/','admin-documents.mjs'],
+  ['recupera-password.html','recupera-password.mjs']
+ ];
+ for(const [path,module] of topLevel){
+  const requested=page.waitForRequest(request=>new URL(request.url()).pathname.endsWith('/'+module));
+  await page.goto(appOrigin+'/'+path);
+  await requested;
+ }
+ await context.close();
+ console.log('PASS Chromium frame guard: 4 cross-origin frames blocked; 4 top-level entries load normally');
+}finally{
+ await browser?.close();
+ await Promise.all([new Promise(ok=>app.close(ok)),new Promise(ok=>parent.close(ok))]);
+}
+

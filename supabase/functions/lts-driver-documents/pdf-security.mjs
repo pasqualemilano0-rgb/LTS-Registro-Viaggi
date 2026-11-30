@@ -13,7 +13,8 @@ const ACTIVE_PDF_NAMES=new Set([
  'JavaScript','JS','OpenAction','AA','Launch','EmbeddedFile','EmbeddedFiles',
  'EF','Filespec','RichMedia','XFA','SubmitForm','GoToR','ObjStm','Encrypt',
  // Further action/media types that no payslip or personal scan needs.
- 'GoToE','ImportData','Rendition','Movie','Sound'
+ 'GoToE','ImportData','Rendition','Movie','Sound','URI','Named','Thread',
+ 'Hide','SetOCGState','Trans','GoTo3DView'
 ]);
 // /AcroForm is intentionally NOT blocked: signed PDFs can contain a form's
 // /Sig and /ByteRange objects without any executable action.
@@ -88,7 +89,10 @@ function hasUnsafeSyntax(raw){
   }
   i++;
  }
- return false;
+ // A real PDF dictionary must close outside strings, comments and streams.
+ // Failing closed also prevents later tokens from being reinterpreted by a
+ // more tolerant parser under a structure this lightweight lexer did not see.
+ return depth!==0;
 }
 export function validatePayrollPdf(data){
  if(!ArrayBuffer.isView(data)||data.BYTES_PER_ELEMENT!==1||

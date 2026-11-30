@@ -101,7 +101,8 @@ test('PDF action entries and embedded content are conservatively denied',()=>{
  const forbidden=[
   '/JavaScript','/JS','/J#53','/J#61vaScript','/OpenAction','/Open#41ction',
   '/AA','/Launch','/EmbeddedFile','/EmbeddedFiles','/EF','/Filespec',
-  '/RichMedia','/XFA','/SubmitForm','/GoToR','/ObjStm','/Encrypt'
+  '/RichMedia','/XFA','/SubmitForm','/GoToR','/ObjStm','/Encrypt','/URI',
+  '/Named','/Thread','/Hide','/SetOCGState','/Trans','/GoTo3DView'
  ];
  for(const token of forbidden)
   assert.equal(validatePayrollPdf(samplePdf(token)).ok,false,token);

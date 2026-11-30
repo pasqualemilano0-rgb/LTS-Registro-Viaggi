@@ -224,6 +224,7 @@ jobs:
           node tests/qa-store-cas-browser.mjs
           node tests/qa-documents-browser.mjs
           node tests/qa-personal-documents-browser.mjs
+          node tests/qa-frame-guard-browser.mjs
       - name: "Safari WebKit mobile, offline and account isolation"
         run: |
           set -eu

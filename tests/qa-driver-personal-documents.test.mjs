@@ -30,7 +30,8 @@ export function pdfBytes(tag=''){ // tag goes into the dictionary as syntax
 const jpegBytes=()=>Buffer.concat([Buffer.from([0xFF,0xD8,0xFF,0xE0]),Buffer.alloc(120,7),Buffer.from([0xFF,0xD9])]);
 const pngBytes=()=>Buffer.concat([Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0,0,0,13]),Buffer.from('IHDR'),Buffer.alloc(80,1),Buffer.from('IEND'),Buffer.alloc(4)]);
 
-function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbError=false,flags=[],flagsError=false}={}){
+function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbError=false,
+ rateAllowed=true,rateError=false,flags=[],flagsError=false}={}){
  const docs=[],events=[],objects=new Map();
  const sessions=new Set([S.a,S.b,S.m]);
  const guardUpdate=(row,patch)=>{
@@ -79,10 +80,17 @@ function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbE
   }
   delete(){throw Error('hard delete is never used');}
  }
- const writes=[],reads=[],removed=[];
+ const writes=[],reads=[],removed=[],rateCalls=[];
  const db={
   from:t=>new Q(t),
-  rpc:async(name,args)=>name==='lts_session_is_active'?{data:sessions.has(args.p_session_id),error:null}:{data:null,error:'x'},
+  rpc:async(name,args)=>{
+   if(name==='lts_session_is_active')return {data:sessions.has(args.p_session_id),error:null};
+   if(name==='lts_auth_take_attempt'){
+    rateCalls.push(args);
+    return rateError?{data:null,error:{message:'rate store down'}}:{data:rateAllowed,error:null};
+   }
+   return {data:null,error:'x'};
+  },
   storage:{from:bucket=>{assert.equal(bucket,'lts-driver-personal-private');return {
    upload:async(path,bytes,opts)=>{assert.equal(opts.upsert,false);if(objects.has(path))return {error:{message:'exists'}};objects.set(path,bytes);writes.push(path);return {error:null};},
    remove:async paths=>{removed.push(...paths);paths.forEach(p=>objects.delete(p));return {error:null};},
@@ -110,7 +118,7 @@ function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbE
   const r=await handler(new Request(endpoint,{method:'POST',headers:{Origin:ORIGIN,Authorization:'Bearer '+token},body:form}));
   return {status:r.status,data:await r.json()};
  };
- return {call,upload,docs,events,objects,writes,reads,removed,raw:req=>handler(req)};
+ return {call,upload,docs,events,objects,writes,reads,removed,rateCalls,raw:req=>handler(req)};
 }
 
 test('file admission checks real bytes, extension and declared type',()=>{
@@ -166,6 +174,19 @@ test('download returns the exact bytes with safe headers and an audit event',asy
  assert.equal(r.headers.get('content-security-policy'),'sandbox');
  assert.match(r.headers.get('cache-control'),/no-store/);
  assert.equal(x.events.filter(e=>e.event==='download').length,1);
+});
+test('persistent upload/download rate limits fail closed before Storage access',async()=>{
+ const denied=fixture({rateAllowed:false});
+ assert.equal((await denied.upload(tokens.a)).status,429);
+ assert.equal(denied.writes.length,0);
+ const broken=fixture({rateError:true});
+ assert.equal((await broken.upload(tokens.a)).status,503);
+ assert.equal(broken.writes.length,0);
+ const allowed=fixture();await allowed.upload(tokens.a);
+ const result=await allowed.call(tokens.a,'download',{id:allowed.docs[0].id});
+ assert.equal(result.status,200);
+ assert.deepEqual(allowed.rateCalls.map(x=>[x.p_max_attempts,x.p_window_seconds]),[[20,900],[180,900]]);
+ for(const call of allowed.rateCalls)assert.match(call.p_subject_hash,/^[a-f0-9]{64}$/);
 });
 test('rename/organise uses version compare-and-swap across devices',async()=>{
  const x=fixture();await x.upload(tokens.a);const id=x.docs[0].id;

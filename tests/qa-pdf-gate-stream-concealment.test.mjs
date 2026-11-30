@@ -55,17 +55,22 @@ test('bare stream after a nested dictionary or an array is rejected',()=>{
 
 test('a stray dictionary close is rejected',()=>{
   assert.equal(ok(build([catalog(''),PAGES,PAGE+' >>'])),false);
+  assert.equal(ok(build([catalog(''),PAGES,PAGE+' << /Unclosed 1'])),false);
 });
 
 test('additional action and media types are rejected',()=>{
-  for(const name of ['GoToE','ImportData','Rendition','Movie','Sound']){
+  for(const name of ['GoToE','ImportData','Rendition','Movie','Sound','URI','Named',
+    'Thread','Hide','SetOCGState','Trans','GoTo3DView']){
     assert.equal(ok(build([catalog(''),PAGES,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /A << /S /${name} >> >>`])),false,name);
   }
 });
 
-test('the payroll and personal-document gates stay byte-identical',()=>{
-  const read=dir=>readFileSync(new URL(`../supabase/functions/${dir}/pdf-security.mjs`,import.meta.url),'utf8');
-  assert.equal(read('lts-payroll'),read('lts-driver-documents'));
+test('all production and QA PDF gates stay byte-identical',()=>{
+  const payroll=readFileSync(new URL('../supabase/functions/lts-payroll/pdf-security.mjs',import.meta.url),'utf8');
+  const personal=readFileSync(new URL('../supabase/functions/lts-driver-documents/pdf-security.mjs',import.meta.url),'utf8');
+  const qa=readFileSync(new URL('../supabase/qa/functions/lts-payroll-secure-qa/pdf-security.mjs',import.meta.url),'utf8');
+  assert.equal(payroll,personal);
+  assert.equal(payroll,qa);
   const hidden=build([catalog('/X stream\n/OpenAction '+ACTION+'\nendstream'),PAGES,PAGE]);
   assert.equal(validatePersonalPdf(hidden).ok,false);
 });

@@ -47,6 +47,17 @@ const cors={'Access-Control-Allow-Origin':ORIGIN,...noCache};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{
  status,headers:{...cors,'Content-Type':'application/json; charset=utf-8'}});
 const fail=(status,message)=>{throw {status,message};};
+async function takeRateLimit(db,scope,userId,max){
+ const input=new TextEncoder().encode('lts-documents-v1:'+scope+':'+userId);
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',input)))
+  .map(x=>x.toString(16).padStart(2,'0')).join('');
+ // Existing PostgreSQL fixed-window limiter: persistent across Edge isolates.
+ const {data,error}=await db.rpc('lts_auth_take_attempt',{
+  p_subject_hash:digest,p_max_attempts:max,p_window_seconds:900
+ });
+ if(error)fail(503);
+ if(data!==true)fail(429,'Troppe richieste di documenti. Riprova tra qualche minuto.');
+}
 function key(current,legacy){
  const raw=Deno.env.get(current);
  if(raw)try{const val=JSON.parse(raw);if(typeof val?.default==='string'&&val.default.length>10)return val.default;}catch{}
@@ -364,6 +375,7 @@ Deno.serve(async req=>{
   if((req.headers.get('content-type')||'').startsWith('multipart/form-data;')){
    if(!PAYROLL_ADMIN_OPERATIONS_ENABLED||actor.role!=='admin')
     fail(403,'Caricamento riservato all’amministratore con MFA.');
+   await takeRateLimit(api.db,'payroll-upload',actor.userId,80);
    return json(await upload(req,api.db,actor),201);
   }
   const input=await objectBody(req);
@@ -388,7 +400,10 @@ Deno.serve(async req=>{
   if(input.action==='list')return json({documents:await listDocs(api.db,actor,input)});
   if(input.action==='publish')return json(await publish(api.db,actor,input.id));
   if(input.action==='revoke')return json(await revokeDocument(api.db,actor,input.id));
-  if(input.action==='download')return await download(api.db,actor,input.id);
+  if(input.action==='download'){
+   await takeRateLimit(api.db,'payroll-download',actor.userId,180);
+   return await download(api.db,actor,input.id);
+  }
   if(input.action==='acknowledge')return json(await acknowledge(api.db,actor,input.id));
   fail(400);
  }catch(e){
@@ -396,7 +411,7 @@ Deno.serve(async req=>{
   const messages={400:'Richiesta non valida.',401:'Effettua nuovamente l’accesso.',
    403:'Accesso non autorizzato.',404:'Documento o autista non disponibile.',
    409:'Documento già presente o modificato.',413:'File troppo grande.',
-   415:'Formato non supportato.',428:'MFA amministratore richiesta.',429:'Troppi tentativi di attivazione. Riprova più tardi.',
+   415:'Formato non supportato.',428:'MFA amministratore richiesta.',429:'Troppe richieste di documenti. Riprova tra qualche minuto.',
    503:'Servizio documenti temporaneamente non disponibile.'};
   // Unexpected runtime exceptions must never disclose internal implementation details.
   const controlled=status<500&&e?.status===status&&typeof e?.message==='string';
