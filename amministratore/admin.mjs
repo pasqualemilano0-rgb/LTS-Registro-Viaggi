@@ -9,7 +9,9 @@ import {setupAdminStatus} from './admin-status.mjs';
 import {setupControlCenter} from './control-center-home.mjs?v=20261124-dashboard-flow-v1';
 import {setupMapsApprovals} from './maps-approvals.mjs?v=20261111-control-center-v1';
 import {rememberPosition,readPosition,clearPosition} from './admin-position.mjs?v=20261110-audit-v1';
+import {setupSecurityCenter} from './security-center.mjs?v=20261130-anti-clone-v1';
 
+if(account.denyUnofficialAccountPage())throw Error('Indirizzo LTS non autorizzato.');
 const byId=id=>document.getElementById(id);
 const loginPanel=byId('login-panel'), dashboard=byId('dashboard');
 const loginError=byId('login-error'),listError=byId('list-error');
@@ -40,6 +42,7 @@ function restoreAdminPosition(saved){
 const companyView=setupReport(account);
 const mapsApprovals=setupMapsApprovals(account,{onApproved:()=>companyView.refreshActive()});
 const adminStatus=setupAdminStatus(account);
+const securityCenter=setupSecurityCenter(account,{onCurrentSessionRevoked:()=>lock('Sessione revocata dal Security Center.')});
 const smartConsole=setupSmartConsole({
  authorized:()=>account.isVerified()&&account.getRole()==='admin'&&
   !dashboard.hidden&&byId('mfa-panel').hidden&&byId('admin-resume-guard').hidden,
@@ -239,6 +242,7 @@ function lock(message='Accedi come amministratore per continuare.'){
  setPasswordVisibility(false);
  byId('switch-account').hidden=!account.hasSession();
  adminStatus.reset();
+ securityCenter.reset();
  mapsApprovals.reset();
  selectedInitial='';
  byId('search').value='';byId('status-filter').value='all';
@@ -299,6 +303,7 @@ function showAuthenticatedAreaChoice(){
  setPasswordVisibility(false);
  setError(loginError,'');inform('');
  lastAdminVerifiedAt=Date.now();
+ void securityCenter.heartbeat();
  return true;
 }
 async function openAuthenticatedLogistics(){
@@ -665,7 +670,7 @@ byId('security-check').addEventListener('click',async()=>{
   byId('security-result').textContent=status.mfa_verified===true?
    'Sessione amministratore verificata. MFA confermata; dati aziendali accessibili solo con autenticazione valida.':
    'Sessione verificata, ma MFA non confermata. Le statistiche richiedono una verifica MFA valida.';
-  if(status.mfa_enrolled&&status.mfa_verified)await loadBackupFactors();
+  if(status.mfa_enrolled&&status.mfa_verified)await Promise.all([loadBackupFactors(),securityCenter.refresh()]);
  }catch(error){
   byId('security-result').textContent=errorText(error,'Verifica della sessione non riuscita.');
   if(!account.isVerified()||account.getRole()!=='admin')lock('Verifica amministratore non valida.');

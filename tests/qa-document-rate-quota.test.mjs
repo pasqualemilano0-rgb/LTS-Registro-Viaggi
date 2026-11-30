@@ -39,3 +39,12 @@ test('personal API maps atomic database quota failures without leaking internals
  assert.match(personal,/writeErr\?\.code==='P0001'&&writeErr\?\.message==='LTS_PERSONAL_DOCUMENT_LIMIT'/);
  assert.match(personal,/error\?\.code==='P0001'&&error\?\.message==='LTS_PERSONAL_DOCUMENT_LIMIT'/);
 });
+
+// Production lts_auth_take_attempt returns false for p_max_attempts > 100.
+test('document rate limits stay within the PostgreSQL RPC contract',()=>{
+ for(const [name,source] of [['personal',personal],['payroll',payroll]]){
+  const calls=[...source.matchAll(/await takeRateLimit\(api\.db,'[^']+',actor\.userId,\s*(\d+)\)/g)];
+  assert.equal(calls.length,2,name);
+  for(const call of calls) assert.ok(Number(call[1])>=1&&Number(call[1])<=100,name+': '+call[0]);
+ }
+});

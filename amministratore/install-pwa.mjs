@@ -35,11 +35,15 @@ if (installButton && !standalone()) {
 // Dedicated admin worker has a narrower scope than the driver's root worker.
 // It never precaches session tokens, records, API responses or login pages.
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  window.addEventListener('load', () => {
+  const registerWorker = () => {
     const script = new URL('./sw.js', import.meta.url);
     const scope = new URL('./', import.meta.url).pathname;
     void navigator.serviceWorker.register(script, { scope }).catch(() => {
       // Installation may still be available via "Aggiungi a schermata Home".
     });
-  }, { once: true });
+  };
+  // This module is loaded through the origin gate. A warm cache can complete
+  // the document load before a dynamic import runs, so do not lose registration.
+  if (document.readyState === 'complete') registerWorker();
+  else window.addEventListener('load', registerWorker, { once: true });
 }

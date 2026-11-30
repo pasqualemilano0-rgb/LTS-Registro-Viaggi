@@ -16,3 +16,7 @@ supabase/.branches/
 node_modules/
 *.log
 .DS_Store
+
+# Python bytecode from local test runs
+__pycache__/
+*.py[cod]

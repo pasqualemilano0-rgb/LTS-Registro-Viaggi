@@ -12,6 +12,7 @@ const {chromium,webkit}=createRequire(import.meta.url)(runner+'/node_modules/pla
 const engine=process.env.LTS_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const mockAccount=String.raw`
 const mockAdminPresent=()=>globalThis.__mockAdminAuthorized!==false;
+export const denyUnofficialAccountPage=()=>false;
 export const hasSession=()=>mockAdminPresent();
 export const isVerified=()=>mockAdminPresent();
 export const getRole=()=>mockAdminPresent()?'admin':null;

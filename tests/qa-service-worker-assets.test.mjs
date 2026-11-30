@@ -31,18 +31,31 @@ test('offline shell stays identical to index and external data is not precached'
  assert.match(sw,/url[.]origin !== self[.]location[.]origin/);
 });
 
-test('driver startup preloads only exact local module URLs already used by the app',()=>{
- const app=read('app.mjs');
+test('driver startup preloads only exact local module URLs, and only after the origin guard',()=>{
+ const app=read('app.mjs'),loader=read('origin-loader.mjs');
  for(const path of ['index.html','shell.html','viaggi/index.html']){
   const page=read(path);
-  const links=[...page.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(m=>m[1]);
-  const entry=page.match(/<script type="module" src="([^"]+)"/)[1];
-  assert.equal(links.length,5);
+  // Static HTML preloads would fetch protected modules on a cloned origin
+  // before origin-loader.mjs can refuse the page (Anti-Clone V1.0).
+  assert.doesNotMatch(page,/rel="modulepreload"/,path);
+  // async: run the origin check as soon as the loader arrives instead of after
+  // the 420 KB deferred jsPDF bundle (used only when a PDF is generated).
+  const script=page.match(/<script type="module" async src="([^"]+)" data-origin-modules="([^"]+)" data-origin-preload="([^"]+)"><\/script>/);
+  assert.ok(script,path);
+  // Last element of <body>: the whole DOM is parsed before the loader can run.
+  assert.match(page,/<script type="module" async src="[^"]+origin-loader\.mjs[^>]+><\/script>\s*<\/body>/,path);
+  assert.doesNotMatch(app,/globalThis\.jspdf|window\.jspdf/,'app.mjs must not read jsPDF at startup');
+  assert.match(script[1],/\/origin-loader\.mjs\?v=/);
+  assert.match(script[2],/^\/LTS-Registro-Viaggi\/app\.mjs\?v=[^ ]+$/);
+  const links=script[3].split(' ');
+  assert.equal(links.length,4);
   assert.equal(new Set(links).size,links.length);
-  assert.equal(links[0],entry);
-  for(const url of links.slice(1))assert.ok(app.includes("'"+url+"'"),url);
-  assert.ok(page.indexOf('rel="modulepreload"')<page.indexOf('<script'));
+  // Each preload is the exact specifier app.mjs imports, so nothing downloads twice.
+  for(const url of links)assert.ok(app.includes("'"+url+"'"),url);
  }
+ const guard=loader.indexOf('if(!trusted()){'),warm=loader.indexOf("link.rel='modulepreload'");
+ assert.ok(guard>0&&warm>guard,'preloads must be emitted only in the trusted branch');
+ assert.match(loader,/for\(const url of local\(loader\.dataset\.originPreload\)\)/);
 });
 test('all direct static driver imports are in the offline core',()=>{
  const assets=new Set(coreAssetPaths());
@@ -82,4 +95,22 @@ test('a failed fetch, redirect or cache write prevents activation and stops late
   assert.equal(h.skips(),0);assert.equal(h.started.length,4);
   assert.equal(h.stored.length,3);
  }
+});
+
+// A static import missing from CORE leaves the app on the splash screen when
+// launched offline (shared/customer-quality.mjs, Clienti V5, 2026-11-09).
+test('the whole static driver import graph is precached for offline launch',()=>{
+ const assets=new Set(coreAssetPaths()),seen=new Set(),queue=['origin-loader.mjs','app.mjs'];
+ while(queue.length){
+  const file=queue.shift();if(seen.has(file))continue;seen.add(file);
+  for(const m of read(file).matchAll(/^\s*(?:import|export)\s[^;]*?from\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm)){
+   const spec=(m[1]||m[2]).split('?')[0];
+   const path=spec.startsWith('/LTS-Registro-Viaggi/')?spec.slice(21):
+    spec.startsWith('.')?new URL(spec,'file:///r/'+file).pathname.slice(3):null;
+   if(!path)continue;
+   assert.ok(assets.has(path),'Not precached: '+path+' (imported by '+file+')');
+   queue.push(path);
+  }
+ }
+ assert.ok(seen.size>20);
 });
