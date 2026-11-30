@@ -15,16 +15,16 @@ Obiettivo: **costo aggiuntivo zero**. Solo funzioni incluse nei piani gratuiti; 
 
 ## 2. Limiti del piano Workers Free e uso reale
 
-Piano Cloudflare: **Workers Free** (audit operativo del 30/11/2026). Piano Supabase: **Free** (verificato via Supabase MCP). Uso misurato il 29/11/2026 (audit operativo; valori assoluti e dettaglio per risorsa solo nella baseline privata):
+Piano Cloudflare: **non verificato** (HTTP 403 sulle API di sottoscrizioni e fatturazione nell'audit operativo del 30/11/2026). Le quote Workers Free sono un riferimento, non la prova del piano attivo. Piano Supabase: **Free** (verificato via Supabase MCP). Uso misurato il 29/11/2026 (audit operativo; valori assoluti e dettaglio per risorsa solo nella baseline privata):
 
 | Risorsa | Limite gratuito | Uso | Stato |
 | --- | --- | --- | --- |
 | Richieste Worker | 100.000/giorno | ~0,2% | ampio margine |
 | Cron trigger per account | **5** | 3 (60%) | margine: 2 cron; soglia di attenzione a 4 |
 | Scritture KV | 1.000/giorno | **~58% media, ~60% picco** | **attenzione**: nessuna nuova scrittura periodica senza piano di riduzione |
-| Letture / list KV | 100.000 / 1.000 al giorno | non misurato | — |
+| Letture / list KV | 100.000 / 1.000 al giorno | ~0,9% / ~14,4% | entro le quote di riferimento |
 | Worker per account | 100 | ~13% | ampio margine |
-| Observability (dal 1/12/2026) | 0,5 GB/giorno, 7 giorni | ~0,3% (stima) | Worker con campionamento 100%: volume trascurabile |
+| Observability (dal 1/12/2026) | 0,5 GB/giorno, 7 giorni | ~0,3% (stima) | Worker con campionamento 100%: ingestione effettiva non misurata |
 | Zone | — | 0 | nessuna protezione di zona attiva |
 | D1 / R2 | 10 database / R2 non attivo | 0 / non attivo | **non attivare R2** (richiede metodo di pagamento) |
 
@@ -52,7 +52,7 @@ Controlli preventivi:
 
 ## 5. Piano
 
-Workers Free secondo l'audit operativo; conferma in sola lettura con Code Mode (`GET /accounts/{account_id}/subscriptions`) dopo il consenso OAuth.
+Piano attivo non verificato; conferma in sola lettura con Code Mode (`GET /accounts/{account_id}/subscriptions`) dopo il consenso OAuth con Billing Read, oppure consultando il dashboard. Nessuna dichiarazione Release Ready finché il piano e i permessi effettivi non sono verificati.
 
 ## 6. Piano di ottimizzazione (senza eliminazioni)
 
