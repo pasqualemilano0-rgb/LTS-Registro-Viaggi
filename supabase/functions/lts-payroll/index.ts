@@ -401,7 +401,8 @@ Deno.serve(async req=>{
   if(input.action==='publish')return json(await publish(api.db,actor,input.id));
   if(input.action==='revoke')return json(await revokeDocument(api.db,actor,input.id));
   if(input.action==='download'){
-   await takeRateLimit(api.db,'payroll-download',actor.userId,180);
+   // The shared PostgreSQL limiter rejects limits greater than 100.
+   await takeRateLimit(api.db,'payroll-download',actor.userId,100);
    return await download(api.db,actor,input.id);
   }
   if(input.action==='acknowledge')return json(await acknowledge(api.db,actor,input.id));
