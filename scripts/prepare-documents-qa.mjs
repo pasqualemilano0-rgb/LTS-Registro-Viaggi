@@ -65,6 +65,11 @@ export function prepareDocumentsQa(root,source=ROOT){
  const writes=[{path:'runtime-config.mjs',text:runtime},{path:'app.mjs',text:app},{path:'amministratore/index.html',text:admin}];
  for(const file of SOURCE_FILES){
   let content=readFileSync(join(source,file),'utf8');
+  // The production modules pin the Auth origin in source. The isolated QA
+  // export must replace that trust anchor together with its CSP, then the
+  // final all-files scan below proves that no production endpoint remains.
+  if(file.startsWith('documenti/')&&file.endsWith('.mjs'))
+   content=content.replaceAll('otrqynkscpbeyuvdlgpg.supabase.co','sywxretbfgwxwhvdcknq.supabase.co');
   if(file.endsWith('index.html')){
    if(!content.includes('otrqynkscpbeyuvdlgpg.supabase.co'))throw Error('QA CSP source check failed: '+file);
    content=content.replaceAll('https://otrqynkscpbeyuvdlgpg.supabase.co',QA_SUPABASE);

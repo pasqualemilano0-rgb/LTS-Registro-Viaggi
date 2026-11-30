@@ -21,10 +21,34 @@ export function denyFramedPage(win=globalThis.window,doc=globalThis.document){
     const text=doc.createElement('p');
     text.textContent='Per sicurezza questa pagina non è disponibile dentro altri siti.';
     const link=doc.createElement('a');
-    link.href=new URL(HOME,win.location.href).href;link.target='_top';link.rel='noopener noreferrer';
+    link.href='https://pasqualemilano0-rgb.github.io'+HOME;link.target='_top';link.rel='noopener noreferrer';
     link.textContent='Apri LTS nel browser';
     main.append(title,text,link);
     doc.body.replaceChildren(main);
+  }catch{try{doc.documentElement.hidden=true;}catch{}}
+  return true;
+}
+
+// Browser-only origin guard; backend authorization remains mandatory.
+// Exact loopback hosts support the existing synthetic browser test servers.
+export function isTrustedPrivatePage(locationLike){
+  try{
+    const u=new URL(locationLike.href);
+    if(u.username||u.password)return false;
+    if(u.origin==='https://pasqualemilano0-rgb.github.io')return u.pathname.startsWith(HOME);
+    if(u.origin==='https://lts-test-pr205.pasqualemilano0.workers.dev')return true;
+    return ['http:','https:'].includes(u.protocol)&&['127.0.0.1','localhost','[::1]'].includes(u.hostname);
+  }catch{return false;}
+}
+export function denyUnofficialPrivatePage(win=globalThis.window,doc=globalThis.document){
+  if(isTrustedPrivatePage(win?.location))return false;
+  try{
+    const main=doc.createElement('main');main.setAttribute('role','alert');
+    const title=doc.createElement('h1');title.textContent='Indirizzo LTS non autorizzato';
+    const note=doc.createElement('p');note.textContent='Non inserire credenziali. Apri LTS dal sito ufficiale.';
+    const link=doc.createElement('a');link.href='https://pasqualemilano0-rgb.github.io'+HOME;
+    link.rel='noopener noreferrer';link.textContent='Apri LTS ufficiale';
+    main.append(title,note,link);doc.body.replaceChildren(main);
   }catch{try{doc.documentElement.hidden=true;}catch{}}
   return true;
 }

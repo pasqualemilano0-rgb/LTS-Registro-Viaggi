@@ -21,3 +21,6 @@ Indica: cosa hai trovato, i passi per riprodurlo e l'impatto che ritieni possibi
 - Ogni funzione protetta verifica JWT, sessione attiva, ruolo e, per gli amministratori, MFA.
 - File accettati solo dopo controllo dei byte reali (PDF senza contenuti attivi, JPEG, PNG), scaricati come allegato.
 - Le pagine con documenti o password rifiutano di essere incorporate in altri siti.
+- Le entry con credenziali non inizializzano moduli applicativi su origini pubbliche non autorizzate.
+- Il candidato Anti-Clone V1 usa chiavi dispositivo non esportabili e nonce monouso dietro flag `off`/`shadow`/`enforce`; nessun fingerprint o User-Agent costituisce autorizzazione.
+- Firma delle release e passkey richiedono trust anchor/configurazione produttiva separati: non considerarli attivi finché i relativi flag server non risultano abilitati.

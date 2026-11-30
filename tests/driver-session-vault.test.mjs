@@ -80,6 +80,7 @@ test('first login survives browser restart; disabled driver cannot restore; offl
  globalThis.sessionStorage=sessionStorage;globalThis.localStorage=localStorage;
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:true}});
  globalThis.window=new EventTarget();
+ Object.defineProperty(globalThis.window,'location',{value:{href:'https://pasqualemilano0-rgb.github.io/LTS-Registro-Viaggi/'}});
  globalThis.__ltsTestVault=vault;
  const base='https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/';
  globalThis.fetch=async(url,request)=>{

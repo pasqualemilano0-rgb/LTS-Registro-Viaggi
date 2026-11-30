@@ -12,7 +12,8 @@ export function personalEndpoint(){
  if(typeof configured!=='string'||!configured.trim()||typeof login!=='string')return null;
  let url,auth;
  try{url=new URL(configured);auth=new URL(login);}catch{return null;}
- if(url.protocol!=='https:'||url.pathname!==PATH||url.search||url.hash||
+ const expectedAuthOrigin=runtime.environment==='qa'?'https://sywxretbfgwxwhvdcknq.supabase.co':'https://otrqynkscpbeyuvdlgpg.supabase.co';
+ if(auth.origin!==expectedAuthOrigin||auth.pathname!=='/functions/v1/lts-phone-auth'||auth.username||auth.password||auth.search||auth.hash||url.protocol!=='https:'||url.pathname!==PATH||url.search||url.hash||
     url.username||url.password||url.origin!==auth.origin)return null;
  return url.href;
 }
@@ -25,7 +26,7 @@ async function request(payload,{multipart=false,binary=false}={}){
  const token=await account.getVerifiedAccessToken();
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),multipart?120000:30000);
  try{
-  const response=await fetch(endpoint,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',
+  const response=await fetch(endpoint,{method:'POST',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',
    headers:{Authorization:'Bearer '+token,...(multipart?{}:{'Content-Type':'application/json'})},
    body:multipart?payload:JSON.stringify(payload),signal:abort.signal});
   // A response that arrives after an account switch is discarded.
