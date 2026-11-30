@@ -42,7 +42,7 @@ const server=createServer(async(req,res)=>{
  if(stubs[relative]){res.writeHead(200,{'Content-Type':mime['.mjs'],'Cache-Control':'no-store'}).end(stubs[relative]);return;}
  const file=resolve(root,relative.endsWith('/')||!relative?relative+'index.html':relative);
  if(!file.startsWith(root+sep)){res.writeHead(403).end();return;}
- try{res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(file));}
+ try{const body=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-cache'}).end(body);}
  catch{res.writeHead(404).end();}
 });
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
