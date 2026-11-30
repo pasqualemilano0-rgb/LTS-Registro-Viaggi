@@ -1,0 +1,86 @@
+{
+  "standard": "LTS Cloudflare Code Mode Standard V1.1",
+  "policyDate": "2026-11-30",
+  "publicRepositoryNotice": "Public policy only. The infrastructure inventory and the drift/cost baseline live in the private repository (see privateBaseline). No secrets, account IDs, resource names or QA details belong in this file.",
+  "privateBaseline": {
+    "repository": "pasqualemilano0-rgb/LTS",
+    "path": "docs/security/cloudflare-code-mode/private-baseline.json",
+    "usage": "node scripts/cloudflare-governance-check.mjs cost --baseline <path> | drift --baseline <path> --export <sanitized.json>",
+    "ref": "ccr-61c34a3e-y1ues4",
+    "status": "On the private working branch until the owner merges it into main of the private repository."
+  },
+  "mcp": {
+    "allowedServers": {
+      "cloudflare-api": "https://mcp.cloudflare.com/mcp"
+    },
+    "claudeAllowedTools": [
+      "search",
+      "docs",
+      "whoami"
+    ],
+    "approvalRequiredTools": [
+      "execute"
+    ],
+    "codex": {
+      "enabledTools": [
+        "search",
+        "docs",
+        "whoami"
+      ],
+      "disabledTools": [
+        "execute"
+      ]
+    },
+    "oauth": "Read permission groups only; the authoritative barrier. Hooks are defense in depth."
+  },
+  "freePlanLimits": {
+    "workerRequestsPerDay": 100000,
+    "workersPerAccount": 100,
+    "cronTriggersPerAccount": 5,
+    "workerCpuMsPerInvocation": 10,
+    "subrequestsPerInvocation": 50,
+    "kvReadsPerDay": 100000,
+    "kvWritesPerDay": 1000,
+    "kvDeletesPerDay": 1000,
+    "kvListsPerDay": 1000,
+    "kvStorageGB": 1,
+    "workersLogEventsPerDay": 200000,
+    "sourceDate": "2026-11-30",
+    "source": "developers.cloudflare.com/workers/platform/limits and /workers/platform/pricing",
+    "observability": {
+      "effectiveFrom": "2026-12-01",
+      "includedIngestionGBPerDay": 0.5,
+      "retentionDays": 7,
+      "overLimitBehavior": "ingestion stops until 00:00 UTC, no charge on Free",
+      "source": "developers.cloudflare.com/observability/pricing"
+    }
+  },
+  "costGuards": {
+    "warnAtCronTriggers": 4,
+    "kvWriteWarnPercent": 50,
+    "kvWriteBudgetPercent": 80,
+    "cronRequestBudgetPercent": 10,
+    "requestWarnPercent": 50,
+    "workerCountWarnPercent": 80,
+    "observabilityIngestionWarnPercent": 25,
+    "observabilityIngestionBudgetPercent": 50,
+    "maxHeadSamplingRate": 1
+  },
+  "csp": {
+    "allowedConnectSources": [
+      "'self'",
+      "'none'",
+      "https://otrqynkscpbeyuvdlgpg.supabase.co",
+      "wss://otrqynkscpbeyuvdlgpg.supabase.co",
+      "https://lts-registro-viaggi-iphone.steadyzebra1.chatgpt.site",
+      "https://api.github.com",
+      "https://api.conateco.it",
+      "https://raw.githubusercontent.com",
+      "https://container-booking-backend.pasqualemilano0.workers.dev",
+      "https://api.pwnedpasswords.com"
+    ],
+    "pagesWithoutCsp": {
+      "privacy/index.html": "Static page without scripts; CSP meta to be added after PR #233, which edits this file."
+    }
+  }
+}

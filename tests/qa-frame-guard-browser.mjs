@@ -16,7 +16,7 @@ const app=createServer(async(req,res)=>{
  const path=decodeURIComponent(new URL(req.url,'http://local').pathname).replace(/^\/+/, '');
  const file=resolve(root,path.endsWith('/')||!path?path+'index.html':path);
  if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return;}
- try{res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(await readFile(file));}
+ try{const body=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(body);}
  catch{res.writeHead(404).end();}
 });
 await new Promise(ok=>app.listen(0,'127.0.0.1',ok));

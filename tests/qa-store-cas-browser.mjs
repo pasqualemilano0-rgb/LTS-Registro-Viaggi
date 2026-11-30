@@ -21,7 +21,7 @@ const server=createServer(async(req,res)=>{
  if(!pathname.startsWith(prefix))return res.writeHead(404).end();
  const file=resolve(root,decodeURIComponent(pathname.slice(prefix.length)));
  if(!file.startsWith(root+sep))return res.writeHead(403).end();
- try{res.writeHead(200,{'Content-Type':mime[extname(file)]||'text/plain','Cache-Control':'no-store'}).end(await readFile(file));}
+ try{const body=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'text/plain','Cache-Control':'no-store'}).end(body);}
  catch{res.writeHead(404).end();}
 });
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
