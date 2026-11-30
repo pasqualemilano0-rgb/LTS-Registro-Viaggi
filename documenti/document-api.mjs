@@ -23,7 +23,7 @@ async function request(payload,{multipart=false,pdf=false}={}){
  const token=await account.getVerifiedAccessToken();
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),multipart?90000:30000);
  try{
-  const response=await fetch(payrollEndpoint(),{method:'POST',mode:'cors',cache:'no-store',
+  const response=await fetch(payrollEndpoint(),{method:'POST',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
    credentials:'omit',headers:{Authorization:'Bearer '+token,...(multipart?{}:{'Content-Type':'application/json'})},
    body:multipart?payload:JSON.stringify(payload),signal:abort.signal});
   if(!response.ok){
