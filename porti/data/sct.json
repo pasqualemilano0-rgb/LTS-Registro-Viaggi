@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-11-30T10:30:16.225Z",
+  "acquired_at": "2026-11-30T11:00:16.245Z",
   "rows": [
     {
       "vessel": "RMS ROSE",
@@ -70,7 +70,7 @@
       "vessel": "LIDER TRABZON",
       "voyage": "1126",
       "eta": "30/11/2026 00:00",
-      "closing": "30/11/2026 12:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -115,7 +115,7 @@
       "vessel": "ATRIA",
       "voyage": "ATI0626E",
       "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00",
+      "closing": "01/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -169,7 +169,7 @@
       "vessel": "ARGENTINIAN",
       "voyage": "0HWLGE1MA",
       "eta": "02/12/2026 00:00",
-      "closing": "01/12/2026 17:00",
+      "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -274,6 +274,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-11-30T10:30:16.225Z",
-  "data_changed_at": "2026-11-30T10:15:16.244Z"
+  "updated_at": "2026-11-30T11:00:16.245Z",
+  "data_changed_at": "2026-11-30T11:00:16.245Z"
 }
