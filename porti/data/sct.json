@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-11-30T17:30:16.153Z",
+  "acquired_at": "2026-11-30T18:00:16.176Z",
   "rows": [
     {
       "vessel": "RMS ROSE",
@@ -283,6 +283,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-11-30T17:30:16.153Z",
+  "updated_at": "2026-11-30T18:00:16.176Z",
   "data_changed_at": "2026-11-30T16:15:16.277Z"
 }
