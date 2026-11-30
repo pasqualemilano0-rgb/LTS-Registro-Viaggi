@@ -12,7 +12,8 @@ export function personalEndpoint(){
  if(typeof configured!=='string'||!configured.trim()||typeof login!=='string')return null;
  let url,auth;
  try{url=new URL(configured);auth=new URL(login);}catch{return null;}
- if(url.protocol!=='https:'||url.pathname!==PATH||url.search||url.hash||
+ const expectedAuthOrigin=runtime.environment==='qa'?'https://sywxretbfgwxwhvdcknq.supabase.co':'https://otrqynkscpbeyuvdlgpg.supabase.co';
+ if(auth.origin!==expectedAuthOrigin||auth.pathname!=='/functions/v1/lts-phone-auth'||auth.username||auth.password||auth.search||auth.hash||url.protocol!=='https:'||url.pathname!==PATH||url.search||url.hash||
     url.username||url.password||url.origin!==auth.origin)return null;
  return url.href;
 }
