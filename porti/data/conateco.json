@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-11-30T10:00:16.217Z",
+  "acquired_at": "2026-11-30T10:30:16.225Z",
   "rows": [
     {
       "vessel": "MSC NIOVI VIII",
@@ -227,7 +227,7 @@
     {
       "vessel": "MSC MOMBASA",
       "voyage": "MZ646A",
-      "eta": "2026-12-04 00:00",
+      "eta": "2026-12-05 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600395",
@@ -237,7 +237,7 @@
       "stop_cargo": "",
       "external_depot": "",
       "opening": "2026-11-24 10:00",
-      "closing": "2026-12-03 17:00",
+      "closing": "2026-12-04 12:00",
       "notes": "ACCETT.RETROPORTO 20/11 14:00 LOAD DRAGON SERVICE",
       "source_conflict": false
     },
@@ -497,12 +497,12 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC BEIJING",
-      "voyage": "FD651E",
+      "vessel": "MED AYDIN",
+      "voyage": "AC652A",
       "eta": "2026-12-24 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600424",
+      "voyage_id": "202600427",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
@@ -514,12 +514,12 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC HELENA III",
-      "voyage": "AC652A",
+      "vessel": "MSC BEIJING",
+      "voyage": "FD651E",
       "eta": "2026-12-24 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600427",
+      "voyage_id": "202600424",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
