@@ -36,4 +36,3 @@ $$;
 revoke all on function public.lts_driver_personal_documents_guard()
   from public, anon, authenticated;
 grant execute on function public.lts_driver_personal_documents_guard() to service_role;
-

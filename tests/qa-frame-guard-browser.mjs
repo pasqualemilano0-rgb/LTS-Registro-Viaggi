@@ -67,4 +67,3 @@ try{
  await browser?.close();
  await Promise.all([new Promise(ok=>app.close(ok)),new Promise(ok=>parent.close(ok))]);
 }
-

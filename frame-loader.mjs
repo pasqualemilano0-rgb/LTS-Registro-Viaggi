@@ -20,4 +20,3 @@ if(!denyFramedPage()){
  // activate the personal tab while both entry modules are being initialized.
  await Promise.all(modules.map(url=>import(url.href)));
 }
-
