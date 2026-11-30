@@ -55,6 +55,17 @@ function fixture(mode='shadow'){
   run(one){
    const table=rows[this.name];if(!table)return {data:null,error:{message:'missing table'}};
    const matches=row=>this.filters.every(filter=>filter(row));
+   // Model the database trigger contract in this synthetic handler fixture.
+   // This is not a substitute for two real concurrent PostgreSQL transactions.
+   if(this.name==='lts_security_installations'&&['insert','update'].includes(this.op)){
+    const candidates=this.op==='insert'?this.payload:table.filter(matches).map(row=>({...row,...this.payload}));
+    const bindingWrite=this.op==='insert'||['owner_id','session_id','public_key_jwk','public_key_thumbprint'].some(key=>Object.hasOwn(this.payload,key));
+    if(bindingWrite){
+     const bindingMode=rows.lts_release_flags.find(row=>row.name==='LTS_SECURITY_DEVICE_BINDING_MODE')?.value;
+     if(!['shadow','enforce'].includes(bindingMode))return {data:null,error:{code:'23514'}};
+     if(bindingMode==='enforce'&&candidates.some(candidate=>table.some(row=>row.owner_id===candidate.owner_id&&row.session_id===candidate.session_id&&!row.revoked_at&&row.id!==candidate.id)))return {data:null,error:{code:'23505'}};
+    }
+   }
    if(this.op==='insert'){
     const created=this.payload.map(value=>{const row={...value};
      if(this.name==='lts_security_installations')Object.assign(row,{id:row.id||crypto.randomUUID(),created_at:row.created_at||new Date().toISOString(),last_seen_at:row.last_seen_at||new Date().toISOString(),revoked_at:null});
@@ -184,4 +195,25 @@ test('Security Center UI only renders backend snapshots and transition stays dis
  assert.match(ui,/client[.]heartbeat\(\)/);
  assert.doesNotMatch(ui,/innerHTML|insertAdjacentHTML|mock|demo/i);
  for(const id of ['security-installations','security-sessions','security-events','security-releases'])assert.match(html,new RegExp('id="'+id+'"'));
+});
+
+test('enforce accepts only one concurrent binding and keeps other accounts independent (synthetic trigger contract)',async()=>{
+ const env=fixture('enforce'),a=await generateDeviceKeyPair(),b=await generateDeviceKeyPair(),c=await generateDeviceKeyPair();
+ const payload=async pair=>({action:'register',releaseId:RELEASE,publicKeyJwk:await exportDevicePublicJwk(pair.publicKey)});
+ const [pa,pb,pc]=await Promise.all([payload(a),payload(b),payload(c)]);
+ const results=await Promise.all([env.call(TA,pa),env.call(TA,pb)]);
+ assert.deepEqual(results.map(x=>x.status).sort(),[201,409]);
+ assert.equal(env.rows.lts_security_installations.filter(row=>row.owner_id===A).length,1);
+ const accepted=results[0].status===201?pa:pb;
+ assert.equal((await env.call(TA,accepted)).status,201,'same key may register again');
+ assert.equal((await env.call(TB,pc)).status,201);
+});
+
+test('registration database guard is transaction-scoped, invoker-only and active releases require non-null signature metadata',()=>{
+ const migration=readFileSync(new URL('../supabase/migrations/20261130113708_lts_security_anti_clone_v1.sql',import.meta.url),'utf8');
+ assert.match(migration,/signature_base64url is not null and public_key_id is not null/);
+ assert.match(migration,/function public[.]lts_security_guard_installation_binding\(\)[\s\S]*?security invoker[\s\S]*?pg_catalog[.]pg_advisory_xact_lock/);
+ assert.match(migration,/i[.]id is distinct from new[.]id/);
+ assert.match(migration,/revoke all on function public[.]lts_security_guard_installation_binding\(\) from public, anon, authenticated/);
+ assert.match(migration,/before insert or update of owner_id, session_id, public_key_jwk, public_key_thumbprint/);
 });
