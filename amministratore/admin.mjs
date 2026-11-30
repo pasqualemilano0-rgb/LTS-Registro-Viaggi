@@ -10,6 +10,7 @@ import {setupControlCenter} from './control-center-home.mjs?v=20261124-dashboard
 import {setupMapsApprovals} from './maps-approvals.mjs?v=20261111-control-center-v1';
 import {rememberPosition,readPosition,clearPosition} from './admin-position.mjs?v=20261110-audit-v1';
 
+if(account.denyUnofficialAccountPage())throw Error('Indirizzo LTS non autorizzato.');
 const byId=id=>document.getElementById(id);
 const loginPanel=byId('login-panel'), dashboard=byId('dashboard');
 const loginError=byId('login-error'),listError=byId('list-error');
