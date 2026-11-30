@@ -64,7 +64,7 @@ function url(which){
  if(result.protocol!=='https:'||
      result.hostname!=='otrqynkscpbeyuvdlgpg.supabase.co'||
      result.username||result.password||result.search||result.hash||
-     !['/functions/v1/lts-phone-auth','/functions/v1/lts-account-state','/functions/v1/lts-driver-onboarding','/functions/v1/lts-company-report','/functions/v1/lts-company-tariffs','/functions/v1/lts-admin-records'].includes(result.pathname))
+     result.port||result.pathname!==({loginEndpoint:'/functions/v1/lts-phone-auth',archiveEndpoint:'/functions/v1/lts-account-state',onboardingEndpoint:'/functions/v1/lts-driver-onboarding',reportEndpoint:'/functions/v1/lts-company-report',tariffsEndpoint:'/functions/v1/lts-company-tariffs',adminRecordsEndpoint:'/functions/v1/lts-admin-records'})[which])
    throw new Error('Servizio account non configurato in modo sicuro.');
  return result.href;
 }
