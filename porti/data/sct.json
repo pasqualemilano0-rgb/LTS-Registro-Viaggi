@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-11-30T10:00:16.217Z",
+  "acquired_at": "2026-11-30T10:30:16.225Z",
   "rows": [
     {
       "vessel": "RMS ROSE",
@@ -112,10 +112,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI GRECALE",
-      "voyage": "840",
+      "vessel": "ATRIA",
+      "voyage": "ATI0626E",
       "eta": "01/12/2026 00:00",
-      "closing": "01/12/2026 12:00",
+      "closing": "30/11/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -130,10 +130,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ATRIA",
-      "voyage": "ATI0626E",
+      "vessel": "VENTO DI GRECALE",
+      "voyage": "840",
       "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00",
+      "closing": "01/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -229,6 +229,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MARGUERITE A",
+      "voyage": "MAS32E26",
+      "eta": "04/12/2026 00:00",
+      "closing": "03/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "MAIKE D",
       "voyage": "1526W",
       "eta": "04/12/2026 00:00",
@@ -238,12 +247,12 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MARGUERITE A",
-      "voyage": "MAS32E26",
-      "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
+      "vessel": "COSCO ANTWERP",
+      "voyage": "648N",
+      "eta": "05/12/2026 00:00",
+      "closing": "04/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -256,15 +265,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "COSCO ANTWERP",
-      "voyage": "648N",
-      "eta": "05/12/2026 00:00",
-      "closing": "04/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MIRA",
       "voyage": "MIR0226E",
       "eta": "06/12/2026 00:00",
@@ -274,6 +274,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-11-30T10:00:16.217Z",
-  "data_changed_at": "2026-11-30T08:45:16.192Z"
+  "updated_at": "2026-11-30T10:30:16.225Z",
+  "data_changed_at": "2026-11-30T10:15:16.244Z"
 }
