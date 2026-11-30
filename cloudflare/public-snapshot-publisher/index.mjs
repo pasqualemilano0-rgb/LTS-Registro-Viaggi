@@ -305,6 +305,10 @@ export async function publish(env,{now=Date.now(),fetcher=fetch}={}){
   await github('/git/refs/heads/main',{method:'PATCH',body:{sha:next.sha,force:false},token,fetcher});
   return{status:'published',updated,parent,commit:next.sha};
 }
+// Preserve failed scheduled execution without handing an arbitrary exception to runtime logging.
+export function safeScheduledFailure(error){
+  return new PublishRejected(error instanceof PublishRejected?error.message:'UNEXPECTED_FAILURE');
+}
 export default{
   async fetch(request,env){
     const url=new URL(request.url);
@@ -321,6 +325,6 @@ export default{
   },
   async scheduled(_event,env,ctx){
     ctx.waitUntil(publish(env).then(result=>console.log(JSON.stringify({event:'PUBLIC_PORTI_PUBLISH',status:result.status,terminals:result.updated})))
-      .catch(error=>{reportPublishError(error);throw error;}));
+      .catch(error=>{reportPublishError(error);throw safeScheduledFailure(error);}));
   }
 };
