@@ -38,8 +38,13 @@ test('driver startup preloads only exact local module URLs, and only after the o
   // Static HTML preloads would fetch protected modules on a cloned origin
   // before origin-loader.mjs can refuse the page (Anti-Clone V1.0).
   assert.doesNotMatch(page,/rel="modulepreload"/,path);
-  const script=page.match(/<script type="module" src="([^"]+)" data-origin-modules="([^"]+)" data-origin-preload="([^"]+)"><\/script>/);
+  // async: run the origin check as soon as the loader arrives instead of after
+  // the 420 KB deferred jsPDF bundle (used only when a PDF is generated).
+  const script=page.match(/<script type="module" async src="([^"]+)" data-origin-modules="([^"]+)" data-origin-preload="([^"]+)"><\/script>/);
   assert.ok(script,path);
+  // Last element of <body>: the whole DOM is parsed before the loader can run.
+  assert.match(page,/<script type="module" async src="[^"]+origin-loader\.mjs[^>]+><\/script>\s*<\/body>/,path);
+  assert.doesNotMatch(app,/globalThis\.jspdf|window\.jspdf/,'app.mjs must not read jsPDF at startup');
   assert.match(script[1],/\/origin-loader\.mjs\?v=/);
   assert.match(script[2],/^\/LTS-Registro-Viaggi\/app\.mjs\?v=[^ ]+$/);
   const links=script[3].split(' ');
