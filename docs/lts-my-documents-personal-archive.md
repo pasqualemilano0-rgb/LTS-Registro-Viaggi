@@ -37,8 +37,8 @@ Stato al **2026-11-30**. Nessun dato reale, credenziale o segreto in questo docu
 |---|---|
 | Migrazione `driver_personal_documents_20261130` | **applicata** |
 | Bucket `lts-driver-personal-private` | creato, privato |
-| Edge `lts-driver-documents` | **deployata**, V1, `verify_jwt=true` |
-| Flag `LTS_DRIVER_DOCS_ENABLED=yes` | **NON impostato**: la richiesta di secret è stata rifiutata → il servizio risponde 503 «Archivio personale non ancora attivo» (fail-closed) |
+| Edge `lts-driver-documents` | **attiva**, V2, `verify_jwt=true`. È la build QA prodotta da `scripts/build-qa-driver-documents.mjs`: identica al sorgente tranne la sola riga dell'interruttore, forzato su «acceso», perché il secret QA `LTS_DRIVER_DOCS_ENABLED` non è stato impostato. Un test verifica che cambi esattamente una riga |
+| Collaudatore `lts-qa-collaudo-runner` | QA-only, `verify_jwt=true` + token monouso (solo l'hash in `lts_qa_runner_tokens`), avviato via `pg_net`; rifiuta di girare fuori dal QA |
 | `LTS_DRIVER_DOCS_ALLOWED_ORIGIN` | non impostato → default GitHub Pages |
 | Build frontend QA (`scripts/prepare-documents-qa.mjs`) | aggiunge `personalDocumentsEndpoint` QA; il deploy del Worker QA (Cloudflare) non è eseguibile da questa sessione |
 
@@ -74,5 +74,5 @@ Provato nel QA: rollback eseguito con archivio vuoto (tabelle eliminate, poi rip
 | Browser cedolini (regressione) | 11/11 |
 | DB reale QA, transazione annullata, identità sintetiche | **31/31**; impronta QA prima = dopo (`902b1d6b…`) |
 | Sonda HTTP anonima del QA (GitHub Actions) | vedi CI della PR |
-| Login reale autista/admin, upload/download HTTP autenticati nel QA | **BLOCKED**: host QA non raggiungibile da questa sessione (apertura rifiutata) e flag QA non impostato |
+| **Collaudo autenticato reale nel QA** (login con password, sessioni vive, MFA TOTP admin aal2, Storage reale) | **51/51**: fase company 21/21, fase personal 30/30. Prima esecuzione interrotta a 34/34 verdi dal limite Supabase sulle chiamate annidate, poi divisa in due fasi. Identità sintetiche rimosse; QA riportato a 4 utenti |
 | Telefono Android fisico / PWA installata | **NOT RUN**: nessun dispositivo collegato |

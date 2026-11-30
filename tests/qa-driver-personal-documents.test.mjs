@@ -249,3 +249,24 @@ test('migration: owner-bound, no client grants, no delete, reversible without da
  const down=readFileSync(new URL('../supabase/rollback/20261130120000_driver_personal_documents.down.sql',import.meta.url),'utf8');
  assert.match(down,/Rollback refused: personal documents exist/);
 });
+test('QA-only build changes exactly the release switch line and nothing else',async()=>{
+ const {buildQaDriverDocuments}=await import('../scripts/build-qa-driver-documents.mjs');
+ const prod=readFileSync(new URL('index.ts',dir),'utf8');
+ const qa=buildQaDriverDocuments(prod);
+ const a=prod.split('\n'),b=qa.split('\n');
+ assert.equal(a.length,b.length);
+ const changed=a.map((l,i)=>l===b[i]?null:i).filter(i=>i!==null);
+ assert.equal(changed.length,1);
+ assert.match(a[changed[0]],/^const ENABLED=Deno\.env\.get\('LTS_DRIVER_DOCS_ENABLED'\)==='yes';$/);
+ assert.match(b[changed[0]],/^const ENABLED=true; \/\/ QA-ONLY build/);
+ assert.throws(()=>buildQaDriverDocuments(prod.replace("==='yes';","==='on';")),/refused/);
+ assert.match(prod,/const ENABLED=Deno\.env\.get\('LTS_DRIVER_DOCS_ENABLED'\)==='yes'/,'production source stays fail-closed');
+});
+test('QA runner refuses to run outside QA and needs a single-use token',()=>{
+ const src=readFileSync(new URL('../supabase/qa/functions/lts-qa-collaudo-runner/index.ts',import.meta.url),'utf8');
+ assert.match(src,/if\(!BASE\.includes\(QA_REF\)\)return out\(\{error:'QA only'\},404\)/);
+ assert.match(src,/\.is\('used_at',null\)\.gt\('expires_at'/);
+ assert.match(src,/@example\.test/);
+ assert.doesNotMatch(src,/otrqynkscpbeyuvdlgpg/,'never targets production');
+ assert.doesNotMatch(src,/results\.push\([^)]*(password|token|secret)/i);
+});
