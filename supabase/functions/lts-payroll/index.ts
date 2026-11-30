@@ -7,6 +7,7 @@ import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
 import {checkLtsSession} from './lts-session.mjs';
 import {requireAdminMfa} from './lts-admin-mfa.mjs';
 import {validatePayrollPdf} from './pdf-security.mjs';
+import {readReleaseFlags} from './release-flags.mjs';
 
 const ORIGIN=(()=>{
  const value=Deno.env.get('LTS_PAYROLL_ALLOWED_ORIGIN')||'https://pasqualemilano0-rgb.github.io';
@@ -18,15 +19,23 @@ const ORIGIN=(()=>{
 })();
 // Admin operations are enabled ONLY behind authenticated live admin session
 // and verified TOTP MFA. No public visitor gains database or Storage access.
-// Driver PDF access remains at the existing strictly allowlisted test stage.
 const PAYROLL_ADMIN_OPERATIONS_ENABLED=true;
-const PAYROLL_ENABLED=Deno.env.get('LTS_PAYROLL_ENABLED')==='yes';
-// Controlled exit from the list-only pilot. Fail-closed: ONLY this exact
-// value (plus LTS_PAYROLL_ENABLED=yes) enables driver PDF actions, and even then
-// exclusively for the verified MILANO PASQUALE driver_a seat (see dispatcher).
-// Unset, empty or any other value keeps the pilot strictly list-only.
+// Release model (switches from lts_release_flags, environment as fallback; any
+// read error = everything off). Audience:
+//  - 'pilot' (default/unset): only the expiring allowlist; driver PDF actions
+//    need LTS_PAYROLL_ENABLED=yes AND LTS_PAYROLL_DRIVER_PDF_ACCESS=
+//    'milano-pasquale-only', and only for the verified driver_a seat.
+//  - 'all-drivers': every enabled LTS driver account; driver PDF actions need
+//    LTS_PAYROLL_ENABLED=yes. Admins may publish to any active driver.
+// Ownership, published-only, confirmation before cedolino PDF and admin MFA
+// are enforced in every mode.
 const PAYROLL_DRIVER_PDF_SCOPE='milano-pasquale-only';
-const PAYROLL_PILOT_LIST_ONLY=Deno.env.get('LTS_PAYROLL_DRIVER_PDF_ACCESS')!==PAYROLL_DRIVER_PDF_SCOPE;
+async function payrollRelease(db){
+ const f=await readReleaseFlags(db,name=>Deno.env.get(name));
+ const enabled=f.LTS_PAYROLL_ENABLED==='yes';
+ const allDrivers=f.LTS_PAYROLL_AUDIENCE==='all-drivers';
+ return {allDrivers,driverPdf:enabled&&(allDrivers||f.LTS_PAYROLL_DRIVER_PDF_ACCESS===PAYROLL_DRIVER_PDF_SCOPE)};
+}
 const BUCKET='lts-payroll-private';
 const MAX_FILE=8388608, MAX_MULTIPART=MAX_FILE+32768;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -108,10 +117,11 @@ async function authorized(req,api){
   const mfa=await requireAdminMfa(api.db,match[1],userId);
   if(!mfa?.enrolled||!mfa?.verified)fail(428);
  }
- // Driver accounts remain explicitly allowlisted during rollout. Admin
- // accounts require the existing production admin role and active verified MFA.
- if(access.role==='driver')await requirePhase2Tester(api.db,userId,access.role);
- return {userId,role:access.role,sessionId};
+ const release=await payrollRelease(api.db);
+ // Pilot audience: drivers must hold a live allowlist seat. All-drivers
+ // audience: every enabled driver account (checked above) is admitted.
+ if(access.role==='driver'&&!release.allDrivers)await requirePhase2Tester(api.db,userId,access.role);
+ return {userId,role:access.role,sessionId,release};
 }
 function mustAdmin(actor){if(actor.role!=='admin')fail(403);}
 function validId(v){if(!UUID.test(v||''))fail(400);return v;}
@@ -150,7 +160,7 @@ async function requireMilanoPasqualeRecipient(db,required=true){
  }
  return seat.user_id;
 }
-async function roster(db){
+async function roster(db,actor){
  const {data,error}=await db.from('lts_account_access')
   .select('user_id,phone_e164').eq('role','driver')
   .eq('enabled',true).is('removed_at',null).order('phone_e164').limit(201);
@@ -162,14 +172,14 @@ async function roster(db){
   .select('auth_user_id,first_name,last_name').in('auth_user_id',ids).limit(201);
  if(e)fail(503);
  const lookup=new Map((names||[]).map(n=>[n.auth_user_id,n]));
- // Administrators can review the whole archive, but may upload/publish
- // exclusively to the verified single test recipient.
- const pilotDriverId=await requireMilanoPasqualeRecipient(db,false);
+ // Pilot audience: upload/publish only to the verified single test recipient.
+ // All-drivers audience: every active driver may receive documents.
+ const pilotDriverId=actor.release.allDrivers?null:await requireMilanoPasqualeRecipient(db,false);
  return data.map(x=>({id:x.user_id,
   name:[lookup.get(x.user_id)?.first_name,lookup.get(x.user_id)?.last_name]
    .filter(Boolean).join(' ').trim()||'Autista senza nome',
   phone:x.phone_e164||'',
-  documents_enabled:x.user_id===pilotDriverId
+  documents_enabled:actor.release.allDrivers||x.user_id===pilotDriverId
  })).sort((a,b)=>a.name.localeCompare(b.name,'it'));
 }
 async function listDocs(db,actor,q){
@@ -215,7 +225,7 @@ async function upload(req,db,actor){
     !/\.pdf$/i.test(file.name)||(file.type&&file.type!=='application/pdf'))fail(400,'Solo PDF fino a 8 MB.');
  const driverId=await activeDriver(db,String(form.get('driverId')||''));
  // This check runs before reading PDF bytes into memory or touching Storage.
- if(driverId!==await requireMilanoPasqualeRecipient(db))
+ if(!actor.release.allDrivers&&driverId!==await requireMilanoPasqualeRecipient(db))
   fail(403,'Caricamento PDF consentito soltanto per MILANO PASQUALE.');
  const category=String(form.get('category')||'');
  const year=Number(form.get('year'));
@@ -262,11 +272,13 @@ async function publish(db,actor,id){
  if(findErr)fail(503);
  if(!doc||doc.state!=='draft')fail(409,'Documento non pubblicabile.');
  await activeDriver(db,doc.driver_id);
- // The only permissible publication recipient is the same pilot driver.
- // Legacy drafts for another driver must not bypass the current policy.
- if(doc.driver_id!==await requireMilanoPasqualeRecipient(db))
-  fail(403,'Pubblicazione riservata a MILANO PASQUALE.');
- await requirePhase2Tester(db,doc.driver_id,'driver');
+ // Pilot audience: the only permissible recipient is the same pilot driver;
+ // legacy drafts for another driver must not bypass that policy.
+ if(!actor.release.allDrivers){
+  if(doc.driver_id!==await requireMilanoPasqualeRecipient(db))
+   fail(403,'Pubblicazione riservata a MILANO PASQUALE.');
+  await requirePhase2Tester(db,doc.driver_id,'driver');
+ }
  const {data,error}=await db.from('lts_payroll_documents')
   .update({state:'published',published_by:actor.userId,published_at:new Date().toISOString()})
   .eq('id',id).eq('state','draft').select('id').maybeSingle();
@@ -332,8 +344,8 @@ async function acknowledge(db,actor,id){
  return {id,acknowledgedAt:at};
 }
 Deno.serve(async req=>{
- // Preview requests still enforce exact CORS, live JWT, session and the
- // server-side expiring allowlist before returning any metadata.
+ // Every request enforces exact CORS, live JWT and session before any metadata;
+ // the pilot audience additionally requires the expiring allowlist.
  if(req.headers.get('origin')!==ORIGIN)return json({error:'Origine non autorizzata.'},403);
  if(req.method==='OPTIONS'){
   const method=req.headers.get('access-control-request-method');
@@ -355,15 +367,15 @@ Deno.serve(async req=>{
    return json(await upload(req,api.db,actor),201);
   }
   const input=await objectBody(req);
-  // Administrative actions are operational with verified MFA. Other drivers
-  // cannot access private PDFs beyond the existing read-only pilot.
+  // Administrative actions are operational with verified MFA. Driver PDF
+  // actions follow the release model (see payrollRelease).
   if(actor.role==='admin'&&!PAYROLL_ADMIN_OPERATIONS_ENABLED)
    fail(503,'Area amministrativa non attiva.');
-  if(actor.role==='driver'&&(PAYROLL_PILOT_LIST_ONLY||!PAYROLL_ENABLED)&&input.action!=='list')
+  if(actor.role==='driver'&&!actor.release.driverPdf&&input.action!=='list')
    fail(503,'Apertura PDF non ancora attiva per gli autisti.');
-  // Outside the pilot, PDF actions stay limited to the single verified recipient.
-  // Other allowlisted drivers are never enabled automatically.
-  if(actor.role==='driver'&&input.action!=='list'&&
+  // Pilot audience: PDF actions stay limited to the single verified recipient;
+  // other allowlisted drivers are never enabled automatically.
+  if(actor.role==='driver'&&input.action!=='list'&&!actor.release.allDrivers&&
      actor.userId!==await requireMilanoPasqualeRecipient(api.db,false))
    fail(403,'Apertura PDF riservata all’account autorizzato.');
   // Every driver operation is authorized by the verified, live LTS session.
@@ -371,7 +383,7 @@ Deno.serve(async req=>{
   // server-side, independently of any browser controls.
   if(input.action==='drivers'){
    mustAdmin(actor);
-   return json({drivers:await roster(api.db)});
+   return json({drivers:await roster(api.db,actor)});
   }
   if(input.action==='list')return json({documents:await listDocs(api.db,actor,input)});
   if(input.action==='publish')return json(await publish(api.db,actor,input.id));

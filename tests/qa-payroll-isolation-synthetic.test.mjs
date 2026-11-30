@@ -8,16 +8,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {validatePayrollPdf} from '../supabase/functions/lts-payroll/pdf-security.mjs';
+import {readReleaseFlags} from '../supabase/functions/lts-payroll/release-flags.mjs';
 
 const realSrc=readFileSync(new URL('../supabase/functions/lts-payroll/index.ts',import.meta.url),'utf8')
  .replace(/^import .+;\s*$/gm,'');
-// Unmodified production gate: only environment variables select the pilot mode.
-const src=realSrc
- // Tests can disable the hard-coded production pilot guard to retain coverage
- // of the full future download flow WITHOUT changing deployed source.
- .replace("const PAYROLL_PILOT_LIST_ONLY=Deno.env.get('LTS_PAYROLL_DRIVER_PDF_ACCESS')!==PAYROLL_DRIVER_PDF_SCOPE;",
-  'const PAYROLL_PILOT_LIST_ONLY=globalTestPilot;');
-assert.ok(src!==realSrc&&src.includes('const PAYROLL_PILOT_LIST_ONLY=globalTestPilot;'),'pilot gate replacement must apply');
+// Every test runs the UNMODIFIED handler source; the release model is driven
+// only by environment values and the synthetic lts_release_flags table.
+const src=realSrc;
 const A='00000000-0000-4000-8000-000000000001';
 const B='00000000-0000-4000-8000-000000000002';
 const M='00000000-0000-4000-8000-000000000003';
@@ -35,7 +32,7 @@ function syntheticPdf(extra=''){
   'trailer\n<< /Root 1 0 R /Size 2 >>\nstartxref\n'+offset+'\n%%EOF\n';
 }
 
-function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],expiry='2099-01-01T00:00:00Z',realGate=false,driverPdfAccess=null,uniqueIndex=false,skipPrecheck=false}={}){
+function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],expiry='2099-01-01T00:00:00Z',realGate=false,driverPdfAccess,uniqueIndex=false,skipPrecheck=false,flags=[],flagsError=false}={}){
  const accounts=[
   {user_id:A,role:'driver',enabled:true,removed_at:null},
   {user_id:B,role:'driver',enabled:true,removed_at:null},
@@ -67,7 +64,8 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   range(){return this;}
   values(){
    const rows=this.table==='lts_account_access'?accounts:this.table==='lts_payroll_documents'?docs:
-    this.table==='lts_payroll_test_allowlist'?allowlist:this.table==='lts_pending_drivers'?names:[];
+    this.table==='lts_payroll_test_allowlist'?allowlist:this.table==='lts_pending_drivers'?names:
+    this.table==='lts_release_flags'?flags:[];
    return rows.filter(row=>this.filters.every(test=>test(row)));
   }
   maybeSingle(){
@@ -75,7 +73,9 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
    if(row&&this.patch)Object.assign(row,this.patch);
    return Promise.resolve({data:row,error:null});
   }
-  then(resolve,reject){return Promise.resolve({data:this.values(),error:null}).then(resolve,reject);}
+  then(resolve,reject){
+   if(this.table==='lts_release_flags'&&flagsError)return Promise.resolve({data:null,error:{message:'down'}}).then(resolve,reject);
+   return Promise.resolve({data:this.values(),error:null}).then(resolve,reject);}
   insert(entry){
    if(this.table==='lts_payroll_documents'){
     // Simulates the partial unique index (driver, year, sha256) on active rows.
@@ -133,22 +133,23 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
  const deno={
   env:{get:key=>({
    LTS_PAYROLL_ENABLED:enabled?'yes':null,
-   LTS_PAYROLL_DRIVER_PDF_ACCESS:driverPdfAccess,
+   // preview=true: list-only pilot; preview=false: pilot PDF scope for MILANO PASQUALE.
+   LTS_PAYROLL_DRIVER_PDF_ACCESS:driverPdfAccess!==undefined?driverPdfAccess:(preview?null:'milano-pasquale-only'),
    SUPABASE_URL:'https://unit-test.supabase.co',
    SUPABASE_PUBLISHABLE_KEYS:JSON.stringify({default:'public-key-at-least-11-characters'}),
    SUPABASE_SECRET_KEYS:JSON.stringify({default:'secret-key-at-least-11-characters'})
   })[key]||null},
   serve(fn){handler=fn;}
  };
- runInNewContext(realGate?realSrc:src,{
+ runInNewContext(src,{
   createClient:(_url,key)=>key.startsWith('public-key')?publicClient:db,
   checkLtsSession:async (_db,token)=>{
    if(token===tokens.revoked||token===tokens.revokedAdmin)throw {status:403};
    if(token===tokens.errorAdmin)throw {status:503,message:'PRIVATE_DATABASE_CONNECTION_STRING_DO_NOT_LEAK'};
   },
   requireAdminMfa:async()=>({enrolled:adminMfa,verified:adminMfa}),
-  validatePayrollPdf,
-  Deno:deno,globalTestPilot:preview,URL,Request,Response,Blob,File,TextDecoder,TextEncoder,crypto,atob,
+  validatePayrollPdf,readReleaseFlags,
+  Deno:deno,URL,Request,Response,Blob,File,TextDecoder,TextEncoder,crypto,atob,
   console
  },{timeout:2000});
  assert.equal(typeof handler,'function');
@@ -605,4 +606,52 @@ test('duplicate PDF race: unique index violation cleans Storage and returns safe
  assert.equal(x.writes.length,2);
  assert.deepEqual(x.removed,[x.writes[1]],'orphan object removed');
  assert.equal(x.docs.length,4,'only one active row');
+});
+
+// ---- All drivers: owner-controlled audience (lts_release_flags) ----
+const ALL=[{name:'LTS_PAYROLL_ENABLED',value:'yes'},{name:'LTS_PAYROLL_AUDIENCE',value:'all-drivers'}];
+test('all-drivers: any enabled driver without an allowlist seat reads only own documents',async()=>{
+ const x=fixture({enabled:false,driverPdfAccess:null,allowedUsers:[],flags:ALL});
+ const b=await x.call(tokens.b,'list');
+ assert.equal(b.status,200,'no allowlist seat needed');
+ assert.deepEqual(b.data.documents.map(d=>d.id),[docB]);
+ assert.equal((await x.call(tokens.b,'download',{id:docB})).status,409,'cedolino still needs confirmation');
+ assert.equal((await x.call(tokens.b,'acknowledge',{id:docB})).status,200);
+ assert.equal((await x.call(tokens.b,'download',{id:docB})).status,200);
+ assert.equal((await x.call(tokens.b,'download',{id:docA})).status,403,'never another driver');
+ assert.equal((await x.call(tokens.b,'acknowledge',{id:docA})).status,409);
+ assert.equal((await x.call(tokens.b,'download',{id:draftA})).status,403,'never a draft');
+ assert.equal((await x.call(tokens.revoked,'list')).status,403,'revoked session still refused');
+ assert.equal((await x.call(tokens.b,'publish',{id:draftA})).status,403,'driver cannot publish');
+});
+test('all-drivers: MFA admin may upload and publish to any active driver; roster all enabled',async()=>{
+ const x=fixture({enabled:false,driverPdfAccess:null,allowedUsers:[],flags:ALL});
+ const roster=await x.call(tokens.admin,'drivers');
+ assert.equal(roster.status,200);
+ assert.equal(roster.data.drivers.every(d=>d.documents_enabled),true);
+ const up=await x.callUpload(tokens.admin,B);
+ assert.equal(up.status,201);
+ assert.equal(x.docs.at(-1).driver_id,B);
+ assert.equal((await x.call(tokens.admin,'publish',{id:up.data.id})).status,200);
+ const noMfa=fixture({adminMfa:false,flags:ALL,allowedUsers:[]});
+ assert.equal((await noMfa.callUpload(tokens.admin,B)).status,428,'MFA still mandatory');
+ assert.equal(noMfa.writes.length,0);
+});
+test('all-drivers without LTS_PAYROLL_ENABLED=yes: list only, PDF closed',async()=>{
+ const x=fixture({enabled:false,driverPdfAccess:null,allowedUsers:[],flags:[{name:'LTS_PAYROLL_AUDIENCE',value:'all-drivers'}]});
+ assert.equal((await x.call(tokens.b,'list')).status,200);
+ for(const action of ['download','acknowledge'])assert.equal((await x.call(tokens.b,action,{id:docB})).status,503);
+ assert.equal(x.reads.length,0);
+});
+test('release flags: DB row overrides env; unreadable table keeps pilot and closes PDF',async()=>{
+ const off=fixture({enabled:true,allowedUsers:[A],flags:[{name:'LTS_PAYROLL_ENABLED',value:'no'}]});
+ assert.equal((await off.call(tokens.a,'download',{id:docA})).status,503,'DB switch-off wins over env');
+ const broken=fixture({enabled:true,allowedUsers:[],flagsError:true});
+ assert.equal((await broken.call(tokens.b,'list')).status,403,'no audience widening on read error');
+ const brokenPilot=fixture({enabled:true,allowedUsers:[A],flagsError:true});
+ assert.equal((await brokenPilot.call(tokens.a,'download',{id:docA})).status,503,'PDF closed on read error');
+ for(const value of ['everyone','all','ALL-DRIVERS','all-drivers ',' all-drivers','all-drivers-x']){
+  const bogus=fixture({enabled:false,driverPdfAccess:null,allowedUsers:[],flags:[...ALL.slice(0,1),{name:'LTS_PAYROLL_AUDIENCE',value}]});
+  assert.equal((await bogus.call(tokens.b,'list')).status,403,'only the exact audience value widens access: '+JSON.stringify(value));
+ }
 });

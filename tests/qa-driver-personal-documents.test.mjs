@@ -11,6 +11,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {checkLtsSession} from '../supabase/functions/lts-driver-documents/lts-session.mjs';
 import {inspectPersonalFile,PERSONAL_MAX_BYTES} from '../supabase/functions/lts-driver-documents/personal-file-security.mjs';
+import {readReleaseFlags} from '../supabase/functions/lts-driver-documents/release-flags.mjs';
 
 const dir=new URL('../supabase/functions/lts-driver-documents/',import.meta.url);
 const src=readFileSync(new URL('index.ts',dir),'utf8').replace(/^import .+;\s*$/gm,'');
@@ -29,7 +30,7 @@ export function pdfBytes(tag=''){ // tag goes into the dictionary as syntax
 const jpegBytes=()=>Buffer.concat([Buffer.from([0xFF,0xD8,0xFF,0xE0]),Buffer.alloc(120,7),Buffer.from([0xFF,0xD9])]);
 const pngBytes=()=>Buffer.concat([Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0,0,0,13]),Buffer.from('IHDR'),Buffer.alloc(80,1),Buffer.from('IEND'),Buffer.alloc(4)]);
 
-function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbError=false}={}){
+function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbError=false,flags=[],flagsError=false}={}){
  const docs=[],events=[],objects=new Map();
  const sessions=new Set([S.a,S.b,S.m]);
  const guardUpdate=(row,patch)=>{
@@ -44,14 +45,16 @@ function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbE
   pick(r){return this.cols?Object.fromEntries(this.cols.map(k=>[k,r[k]])):{...r};}
   eq(k,v){this.f.push(r=>r[k]===v);return this;}
   is(k,v){this.f.push(r=>r[k]===v);return this;}
+  in(k,v){this.f.push(r=>v.includes(r[k]));return this;}
   not(k,op,v){this.f.push(r=>r[k]!==v);return this;}
   order(){return this;} range(){return this;} limit(){return this;}
   update(p){this.patch=p;return this;}
   rows(){const src=this.t==='lts_driver_personal_documents'?docs:this.t==='lts_driver_personal_document_events'?events:
-   this.t==='lts_account_access'?Object.entries(roles).map(([user_id,role])=>({user_id,role,enabled:true,removed_at:null})):[];
+   this.t==='lts_release_flags'?flags:this.t==='lts_account_access'?Object.entries(roles).map(([user_id,role])=>({user_id,role,enabled:true,removed_at:null})):[];
    return src.filter(r=>this.f.every(f=>f(r)));}
   async run(){
-   if(dbError)return {data:null,error:{message:'PRIVATE_DB_DETAIL'}};
+   if(this.t==='lts_release_flags'&&flagsError)return {data:null,error:{message:'flags down'}};
+   if(dbError&&this.t!=='lts_release_flags')return {data:null,error:{message:'PRIVATE_DB_DETAIL'}};
    const rows=this.rows();
    if(this.patch){
     const row=rows[0];if(!row)return {data:null,error:null};
@@ -89,7 +92,7 @@ function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbE
  const ids={[tokens.a]:A,[tokens.b]:B,[tokens.admin]:M,[tokens.revoked]:A};
  const auth={auth:{getUser:async t=>({data:{user:ids[t]?{id:ids[t]}:null},error:ids[t]?null:'bad'})}};
  let handler;
- runInNewContext(src,{createClient:(_u,k)=>k.startsWith('pub')?auth:db,checkLtsSession,inspectPersonalFile,PERSONAL_MAX_BYTES,
+ runInNewContext(src,{createClient:(_u,k)=>k.startsWith('pub')?auth:db,checkLtsSession,inspectPersonalFile,PERSONAL_MAX_BYTES,readReleaseFlags,
   Deno:{env:{get:k=>({LTS_DRIVER_DOCS_ENABLED:enabled?'yes':null,SUPABASE_URL:'https://unit.supabase.co',
    SUPABASE_PUBLISHABLE_KEYS:JSON.stringify({default:'pub-key-0123456789'}),SUPABASE_SECRET_KEYS:JSON.stringify({default:'sec-key-0123456789'})})[k]||null},
    serve(fn){handler=fn;}},
@@ -249,19 +252,6 @@ test('migration: owner-bound, no client grants, no delete, reversible without da
  const down=readFileSync(new URL('../supabase/rollback/20261130120000_driver_personal_documents.down.sql',import.meta.url),'utf8');
  assert.match(down,/Rollback refused: personal documents exist/);
 });
-test('QA-only build changes exactly the release switch line and nothing else',async()=>{
- const {buildQaDriverDocuments}=await import('../scripts/build-qa-driver-documents.mjs');
- const prod=readFileSync(new URL('index.ts',dir),'utf8');
- const qa=buildQaDriverDocuments(prod);
- const a=prod.split('\n'),b=qa.split('\n');
- assert.equal(a.length,b.length);
- const changed=a.map((l,i)=>l===b[i]?null:i).filter(i=>i!==null);
- assert.equal(changed.length,1);
- assert.match(a[changed[0]],/^const ENABLED=Deno\.env\.get\('LTS_DRIVER_DOCS_ENABLED'\)==='yes';$/);
- assert.match(b[changed[0]],/^const ENABLED=true; \/\/ QA-ONLY build/);
- assert.throws(()=>buildQaDriverDocuments(prod.replace("==='yes';","==='on';")),/refused/);
- assert.match(prod,/const ENABLED=Deno\.env\.get\('LTS_DRIVER_DOCS_ENABLED'\)==='yes'/,'production source stays fail-closed');
-});
 test('QA runner refuses to run outside QA and needs a single-use token',()=>{
  const src=readFileSync(new URL('../supabase/qa/functions/lts-qa-collaudo-runner/index.ts',import.meta.url),'utf8');
  assert.match(src,/if\(!BASE\.includes\(QA_REF\)\)return out\(\{error:'QA only'\},404\)/);
@@ -269,4 +259,20 @@ test('QA runner refuses to run outside QA and needs a single-use token',()=>{
  assert.match(src,/@example\.test/);
  assert.doesNotMatch(src,/otrqynkscpbeyuvdlgpg/,'never targets production');
  assert.doesNotMatch(src,/results\.push\([^)]*(password|token|secret)/i);
+});
+
+test('release switch from lts_release_flags: DB row wins, missing row falls back to env, read error = off',async()=>{
+ const dbOn=fixture({enabled:false,flags:[{name:'LTS_DRIVER_DOCS_ENABLED',value:'yes'}]});
+ assert.equal((await dbOn.call(tokens.a,'list')).status,200,'owner can enable without an Edge secret');
+ const dbOff=fixture({enabled:true,flags:[{name:'LTS_DRIVER_DOCS_ENABLED',value:'no'}]});
+ assert.equal((await dbOff.call(tokens.a,'list')).status,503,'DB row switches off instantly');
+ const nearMiss=fixture({enabled:false,flags:[{name:'LTS_DRIVER_DOCS_ENABLED',value:'YES'}]});
+ assert.equal((await nearMiss.call(tokens.a,'list')).status,503);
+ const broken=fixture({enabled:true,flagsError:true});
+ assert.equal((await broken.call(tokens.a,'list')).status,503,'unreadable flags keep the service closed even if env says yes');
+ assert.equal((await dbOn.call(tokens.admin,'list')).status,403,'admin still excluded when enabled');
+});
+test('release-flags module is identical in both functions',()=>{
+ assert.equal(readFileSync(new URL('release-flags.mjs',dir),'utf8'),
+  readFileSync(new URL('../supabase/functions/lts-payroll/release-flags.mjs',import.meta.url),'utf8'));
 });

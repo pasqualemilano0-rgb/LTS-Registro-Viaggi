@@ -25,28 +25,29 @@ test('the control-center administrative link uses the secured document workspace
 
 test('all operational administrative endpoints still require live JWT, role and MFA',()=>{
  assert.match(edge,/const PAYROLL_ADMIN_OPERATIONS_ENABLED=true/);
- assert.match(edge,/const PAYROLL_PILOT_LIST_ONLY=Deno\.env\.get\('LTS_PAYROLL_DRIVER_PDF_ACCESS'\)!==PAYROLL_DRIVER_PDF_SCOPE;/);
+ assert.match(edge,/const allDrivers=f\.LTS_PAYROLL_AUDIENCE==='all-drivers';[\s\S]*driverPdf:enabled&&\(allDrivers\|\|f\.LTS_PAYROLL_DRIVER_PDF_ACCESS===PAYROLL_DRIVER_PDF_SCOPE\)/);
  assert.match(edge,/auth\.getUser\(match\[1\]\)/);
  assert.match(edge,/await checkLtsSession\(api\.db,match\[1\],userId\)/);
  assert.match(edge,/if\(access\.role==='admin'\)\{\s*const mfa=await requireAdminMfa/);
  assert.match(edge,/if\(!mfa\?\.enrolled\|\|!mfa\?\.verified\)fail\(428\)/);
- assert.match(edge,/if\(access\.role==='driver'\)await requirePhase2Tester/);
+ assert.match(edge,/if\(access\.role==='driver'&&!release\.allDrivers\)await requirePhase2Tester/);
  assert.match(edge,/if\(!PAYROLL_ADMIN_OPERATIONS_ENABLED\|\|actor\.role!=='admin'\)/);
  for(const action of ['drivers','list','publish','revoke','download','acknowledge'])
   assert.match(edge,new RegExp("if\\(input\\.action==='"+action+"'\\)"));
  assert.match(edge,/return json\(await upload\(req,api\.db,actor\),201\)/);
 });
 
-test('a document may only be published while its test recipient can access the list',()=>{
+test('pilot audience: a document may only be published while its test recipient can access the list',()=>{
  const publish=edge.slice(edge.indexOf('async function publish('),edge.indexOf('async function revokeDocument('));
  const target=publish.indexOf('await activeDriver(db,doc.driver_id)');
  const check=publish.indexOf("await requirePhase2Tester(db,doc.driver_id,'driver')");
  const write=publish.indexOf("state:'published'");
  assert.ok(target>=0&&check>target&&write>check);
+ assert.match(publish,/if\(!actor\.release\.allDrivers\)\{\s*if\(doc\.driver_id!==await requireMilanoPasqualeRecipient\(db\)\)/);
  assert.match(admin,/publish\.disabled=true/);
  assert.match(admin,/if\(!recipient\?\.documents_enabled\)/);
  assert.match(admin,/if\(driver\.documents_enabled\)\s*\$\('driver'\)\.append\(option\(driver\.id,driver\.name\)\)/);
- assert.match(edge,/documents_enabled:x\.user_id===pilotDriverId/);
+ assert.match(edge,/documents_enabled:actor\.release\.allDrivers\|\|x\.user_id===pilotDriverId/);
  assert.match(edge,/\.eq\('slot','driver_a'\)\.eq\('role','driver'\)/);
  assert.match(edge,/\.gt\('expires_at',new Date\(\)\.toISOString\(\)\)/);
 });
@@ -57,7 +58,7 @@ test('single-recipient pilot upload is enforced by the backend before Storage',(
  assert.match(edge,/normal\(identity\.first_name\)!=='milano'\|\|normal\(identity\.last_name\)!=='pasquale'/);
  const upload=edge.slice(edge.indexOf('async function upload('),edge.indexOf('async function publish('));
  const active=upload.indexOf('await activeDriver(db,String(form.get(');
- const only=upload.indexOf('if(driverId!==await requireMilanoPasqualeRecipient(db))');
+ const only=upload.indexOf('if(!actor.release.allDrivers&&driverId!==await requireMilanoPasqualeRecipient(db))');
  const storage=upload.indexOf('.storage.from(BUCKET)');
  assert.ok(active>=0&&only>active&&storage>only,'check ownership before writing PDF bytes');
  const publish=edge.slice(edge.indexOf('async function publish('),edge.indexOf('async function revokeDocument('));
@@ -65,7 +66,7 @@ test('single-recipient pilot upload is enforced by the backend before Storage',(
  assert.match(admin,/if\(driver\.documents_enabled\)/);
  assert.match(admin,/if\(!recipient\?\.documents_enabled\)/);
  assert.match(admin,/const issue=validateUploadFields\(values\)/);
- assert.match(read('amministratore/buste-paga/index.html'),/caricare e pubblicare PDF esclusivamente per MILANO PASQUALE/);
+ assert.match(read('amministratore/buste-paga/index.html'),/caricare e pubblicare PDF soltanto per gli autisti abilitati dal server/);
 });
 test('audit and immutable first-access evidence stay server-managed',()=>{
  assert.match(migration,/lts_payroll_write_audit/);

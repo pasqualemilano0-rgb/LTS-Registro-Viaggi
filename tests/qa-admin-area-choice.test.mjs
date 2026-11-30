@@ -87,7 +87,7 @@ test('server protection and original LTS branding are retained',()=>{
  const edge=source('supabase/functions/lts-payroll/index.ts');
  assert.match(edge,/await requireAdminMfa\(/);
  assert.match(edge,/await checkLtsSession\(/);
- assert.match(edge,/const PAYROLL_PILOT_LIST_ONLY=Deno\.env\.get\('LTS_PAYROLL_DRIVER_PDF_ACCESS'\)!==PAYROLL_DRIVER_PDF_SCOPE;/);
+ assert.match(edge,/const allDrivers=f\.LTS_PAYROLL_AUDIENCE==='all-drivers';[\s\S]*driverPdf:enabled&&\(allDrivers\|\|f\.LTS_PAYROLL_DRIVER_PDF_ACCESS===PAYROLL_DRIVER_PDF_SCOPE\)/);
  const raw=readFileSync(new URL('../assets/lts-logo.png',import.meta.url));
  const sha=createHash('sha1').update(Buffer.from('blob '+raw.byteLength+'\0')).update(raw).digest('hex');
  assert.equal(sha,'168228cfb22738ed74a3115fc47d361b635f9308');

@@ -42,7 +42,7 @@
  <div class="heading"><div><p class="eyebrow">LTS · CONTROL CENTER</p><h1>CEDOLINI E DOCUMENTI</h1>
  <p>Stessi autisti della dashboard LTS, archivio PDF privato e pubblicazione controllata.</p></div>
  <button id="logout" type="button" class="outline">Esci</button></div>
- <section class="panel"><p class="hint" role="status">Gestione operativa attiva con MFA. Durante il collaudo puoi caricare e pubblicare PDF esclusivamente per MILANO PASQUALE. Gli altri autisti sono esclusi dal caricamento.</p><div class="panel-head"><h2>Carica nuovi documenti</h2><span class="chip">Bozze private</span></div>
+ <section class="panel"><p class="hint" role="status">Gestione operativa attiva con MFA. Puoi caricare e pubblicare PDF soltanto per gli autisti abilitati dal server.</p><div class="panel-head"><h2>Carica nuovi documenti</h2><span class="chip">Bozze private</span></div>
  <form id="upload-form" class="form-grid" novalidate>
   <label>Autista destinatario<select id="driver" required><option value="">Seleziona autista</option></select></label>
   <label>Categoria<select id="category" required><option value="cedolino">CEDOLINO</option><option value="cu">CU</option><option value="altri">ALTRI DOCUMENTI</option></select></label>
@@ -54,7 +54,7 @@
   <button type="submit" id="upload-submit" class="primary wide">Carica in bozza, senza pubblicare</button>
   <p id="upload-feedback" class="admin-upload-feedback wide" role="status" aria-live="polite" hidden></p>
  </form>
- <p class="hint">Destinatario unico: MILANO PASQUALE. L’autorizzazione viene controllata anche dal server; nessun altro autista può ricevere caricamenti tramite questa pagina.</p><p class="hint">La pubblicazione, la conferma obbligatoria prima del PDF per ogni cedolino e il primo accesso al documento sono eventi distinti. Non costituiscono prova del pagamento o di accettazione degli importi.</p>
+ <p class="hint">Destinatari: soltanto gli autisti abilitati dal server. L’autorizzazione è verificata dal server a ogni caricamento e pubblicazione.</p><p class="hint">La pubblicazione, la conferma obbligatoria prima del PDF per ogni cedolino e il primo accesso al documento sono eventi distinti. Non costituiscono prova del pagamento o di accettazione degli importi.</p>
  </section>
  <section class="panel">
  <div class="panel-head"><h2>Archivio di tutti gli autisti</h2><button type="button" id="refresh" class="outline">Aggiorna</button></div>

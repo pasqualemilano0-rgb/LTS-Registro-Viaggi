@@ -72,6 +72,8 @@ async function runTests(db,anon,phase){
  }
  const P=(token,body)=>call('lts-driver-documents',PERSONAL_ORIGIN,token,body);
  const Q=(token,body)=>call('lts-payroll-secure-qa',PAYROLL_ORIGIN,token,body);
+ // Production lts-payroll source deployed in QA (release flags from lts_release_flags).
+ const R=(token,body)=>call('lts-payroll',PERSONAL_ORIGIN,token,body);
  const form=(fields,bytes,name,type)=>{const f=new FormData();for(const [k,v] of Object.entries(fields))f.set(k,String(v));
   f.set('file',new File([bytes],name,{type}));return f;};
  try{
@@ -130,6 +132,57 @@ async function runTests(db,anon,phase){
   check('admin revokes the document',r.status===200,r.status);
   r=await Q(a.token,{action:'download',id:pid});
   check('revoked document is no longer downloadable',r.status===403,r.status);
+  }
+  if(phase==='all-drivers'){
+  // QA lts_release_flags: LTS_PAYROLL_ENABLED=yes, LTS_PAYROLL_AUDIENCE=all-drivers.
+  // Drivers A and B hold NO allowlist seat.
+  r=await R(m.token,{action:'drivers'});
+  check('all-drivers: admin without MFA refused (428)',r.status===428,r.status);
+  const {data:enr,error:enrErr}=await m.client.auth.mfa.enroll({factorType:'totp',friendlyName:'qa-'+run});
+  if(enrErr)throw Error('mfa enroll: '+enrErr.message);
+  const {data:ch}=await m.client.auth.mfa.challenge({factorId:enr.id});
+  const {error:vErr}=await m.client.auth.mfa.verify({factorId:enr.id,challengeId:ch.id,code:await totp(enr.totp.secret)});
+  if(vErr)throw Error('mfa verify: '+vErr.message);
+  const adminToken=(await m.client.auth.getSession()).data.session.access_token;
+  r=await R(adminToken,{action:'drivers'});
+  check('all-drivers: roster marks both synthetic drivers as enabled',r.status===200&&
+   [users['driver-a'].id,users['driver-b'].id].every(id=>r.data.drivers.some(d=>d.id===id&&d.documents_enabled===true)),r.status);
+  r=await R(b.token,{action:'list'});
+  check('all-drivers: driver without allowlist seat can open the archive',r.status===200&&Array.isArray(r.data?.documents),r.status);
+  const pdfB=pdf('all B '+run),pdfA=pdf('all A '+run);
+  r=await R(adminToken,form({driverId:users['driver-b'].id,category:'cedolino',year:2026,month:11,label:'Cedolino B'},pdfB,'b.pdf','application/pdf'));
+  check('all-drivers: admin uploads to driver B (not MILANO PASQUALE)',r.status===201,r.status);
+  const idB=r.data?.id;
+  r=await R(adminToken,form({driverId:users['driver-a'].id,category:'cu',year:2026,label:'CU A'},pdfA,'a.pdf','application/pdf'));
+  check('all-drivers: admin uploads to driver A',r.status===201,r.status);
+  const idA=r.data?.id;
+  r=await R(b.token,{action:'list'});
+  check('all-drivers: draft not visible to the driver',r.status===200&&!r.data.documents.some(d=>d.id===idB),r.status);
+  for(const id of [idB,idA]){r=await R(adminToken,{action:'publish',id});check('all-drivers: admin publishes '+(id===idB?'B':'A'),r.status===200,r.status);}
+  r=await R(b.token,{action:'list'});
+  check('all-drivers: driver B sees only own document',r.status===200&&r.data.documents.some(d=>d.id===idB)&&!r.data.documents.some(d=>d.id===idA),r.status);
+  r=await R(b.token,{action:'download',id:idB});
+  check('all-drivers: cedolino blocked before confirmation (409)',r.status===409,r.status);
+  r=await R(b.token,{action:'acknowledge',id:idB});
+  check('all-drivers: driver B confirms availability',r.status===200,r.status);
+  r=await R(b.token,{action:'download',id:idB});
+  check('all-drivers: driver B downloads exact PDF bytes',r.status===200&&r.data instanceof Uint8Array&&await sha256(r.data)===await sha256(pdfB),r.status);
+  r=await R(a.token,{action:'download',id:idA});
+  check('all-drivers: CU downloadable by its owner without receipt',r.status===200,r.status);
+  r=await R(a.token,{action:'download',id:idB});
+  check('all-drivers: driver A cannot download B document (403)',r.status===403,r.status);
+  r=await R(a.token,{action:'acknowledge',id:idB});
+  check('all-drivers: driver A cannot confirm B cedolino',r.status===409,r.status);
+  r=await R(a.token,form({driverId:users['driver-a'].id,category:'cu',year:2026,label:'x'},pdf('x'+run),'x.pdf','application/pdf'));
+  check('all-drivers: driver cannot upload',r.status===403,r.status);
+  r=await R(adminToken,{action:'revoke',id:idB});
+  check('all-drivers: admin revokes',r.status===200,r.status);
+  r=await R(b.token,{action:'download',id:idB});
+  check('all-drivers: revoked document no longer downloadable',r.status===403,r.status);
+  r=await P(b.token,{action:'list'});
+  check('personal archive enabled by lts_release_flags (no Edge secret)',r.status===200,r.status);
+  r=await R(null,{action:'list'});
+  check('all-drivers: missing JWT refused (401)',r.status===401,r.status);
   }
   if(phase==='personal'){
   const adminToken=m.token; // administrator role: refused by role, MFA irrelevant here
@@ -206,6 +259,8 @@ async function runTests(db,anon,phase){
    if(pd?.length)await db.storage.from('lts-driver-personal-private').remove(pd.map(x=>x.object_path));
    const {data:qd}=await db.from('lts_payroll_documents_secure_qa').select('object_path').in('driver_id',ids);
    if(qd?.length)await db.storage.from('lts-payroll-secure-qa').remove(qd.map(x=>x.object_path));
+   const {data:rd}=await db.from('lts_payroll_documents').select('object_path').in('driver_id',ids);
+   if(rd?.length)await db.storage.from('lts-payroll-private').remove(rd.map(x=>x.object_path));
   }
  }
  const failed=results.filter(x=>!x.ok).length;
@@ -225,6 +280,6 @@ Deno.serve(async req=>{
   .select('token_sha256').maybeSingle();
  if(error||!data)return out({error:'forbidden'},403);
  const phase=(await req.json().catch(()=>({})))?.phase;
- if(!['company','personal'].includes(phase))return out({error:'phase'},400);
+ if(!['company','personal','all-drivers'].includes(phase))return out({error:'phase'},400);
  return out(await runTests(db,anon,phase));
 });

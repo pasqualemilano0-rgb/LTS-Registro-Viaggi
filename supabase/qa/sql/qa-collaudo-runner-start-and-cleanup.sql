@@ -25,6 +25,9 @@ begin
  delete from public.lts_payroll_audit_secure_qa where actor_id = any(ids)
    or document_id in (select id from public.lts_payroll_documents_secure_qa where driver_id = any(ids));
  delete from public.lts_payroll_documents_secure_qa where driver_id = any(ids);
+ delete from public.lts_payroll_audit where actor_id = any(ids)
+   or document_id in (select id from public.lts_payroll_documents where driver_id = any(ids));
+ delete from public.lts_payroll_documents where driver_id = any(ids);
  delete from public.lts_account_access where user_id = any(ids);
  delete from auth.users where id = any(ids);
  delete from public.lts_qa_runner_tokens where used_at is not null or expires_at < now();
