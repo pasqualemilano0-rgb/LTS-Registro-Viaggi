@@ -231,7 +231,8 @@ Deno.serve(async req=>{
   if(input.action==='trash')return json(await change(api.db,actor,input,{deleted_at:new Date().toISOString()}));
   if(input.action==='restore')return json(await change(api.db,actor,input,{deleted_at:null}));
   if(input.action==='download'){
-   await takeRateLimit(api.db,'personal-download',actor.userId,180);
+   // The shared PostgreSQL limiter rejects limits greater than 100.
+   await takeRateLimit(api.db,'personal-download',actor.userId,100);
    return await download(api.db,actor,input.id);
   }
   fail(400);
