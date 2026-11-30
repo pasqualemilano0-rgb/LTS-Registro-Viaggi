@@ -59,3 +59,12 @@ Rollback:
 4. non ripristinare sessioni o installazioni revocate automaticamente.
 
 Il rollback non elimina dati utente, documenti, chiavi di archivio o bozze.
+
+
+## Final hardening — registrazione concorrente e firma release
+
+La migration candidata serializza le scritture di associazione dispositivo per account tramite un advisory lock transazionale PostgreSQL in un trigger SECURITY INVOKER. In enforce rifiuta una seconda installazione attiva per la stessa sessione; la Edge Function converte il conflitto SQL in HTTP 409. Shadow conserva le associazioni e gli eventi esistenti: risolvere eventuali duplicati prima di attivare enforce. Il guard non si applica ai soli aggiornamenti heartbeat/revoca. Le release active richiedono esplicitamente metadati firma non nulli; il vincolo non sostituisce la verifica crittografica della firma.
+
+Gate prima del rilascio: verificare su PostgreSQL isolato due transazioni simultanee (una sola associazione attiva), rebind, revoca, passaggio shadow/enforce, RLS e rollback. I nuovi test Node simulano il contratto del trigger ma non certificano la concorrenza PostgreSQL reale. Rollback di emergenza: mantenere o riportare subito i flag su off; conservare trigger, eventi, revoche e dati utente. Nessuna modifica produttiva inclusa.
+
+Compatibilità: #247 non condivide file; #249 condivide il workflow CI; #251 condivide entry point, service worker e relativi test. Eseguire il collaudo congiunto sul candidato combinato prima del merge. Nessun servizio a pagamento richiesto.
