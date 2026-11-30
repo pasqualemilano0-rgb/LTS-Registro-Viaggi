@@ -25,7 +25,7 @@ async function request(payload,{multipart=false,binary=false}={}){
  const token=await account.getVerifiedAccessToken();
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),multipart?120000:30000);
  try{
-  const response=await fetch(endpoint,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',
+  const response=await fetch(endpoint,{method:'POST',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',
    headers:{Authorization:'Bearer '+token,...(multipart?{}:{'Content-Type':'application/json'})},
    body:multipart?payload:JSON.stringify(payload),signal:abort.signal});
   // A response that arrives after an account switch is discarded.
