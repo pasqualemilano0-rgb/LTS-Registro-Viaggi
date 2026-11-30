@@ -138,7 +138,7 @@ test('Gitleaks allowlists are limited to the public publishable key and one synt
  assert.doesNotMatch(publishable,/paths\s*=/);
  // Path allowlist only in AND with the exact synthetic literal.
  assert.match(fixture,/condition = "AND"/);
- assert.match(fixture,/paths = \['''\(\^\|\/\)tests\/driver-session-vault\\\.test\\\.mjs\$'''\]/);
+ assert.match(fixture,/paths = \['''\(\^\|\/\)tests\/\(driver-session-vault\|qa-api-shield\)\\\.test\\\.mjs\$'''\]/);
  assert.match(fixture,/regexes = \['''secret12345678'''\]/);
  assert.match(read('tests/driver-session-vault.test.mjs'),/refresh_token:'secret12345678'/);
 });

@@ -19,11 +19,12 @@ regexTarget = "match"
 regexes = ['''sb_publishable_[A-Za-z0-9_-]{20,}''']
 
 # Synthetic refresh-token fixture used to prove the vault rejects admin
-# tokens. Scoped to the one test file AND the one literal value.
+# tokens, and the API Shield test that pins it. Scoped to these two test
+# files AND the one literal value.
 [[allowlists]]
 description = "Synthetic driver vault test fixture"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''(^|/)tests/driver-session-vault\.test\.mjs$''']
+paths = ['''(^|/)tests/(driver-session-vault|qa-api-shield)\.test\.mjs$''']
 regexTarget = "match"
 regexes = ['''secret12345678''']
