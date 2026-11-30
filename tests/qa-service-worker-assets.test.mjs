@@ -96,3 +96,21 @@ test('a failed fetch, redirect or cache write prevents activation and stops late
   assert.equal(h.stored.length,3);
  }
 });
+
+// A static import missing from CORE leaves the app on the splash screen when
+// launched offline (shared/customer-quality.mjs, Clienti V5, 2026-11-09).
+test('the whole static driver import graph is precached for offline launch',()=>{
+ const assets=new Set(coreAssetPaths()),seen=new Set(),queue=['origin-loader.mjs','app.mjs'];
+ while(queue.length){
+  const file=queue.shift();if(seen.has(file))continue;seen.add(file);
+  for(const m of read(file).matchAll(/^\s*(?:import|export)\s[^;]*?from\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm)){
+   const spec=(m[1]||m[2]).split('?')[0];
+   const path=spec.startsWith('/LTS-Registro-Viaggi/')?spec.slice(21):
+    spec.startsWith('.')?new URL(spec,'file:///r/'+file).pathname.slice(3):null;
+   if(!path)continue;
+   assert.ok(assets.has(path),'Not precached: '+path+' (imported by '+file+')');
+   queue.push(path);
+  }
+ }
+ assert.ok(seen.size>20);
+});
