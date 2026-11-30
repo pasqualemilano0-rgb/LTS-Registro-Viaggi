@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-11-30T15:30:16.217Z",
+  "acquired_at": "2026-11-30T16:00:16.471Z",
   "rows": [
     {
       "vessel": "RMS ROSE",
@@ -79,7 +79,7 @@
       "vessel": "ALOPO",
       "voyage": "2126W",
       "eta": "30/11/2026 08:00",
-      "closing": "30/11/2026 17:00",
+      "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -88,7 +88,7 @@
       "vessel": "MSC KILIMANJARO IV",
       "voyage": "CD648A",
       "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00",
+      "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -97,7 +97,7 @@
       "vessel": "GRANDE SVEZIA",
       "voyage": "GSV0826S",
       "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00",
+      "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -106,7 +106,7 @@
       "vessel": "STENA SHIPPER",
       "voyage": "011226E",
       "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00",
+      "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -142,7 +142,7 @@
       "vessel": "JOANNA BORCHARD",
       "voyage": "1196",
       "eta": "01/12/2026 08:00",
-      "closing": "30/11/2026 17:00",
+      "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -214,7 +214,7 @@
       "vessel": "GSL CHATEAU DIF",
       "voyage": "FMX0D0N19",
       "eta": "03/12/2026 22:00",
-      "closing": "02/12/2026 17:00",
+      "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -283,6 +283,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-11-30T15:30:16.217Z",
-  "data_changed_at": "2026-11-30T14:15:16.215Z"
+  "updated_at": "2026-11-30T16:00:16.471Z",
+  "data_changed_at": "2026-11-30T16:00:16.471Z"
 }
