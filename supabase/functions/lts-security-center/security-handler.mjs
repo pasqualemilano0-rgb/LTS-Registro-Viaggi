@@ -125,7 +125,7 @@ async function register(db,who,input,releaseId,id,mode){
   const result=await db.from('lts_security_installations').update(patch).eq('id',prior.id).is('revoked_at',null).select('id,label,platform,release_id,created_at,last_seen_at').single();
   if(result.error)throw {status:result.error.code==='23505'||result.error.code==='23514'?409:503};saved=result.data;
  }else{
-  const result=await db.from('lts_security_installations').insert({owner_id:who.userId,...patch})
+  const result=await db.from('lts_security_installations').insert({owner_id:who.userId,public_key_thumbprint:thumbprint,...patch})
    .select('id,label,platform,release_id,created_at,last_seen_at').single();
   if(result.error)throw {status:result.error.code==='23505'||result.error.code==='23514'?409:503};saved=result.data;
  }
