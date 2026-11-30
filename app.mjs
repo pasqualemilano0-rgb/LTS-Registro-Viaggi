@@ -1146,7 +1146,8 @@ function renderRegister(main){
   try{
    const module=await import('/LTS-Registro-Viaggi/shared/pdf.mjs');const logo=await module.loadPdfLogo();
    pdfReport=module.generateMonthlyPdf({state,month,logoDataUrl:logo});
-   render();toast('PDF del mese pronto: aprilo o condividilo.');
+   // Every trip stays in the PDF; a very full month is signalled, never shortened.
+   render();toast(pdfReport.legibility?.message||'PDF del mese pronto: aprilo o condividilo.');
   }catch(err){toast(err.message||'Impossibile creare il PDF.',true);pdf.disabled=false;}
  }}},icon('pdf'),'PDF del mese');
  main.append(el('div',{class:'month-row register-month-row'},
@@ -1158,7 +1159,8 @@ function renderRegister(main){
   const report=pdfReport;
   main.append(el('div',{class:'panel pdf-ready'},icon('pdf'),
    el('p',{},'Il tuo resoconto è pronto',
-    el('small',{},report.pages+' '+(report.pages===1?'pagina':'pagine')+' · senza importi')),
+    el('small',{},report.pages+' '+(report.pages===1?'pagina A4':'pagine')+' · senza importi'),
+    report.legibility?.message?el('small',{class:'pdf-legibility'},report.legibility.message):null),
    button('Apri / condividi','secondary',async()=>{
     try{const module=await import('/LTS-Registro-Viaggi/shared/pdf.mjs');await module.shareOrDownloadPdf(report);}
     catch(err){if(err.name!=='AbortError')toast(err.message||'Impossibile aprire il PDF.',true);}
