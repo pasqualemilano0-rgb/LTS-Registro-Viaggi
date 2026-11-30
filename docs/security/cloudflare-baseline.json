@@ -1,103 +1,44 @@
 {
   "standard": "LTS Cloudflare Code Mode Standard V1.1",
-  "baselineDate": "2026-11-30",
-  "source": "Read-only inventory: Cloudflare Workers Bindings connector (list only) and Supabase MCP (list/advisors only). Sanitized: no secrets, no tokens, no account e-mail, no account ID. Names that are not already public are stored only as SHA-256 fingerprints (first 16 hex chars).",
-  "publicRepositoryNotice": "This repository is public. The full, unsanitized inventory and Cloudflare exports belong to the private repository pasqualemilano0-rgb/LTS only.",
+  "policyDate": "2026-11-30",
+  "publicRepositoryNotice": "Public policy only. The infrastructure inventory and the drift/cost baseline live in the private repository (see privateBaseline). No secrets, account IDs, resource names or QA details belong in this file.",
+  "privateBaseline": {
+    "repository": "pasqualemilano0-rgb/LTS",
+    "path": "docs/security/cloudflare-code-mode/private-baseline.json",
+    "usage": "node scripts/cloudflare-governance-check.mjs cost --baseline <path> | drift --baseline <path> --export <sanitized.json>"
+  },
   "mcp": {
     "allowedServers": {
       "cloudflare-api": "https://mcp.cloudflare.com/mcp"
     },
-    "readOnlyTools": ["search", "docs"],
+    "claudeAllowedTools": ["search", "docs", "whoami"],
     "approvalRequiredTools": ["execute"],
-    "oauth": {
-      "mode": "oauth-browser-consent",
-      "initialScope": "read-only permission groups only",
-      "verifiedInThisRepository": false
-    }
+    "codex": {
+      "enabledTools": ["search", "docs", "whoami"],
+      "disabledTools": ["execute"]
+    },
+    "oauth": "Read permission groups only; the authoritative barrier. Hooks are defense in depth."
   },
-  "cloudflare": {
-    "plan": {
-      "assumed": "Workers Free",
-      "verified": false
-    },
-    "zones": {
-      "expectedCount": 0,
-      "verified": false,
-      "note": "The web app is served by GitHub Pages (github.io); no Cloudflare zone is expected in front of it. Zone-level WAF, DNS, SSL/TLS, rate limiting rules, Bot Fight Mode and API Shield therefore do not apply until a custom domain is proxied by Cloudflare."
-    },
-    "workers": {
-      "total": 13,
-      "public": [
-        {"name": "container-booking-backend", "role": "production", "crons": ["*/15 * * * *"], "workersDev": true},
-        {"name": "lts-porti-public-snapshot-publisher", "role": "production", "crons": ["8,38 * * * *"], "workersDev": true},
-        {"name": "lts-registro-uptime-independent", "role": "production-monitor", "crons": ["2,17,32,47 * * * *"], "workersDev": null},
-        {"name": "lts-porti-public-publisher-qa", "role": "qa", "crons": [], "workersDev": true}
-      ],
-      "nonPublicFingerprints": [
-        "04aaa5d8ac7d0226",
-        "cebafd8e651b2c49",
-        "0b593de16946d287",
-        "088d1b7354a34701",
-        "8843c80e3ac8ad3e",
-        "325533449f508354",
-        "59f82658d6bdbc54",
-        "b0264ecb1d92175f",
-        "e74b43296b2372c9"
-      ],
-      "cronsVerified": "documented in docs/porti/FASE3_CLOUDFLARE_PUBLISHER.md (2026-11-12); crons of non-public workers not verified"
-    },
-    "kvNamespaces": {
-      "total": 4,
-      "public": [
-        {"title": "CONTAINER_BOOKING_SCHEDULES", "id": "0f3ce70b4e934cb3b8d78083a2ef5f23", "role": "production"}
-      ],
-      "nonPublicFingerprints": [
-        "855b848883cfd991",
-        "a8285523042bb281",
-        "a5504d3135548347"
-      ]
-    },
-    "d1Databases": 0,
-    "r2": "not-enabled",
-    "freePlanLimits": {
-      "workerRequestsPerDay": 100000,
-      "workersPerAccount": 100,
-      "cronTriggersPerAccount": 5,
-      "workerCpuMsPerInvocation": 10,
-      "subrequestsPerInvocation": 50,
-      "kvReadsPerDay": 100000,
-      "kvWritesPerDay": 1000,
-      "kvDeletesPerDay": 1000,
-      "kvListsPerDay": 1000,
-      "kvStorageGB": 1,
-      "workersLogEventsPerDay": 200000,
-      "sourceDate": "2026-11-30",
-      "source": "developers.cloudflare.com/workers/platform/limits and /workers/platform/pricing"
-    },
-    "kvWriteEstimate": {
-      "verified": false,
-      "assumptions": "container-booking-backend: 3 schedule writes per 15-minute run (288/day); 3 status heartbeats per hour (72/day, LTS PR #192 throttle); up to 3 backup writes per hour (72/day). Publisher and uptime monitor perform no KV writes (verified in repository source).",
-      "writesPerDay": 432
-    }
+  "freePlanLimits": {
+    "workerRequestsPerDay": 100000,
+    "workersPerAccount": 100,
+    "cronTriggersPerAccount": 5,
+    "workerCpuMsPerInvocation": 10,
+    "subrequestsPerInvocation": 50,
+    "kvReadsPerDay": 100000,
+    "kvWritesPerDay": 1000,
+    "kvDeletesPerDay": 1000,
+    "kvListsPerDay": 1000,
+    "kvStorageGB": 1,
+    "workersLogEventsPerDay": 200000,
+    "sourceDate": "2026-11-30",
+    "source": "developers.cloudflare.com/workers/platform/limits and /workers/platform/pricing"
   },
-  "supabase": {
-    "projects": {
-      "production": "otrqynkscpbeyuvdlgpg",
-      "qa": "sywxretbfgwxwhvdcknq"
-    },
-    "edgeFunctions": {
-      "lts-phone-auth": {"verifyJwt": false, "auth": "public login endpoint, in-function rate limiting"},
-      "lts-driver-onboarding": {"verifyJwt": false, "auth": "invite token, in-function"},
-      "lts-maps-reader": {"verifyJwt": false, "auth": "in-function (source not in public repository)"},
-      "lts-admin-records": {"verifyJwt": false, "auth": "in-function bearer + session + role checks"},
-      "lts-account-state": {"verifyJwt": true},
-      "lts-company-report": {"verifyJwt": true},
-      "lts-shared-maps": {"verifyJwt": true},
-      "lts-company-tariffs": {"verifyJwt": true},
-      "lts-driver-documents": {"verifyJwt": true},
-      "lts-payroll": {"verifyJwt": true}
-    },
-    "rls": "All public tables have RLS enabled with no policies (deny-by-default; access only through Edge Functions). Advisor level INFO, expected."
+  "costGuards": {
+    "warnAtCronTriggers": 4,
+    "kvWriteBudgetPercent": 80,
+    "cronRequestBudgetPercent": 10,
+    "workerCountWarnPercent": 80
   },
   "csp": {
     "allowedConnectSources": [
@@ -113,7 +54,7 @@
       "https://api.pwnedpasswords.com"
     ],
     "pagesWithoutCsp": {
-      "privacy/index.html": "Static page without scripts; a CSP meta is a recommended follow-up after PR #233 (which edits this file) to avoid conflicts."
+      "privacy/index.html": "Static page without scripts; CSP meta to be added after PR #233, which edits this file."
     }
   }
 }

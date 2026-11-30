@@ -3,7 +3,8 @@
   "permissions": {
     "allow": [
       "mcp__cloudflare-api__search",
-      "mcp__cloudflare-api__docs"
+      "mcp__cloudflare-api__docs",
+      "mcp__cloudflare-api__whoami"
     ],
     "ask": [
       "mcp__cloudflare-api__execute",
@@ -21,17 +22,49 @@
       "Bash(npx wrangler rollback:*)",
       "Bash(supabase functions deploy:*)",
       "Bash(supabase db push:*)",
-      "Bash(supabase secrets:*)"
+      "Bash(supabase secrets:*)",
+      "Edit(**/.claude/**)",
+      "Write(**/.claude/**)",
+      "Edit(**/.mcp.json)",
+      "Write(**/.mcp.json)",
+      "Edit(**/.codex/**)",
+      "Write(**/.codex/**)",
+      "Edit(**/scripts/cloudflare-mcp-readonly-guard.mjs)",
+      "Write(**/scripts/cloudflare-mcp-readonly-guard.mjs)",
+      "Edit(**/scripts/lts-infra-command-guard.mjs)",
+      "Write(**/scripts/lts-infra-command-guard.mjs)"
+    ],
+    "deny": [
+      "mcp__Cloudflare_Developer_Platform__kv_namespace_create",
+      "mcp__Cloudflare_Developer_Platform__kv_namespace_delete",
+      "mcp__Cloudflare_Developer_Platform__kv_namespace_update",
+      "mcp__Cloudflare_Developer_Platform__d1_database_create",
+      "mcp__Cloudflare_Developer_Platform__d1_database_delete",
+      "mcp__Cloudflare_Developer_Platform__d1_database_query",
+      "mcp__Cloudflare_Developer_Platform__r2_bucket_create",
+      "mcp__Cloudflare_Developer_Platform__r2_bucket_delete",
+      "mcp__Cloudflare_Developer_Platform__hyperdrive_config_edit",
+      "mcp__Cloudflare_Developer_Platform__hyperdrive_config_delete"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*cloudflare.*__execute",
+        "matcher": "mcp__.*[Cc]loudflare.*",
         "hooks": [
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/cloudflare-mcp-readonly-guard.mjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/lts-infra-command-guard.mjs\"",
             "timeout": 10
           }
         ]

@@ -1,50 +1,54 @@
 # Controllo preventivo di costi e quote — Cloudflare Code Mode (LTS V1.1)
 
-Obiettivo: **costo aggiuntivo zero**. Si usano solo funzioni incluse nei piani gratuiti; i limiti gratuiti non vanno aggirati (niente account multipli, niente frazionamento artificiale del traffico).
+Obiettivo: **costo aggiuntivo zero**. Solo funzioni incluse nei piani gratuiti; i limiti non vanno aggirati (niente account multipli o frazionamento artificiale del traffico).
 
 ## 1. Costo dello standard V1.1
 
 | Elemento | Costo |
 | --- | --- |
-| Server MCP Cloudflare Code Mode | Gratuito (le chiamate API rientrano nei limiti dell'account) |
-| Skill ufficiali `cloudflare/skills` | Gratuite, open source |
-| Guardia read-only, controlli di governance, sanificatore | Script Node locali, nessun servizio |
-| CI | Nessun job nuovo: il test entra nel job esistente `webapp-regression` |
-| CircleCI | Non riattivato, nessuna modifica |
+| Server MCP Cloudflare Code Mode | Gratuito (le chiamate rientrano nei limiti API dell'account) |
+| Skill ufficiali `cloudflare/skills` | Gratuite, open source (Apache-2.0) |
+| Guardie, controlli, sanificatore | Script Node locali |
+| CI | Nessun job nuovo (test nel job esistente) |
+| CircleCI | Invariato, non riattivato |
+| Servizi di revisione PR a pagamento | Esclusi |
 
 ## 2. Limiti del piano Workers Free (fonte: developers.cloudflare.com, 30/11/2026)
 
-| Risorsa | Limite gratuito | Uso LTS stimato | Margine |
-| --- | --- | --- | --- |
-| Richieste Worker | 100.000/giorno | Cron: 240 invocazioni/giorno (+ traffico Porti/Booking non misurato) | da verificare con Analytics |
-| Cron trigger per account | **5** | 3 noti (Booking, publisher, monitor); Worker non pubblici non verificati | **stretto** |
-| CPU per invocazione | 10 ms | — | da verificare in Observability |
-| KV scritture | 1.000/giorno | ~432/giorno (stima, non verificata) | ~57% libero |
-| KV letture | 100.000/giorno | non misurato | — |
-| KV list | 1.000/giorno | publisher usa `list` per i backup a ogni ciclo | da verificare |
-| Worker per account | 100 | 13 | ampio |
-| Workers Logs | 200.000 eventi/giorno, 3 giorni | non misurato | vedi §4 |
-| D1 | 0 database | — | — |
-| R2 | non attivato | — | l'attivazione richiede un metodo di pagamento: **non attivare** |
+| Risorsa | Limite gratuito | Stato LTS |
+| --- | --- | --- |
+| Richieste Worker | 100.000/giorno | Cron: poche centinaia di invocazioni/giorno; traffico non misurato |
+| Cron trigger per account | **5** | Stima 4/5 (3 verificati + 1 dichiarato nel sorgente, da verificare): **margine stretto** |
+| CPU per invocazione | 10 ms | Da verificare in Observability |
+| KV scritture | 1.000/giorno | Stima ~43% (non verificata) |
+| KV letture / list | 100.000 / 1.000 al giorno | Non misurato |
+| Worker per account | 100 | Ampio margine |
+| Workers Logs | 200.000 eventi/giorno, 3 giorni | Vedi §4 |
+| D1 / R2 | 10 database / R2 non attivo | Nessun uso; **non attivare R2** (richiede metodo di pagamento) |
 
-Calcolo ripetibile: `node scripts/cloudflare-governance-check.mjs cost` (stima da baseline). Valori reali: query GraphQL Analytics in sola lettura via Code Mode (`POST /graphql`, consentita dalla guardia) sui dataset `workersInvocationsAdaptive` e `kvOperationsAdaptiveGroups`.
+Dettaglio per risorsa: baseline privata. Calcolo: `node scripts/cloudflare-governance-check.mjs cost --baseline <privata>`. Valori reali: GraphQL Analytics in sola lettura via Code Mode (`POST /graphql` con query statica, ammessa dalla guardia), dataset `workersInvocationsAdaptive` e `kvOperationsAdaptiveGroups`.
 
-## 3. Regole preventive
+## 3. Regole preventive (applicate dai controlli)
 
-1. Nessun nuovo cron senza verificare il totale per account (≤ 5) — il controllo `cost` fallisce oltre il limite e avvisa al raggiungimento di 4.
-2. Nessuna scrittura KV per ciclo senza stima giornaliera (≤ 80% della quota).
-3. Vietati nel repository i binding che richiedono piano a pagamento o generano consumo fatturabile (R2, Browser Run, AI, Vectorize, Hyperdrive, Logpush, Tail consumers, Analytics Engine, Containers, Pipelines): il controllo `wrangler` li segnala come `high`.
-4. Nessun dominio, Argo, Load Balancing, Waiting Room, API Shield, Bot Management, Super Bot Fight Mode, Advanced Rate Limiting, Log Explorer: a pagamento → esclusi; alternative in `cloudflare-governance.md` §4.
-5. Supabase: restare nel piano attuale; "Leaked password protection" è una funzione a pagamento → alternativa gratuita: verifica HIBP k-anonymity già presente nel recupero password (consigliata anche lato server nel sorgente autorevole).
+1. Nessun nuovo cron senza verificare il totale per account: il controllo `cost` segnala da 4 cron e fallisce oltre 5; il controllo CI fallisce se la configurazione Worker nel repository aggiunge cron.
+2. Nessuna scrittura KV periodica senza stima giornaliera (soglia 80% della quota).
+3. Vietati nel repository i binding a pagamento o fatturabili (R2, Browser Run, AI, Vectorize, Hyperdrive, Logpush, Tail consumers, Analytics Engine, Containers, Pipelines) e `cpu_ms` oltre il limite gratuito.
+4. Esclusi perché a pagamento: dominio, Argo, Load Balancing, Waiting Room, API Shield, Bot Management, Super Bot Fight Mode, Advanced Rate Limiting, Log Explorer.
+5. Supabase: restare nel piano attuale; "Leaked password protection" (a pagamento) sostituita da verifica HIBP k-anonymity nel recupero password; consigliata anche lato server.
+6. Una sola esecuzione di `list` per namespace durante gli audit (quota list 1.000/giorno).
 
-## 4. Attenzione: nuovo modello di prezzo Observability (1° dicembre 2026)
+## 4. Nuovo modello di prezzo Observability (1° dicembre 2026)
 
-Dal **1° dicembre 2026** Workers Logs/Traces passano al modello unificato Cloudflare Observability. Sui piani Free non sono previsti addebiti automatici, ma la quota inclusa diventa condivisa a livello di account e il comportamento oltre soglia (eventi scartati) va verificato nel dashboard: non è stato verificato in questa PR. Azioni:
+Dal 1° dicembre 2026 Workers Logs/Traces passano al modello unificato Cloudflare Observability con quote incluse condivise a livello di account. Non verificato in questa PR: comportamento oltre soglia sul piano Free e ingestione reale. Azioni:
 
-- Verificare nel dashboard (Observability → Usage) l'ingestione giornaliera dopo il 1° dicembre.
-- Mantenere i log minimi: il publisher usa già eventi sintetici (`PUBLIC_PORTI_PUBLISH`), il monitor solo `LTS_MONITOR_OK/FAIL`.
-- Se l'account risultasse su Workers Paid, l'eccedenza diventa fatturabile: in tal caso impostare `head_sampling_rate` < 1 con ticket approvato.
+- controllare nel dashboard (Observability → Usage) l'ingestione dopo il 1° dicembre;
+- mantenere log minimi (eventi sintetici già in uso);
+- se l'account risultasse su Workers Paid, l'eccedenza è fatturabile: ridurre `head_sampling_rate` con ticket.
 
-## 5. Stato del piano
+## 5. Piano verificato?
 
-Il tipo di piano dell'account (Free/Paid) **non è stato verificato** in questa PR: il connettore disponibile non espone le sottoscrizioni e l'OAuth Code Mode non è ancora autorizzato. Verifica in sola lettura dopo il consenso: `GET /accounts/{id}/subscriptions`, poi aggiornare `cloudflare.plan.verified` nella baseline.
+**No.** Il connettore disponibile non espone le sottoscrizioni e l'OAuth Code Mode non è ancora autorizzato. Dopo il consenso: `GET /accounts/{account_id}/subscriptions` (sola lettura), poi aggiornare la baseline privata (`cloudflare.plan.verified`).
+
+## 6. Piano di ottimizzazione (senza eliminazioni)
+
+Il piano dettagliato è nel repository privato. Principi: esportare prima di tutto; disattivare l'esposizione `workers.dev` delle risorse di prova (reversibile) prima di qualunque eliminazione; liberare cron non necessari; eliminazioni solo con ticket del titolare dopo un periodo di osservazione.

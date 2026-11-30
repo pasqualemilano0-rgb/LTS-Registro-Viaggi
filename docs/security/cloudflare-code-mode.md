@@ -2,85 +2,90 @@
 
 Standard operativo permanente di LTS Registro Viaggi per interventi infrastrutturali Cloudflare, audit di sicurezza, diagnostica e verifiche pre/post deploy.
 
-> Repository pubblico: questo documento non contiene credenziali, ID account, e-mail o inventari completi. Esportazioni ed elenchi completi vanno solo nel repository privato `pasqualemilano0-rgb/LTS`.
+> Repository pubblico: questo documento è sanificato. Inventario, baseline, esportazioni e audit dettagliati sono solo nel repository privato `pasqualemilano0-rgb/LTS` (`docs/security/cloudflare-code-mode/`).
 
 ## 1. Che cos'è
 
-Cloudflare Code Mode è il server MCP ufficiale `https://mcp.cloudflare.com/mcp` (sorgente: `github.com/cloudflare/mcp`). Copre l'intera API Cloudflare con tre strumenti:
+Cloudflare Code Mode è il server MCP ufficiale `https://mcp.cloudflare.com/mcp` (sorgente `github.com/cloudflare/mcp`). In modalità predefinita espone:
 
 | Strumento | Funzione | Politica LTS |
 | --- | --- | --- |
-| `search` | Cerca endpoint nella specifica OpenAPI (nessuna chiamata all'account) | Consentito senza conferma |
+| `search` | Interroga la specifica OpenAPI nel sandbox (nessuna chiamata all'account) | Consentito senza conferma |
 | `docs` | Cerca nella documentazione Cloudflare | Consentito senza conferma |
-| `execute` | Esegue JavaScript in un sandbox Cloudflare con una funzione di richiesta autenticata | **Sempre con conferma** + guardia read-only |
+| `whoami` | Identità e account della sessione | Consentito senza conferma |
+| `execute` | Esegue JavaScript con `cloudflare.request({method, path, query, body})` autenticato | Sempre con conferma + guardia strutturale read-only (Claude Code); **disabilitato in Codex** |
 
-Il connettore precedente "Workers Bindings" è deprecato da Cloudflare: usarlo solo per letture di inventario finché Code Mode non è autorizzato.
+Il server non offre una modalità read-only lato server e annota `execute` come distruttivo: la barriera primaria è il **consenso OAuth con soli permessi Read**. La variante `?codemode=false` (migliaia di strumenti per endpoint, anche di scrittura) non è ammessa: l'URL deve essere esattamente quello ufficiale, senza parametri.
 
-## 2. Architettura LTS rilevante
+## 2. Architettura LTS e applicabilità
 
-| Componente | Piattaforma | Note di sicurezza |
+| Componente | Piattaforma | Conseguenza |
 | --- | --- | --- |
-| Web app, area amministratore, Porti, documenti | GitHub Pages (`*.github.io`) | Nessuna zona Cloudflare davanti: HTTPS e protezione DDoS di GitHub; CSP via `<meta>`; anti-framing via `frame-guard.mjs` |
-| Backend Booking/Porti | Worker `container-booking-backend` su `workers.dev` | Cron ogni 15 minuti, KV `CONTAINER_BOOKING_SCHEDULES` |
-| Pubblicazione snapshot Porti | Worker `lts-porti-public-snapshot-publisher` | Cron `8,38 * * * *`; la copia in repository resta `PUBLISH_ENABLED="no"`, `crons=[]` |
-| Monitor disponibilità | Worker `lts-registro-uptime-independent` | Cron ogni 15 minuti, sola lettura |
+| Web app, amministrazione, Porti, documenti | GitHub Pages (`*.github.io`) | Nessuna zona Cloudflare davanti all'app: WAF, DNS, SSL/TLS di zona, rate limiting rules, Bot Fight Mode e API Shield **non coprono l'app** e non vanno dichiarati attivi |
+| Servizi Booking/Porti, pubblicazione snapshot, monitor | Cloudflare Workers su `workers.dev` + KV | DDoS automatico incluso; controlli su cron, quote, esposizione `workers.dev` |
 | Autenticazione, dati, documenti | Supabase (Edge Functions, Postgres con RLS) | Nessuna chiave privilegiata nel browser |
 
-Conseguenza: WAF, regole DNS, SSL/TLS di zona, rate limiting rules, Bot Fight Mode e API Shield **non si applicano** finché non esiste un dominio personalizzato instradato da Cloudflare. Le alternative gratuite adottate sono descritte in `cloudflare-governance.md` §4.
+Alternative gratuite per i controlli non applicabili: `cloudflare-governance.md` §4.
 
-## 3. Configurazione inclusa nel repository
+## 3. File dello standard
 
-| File | Contenuto |
+| File | Ruolo |
 | --- | --- |
-| `.mcp.json` | Solo `cloudflare-api` → `https://mcp.cloudflare.com/mcp`, trasporto HTTP, **nessun header, token o variabile** |
-| `.claude/settings.json` | `search`/`docs` consentiti; `execute`, `wrangler deploy/secret/kv/delete/rollback`, `supabase functions deploy`, `db push`, `secrets` richiedono conferma; hook `PreToolUse` read-only |
-| `scripts/cloudflare-mcp-readonly-guard.mjs` | Blocca in modo fail-closed ogni chiamata `execute` non in sola lettura |
-| `scripts/cloudflare-governance-check.mjs` | Controlli offline: MCP, permessi, wrangler, CSP, chiavi, CI, costi, drift, registro audit |
+| `.mcp.json` | Solo `cloudflare-api` → URL ufficiale, trasporto HTTP, nessun header/token |
+| `.claude/settings.json` | Permessi (search/docs/whoami liberi; execute, deploy, secret, modifica guardie con conferma; scritture del connettore negate) e hook `PreToolUse` |
+| `.codex/config.toml` | Codex: solo `search`, `docs`, `whoami`; `execute` disabilitato |
+| `scripts/cloudflare-mcp-readonly-guard.mjs` | Guardia strutturale MCP (lexer JavaScript, allowlist strumenti, fail-closed) |
+| `scripts/lts-infra-command-guard.mjs` | Guardia dei percorsi CLI (wrangler, `cf`, curl verso l'API, Supabase CLI, manomissione) |
+| `scripts/cloudflare-governance-check.mjs` | Controlli di configurazione, riservatezza, costi, drift, registro audit |
 | `scripts/cloudflare-export-sanitize.mjs` | Sanificazione deterministica delle esportazioni |
-| `docs/security/cloudflare-baseline.json` | Configurazione approvata (sanificata) per il rilevamento delle modifiche |
-| `docs/security/cloudflare-audit-register.jsonl` | Registro centralizzato degli audit, append-only, senza segreti |
-| `tests/qa-cloudflare-code-mode-governance.test.mjs` | Contratto eseguito dalla CI esistente (`node --test tests/*.test.mjs`) |
+| `docs/security/cloudflare-baseline.json` | Policy pubblica (server ammessi, limiti gratuiti, allowlist CSP) |
+| `docs/security/cloudflare-audit-register.jsonl` | Registro audit append-only, sanificato |
+| `tests/qa-cloudflare-code-mode-governance.test.mjs` | Contratto in CI (job esistente `webapp-regression`) |
 
 ## 4. Attivazione — Claude Code
 
-1. Avviare Claude Code dalla radice del repository e approvare il server di progetto `cloudflare-api` quando richiesto (oppure `claude mcp list` per verificarlo).
-2. Al primo utilizzo di uno strumento Cloudflare si apre il consenso OAuth nel browser: **selezionare soltanto gruppi di permessi in lettura** (vedi §6). Non concedere permessi `Edit`.
-3. Skill ufficiali (facoltative, gratuite): `/plugin marketplace add cloudflare/skills` e poi `/plugin install cloudflare@cloudflare`. Il plugin registra anche i propri server MCP: mantenere attivo solo il server Code Mode e i server di documentazione; l'hook del repository riconosce anche il nome `mcp__plugin_…cloudflare…__execute`.
-4. Nelle sessioni cloud Claude Code l'OAuth interattivo non è disponibile: usare il connettore Cloudflare di claude.ai (Impostazioni → Connettori) con consenso in sola lettura, oppure lavorare dal computer del titolare.
+1. Avviare `claude` dalla radice del repository e approvare il server di progetto `cloudflare-api` (`claude mcp list` per verificarlo).
+2. Al primo uso si apre il consenso OAuth Cloudflare: selezionare **solo gruppi Read** (§6).
+3. Eseguire `whoami` e le letture di verifica (§6); registrare l'esito nel registro audit.
+4. Skill ufficiali: vedi §7.
+5. Sessioni cloud: il consenso OAuth interattivo non è disponibile nel container; usare il connettore Cloudflare di claude.ai autorizzato in sola lettura oppure il computer del titolare.
+
+Gli hook si applicano anche in modalità di permessi permissiva: una decisione `deny` della guardia prevale sulle regole `allow`.
 
 ## 5. Attivazione — Codex
 
+`.codex/config.toml` viene caricato solo per progetti marcati *trusted* in Codex. Verificato con Codex CLI 0.172.0 (`codex mcp get cloudflare-api` → `enabled_tools: search, docs, whoami`, `disabled_tools: execute`).
+
 ```bash
-codex mcp add cloudflare-api --url https://mcp.cloudflare.com/mcp
-codex mcp login cloudflare-api     # consenso OAuth nel browser, solo permessi in lettura
 codex mcp list
+codex mcp login cloudflare-api   # consenso OAuth nel browser, solo permessi Read
 ```
 
-Skill ufficiali: in Codex `/plugins` → **Cloudflare**, oppure `npx skills add https://github.com/cloudflare/skills`. Codex non esegue gli hook di Claude Code: in Codex ogni chiamata `execute` va approvata manualmente e le istruzioni di `AGENTS.md` (sola lettura salvo ticket approvato) sono vincolanti.
+Codex non esegue gli hook di Claude Code: per questo `execute` resta disabilitato in Codex. Gli audit sull'account si eseguono da Claude Code; abilitare `execute` in Codex richiede ticket del titolare.
 
-## 6. Permessi minimi (OAuth, fase iniziale in sola lettura)
+## 6. Permessi minimi e verifica
 
-Gruppi da concedere, tutti **Read**: Account Settings, Workers Scripts, Workers KV Storage, Workers Routes, Workers Observability, Account Analytics, Zone, DNS, Zone Settings, SSL and Certificates, Firewall Services, Page Rules / Rules, Logs (lettura). Nessun permesso `Edit`, nessun accesso a Billing in scrittura, nessun API token globale.
+Gruppi da concedere, tutti **Read**: Account Settings, Workers Scripts, Workers KV Storage, Workers Routes, Workers Observability, Account Analytics, Zone, DNS, Zone Settings, SSL and Certificates, Firewall Services. Nessun permesso `Edit`, nessun API token globale, nessun token in variabili d'ambiente o file.
 
-Verifica dei permessi effettivi (obbligatoria dopo ogni consenso), solo con `GET`:
+Verifica (solo letture, mai "provare" una scrittura): `whoami`, poi una `GET` per ciascun gruppo concesso (es. elenco Worker, namespace KV, zone) annotando `200`/`403`. Uno *step-up* di permessi richiesto dal server (`insufficient_scope`) va **rifiutato** salvo ticket approvato. Revoca: dashboard Cloudflare → profilo → applicazioni autorizzate.
 
-```js
-// execute — sola lettura
-async () => {
-  const me = await cloudflare.request({ method: 'GET', path: '/user' });
-  const accounts = await cloudflare.request({ method: 'GET', path: '/accounts' });
-  return { user: Boolean(me?.result?.id), accounts: (accounts?.result || []).length };
-}
-```
+## 7. Skill ufficiali Cloudflare
 
-Poi provare una lettura per ciascun gruppo concesso e annotare nel registro audit quali risposte sono `200` e quali `403`. Una scrittura non va mai "provata" per verificare il blocco: il blocco è garantito dall'assenza dei permessi `Edit` e, lato client, dalla guardia read-only. Revoca: Cloudflare Dashboard → profilo → applicazioni/accessi autorizzati.
+Il plugin `cloudflare@cloudflare` (marketplace `cloudflare/skills`) contiene le skill (wrangler, workers-best-practices, durable-objects, cf-cli, ...) **e registra un secondo server MCP `cloudflare` sullo stesso URL**: è un duplicato di `cloudflare-api`. Opzioni:
 
-## 7. Casi d'uso standard
+- consigliata: installare solo le skill a livello utente, senza server aggiuntivo: `npx skills add https://github.com/cloudflare/skills` (destinazione `~/.claude/skills/` o `~/.codex/skills/`);
+- in alternativa il plugin (`/plugin marketplace add cloudflare/skills`, `/plugin install cloudflare@cloudflare`): i suoi strumenti `mcp__plugin_cloudflare_cloudflare__*` sono comunque coperti dalla guardia, ma va concesso un solo consenso OAuth Read.
 
-- Audit di sicurezza periodico (checklist `cloudflare-audit-checklist.md`).
-- Diagnostica Worker: stato versioni, cron, osservabilità (`LTS_MONITOR_OK/FAIL`, `PUBLIC_PORTI_PUBLISH`).
-- Verifiche pre/post deploy e controllo delle modifiche non autorizzate (`cloudflare-governance.md`).
-- Esportazione sicura della configurazione (`cloudflare-rollback.md`).
-- Controllo preventivo di costi e quote (`cloudflare-cost-control.md`).
+Le skill sono conoscenza, non permessi: non sostituiscono i controlli.
 
-Ogni modifica (deploy, secret, cron, KV, DNS, regole) resta un'**operazione eccezionale**: richiede ticket approvato dal titolare, finestra di scrittura temporanea e piano di rollback.
+## 8. Coordinamento tra strumenti
+
+| Strumento | Ruolo |
+| --- | --- |
+| Claude Code + Code Mode | Audit, diagnostica, esportazioni read-only con guardia strutturale |
+| Codex | Ricerca API/documentazione, revisione codice; nessun `execute` |
+| ChatGPT / altri assistenti | Analisi e revisione su materiale sanificato; nessun accesso diretto all'account |
+| GitHub | PR, CI esistente, revisione; nessun merge senza titolare |
+| Supabase MCP | Advisor, elenco funzioni, `SELECT` sui cataloghi; nessuna migrazione o deploy senza ticket |
+
+`AGENTS.md` e `CLAUDE.md` descrivono le regole ma **non sono controlli**: i controlli effettivi sono OAuth Read, hook, permessi, test CI.

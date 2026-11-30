@@ -6,9 +6,12 @@
  * tests/qa-cloudflare-code-mode-governance.test.mjs (node --test tests/*.test.mjs)
  * and manually before/after any infrastructure change.
  *
- *   node scripts/cloudflare-governance-check.mjs            # all repository checks
- *   node scripts/cloudflare-governance-check.mjs cost       # free-plan quota estimate
- *   node scripts/cloudflare-governance-check.mjs drift --export sanitized.json
+ *   node scripts/cloudflare-governance-check.mjs                     # all repository checks (CI)
+ *   node scripts/cloudflare-governance-check.mjs cost --baseline P   # account quota estimate (private baseline)
+ *   node scripts/cloudflare-governance-check.mjs drift --baseline P --export sanitized.json
+ *
+ * The account inventory (private baseline) lives only in the private
+ * repository; this public repository holds the policy file only.
  *
  * Never contacts Cloudflare, Supabase or GitHub and never reads credentials.
  * Output contains check names and findings only, never file contents.
@@ -51,28 +54,83 @@ export function checkMcpConfig(root=ROOT,baseline=loadBaseline(root)){
   return out;
 }
 
-export function checkClaudeSettings(root=ROOT){
+const SAMPLE_CLOUDFLARE_TOOLS=['mcp__cloudflare-api__execute','mcp__plugin_cloudflare_cloudflare__execute','mcp__Cloudflare_Developer_Platform__kv_namespace_create'];
+const KNOWN_CONNECTOR_WRITES=['kv_namespace_create','kv_namespace_delete','kv_namespace_update','d1_database_create','d1_database_delete','d1_database_query','r2_bucket_create','r2_bucket_delete','hyperdrive_config_edit','hyperdrive_config_delete'];
+const PROTECTED_EDITS=['.claude/**','.mcp.json','.codex/**','scripts/cloudflare-mcp-readonly-guard.mjs','scripts/lts-infra-command-guard.mjs'];
+export function checkClaudeSettings(root=ROOT,baseline=loadBaseline(root)){
   const out=[];
   const path='.claude/settings.json';
   if(!existsSync(join(root,path))) return [finding('mcp-permissions','high','.claude/settings.json missing')];
   let s;
   try{s=readJson(root,path);}catch{return [finding('mcp-permissions','high','.claude/settings.json is not valid JSON')];}
-  const allow=s?.permissions?.allow||[], ask=s?.permissions?.ask||[];
+  const allow=s?.permissions?.allow||[], ask=s?.permissions?.ask||[], deny=s?.permissions?.deny||[];
+  const freeTools=new Set(baseline.mcp.claudeAllowedTools);
   for(const rule of allow){
-    if(/cloudflare/i.test(rule)&&!/__(search|docs)$/.test(rule))
-      out.push(finding('mcp-permissions','critical',`"${rule}" must not be pre-approved: only search/docs may run without a prompt`));
-    if(/wrangler|supabase (functions deploy|db push|secrets)/i.test(rule))
+    const m=/^mcp__(.+)__([A-Za-z0-9_-]+)$/.exec(rule);
+    if(/cloudflare/i.test(rule)&&!(m&&freeTools.has(m[2])))
+      out.push(finding('mcp-permissions','critical',`"${rule}" must not be pre-approved: only ${[...freeTools].join('/')} may run without a prompt`));
+    if(/\*|wrangler|supabase|\bcf\b|curl/i.test(rule))
       out.push(finding('mcp-permissions','critical',`"${rule}" must not be pre-approved`));
   }
   if(!ask.includes('mcp__cloudflare-api__execute')) out.push(finding('mcp-permissions','high','mcp__cloudflare-api__execute must require approval ("ask")'));
   for(const cmd of ['wrangler deploy','wrangler secret','wrangler kv','supabase functions deploy','supabase db push'])
     if(!ask.some(rule=>rule.includes(cmd))) out.push(finding('mcp-permissions','medium',`"${cmd}" should require approval`));
+  for(const file of PROTECTED_EDITS)
+    for(const tool of ['Edit','Write'])
+      if(!ask.includes(`${tool}(**/${file})`)) out.push(finding('mcp-permissions','high',`${tool} of ${file} must require approval`));
+  for(const tool of KNOWN_CONNECTOR_WRITES)
+    if(!deny.includes('mcp__Cloudflare_Developer_Platform__'+tool)) out.push(finding('mcp-permissions','high',`connector write tool ${tool} must be denied`));
   const hooks=s?.hooks?.PreToolUse||[];
-  const guard=hooks.find(h=>/cloudflare/.test(h.matcher||'')&&/execute/.test(h.matcher||'')&&
-    (h.hooks||[]).some(x=>x.type==='command'&&/cloudflare-mcp-readonly-guard\.mjs/.test(x.command||'')));
-  if(!guard) out.push(finding('mcp-permissions','high','PreToolUse read-only guard hook missing for Cloudflare execute'));
-  if(!existsSync(join(root,'scripts/cloudflare-mcp-readonly-guard.mjs'))) out.push(finding('mcp-permissions','high','read-only guard script missing'));
+  const hookFor=script=>hooks.filter(h=>(h.hooks||[]).some(x=>x.type==='command'&&x.command===`node "$CLAUDE_PROJECT_DIR/scripts/${script}"`));
+  const mcpHook=hookFor('cloudflare-mcp-readonly-guard.mjs')[0];
+  if(!mcpHook) out.push(finding('mcp-permissions','high','PreToolUse MCP read-only guard hook missing'));
+  else{
+    let re;try{re=new RegExp('^(?:'+mcpHook.matcher+')$');}catch{re=null;}
+    if(!re||SAMPLE_CLOUDFLARE_TOOLS.some(name=>!re.test(name))) out.push(finding('mcp-permissions','high','MCP guard matcher must cover project, plugin and connector Cloudflare tools'));
+  }
+  if(!hookFor('lts-infra-command-guard.mjs').some(h=>h.matcher==='Bash')) out.push(finding('mcp-permissions','high','PreToolUse Bash infrastructure guard hook missing'));
+  for(const script of ['cloudflare-mcp-readonly-guard.mjs','lts-infra-command-guard.mjs'])
+    if(!existsSync(join(root,'scripts',script))) out.push(finding('mcp-permissions','high',`scripts/${script} missing`));
   if(s?.enableAllProjectMcpServers===true) out.push(finding('mcp-permissions','medium','enableAllProjectMcpServers must stay off in shared settings'));
+  if(s?.disableAllHooks===true) out.push(finding('mcp-permissions','critical','disableAllHooks would switch off the read-only guards'));
+  if(s?.permissions?.defaultMode==='bypassPermissions') out.push(finding('mcp-permissions','critical','bypassPermissions must not be the shared default'));
+  return out;
+}
+
+/** Minimal TOML reader for the [mcp_servers.*] tables of .codex/config.toml. */
+export function parseCodexMcp(text){
+  const servers={};let current=null;
+  for(const raw of text.split('\n')){
+    const line=raw.replace(/#.*$/,'').trim();
+    if(!line) continue;
+    const table=/^\[([^\]]+)\]$/.exec(line);
+    if(table){const m=/^mcp_servers\.("?)([A-Za-z0-9_-]+)\1(\..+)?$/.exec(table[1]);current=m?(servers[m[2]]??={__subtables:[]}):null;if(m&&m[3])current.__subtables.push(m[3]);continue;}
+    if(!current) continue;
+    const kv=/^([A-Za-z0-9_]+)\s*=\s*(.+)$/.exec(line);
+    if(!kv) continue;
+    try{current[kv[1]]=JSON.parse(kv[2]);}catch{current[kv[1]]=kv[2];}
+  }
+  return servers;
+}
+export function checkCodexConfig(root=ROOT,baseline=loadBaseline(root)){
+  const path='.codex/config.toml';
+  if(!existsSync(join(root,path))) return [finding('codex','high','.codex/config.toml missing')];
+  const out=[];
+  const text=read(root,path);
+  const servers=parseCodexMcp(text);
+  const allowed=baseline.mcp.allowedServers,policy=baseline.mcp.codex;
+  for(const [name,server] of Object.entries(servers)){
+    if(!(name in allowed)){out.push(finding('codex','high',`unapproved Codex MCP server "${name}"`));continue;}
+    if(server.url!==allowed[name]) out.push(finding('codex','high',`Codex server "${name}" must use ${allowed[name]}`));
+    for(const key of ['bearer_token_env_var','bearer_token','http_headers','env_http_headers','env','command','args'])
+      if(key in server) out.push(finding('codex','critical',`Codex server "${name}" must not define ${key}`));
+    if(server.__subtables.length) out.push(finding('codex','critical',`Codex server "${name}" must not define sub-tables (headers/env)`));
+    const enabled=Array.isArray(server.enabled_tools)?server.enabled_tools:null,disabled=Array.isArray(server.disabled_tools)?server.disabled_tools:[];
+    if(!enabled||enabled.some(t=>!policy.enabledTools.includes(t))) out.push(finding('codex','high','Codex enabled_tools must be limited to '+policy.enabledTools.join('/')));
+    for(const t of policy.disabledTools) if(!disabled.includes(t)) out.push(finding('codex','high',`Codex must disable "${t}" (no hook guard in Codex)`));
+  }
+  if(!servers['cloudflare-api']) out.push(finding('codex','high','Codex cloudflare-api server not configured'));
+  if(findSecretPatterns(text).length) out.push(finding('codex','critical','.codex/config.toml contains a secret-like value'));
   return out;
 }
 
@@ -195,73 +253,102 @@ export function cronRunsPerDay(expr){
   if(f.length!==5) throw new Error('CRON_UNSUPPORTED');
   return expandField(f[0],0,59)*expandField(f[1],0,23);
 }
-export function estimateCosts(baseline=loadBaseline()){
+/** Validates the private baseline shape (kept in the private repository). */
+export function validatePrivateBaseline(b){
+  const errors=[];
+  if(!b||typeof b!=='object') return ['not an object'];
+  if(!Array.isArray(b?.cloudflare?.workers)) errors.push('cloudflare.workers must be an array');
+  else for(const w of b.cloudflare.workers){
+    if(typeof w.name!=='string'||!w.name) errors.push('worker without name');
+    if(!Array.isArray(w.crons)) errors.push(`worker ${w.name}: crons must be an array`);
+  }
+  if(!Array.isArray(b?.cloudflare?.kvNamespaces)) errors.push('cloudflare.kvNamespaces must be an array');
+  if(!Number.isInteger(b?.cloudflare?.zones?.expectedCount)) errors.push('cloudflare.zones.expectedCount must be an integer');
+  if(!Number.isInteger(b?.cloudflare?.kvWriteEstimate?.writesPerDay)) errors.push('cloudflare.kvWriteEstimate.writesPerDay must be an integer');
+  if(!b?.supabase?.edgeFunctions||typeof b.supabase.edgeFunctions!=='object') errors.push('supabase.edgeFunctions must be an object');
+  if(findSecretPatterns(JSON.stringify(b)).length) errors.push('contains secret-like values');
+  return errors;
+}
+
+/** Account-level free-plan estimate. Needs the private baseline. */
+export function estimateCosts(policy,priv){
   const out=[];
-  const limits=baseline.cloudflare.freePlanLimits;
-  const crons=baseline.cloudflare.workers.public.flatMap(w=>w.crons.map(expr=>({worker:w.name,expr})));
+  const limits=policy.freePlanLimits,guards=policy.costGuards;
+  const errors=validatePrivateBaseline(priv);
+  if(errors.length) return {findings:[finding('cost','high','private baseline invalid: '+errors.join('; '))],summary:null};
+  const crons=priv.cloudflare.workers.flatMap(w=>w.crons.map(expr=>({worker:w.name,expr})));
   const cronInvocations=crons.reduce((sum,c)=>sum+cronRunsPerDay(c.expr),0);
-  const kvWrites=baseline.cloudflare.kvWriteEstimate.writesPerDay;
+  const kvWrites=priv.cloudflare.kvWriteEstimate.writesPerDay;
+  const cronsVerified=priv.cloudflare.workers.every(w=>w.cronsVerified===true);
   if(crons.length>limits.cronTriggersPerAccount) out.push(finding('cost','high',`cron triggers ${crons.length} exceed the free limit ${limits.cronTriggersPerAccount}`));
-  else if(crons.length>=limits.cronTriggersPerAccount-1) out.push(finding('cost','medium',`cron triggers ${crons.length}/${limits.cronTriggersPerAccount}: close to the free limit`));
-  if(kvWrites>limits.kvWritesPerDay*0.8) out.push(finding('cost','high',`estimated KV writes ${kvWrites}/day exceed 80% of the free quota`));
-  if(cronInvocations>limits.workerRequestsPerDay*0.1) out.push(finding('cost','medium',`cron invocations ${cronInvocations}/day use more than 10% of the request quota`));
-  if(baseline.cloudflare.workers.total>limits.workersPerAccount*0.8) out.push(finding('cost','medium','worker count close to the free limit'));
+  else if(crons.length>=guards.warnAtCronTriggers) out.push(finding('cost','medium',`cron triggers ${crons.length}/${limits.cronTriggersPerAccount}: close to the free limit`));
+  if(!cronsVerified) out.push(finding('cost','medium','cron triggers of some Workers are not verified: the total may be higher'));
+  if(kvWrites>limits.kvWritesPerDay*guards.kvWriteBudgetPercent/100) out.push(finding('cost','high',`estimated KV writes ${kvWrites}/day exceed ${guards.kvWriteBudgetPercent}% of the free quota`));
+  if(cronInvocations>limits.workerRequestsPerDay*guards.cronRequestBudgetPercent/100) out.push(finding('cost','medium',`cron invocations ${cronInvocations}/day exceed ${guards.cronRequestBudgetPercent}% of the request quota`));
+  if(priv.cloudflare.workers.length>limits.workersPerAccount*guards.workerCountWarnPercent/100) out.push(finding('cost','medium','worker count close to the free limit'));
+  if(priv.cloudflare.plan?.verified!==true) out.push(finding('cost','medium','Cloudflare plan not verified'));
   return {findings:out,summary:{
-    cronTriggers:crons.length,cronTriggerLimit:limits.cronTriggersPerAccount,
+    cronTriggers:crons.length,cronTriggerLimit:limits.cronTriggersPerAccount,cronsVerified,
     cronInvocationsPerDay:cronInvocations,requestLimitPerDay:limits.workerRequestsPerDay,
     kvWritesPerDayEstimate:kvWrites,kvWriteLimitPerDay:limits.kvWritesPerDay,
     kvWriteUsagePercent:Math.round(kvWrites/limits.kvWritesPerDay*100),
-    workers:baseline.cloudflare.workers.total,workerLimit:limits.workersPerAccount,
-    estimateVerified:baseline.cloudflare.kvWriteEstimate.verified===true,
-    planVerified:baseline.cloudflare.plan.verified===true,
+    workers:priv.cloudflare.workers.length,workerLimit:limits.workersPerAccount,
+    estimateVerified:priv.cloudflare.kvWriteEstimate.verified===true,
+    planVerified:priv.cloudflare.plan?.verified===true,
   }};
+}
+
+/** Repository-side cost guard (CI): the committed Worker configuration adds no crons or paid bindings. */
+export function checkRepositoryCosts(root=ROOT){
+  const cfg=readJson(root,'cloudflare/public-snapshot-publisher/wrangler.jsonc');
+  const out=[];
+  if((cfg.triggers?.crons||[]).length) out.push(finding('cost','high','repository Worker config adds cron triggers'));
+  return out;
 }
 
 /* ---------------------------------------------------------------- drift */
 /**
  * Compare a sanitized export (cloudflare-export-sanitize.mjs output or its .data)
- * against the approved baseline. Expected export shape (all optional):
+ * against the PRIVATE baseline. Export shape (all optional):
  * {workers:[{name,crons:[...]}], kvNamespaces:[{title,id}], zones:[{name}], edgeFunctions:[{slug,verifyJwt}]}
+ * Names that are not in the baseline are reported as fingerprints only.
  */
-export function detectDrift(baseline,exported){
+export function detectDrift(priv,exported){
+  const errors=validatePrivateBaseline(priv);
+  if(errors.length) return [finding('drift','high','private baseline invalid: '+errors.join('; '))];
   const data=exported?.data||exported||{};
   const out=[];
-  const pub=new Map(baseline.cloudflare.workers.public.map(w=>[w.name,w]));
-  const fps=new Set(baseline.cloudflare.workers.nonPublicFingerprints);
+  const known=new Map(priv.cloudflare.workers.map(w=>[w.name,w]));
   if(Array.isArray(data.workers)){
     const seen=new Set();
     for(const w of data.workers){
       seen.add(w.name);
-      const known=pub.get(w.name);
-      if(!known&&!fps.has(fingerprint(w.name))){out.push(finding('drift','high',`unapproved Worker present (fingerprint ${fingerprint(w.name)})`));continue;}
-      if(known&&Array.isArray(w.crons)){
-        const a=[...w.crons].sort().join('|'),b=[...known.crons].sort().join('|');
-        if(a!==b) out.push(finding('drift','high',`Worker ${w.name}: cron changed`));
-      }else if(!known&&Array.isArray(w.crons)&&w.crons.length){
-        out.push(finding('drift','medium',`non-public Worker ${fingerprint(w.name)} has cron triggers (quota impact)`));
+      const base=known.get(w.name);
+      if(!base){out.push(finding('drift','high',`unapproved Worker present (fingerprint ${fingerprint(w.name)})`));continue;}
+      if(Array.isArray(w.crons)){
+        const a=[...w.crons].sort().join('|'),b=[...base.crons].sort().join('|');
+        if(a!==b) out.push(finding('drift',base.role==='production'?'high':'medium',`Worker ${w.name}: cron changed`));
       }
+      if(base.workersDev!==undefined&&w.workersDev!==undefined&&w.workersDev!==base.workersDev) out.push(finding('drift','medium',`Worker ${w.name}: workers.dev exposure changed`));
     }
-    for(const name of pub.keys()) if(!seen.has(name)) out.push(finding('drift','high',`approved Worker ${name} missing`));
-    const missingPrivate=[...fps].filter(fp=>![...seen].some(n=>fingerprint(n)===fp)).length;
-    if(missingPrivate) out.push(finding('drift','info',`${missingPrivate} non-public Worker(s) no longer present (expected after approved cleanup)`));
+    for(const [name,w] of known) if(!seen.has(name)) out.push(finding('drift',w.role==='production'?'critical':'info',`Worker ${name} missing`+(w.role==='production'?'':' (expected after approved cleanup)')));
   }
   if(Array.isArray(data.kvNamespaces)){
-    const pubKv=new Set(baseline.cloudflare.kvNamespaces.public.map(k=>k.title));
-    const kvFps=new Set(baseline.cloudflare.kvNamespaces.nonPublicFingerprints);
-    for(const kv of data.kvNamespaces)
-      if(!pubKv.has(kv.title)&&!kvFps.has(fingerprint(kv.title))) out.push(finding('drift','medium',`unapproved KV namespace (fingerprint ${fingerprint(kv.title)})`));
-    for(const title of pubKv) if(!data.kvNamespaces.some(k=>k.title===title)) out.push(finding('drift','critical',`production KV namespace ${title} missing`));
+    const kv=new Map(priv.cloudflare.kvNamespaces.map(k=>[k.title,k]));
+    for(const k of data.kvNamespaces) if(!kv.has(k.title)) out.push(finding('drift','medium',`unapproved KV namespace (fingerprint ${fingerprint(k.title)})`));
+    for(const [title,k] of kv) if(!data.kvNamespaces.some(x=>x.title===title)) out.push(finding('drift',k.role==='production'?'critical':'info',`KV namespace ${title} missing`));
   }
-  if(Array.isArray(data.zones)&&data.zones.length!==baseline.cloudflare.zones.expectedCount)
-    out.push(finding('drift','medium',`zone count ${data.zones.length} differs from baseline ${baseline.cloudflare.zones.expectedCount}: review DNS/WAF/SSL checklist`));
+  if(Array.isArray(data.zones)&&data.zones.length!==priv.cloudflare.zones.expectedCount)
+    out.push(finding('drift','medium',`zone count ${data.zones.length} differs from baseline ${priv.cloudflare.zones.expectedCount}: review DNS/WAF/SSL checklist`));
   if(Array.isArray(data.edgeFunctions)){
-    const expected=baseline.supabase.edgeFunctions;
+    const expected=priv.supabase.edgeFunctions;
     for(const fn of data.edgeFunctions){
       const e=expected[fn.slug];
       if(!e){out.push(finding('drift','high',`unapproved Edge Function ${fn.slug}`));continue;}
       if(e.verifyJwt===true&&fn.verifyJwt!==true) out.push(finding('drift','critical',`Edge Function ${fn.slug}: verify_jwt disabled`));
       if(e.verifyJwt===false&&fn.verifyJwt===true) out.push(finding('drift','medium',`Edge Function ${fn.slug}: verify_jwt enabled (may break public login/onboarding)`));
     }
+    for(const slug of Object.keys(expected)) if(!data.edgeFunctions.some(f=>f.slug===slug)) out.push(finding('drift','high',`Edge Function ${slug} missing`));
   }
   return out;
 }
@@ -290,36 +377,71 @@ export function checkAuditRegister(root=ROOT,text=null){
   return out;
 }
 
+/* ------------------------------------------------------ confidentiality */
+export const PUBLIC_STANDARD_FILES=['AGENTS.md','CLAUDE.md','README.md','.mcp.json','.codex/config.toml','.claude/settings.json',
+  'docs/security/cloudflare-code-mode.md','docs/security/cloudflare-audit-checklist.md','docs/security/cloudflare-governance.md',
+  'docs/security/cloudflare-rollback.md','docs/security/cloudflare-cost-control.md','docs/security/cloudflare-baseline.json',
+  'docs/security/cloudflare-audit-register.jsonl'];
+// Fragments assembled at runtime so this file never contains the identifiers it looks for.
+const QA_PROJECT_REF=['syw','xretbfgwxwhvdcknq'].join('');
+const CONFIDENTIAL_PATTERNS=[
+  ['internal-32-hex-id',/\b[0-9a-f]{32}\b/],
+  ['qa-or-stage-resource-name',/\b[a-z0-9]+(?:-[a-z0-9]+)*-(?:qa|stage|demo|tmp|watchdog|ota)(?:-[a-z0-9]+)*\b/],
+  ['temporary-kv-title',/\bLTS_[A-Z0-9_]*(?:TMP|STAGE|QA|OTA)[A-Z0-9_]*\b/],
+  ['qa-supabase-project-ref',new RegExp(QA_PROJECT_REF)],
+  ['worker-version-uuid',/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/],
+];
+/** Public standard files must not expose internal identifiers, QA resources or secrets. */
+export function checkPublicConfidentiality(root=ROOT,files=PUBLIC_STANDARD_FILES){
+  const out=[];
+  for(const file of files){
+    if(!existsSync(join(root,file))) continue;
+    const text=read(root,file);
+    for(const [label,re] of CONFIDENTIAL_PATTERNS) if(re.test(text)) out.push(finding('confidentiality','high',`${file}: ${label} in a public file (move it to the private repository)`));
+    for(const label of findSecretPatterns(text)) out.push(finding('confidentiality','critical',`${file}: ${label}`));
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------- runners */
 export function runAll(root=ROOT){
   const baseline=loadBaseline(root);
   const findings=[
     ...checkMcpConfig(root,baseline),
-    ...checkClaudeSettings(root),
+    ...checkClaudeSettings(root,baseline),
+    ...checkCodexConfig(root,baseline),
     ...checkWranglerConfig(root),
+    ...checkRepositoryCosts(root),
     ...checkCsp(root,baseline),
     ...checkRuntimeConfig(root,baseline),
     ...checkWorkflows(root),
     ...checkAuditRegister(root),
+    ...checkPublicConfidentiality(root),
   ];
-  const cost=estimateCosts(baseline);
-  return {findings:[...findings,...cost.findings],cost:cost.summary};
+  return {findings};
 }
 export const blocking=findings=>findings.filter(f=>f.severity==='critical'||f.severity==='high');
+
+function argValue(args,name){const i=args.indexOf(name);return i>=0?args[i+1]:undefined;}
+function readJsonFile(path){try{return JSON.parse(readFileSync(path,'utf8'));}catch{console.error('NOT_VALID_JSON: '+name(path));process.exit(2);}}
+const name=p=>String(p).split('/').pop();
 
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
   const [mode='check',...rest]=process.argv.slice(2);
   let result;
-  if(mode==='cost') result=estimateCosts(loadBaseline());
-  else if(mode==='drift'){
-    const i=rest.indexOf('--export');
-    if(i<0||!rest[i+1]){console.error('Usage: drift --export <sanitized.json>');process.exit(2);}
-    let exported;
-    try{exported=JSON.parse(readFileSync(rest[i+1],'utf8'));}catch{console.error('EXPORT_NOT_VALID_JSON');process.exit(2);}
-    result={findings:detectDrift(loadBaseline(),exported)};
+  if(mode==='check') result=runAll();
+  else if(mode==='cost'||mode==='drift'){
+    const basePath=argValue(rest,'--baseline');
+    if(!basePath){console.error(`Usage: ${mode} --baseline <private-baseline.json>${mode==='drift'?' --export <sanitized.json>':''}`);process.exit(2);}
+    const priv=readJsonFile(basePath);
+    if(mode==='cost') result=estimateCosts(loadBaseline(),priv);
+    else{
+      const exp=argValue(rest,'--export');
+      if(!exp){console.error('Usage: drift --baseline <private-baseline.json> --export <sanitized.json>');process.exit(2);}
+      result={findings:detectDrift(priv,readJsonFile(exp))};
+    }
   }
-  else if(mode==='check') result=runAll();
-  else{console.error('Usage: check | cost | drift --export <file>');process.exit(2);}
+  else{console.error('Usage: check | cost --baseline <file> | drift --baseline <file> --export <file>');process.exit(2);}
   process.stdout.write(JSON.stringify(result,null,2)+'\n');
   process.exit(blocking(result.findings).length?1:0);
 }
