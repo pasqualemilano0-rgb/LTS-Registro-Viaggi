@@ -7,3 +7,23 @@ id = "lts-supabase-secret-key"
 description = "Supabase privileged secret API key"
 regex = '''\bsb_secret_[A-Za-z0-9_-]{20,}\b'''
 keywords = ["sb_secret_"]
+
+# Supabase publishable keys (sb_publishable_*) are client keys by design:
+# they ship in the public PWA and every table is protected by RLS.
+# Only the exact publishable-key shape is allowlisted; sb_secret_* and every
+# default rule remain active.
+[[allowlists]]
+description = "Supabase publishable client key (public by design)"
+targetRules = ["generic-api-key"]
+regexTarget = "match"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]{20,}''']
+
+# Synthetic refresh-token fixture used to prove the vault rejects admin
+# tokens. Scoped to the one test file AND the one literal value.
+[[allowlists]]
+description = "Synthetic driver vault test fixture"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)tests/driver-session-vault\.test\.mjs$''']
+regexTarget = "match"
+regexes = ['''secret12345678''']

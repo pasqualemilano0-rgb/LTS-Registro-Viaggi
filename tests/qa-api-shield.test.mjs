@@ -117,8 +117,30 @@ test('CI scanner is version/checksum pinned, redacts output, scans fetched histo
  assert.doesNotMatch(s,/--baseline-path|--exit-code 0|cat "\$work\/scan\.log"/);
  assert.match(conf,/useDefault = true/);
  assert.match(conf,/lts-supabase-secret-key/);
- assert.doesNotMatch(conf,/disabledRules|allowlists/);
+ assert.doesNotMatch(conf,/disabledRules/);
  assert.match(ci,/bash scripts\/security-gitleaks\.sh/);
+});
+
+test('Gitleaks allowlists are limited to the public publishable key and one synthetic fixture',()=>{
+ const conf=read('.gitleaks.toml');
+ const blocks=conf.split(/^\[\[allowlists\]\]\s*$/m).slice(1);
+ assert.equal(blocks.length,2);
+ // No global/legacy allowlist, no stopwords, no commit-wide suppression.
+ assert.doesNotMatch(conf,/^\[allowlist\]|stopwords|commits\s*=|disabledRules/m);
+ // Privileged Supabase secrets can never be allowlisted.
+ for(const block of blocks){
+  assert.match(block,/targetRules = \["generic-api-key"\]/);
+  assert.match(block,/regexTarget = "match"/);
+  assert.doesNotMatch(block,/sb_secret|service_role|lts-supabase-secret-key/);
+ }
+ const [publishable,fixture]=blocks;
+ assert.match(publishable,/regexes = \['''sb_publishable_\[A-Za-z0-9_-\]\{20,\}'''\]/);
+ assert.doesNotMatch(publishable,/paths\s*=/);
+ // Path allowlist only in AND with the exact synthetic literal.
+ assert.match(fixture,/condition = "AND"/);
+ assert.match(fixture,/paths = \['''\(\^\|\/\)tests\/driver-session-vault\\\.test\\\.mjs\$'''\]/);
+ assert.match(fixture,/regexes = \['''secret12345678'''\]/);
+ assert.match(read('tests/driver-session-vault.test.mjs'),/refresh_token:'secret12345678'/);
 });
 
 test('scheduled Publisher failure stays failed but does not propagate raw exceptions',async()=>{
