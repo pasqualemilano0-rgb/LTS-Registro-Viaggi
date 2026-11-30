@@ -1,19 +1,8 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
   "source_updated_at": "2026-11-30T14:03:10.000Z",
-  "acquired_at": "2026-11-30T22:30:16.239Z",
+  "acquired_at": "2026-11-30T23:00:16.175Z",
   "rows": [
-    {
-      "vessel": "MSC PAMIRA III",
-      "arrival_voyage": "XXXX",
-      "departure_voyage": "XXXX",
-      "eta": "20/11/26 21:00",
-      "acceptance": "NAVE CHIUSA",
-      "custom_close_time": "20/11/26 15:00:00",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
     {
       "vessel": "HANNA",
       "arrival_voyage": "AGA080S19",
