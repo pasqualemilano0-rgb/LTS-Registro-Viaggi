@@ -105,7 +105,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   rpc:async (name,args)=>{
    if(name==='lts_auth_take_attempt'){
     rateCalls.push(args);
-    return rateError?{data:null,error:{message:'rate store down'}}:{data:rateAllowed,error:null};
+    return rateError?{data:null,error:{message:'rate store down'}}:{data:rateAllowed&&args.p_max_attempts>=1&&args.p_max_attempts<=100,error:null};
    }
    if(name==='lts_payroll_revoke'){
     const doc=docs.find(d=>d.id===args.p_document_id&&d.state==='published');
@@ -291,7 +291,7 @@ test('persistent payroll upload/download rate limits fail closed before Storage'
  const allowed=fixture();
  assert.equal((await allowed.callUpload(tokens.admin,A)).status,201);
  assert.equal((await allowed.call(tokens.admin,'download',{id:docA})).status,200);
- assert.deepEqual(allowed.rateCalls.map(x=>[x.p_max_attempts,x.p_window_seconds]),[[80,900],[180,900]]);
+ assert.deepEqual(allowed.rateCalls.map(x=>[x.p_max_attempts,x.p_window_seconds]),[[80,900],[100,900]]);
  for(const call of allowed.rateCalls)assert.match(call.p_subject_hash,/^[a-f0-9]{64}$/);
 });
 
