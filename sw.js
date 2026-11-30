@@ -1,6 +1,6 @@
 const BASE = "/LTS-Registro-Viaggi/";
 const PREFIX = "lts-iphone-pages-0aa8d087d02b-";
-const CACHE = PREFIX + '20261130-anti-clone-v1';
+const CACHE = PREFIX + '20261130-anti-clone-perf-v1';
 const CORE = [
   "/LTS-Registro-Viaggi/account-access.mjs",
   "/LTS-Registro-Viaggi/app.css",
@@ -65,6 +65,7 @@ const CORE = [
   "/LTS-Registro-Viaggi/shared/android-backup-export.mjs",
   "/LTS-Registro-Viaggi/shared/android-backup.mjs",
   "/LTS-Registro-Viaggi/shared/customer-csv.mjs",
+  "/LTS-Registro-Viaggi/shared/customer-quality.mjs",
   "/LTS-Registro-Viaggi/shared/domain.mjs",
   "/LTS-Registro-Viaggi/shared/company-fares.mjs",
   "/LTS-Registro-Viaggi/shared/company-extras.mjs",
@@ -94,15 +95,22 @@ const NETWORK_FIRST_CODE = new Set([
   BASE + 'shared/quick-trip.mjs', BASE + 'shared/trip-customer-choices.mjs', BASE + 'shared/trip-editor-safety.mjs', BASE + 'shared/register-explorer.mjs', BASE + 'shared/maps-company-routing.mjs',
   BASE + 'shared/customer-site-matches.mjs', BASE + 'shared/foreground-resume.mjs', BASE + 'shared/backup-conflict-details.mjs', BASE + 'shared/sync-merge.mjs', BASE + 'shared-maps-client.mjs',
   BASE + 'maps-reader-client.mjs',
-  BASE + 'shared/company-fares.mjs', BASE + 'shared/company-extras.mjs', BASE + 'shared/domain.mjs', BASE + 'shared/pdf.mjs'
+  BASE + 'shared/company-fares.mjs', BASE + 'shared/company-extras.mjs', BASE + 'shared/domain.mjs', BASE + 'shared/customer-quality.mjs', BASE + 'shared/pdf.mjs'
 ]);
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    for (const url of CORE) {
-      const response = await fetch(url, { cache: 'reload', credentials: 'same-origin' });
-      if (!response.ok || response.redirected) throw new Error('Preparazione della modalità offline non completata.');
-      await cache.put(url, response);
+    // Limit parallel transfers on mobile radios. Wait for every started task
+    // before failing a batch; never activate an incomplete offline cache.
+    const batchSize = 4;
+    for (let offset = 0; offset < CORE.length; offset += batchSize) {
+      const results = await Promise.allSettled(CORE.slice(offset, offset + batchSize).map(async url => {
+        const response = await fetch(url, { cache: 'reload', credentials: 'same-origin' });
+        if (!response.ok || response.redirected) throw new Error('Preparazione della modalità offline non completata.');
+        await cache.put(url, response);
+      }));
+      const failed = results.find(result => result.status === 'rejected');
+      if (failed) throw failed.reason;
     }
     await self.skipWaiting();
   })());
