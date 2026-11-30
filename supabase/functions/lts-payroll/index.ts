@@ -21,7 +21,12 @@ const ORIGIN=(()=>{
 // Driver PDF access remains at the existing strictly allowlisted test stage.
 const PAYROLL_ADMIN_OPERATIONS_ENABLED=true;
 const PAYROLL_ENABLED=Deno.env.get('LTS_PAYROLL_ENABLED')==='yes';
-const PAYROLL_PILOT_LIST_ONLY=true;
+// Controlled exit from the list-only pilot. Fail-closed: ONLY this exact
+// value (plus LTS_PAYROLL_ENABLED=yes) enables driver PDF actions, and even then
+// exclusively for the verified MILANO PASQUALE driver_a seat (see dispatcher).
+// Unset, empty or any other value keeps the pilot strictly list-only.
+const PAYROLL_DRIVER_PDF_SCOPE='milano-pasquale-only';
+const PAYROLL_PILOT_LIST_ONLY=Deno.env.get('LTS_PAYROLL_DRIVER_PDF_ACCESS')!==PAYROLL_DRIVER_PDF_SCOPE;
 const BUCKET='lts-payroll-private';
 const MAX_FILE=8388608, MAX_MULTIPART=MAX_FILE+32768;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -351,6 +356,11 @@ Deno.serve(async req=>{
    fail(503,'Area amministrativa non attiva.');
   if(actor.role==='driver'&&(PAYROLL_PILOT_LIST_ONLY||!PAYROLL_ENABLED)&&input.action!=='list')
    fail(503,'Apertura PDF non ancora attiva per gli autisti.');
+  // Outside the pilot, PDF actions stay limited to the single verified recipient.
+  // Other allowlisted drivers are never enabled automatically.
+  if(actor.role==='driver'&&input.action!=='list'&&
+     actor.userId!==await requireMilanoPasqualeRecipient(api.db,false))
+   fail(403,'Apertura PDF riservata all’account autorizzato.');
   // Every driver operation is authorized by the verified, live LTS session.
   // Document ownership, published-only access and admin MFA remain enforced
   // server-side, independently of any browser controls.

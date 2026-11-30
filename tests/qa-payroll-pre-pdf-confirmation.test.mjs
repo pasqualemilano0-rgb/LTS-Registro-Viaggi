@@ -56,7 +56,7 @@ test('DB requires prior receipt for cedolino PDF access but not to record the re
 test('MFA-backed admin operations enabled while driver test access stays list-only',()=>{
  const prod=read('supabase/functions/lts-payroll/index.ts');
  assert.match(prod,/const PAYROLL_ADMIN_OPERATIONS_ENABLED=true/);
- assert.match(prod,/const PAYROLL_PILOT_LIST_ONLY=true/);
+ assert.match(prod,/const PAYROLL_PILOT_LIST_ONLY=Deno\.env\.get\('LTS_PAYROLL_DRIVER_PDF_ACCESS'\)!==PAYROLL_DRIVER_PDF_SCOPE;/);
  assert.match(prod,/Deno\.env\.get\('LTS_PAYROLL_ENABLED'\)==='yes'/);
  const handler=prod.slice(prod.indexOf('Deno.serve(async req=>{'));
  const origin=handler.indexOf("if(req.headers.get('origin')!==ORIGIN)");
