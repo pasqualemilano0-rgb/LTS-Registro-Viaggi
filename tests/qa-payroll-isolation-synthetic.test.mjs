@@ -35,7 +35,7 @@ function syntheticPdf(extra=''){
   'trailer\n<< /Root 1 0 R /Size 2 >>\nstartxref\n'+offset+'\n%%EOF\n';
 }
 
-function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],expiry='2099-01-01T00:00:00Z',realGate=false,driverPdfAccess=null}={}){
+function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],expiry='2099-01-01T00:00:00Z',realGate=false,driverPdfAccess=null,uniqueIndex=false,skipPrecheck=false}={}){
  const accounts=[
   {user_id:A,role:'driver',enabled:true,removed_at:null},
   {user_id:B,role:'driver',enabled:true,removed_at:null},
@@ -52,7 +52,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   {id:docB,driver_id:B,document_year:2026,category:'cedolino',state:'published',object_path:B+'/2026/'+docB+'.pdf',first_accessed_at:null,acknowledged_at:null},
   {id:draftA,driver_id:A,document_year:2026,category:'cedolino',state:'draft',object_path:A+'/2026/'+draftA+'.pdf',first_accessed_at:null,acknowledged_at:null}
  ];
- const audit=[],reads=[],writes=[];
+ const audit=[],reads=[],writes=[],removed=[];
  class Query{
   constructor(table){this.table=table;this.filters=[];}
   select(){return this;}
@@ -60,7 +60,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   in(key,values){this.filters.push(row=>values.includes(row[key]));return this;}
   update(patch){this.patch=patch;return this;}
   eq(key,val){this.filters.push(row=>row[key]===val);return this;}
-  neq(key,val){this.filters.push(row=>row[key]!==val);return this;}
+  neq(key,val){this.filters.push(row=>row[key]!==val);if(skipPrecheck&&key==='state')this.filters.push(()=>false);return this;}
   gt(key,val){this.filters.push(row=>row[key]>val);return this;}
   is(key,val){this.filters.push(row=>row[key]===val);return this;}
   order(){return this;}
@@ -78,6 +78,10 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   then(resolve,reject){return Promise.resolve({data:this.values(),error:null}).then(resolve,reject);}
   insert(entry){
    if(this.table==='lts_payroll_documents'){
+    // Simulates the partial unique index (driver, year, sha256) on active rows.
+    if(uniqueIndex&&docs.some(d=>d.state!=='archived'&&d.driver_id===entry.driver_id&&
+       d.document_year===entry.document_year&&d.sha256_hex===entry.sha256_hex))
+     return {select(){return {single:async()=>({data:null,error:{code:'23505',message:'duplicate key PRIVATE_INDEX_NAME'}})}}};
     docs.push(entry);
     return {select(){return {single:async()=>({data:{id:entry.id},error:null})}}};
    }
@@ -88,7 +92,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   from:table=>new Query(table),
   storage:{from:()=>({
    upload:async path=>{writes.push(path);return {error:null};},
-   remove:async()=>({error:null}),
+   remove:async paths=>{removed.push(...paths);return {error:null};},
    download:async path=>{
     reads.push(path);
     return docs.some(d=>d.object_path===path)?
@@ -180,7 +184,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
    data:response.headers.get('content-type')?.includes('json')?
     await response.json():null};
  }
- return {call,callRaw,callUpload,docs,audit,reads,writes,allowlist,names};
+ return {call,callRaw,callUpload,docs,audit,reads,writes,removed,allowlist,names};
 }
 
 test('driver pilot list is owner-scoped; authenticated MFA admin may manage documents',async()=>{
@@ -582,4 +586,23 @@ test('real gate enabled: admin, revoked sessions and drafts keep their restricti
  assert.equal((await x.call(tokens.a,'drivers')).status,403);
  assert.equal((await x.call(tokens.admin,'acknowledge',{id:docA})).status,403,'admin cannot confirm for a driver');
  assert.equal(x.docs[0].acknowledged_at,null);
+});
+
+test('duplicate PDF: pre-check returns 409 and nothing reaches Storage',async()=>{
+ const x=fixture({allowedUsers:[A]});
+ assert.equal((await x.callUpload(tokens.admin,A)).status,201);
+ const again=await x.callUpload(tokens.admin,A);
+ assert.equal(again.status,409);
+ assert.equal(x.writes.length,1,'second copy never uploaded');
+});
+test('duplicate PDF race: unique index violation cleans Storage and returns safe 409',async()=>{
+ // skipPrecheck simulates two concurrent uploads that both pass the read check.
+ const x=fixture({allowedUsers:[A],uniqueIndex:true,skipPrecheck:true});
+ assert.equal((await x.callUpload(tokens.admin,A)).status,201);
+ const race=await x.callUpload(tokens.admin,A);
+ assert.equal(race.status,409);
+ assert.equal(JSON.stringify(race.data).includes('PRIVATE_INDEX_NAME'),false,'no DB detail leak');
+ assert.equal(x.writes.length,2);
+ assert.deepEqual(x.removed,[x.writes[1]],'orphan object removed');
+ assert.equal(x.docs.length,4,'only one active row');
 });

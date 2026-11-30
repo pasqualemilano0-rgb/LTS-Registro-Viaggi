@@ -246,7 +246,12 @@ async function upload(req,db,actor){
   original_filename:originalName,object_path:path,file_size:file.size,
   sha256_hex:hash,state:'draft'
  }).select('id').single();
- if(writeErr||!created){await storage.remove([path]);fail(503,'Documento non registrato.');}
+ if(writeErr||!created){
+  await storage.remove([path]);
+  // Concurrent duplicate upload rejected by the partial unique index.
+  if(writeErr?.code==='23505')fail(409,'Questo PDF risulta già caricato per il dipendente.');
+  fail(503,'Documento non registrato.');
+ }
  // Audit inserted atomically by lts_payroll_write_audit trigger.
  return {id,state:'draft'};
 }
