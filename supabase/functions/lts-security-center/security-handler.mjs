@@ -114,7 +114,7 @@ async function register(db,who,input,releaseId,id,mode){
  if(boundError)throw {status:503};
  // Once enforcement is active, a stolen token cannot add a second key to an
  // already-bound session. New sessions may still perform their first binding.
- if(mode==='enforce'&&bound&&!prior)throw {status:409};
+ if(mode==='enforce'&&bound&&bound.id!==prior?.id)throw {status:409};
  if(mode==='shadow'&&bound&&!prior)
   await event(db,who,'additional_key_registered','warning',{mode},bound.id,id).catch(()=>{});
  const patch={session_id:who.sessionId,public_key_jwk:jwk,
@@ -123,11 +123,11 @@ async function register(db,who,input,releaseId,id,mode){
  let saved;
  if(prior){
   const result=await db.from('lts_security_installations').update(patch).eq('id',prior.id).is('revoked_at',null).select('id,label,platform,release_id,created_at,last_seen_at').single();
-  if(result.error)throw {status:503};saved=result.data;
+  if(result.error)throw {status:result.error.code==='23505'||result.error.code==='23514'?409:503};saved=result.data;
  }else{
   const result=await db.from('lts_security_installations').insert({owner_id:who.userId,...patch})
    .select('id,label,platform,release_id,created_at,last_seen_at').single();
-  if(result.error)throw {status:503};saved=result.data;
+  if(result.error)throw {status:result.error.code==='23505'||result.error.code==='23514'?409:503};saved=result.data;
  }
  await event(db,who,'installation_registered','info',{releaseId},saved.id,id).catch(()=>{});
  return {installation:{id:saved.id,label:saved.label,platform:saved.platform,releaseId:saved.release_id,
