@@ -20,7 +20,7 @@ test('scoped HTML uses the same audited register and document modules without co
  const legacy=read('index.html'),scoped=read('viaggi/index.html');
  assert.equal(scoped,legacy.replaceAll('https://pasqualemilano0-rgb.github.io/LTS-Registro-Viaggi/">','https://pasqualemilano0-rgb.github.io/LTS-Registro-Viaggi/viaggi/">'));
  const documents=read('documenti/index.html'),newDocuments=read('viaggi/documenti/index.html');
- assert.equal(newDocuments,documents.replaceAll('href="../assets/','href="../../assets/').replaceAll('src="../assets/','src="../../assets/').replace('href="./documents.css','href="../../documenti/documents.css').replace('src="./driver-documents.mjs','src="../../documenti/driver-documents.mjs'));
+ assert.equal(newDocuments,documents.replaceAll('href="../assets/','href="../../assets/').replaceAll('src="../assets/','src="../../assets/').replace('href="./documents.css','href="../../documenti/documents.css').replace('src="./driver-documents.mjs','src="../../documenti/driver-documents.mjs').replace('src="./personal-documents.mjs','src="../../documenti/personal-documents.mjs'));
  for(const match of newDocuments.matchAll(/(?:href|src)="([^"]+)"/g)){
   const target=new URL(match[1],origin+driver.scope+'documenti/');
   if(match[1]==='../')assert.equal(target.pathname,driver.scope);

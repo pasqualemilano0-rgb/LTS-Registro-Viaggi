@@ -92,7 +92,7 @@ test('PDF security, account checks and no-store stay unchanged',()=>{
  assert.match(driver,/await api\.acknowledge\(doc\.id\)/);
  assert.match(driver,/await api\.download\(doc\.id\)/);
  assert.match(driver,/function payrollConfigured\(\)/);
- assert.match(driver,/if\(!payrollConfigured\(\)\)showNotConfigured\(\)/);
+ assert.match(driver,/if\(!payrollConfigured\(\)&&!personalConfigured\(\)\)showNotConfigured\(\)/);
  assert.match(html,/no-referrer/);
  assert.match(html,/default-src 'none'/);
 });

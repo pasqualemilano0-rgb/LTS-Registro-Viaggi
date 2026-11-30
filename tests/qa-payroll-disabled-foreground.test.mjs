@@ -31,14 +31,14 @@ function harness(){
  const $=name=>nodes[name];
  const hideDocuments=()=>{hideCalls++;nodes.content.hidden=true;};
  const note=text=>{notice=text;};
- const impl=new Function('runtime','$','hideDocuments','note','account','api','document',guard+load+
+ const impl=new Function('runtime','$','hideDocuments','note','account','api','document','personalConfigured',guard+load+
   '\nreturn {payrollConfigured,showNotConfigured,authenticate,load};')(
-  runtime,$,hideDocuments,note,account,api,document);
+  runtime,$,hideDocuments,note,account,api,document,()=>false);
  const listeners=
   part("document.addEventListener('visibilitychange',()=>{","window.addEventListener('pagehide',");
  const pageshow=part("window.addEventListener('pageshow',event=>{","// Direct open and foreground restoration");
- new Function('document','window','authenticate','hideDocuments','payrollConfigured','showNotConfigured','locked',
-  listeners+pageshow)(document,window,impl.authenticate,hideDocuments,impl.payrollConfigured,impl.showNotConfigured,()=>{});
+ new Function('document','window','authenticate','hideDocuments','payrollConfigured','showNotConfigured','locked','personalConfigured',
+  listeners+pageshow)(document,window,impl.authenticate,hideDocuments,impl.payrollConfigured,impl.showNotConfigured,()=>{},()=>false);
  return {impl,nodes,events,document,runtime,reset(){nodes.content.hidden=false;notice='Old API error';},
   get authCalls(){return authCalls;},get apiCalls(){return apiCalls;},
   get hideCalls(){return hideCalls;},get notice(){return notice;}};

@@ -25,7 +25,7 @@ test('encrypted backup round-trips and verifies every PDF hash',()=>{
  assert.equal(file.includes(Buffer.from('%PDF-')),false,'PDF bytes never in clear');
  assert.equal(file.includes(Buffer.from(driver)),false,'identifiers never in clear');
  const back=JSON.parse(decryptBackup(file,PASS));
- assert.deepEqual(verifyBundle(back),{ok:true,documents:1,files:1,problems:[]});
+ assert.deepEqual(verifyBundle(back),{ok:true,documents:1,files:1,personal:0,problems:[]});
 });
 test('wrong passphrase and any tampering are rejected',()=>{
  const file=encryptBackup(Buffer.from(JSON.stringify(bundle())),PASS);
@@ -57,4 +57,22 @@ test('backup tool source never embeds secrets or sends data elsewhere',()=>{
  assert.doesNotMatch(src,/sb_secret_[A-Za-z0-9]|eyJhbGci[A-Za-z0-9]/);
  assert.match(src,/endsWith\('\.supabase\.co'\)/);
  assert.doesNotMatch(src,/method:\s*'(POST|PUT|PATCH|DELETE)'/,'read-only towards Supabase');
+});
+
+test('optional personal-archive section is verified the same way (owner path, size, hash, orphans)',()=>{
+ const owner='00000000-0000-4000-8000-0000000000b1',pid='e0000000-0000-4000-8000-000000000001';
+ const png=Buffer.concat([Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A]),Buffer.alloc(80,1)]);
+ const withPersonal=()=>{const b=bundle();b.personal={tables:{lts_driver_personal_documents:[{id:pid,owner_id:owner,mime_type:'image/png',
+  object_path:owner+'/'+pid+'.png',file_size:png.length,sha256_hex:sha256(png),deleted_at:'2026-11-30T10:00:00Z'}],lts_driver_personal_document_events:[]},
+  files:{[owner+'/'+pid+'.png']:png.toString('base64')}};return b;};
+ const file=encryptBackup(Buffer.from(JSON.stringify(withPersonal())),PASS);
+ assert.equal(file.includes(Buffer.from(owner)),false);
+ assert.deepEqual(verifyBundle(JSON.parse(decryptBackup(file,PASS))),{ok:true,documents:1,files:1,personal:1,problems:[]});
+ const bad=withPersonal();bad.personal.tables.lts_driver_personal_documents[0].object_path='x/'+pid+'.png';
+ assert.equal(verifyBundle(bad).ok,false);
+ const tampered=withPersonal();const k=Object.keys(tampered.personal.files)[0];
+ tampered.personal.files[k]=Buffer.concat([png,Buffer.from('x')]).toString('base64');
+ assert.match(verifyBundle(tampered).problems.join(),/size mismatch|SHA-256/);
+ const src=readFileSync(new URL('../scripts/payroll-backup.mjs',import.meta.url),'utf8');
+ assert.match(src,/includePersonal:rest\.includes\('--include-personal'\)/,'personal backup is explicit opt-in');
 });

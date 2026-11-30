@@ -1,6 +1,7 @@
 import * as account from '../account-access.mjs';
 import runtime from '../runtime-config.mjs';
 import * as api from './document-api.mjs';
+import {personalConfigured} from './personal-api.mjs';
 const $=id=>document.getElementById(id);
 // A normal href="../" creates a NEW register page and replays the truck
 // splash. When Documents was opened from the LTS profile, use browser history
@@ -63,6 +64,12 @@ function payrollConfigured(){
  return typeof runtime.accountAuth?.payrollEndpoint==='string'&&
   Boolean(runtime.accountAuth.payrollEndpoint.trim());
 }
+// Payroll tabs unavailable (not configured or not enabled for this account):
+// the driver still reaches the personal archive when it is configured.
+function payrollUnavailable(){
+ for(const b of document.querySelectorAll('[data-category]'))b.hidden=true;
+ document.querySelector('[data-personal-tab]')?.click();
+}
 function showNotConfigured(){
  hideDocuments();
  $('locked').hidden=false;
@@ -73,7 +80,7 @@ function showNotConfigured(){
 }
 async function authenticate(){
  // Required even on visibilitychange/pageshow; don't open the document list.
- if(!payrollConfigured()){showNotConfigured();return;}
+ if(!payrollConfigured()&&!personalConfigured()){showNotConfigured();return;}
  hideDocuments();
  $('locked').hidden=true;
  const generation=viewGeneration;
@@ -86,6 +93,7 @@ async function authenticate(){
   }
   $('locked').hidden=true;$('content').hidden=false;
   note('');
+  if(!payrollConfigured()){payrollUnavailable();return;}
   await load();
  }catch(error){
   if(generation===viewGeneration)locked(error.message||'Verifica account non disponibile.');
@@ -193,7 +201,7 @@ function emptyCategoryState(){
  return box;
 }
 async function load(append=false){
- if(!payrollConfigured()){showNotConfigured();return;}
+ if(!payrollConfigured()){if(!personalConfigured())showNotConfigured();return;}
  if($('content').hidden||document.hidden||!account.isVerified()||account.getRole()!=='driver')return;
  // Filter changes supersede an in-flight list. Pagination alone is serialized.
  if(append&&(busy||$('more').hidden))return;
@@ -225,7 +233,11 @@ async function load(append=false){
   $('more').hidden=result.documents.length<50;
   if(!offset)$('documents').append(emptyCategoryState());
   note('');
- }catch(error){if(current())note(error.message||'Impossibile aggiornare i documenti.',true);}
+ }catch(error){
+  if(!current())return;
+  if(error?.status===403&&!append&&personalConfigured()){note('');payrollUnavailable();return;}
+  note(error.message||'Impossibile aggiornare i documenti.',true);
+ }
  finally{
   if(request===listRequest&&generation===viewGeneration){
    busy=false;$('refresh').disabled=false;$('more').disabled=false;
@@ -258,7 +270,7 @@ document.addEventListener('visibilitychange',()=>{
  else void authenticate();
 });
 window.addEventListener('lts-account-locked',()=>{
- if(!payrollConfigured())showNotConfigured();
+ if(!payrollConfigured()&&!personalConfigured())showNotConfigured();
  else locked('Sessione chiusa. Accedi nuovamente.');
 });
 window.addEventListener('pagehide',()=>hideDocuments());
@@ -267,6 +279,6 @@ window.addEventListener('pageshow',event=>{
  if(event.persisted)void authenticate();
 });
 // Direct open and foreground restoration share the same safe gating logic.
-if(!payrollConfigured())showNotConfigured();
+if(!payrollConfigured()&&!personalConfigured())showNotConfigured();
 else void authenticate();
 
