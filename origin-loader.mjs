@@ -23,11 +23,17 @@ if(!trusted()){
  const link=document.createElement('a');link.href=OFFICIAL+BASE;link.rel='noopener noreferrer';link.textContent='Apri LTS ufficiale';
  main.append(heading,note,link);document.body.replaceChildren(main);
 }else{
- const modules=loader.dataset.originModules.trim().split(/\s+/).map(entry=>{
+ const local=value=>(value||'').trim().split(/\s+/).filter(Boolean).map(entry=>{
   const url=new URL(entry,document.baseURI);
   if(url.origin!==location.origin||url.username||url.password)throw Error('Modulo LTS non autorizzato.');
   if(location.origin===OFFICIAL&&!url.pathname.startsWith(BASE))throw Error('Percorso modulo LTS non autorizzato.');
   return url;
  });
+ const modules=local(loader.dataset.originModules);
+ // Performance Boost: warm the static dependency graph in parallel with the
+ // entry module, only after the origin check (never as static HTML preloads).
+ for(const url of local(loader.dataset.originPreload)){
+  const link=document.createElement('link');link.rel='modulepreload';link.href=url.href;document.head.append(link);
+ }
  await Promise.all(modules.map(url=>import(url.href)));
 }
