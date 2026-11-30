@@ -30,10 +30,7 @@
   <link rel="stylesheet" href="./control-center-integration.css?v=20261124-dashboard-flow-v1">
   <link rel="stylesheet" href="./admin-area-choice.css?v=20261127-unified-login-v1">
   <link rel="stylesheet" href="./dashboard-refresh.css?v=20261124-admin-refresh-v1">
-  <script type="module" src="./admin.mjs?v=20261128-role-navigation-v1"></script>
-  <script type="module" src="./admin-area-choice.mjs?v=20261127-unified-login-v1"></script>
-  <script type="module" src="./install-pwa.mjs?v=20261108-admin-pwa-v1"></script>
-  <script type="module" src="./dashboard-mobile-nav.mjs?v=20261124-dashboard-flow-v1"></script>
+  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261128-role-navigation-v1 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261124-dashboard-flow-v1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -209,6 +206,32 @@
           <a class="button outline" href="../privacy/">Informativa privacy</a>
         </div>
         <p id="security-result" role="status" aria-live="polite">Accesso al pannello protetto dal tuo account amministratore.</p>
+        <section id="lts-security-center" class="security-center" aria-labelledby="security-center-title">
+          <div class="section-head">
+            <div><p class="eyebrow">PROTEZIONE CRITTOGRAFICA GRADUALE</p><h2 id="security-center-title">LTS Security Center</h2></div>
+            <button id="security-center-refresh" class="button outline" type="button">Aggiorna dal backend</button>
+          </div>
+          <p id="security-center-status" role="status" aria-live="polite">Dati non ancora richiesti al backend.</p>
+          <div id="security-center-details" hidden>
+            <div class="security-center-counts" aria-label="Riepilogo sicurezza verificato dal backend">
+              <div><span>Installazioni attive</span><strong id="security-count-installations">—</strong></div>
+              <div><span>Sessioni attive</span><strong id="security-count-sessions">—</strong></div>
+              <div><span>Richieste sospette</span><strong id="security-count-suspicious">—</strong></div>
+              <div><span>Replay respinti</span><strong id="security-count-replays">—</strong></div>
+            </div>
+            <dl class="security-policy-state">
+              <div><dt>Device binding</dt><dd id="security-device-mode">—</dd></div>
+              <div><dt>Firma release</dt><dd id="security-signature-mode">—</dd></div>
+              <div><dt>Passkey</dt><dd id="security-passkey-state">—</dd></div>
+            </dl>
+            <div class="security-center-grid">
+              <section aria-labelledby="security-installations-title"><h3 id="security-installations-title">Installazioni registrate</h3><div id="security-installations" class="security-records"></div></section>
+              <section aria-labelledby="security-sessions-title"><h3 id="security-sessions-title">Sessioni attive</h3><div id="security-sessions" class="security-records"></div></section>
+            </div>
+            <section aria-labelledby="security-events-title"><h3 id="security-events-title">Registro eventi di sicurezza</h3><div id="security-events" class="security-events"></div></section>
+            <section aria-labelledby="security-releases-title"><h3 id="security-releases-title">Versioni applicative autorizzate</h3><ul id="security-releases"></ul></section>
+          </div>
+        </section>
         <section id="admin-status-console" class="status-admin-card" aria-label="Stato dei servizi riservato all'amministratore">
           <h2>LTS Stato · solo amministratore</h2>
           <p>Diagnostica tecnica su richiesta, disponibile esclusivamente dopo il login amministratore e il secondo fattore.</p>

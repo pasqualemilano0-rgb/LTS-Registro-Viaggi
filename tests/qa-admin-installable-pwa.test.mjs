@@ -27,7 +27,7 @@ test('admin document exposes install metadata and authorizes only same-origin wo
   assert.match(html, /name="apple-mobile-web-app-title" content="LTS Admin"/);
   assert.match(html, /worker-src 'self'; manifest-src 'self'/);
   assert.match(html, /id="install-admin"[^>]*hidden/);
-  assert.match(html, /src="\.\/install-pwa\.mjs\?v=/);
+  assert.match(html, /data-origin-modules="[^"]*\.\/install-pwa\.mjs\?v=/);
 });
 
 test('install button is bound to a real browser install prompt', () => {
