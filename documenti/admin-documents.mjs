@@ -30,7 +30,7 @@ function uploadedFilesLabel(files){
 }
 function validateUploadFields({recipient,category,year,month,label,files}){
  if(!recipient?.documents_enabled)
-  return {field:'driver',message:'Destinatario non abilitato: il caricamento è riservato a MILANO PASQUALE.'};
+  return {field:'driver',message:'Destinatario non abilitato dal server alla ricezione dei documenti.'};
  if(!['cedolino','cu','altri'].includes(category))
   return {field:'category',message:'Seleziona una categoria valida.'};
  if(!Number.isInteger(Number(year))||Number(year)<2000||Number(year)>2100||String(year).trim()==='')
@@ -227,7 +227,7 @@ async function refreshDocs(append=false){
   const rows=result.documents;
   for(const doc of rows)$('documents').append(renderRow(doc));
   offset+=rows.length;$('more').hidden=rows.length<50;
-  $('summary').textContent=roster.length+' autisti sincronizzati · '+roster.filter(d=>d.documents_enabled).length+' abilitati alla ricezione durante i test · '+offset+' documenti visualizzati';
+  $('summary').textContent=roster.length+' autisti sincronizzati · '+roster.filter(d=>d.documents_enabled).length+' abilitati alla ricezione · '+offset+' documenti visualizzati';
   if(!offset)$('documents').append(node('p','hint','Nessun documento in questa selezione.'));
  }catch(error){
   if(mayRenderPrivate(generation,owner))

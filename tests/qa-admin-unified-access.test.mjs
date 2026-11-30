@@ -82,8 +82,8 @@ test('logout and revoked sessions cannot open either private area',()=>{
  assert.match(entry,/window\.addEventListener\('lts-account-locked',\(\)=>lock/);
  assert.match(backend,/await checkLtsSession\(/);
  assert.match(backend,/await requireAdminMfa\(/);
- assert.match(backend,/const PAYROLL_PILOT_LIST_ONLY=Deno\.env\.get\('LTS_PAYROLL_DRIVER_PDF_ACCESS'\)!==PAYROLL_DRIVER_PDF_SCOPE;/);
- assert.match(backend,/if\(driverId!==await requireMilanoPasqualeRecipient\(db\)\)/);
+ assert.match(backend,/const allDrivers=f\.LTS_PAYROLL_AUDIENCE==='all-drivers';[\s\S]*driverPdf:enabled&&\(allDrivers\|\|f\.LTS_PAYROLL_DRIVER_PDF_ACCESS===PAYROLL_DRIVER_PDF_SCOPE\)/);
+ assert.match(backend,/if\(!actor\.release\.allDrivers&&driverId!==await requireMilanoPasqualeRecipient\(db\)\)/);
 });
 
 

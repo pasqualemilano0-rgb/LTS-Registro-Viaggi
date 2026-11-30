@@ -76,3 +76,31 @@ Provato nel QA: rollback eseguito con archivio vuoto (tabelle eliminate, poi rip
 | Sonda HTTP anonima del QA (GitHub Actions) | vedi CI della PR |
 | **Collaudo autenticato reale nel QA** (login con password, sessioni vive, MFA TOTP admin aal2, Storage reale) | **51/51**: fase company 21/21, fase personal 30/30. Prima esecuzione interrotta a 34/34 verdi dal limite Supabase sulle chiamate annidate, poi divisa in due fasi. Identità sintetiche rimosse; QA riportato a 4 utenti |
 | Telefono Android fisico / PWA installata | **NOT RUN**: nessun dispositivo collegato |
+
+## 7. Attivazione completa per tutti gli autisti (2026-11-30)
+
+Decisione del titolare: servizio documenti **attivo per tutti gli autisti**. Sostituisce la precedente limitazione a MILANO PASQUALE.
+
+**Interruttori nel database.** La tabella `public.lts_release_flags` (migrazione `20261130160000`) è scritta solo dal proprietario del database via SQL; il `service_role` può soltanto leggerla. Una riga nella tabella prevale sulla variabile d'ambiente; se la tabella non è leggibile, tutto resta spento.
+
+| Flag | Valore | Effetto |
+|---|---|---|
+| `LTS_DRIVER_DOCS_ENABLED` | `yes` | archivio personale attivo |
+| `LTS_PAYROLL_ENABLED` | `yes` | conferma e apertura PDF dei cedolini per gli autisti |
+| `LTS_PAYROLL_AUDIENCE` | `all-drivers` | ogni autista abilitato, senza allowlist; l'admin con MFA può pubblicare a qualsiasi autista attivo. Default `pilot`: comportamento precedente |
+
+**Invariato in ogni modalità:**
+- JWT e sessione viva, MFA obbligatoria per l'admin;
+- ogni autista vede solo i propri documenti pubblicati;
+- conferma obbligatoria prima del PDF di un cedolino;
+- revoca, audit;
+- l'admin resta escluso dall'archivio personale.
+
+**Collaudo reale nel QA** (codice di produzione, autisti fuori allowlist): fase `all-drivers` **22/22**, fase `personal` **30/30**.
+
+**Spegnimento immediato** (SQL, senza redeploy):
+```sql
+update public.lts_release_flags set value='no', updated_at=now()
+ where name in ('LTS_DRIVER_DOCS_ENABLED','LTS_PAYROLL_ENABLED');
+update public.lts_release_flags set value='pilot', updated_at=now() where name='LTS_PAYROLL_AUDIENCE';
+```

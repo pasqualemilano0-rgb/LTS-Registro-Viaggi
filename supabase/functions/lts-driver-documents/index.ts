@@ -8,6 +8,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
 import {checkLtsSession} from './lts-session.mjs';
 import {inspectPersonalFile,PERSONAL_MAX_BYTES} from './personal-file-security.mjs';
+import {readReleaseFlags} from './release-flags.mjs';
 
 const ORIGIN=(()=>{
  const value=Deno.env.get('LTS_DRIVER_DOCS_ALLOWED_ORIGIN')||'https://pasqualemilano0-rgb.github.io';
@@ -17,8 +18,8 @@ const ORIGIN=(()=>{
   throw Error('LTS driver documents origin non autorizzata');
  return value;
 })();
-// Fail-closed release switch: only the exact value enables the service.
-const ENABLED=Deno.env.get('LTS_DRIVER_DOCS_ENABLED')==='yes';
+// Fail-closed release switch LTS_DRIVER_DOCS_ENABLED: only the exact value 'yes'
+// (lts_release_flags row, else environment) enables the service.
 const BUCKET='lts-driver-personal-private';
 const MAX_MULTIPART=PERSONAL_MAX_BYTES+32768, MAX_ACTIVE=100, PAGE=50;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -200,8 +201,10 @@ Deno.serve(async req=>{
  }
  if(req.method!=='POST')return json({error:'Metodo non consentito.'},405);
  try{
-  if(!ENABLED)fail(503,'Archivio personale non ancora attivo.');
-  const api=clients(),actor=await authorized(req,api);
+  const api=clients();
+  const flags=await readReleaseFlags(api.db,name=>Deno.env.get(name));
+  if(flags.LTS_DRIVER_DOCS_ENABLED!=='yes')fail(503,'Archivio personale non ancora attivo.');
+  const actor=await authorized(req,api);
   if((req.headers.get('content-type')||'').toLowerCase().startsWith('multipart/form-data;'))
    return json(await upload(req,api.db,actor),201);
   const input=await objectBody(req);

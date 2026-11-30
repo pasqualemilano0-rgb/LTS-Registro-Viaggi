@@ -122,10 +122,10 @@ test('upload rejects bad PDF before Storage and safeguards unrelated authorizati
  const check=body.indexOf('validatePayrollPdf(buffer)');
  const store=body.indexOf('.storage.from(BUCKET)');
  assert.ok(read>0&&check>read&&store>check,'inspect bytes before private Storage');
- assert.match(body,/if\(driverId!==await requireMilanoPasqualeRecipient\(db\)\)/);
+ assert.match(body,/if\(!actor\.release\.allDrivers&&driverId!==await requireMilanoPasqualeRecipient\(db\)\)/);
  assert.match(src,/await checkLtsSession\(api.db,match\[1\],userId\)/);
  assert.match(src,/await requireAdminMfa\(/);
- assert.match(src,/const PAYROLL_PILOT_LIST_ONLY=Deno\.env\.get\('LTS_PAYROLL_DRIVER_PDF_ACCESS'\)!==PAYROLL_DRIVER_PDF_SCOPE;/);
+ assert.match(src,/const allDrivers=f\.LTS_PAYROLL_AUDIENCE==='all-drivers';[\s\S]*driverPdf:enabled&&\(allDrivers\|\|f\.LTS_PAYROLL_DRIVER_PDF_ACCESS===PAYROLL_DRIVER_PDF_SCOPE\)/);
 });
 
 test('unexpected exceptions map to generic 503 rather than leaking internal messages',()=>{
