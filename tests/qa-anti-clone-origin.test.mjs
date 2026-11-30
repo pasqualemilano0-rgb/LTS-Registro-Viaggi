@@ -68,12 +68,16 @@ test('unapproved origin is replaced with a warning and fixed official link, not 
 
 test('account page and document loader guards precede application initialization',()=>{
  const app=read('app.mjs'),admin=read('amministratore/admin.mjs'),loader=read('frame-loader.mjs');
+ const originLoader=read('origin-loader.mjs'),root=read('index.html'),adminHtml=read('amministratore/index.html');
  assert.ok(app.indexOf('if(accountAccess.denyUnofficialAccountPage())')>=0);
  assert.ok(app.indexOf('if(accountAccess.denyUnofficialAccountPage())')<app.indexOf("const root = document.querySelector('#app')"));
  assert.ok(admin.indexOf('if(account.denyUnofficialAccountPage())')>=0);
  assert.ok(admin.indexOf('if(account.denyUnofficialAccountPage())')<admin.indexOf('const companyView=setupReport(account)'));
  assert.ok(loader.indexOf('if(denyUnofficialPrivatePage())')>=0);
  assert.ok(loader.indexOf('if(denyUnofficialPrivatePage())')<loader.indexOf('await Promise.all(modules.map(url=>import(url.href)))'));
+ assert.match(root,/origin-loader[.]mjs[^>]+data-origin-modules="\/LTS-Registro-Viaggi\/app[.]mjs/);
+ assert.match(adminHtml,/origin-loader[.]mjs[^>]+data-origin-modules="[^"]*admin[.]mjs/);
+ assert.ok(originLoader.indexOf('if(!trusted())')<originLoader.indexOf('await Promise.all(modules.map(url=>import(url.href)))'));
  assert.match(source,/if\(typeof window!=='undefined'&&!isOfficialAccountPage\(window\.location\)\)throw/);
 });
 

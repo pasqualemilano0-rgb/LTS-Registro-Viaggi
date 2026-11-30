@@ -20,9 +20,11 @@ import {dedupedCustomerDirectory,matchingSharedCustomer,canonicalPersonalCustome
 import {combinedTripCustomerChoices,filterTripCustomerChoices,suggestTripCustomerChoices} from '/LTS-Registro-Viaggi/shared/trip-customer-choices.mjs';
 import { parseCustomerCsv, mergeCustomerCsv, exportCustomerCsv, MAX_CUSTOMER_CSV_BYTES } from '/LTS-Registro-Viaggi/shared/customer-csv.mjs';
 import {restoreDeletedPersonalCustomer,customerCsvChanges} from '/LTS-Registro-Viaggi/shared/customer-quality.mjs';
+import {createSecurityClient} from '/LTS-Registro-Viaggi/security-client.mjs';
 
 if(accountAccess.denyUnofficialAccountPage())throw Error('Indirizzo LTS non autorizzato.');
 const root = document.querySelector('#app');
+const deviceSecurity=createSecurityClient(accountAccess);
 // Returning from Control Center is navigation, never permission to restore an account.
 // Keep the gate active across retries and reloads until an explicit verified driver login.
 let manualRegisterEntry=new URL(location.href).searchParams.get('accesso')==='manuale';
@@ -2578,6 +2580,9 @@ async function initialize(){
   if(store.usingAccount()&&accountAccess.isVerified()){
    lastDriverVerifiedAt=Date.now();
    void prefetchPayrollProfileAccess();
+   // Rollout-safe: disabled by default, best-effort in shadow mode and never
+   // blocks the driver's register or offline archive during the transition.
+   void deviceSecurity.heartbeat().catch(()=>{});
   }
   const subscribe=store.subscribeStatus||store.onStatus;if(subscribe)subscribe(setStatus);
   if(!subscribed&&store.subscribeState){store.subscribeState(receiveState);subscribed=true;}

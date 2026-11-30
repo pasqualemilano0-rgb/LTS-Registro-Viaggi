@@ -225,6 +225,7 @@ jobs:
           node tests/qa-documents-browser.mjs
           node tests/qa-personal-documents-browser.mjs
           node tests/qa-frame-guard-browser.mjs
+          node tests/qa-security-device-browser.mjs
       - name: "Safari WebKit mobile, offline and account isolation"
         run: |
           set -eu
@@ -237,6 +238,8 @@ jobs:
           node tests/qa-cnt-browser.mjs
           node tests/qa-offline-store-browser.mjs
           node tests/qa-store-cas-browser.mjs
+          node tests/qa-frame-guard-browser.mjs
+          node tests/qa-security-device-browser.mjs
       - name: Preserve synthetic browser evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

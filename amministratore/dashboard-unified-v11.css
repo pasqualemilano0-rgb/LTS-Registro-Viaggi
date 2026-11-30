@@ -150,6 +150,22 @@ body{background:linear-gradient(180deg,#f7fafb 0,#f2f7f9 310px,#f4f7fa 100%);col
 #dashboard .console-security{background:#fff}
 #dashboard .status-admin-card{box-shadow:none}
 #dashboard .console-security-actions{gap:9px}
+#dashboard .security-center{margin-top:18px;padding-top:18px;border-top:1px solid #d9e4e8}
+#dashboard .security-center-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+#dashboard .security-center-counts>div,#dashboard .security-policy-state>div{padding:12px;border:1px solid #d9e4e8;border-radius:12px;background:#f7fafb}
+#dashboard .security-center-counts span,#dashboard .security-policy-state dt{display:block;color:#526871;font-size:.82rem}
+#dashboard .security-center-counts strong{display:block;margin-top:4px;font-size:1.5rem;color:#173849}
+#dashboard .security-policy-state{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+#dashboard .security-policy-state dd{margin:5px 0 0;font-weight:700;color:#173849}
+#dashboard .security-center-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#dashboard .security-records,#dashboard .security-events{display:grid;gap:8px}
+#dashboard .security-record,#dashboard .security-event{display:grid;gap:3px;padding:11px;border:1px solid #d9e4e8;border-radius:10px}
+#dashboard .security-record span,#dashboard .security-event span{font-size:.82rem;color:#526871;overflow-wrap:anywhere}
+#dashboard .security-revoke{justify-self:start;margin-top:6px}
+#dashboard .security-event-warning{border-left:4px solid #c48616}
+#dashboard .security-event-high{border-left:4px solid #b33a3a}
+@media(max-width:720px){#dashboard .security-center-counts,#dashboard .security-policy-state,#dashboard .security-center-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){#dashboard .security-center-counts,#dashboard .security-policy-state,#dashboard .security-center-grid{grid-template-columns:1fr}}
 #dashboard .report-sync-pill{box-shadow:none}
 
 /* One shared, live section heading for the whole application. */
