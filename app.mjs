@@ -115,6 +115,12 @@ function payrollProfileEligible(){
   typeof runtimeConfig.accountAuth?.payrollEndpoint==='string'&&
   Boolean(runtimeConfig.accountAuth.payrollEndpoint.trim());
 }
+// The personal archive is owner-only and available to every verified driver
+// once configured: it does not depend on the payroll pilot allowlist.
+function personalArchiveConfigured(){
+ return typeof runtimeConfig.accountAuth?.personalDocumentsEndpoint==='string'&&
+  Boolean(runtimeConfig.accountAuth.personalDocumentsEndpoint.trim());
+}
 function resetPayrollProfileAccess(){
  payrollProfileAccess={owner:null,allowed:false,unread:null,retrySoon:false,checkedAt:0,pending:null,
   generation:payrollProfileAccess.generation+1};
@@ -1588,6 +1594,8 @@ function openProfile(required=false){
   if(payrollProfileEligible()){
     const accountOwner=accountAccess.getAccountId();
     const showAuthorizedDocuments=authorized=>{
+      // A payroll denial (expired pilot seat) must not hide the personal archive.
+      authorized=authorized||personalArchiveConfigured();
       if(!dialog.open||!payrollProfileEligible()||
          accountAccess.getAccountId()!==accountOwner)return;
       const current=body.querySelector('[data-profile-action="I MIEI DOCUMENTI"]');
@@ -1599,7 +1607,8 @@ function openProfile(required=false){
       }
       if(current)return;
       const item=menuButton('I MIEI DOCUMENTI',
-        'CEDOLINO · CU · ALTRI DOCUMENTI. Solo i tuoi PDF pubblicati.',
+        personalArchiveConfigured()?'CEDOLINI · CU · DOCUMENTI PERSONALI. Visibili solo a te.':
+          'CEDOLINO · CU · ALTRI DOCUMENTI. Solo i tuoi PDF pubblicati.',
         'pdf',()=>{
           const target=new URL('documenti/',import.meta.url);
           if(location.pathname.startsWith('/LTS-Registro-Viaggi/viaggi/'))target.pathname='/LTS-Registro-Viaggi/viaggi/documenti/';
@@ -1622,6 +1631,7 @@ function openProfile(required=false){
     // Previously server-approved access is rendered synchronously, with
     // background refresh; no new network call for every opening of Profile.
     if(payrollProfileCached(accountOwner))showAuthorizedDocuments(true);
+    else if(personalArchiveConfigured())showAuthorizedDocuments(true);
     void prefetchPayrollProfileAccess().then(showAuthorizedDocuments);
   }
 

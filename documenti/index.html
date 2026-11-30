@@ -6,11 +6,12 @@
  <meta name="referrer" content="no-referrer">
  <meta name="robots" content="noindex,nofollow,noarchive">
  <meta http-equiv="Cache-Control" content="no-store">
- <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://otrqynkscpbeyuvdlgpg.supabase.co; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src blob:; frame-ancestors 'none'">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://otrqynkscpbeyuvdlgpg.supabase.co; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src blob:; frame-ancestors 'none'">
  <meta name="theme-color" content="#006f89">
  <link rel="icon" href="../assets/icon-192.png">
- <link rel="stylesheet" href="./documents.css?v=20261123-mobile-v3">
- <script type="module" src="./driver-documents.mjs?v=20261124-pwa-isolation-v1"></script>
+ <link rel="stylesheet" href="./documents.css?v=20261130-personal-v1">
+ <script type="module" src="./driver-documents.mjs?v=20261130-personal-v1"></script>
+ <script type="module" src="./personal-documents.mjs?v=20261130-personal-v1"></script>
  <title>LTS · I miei documenti</title>
 </head>
 <body class="driver-documents-page">
@@ -47,8 +48,9 @@
    <button type="button" class="category selected" data-category="cedolino" aria-pressed="true">Cedolini</button>
    <button type="button" class="category" data-category="cu" aria-pressed="false">CU</button>
    <button type="button" class="category" data-category="altri" aria-pressed="false">Altri documenti</button>
+   <button type="button" class="category" data-personal-tab aria-pressed="false" hidden>Personali</button>
   </nav>
-  <div class="archive-toolbar">
+  <div class="archive-toolbar" id="payroll-toolbar">
    <div class="archive-heading">
     <span class="archive-caption">IL TUO ARCHIVIO</span>
     <span class="archive-description">Documenti disponibili</span>
@@ -58,7 +60,7 @@
     <select id="year" aria-label="Filtra documenti per anno"><option value="">Tutti gli anni</option></select>
    </div>
   </div>
-  <section class="panel documents-panel" aria-labelledby="category-title">
+  <section class="panel documents-panel" id="payroll-panel" aria-labelledby="category-title">
    <div class="documents-panel-heading">
     <h2 id="category-title">CEDOLINO</h2>
     <span class="private-label">
@@ -78,6 +80,31 @@
    </div>
    <div id="documents" class="document-list" aria-live="polite"></div>
    <button type="button" id="more" class="outline" hidden>Carica altri</button>
+  </section>
+  <section class="panel documents-panel personal-panel" id="personal" aria-labelledby="personal-title" hidden>
+   <div class="documents-panel-heading">
+    <h2 id="personal-title">DOCUMENTI PERSONALI</h2>
+    <span class="private-label">Visibili solo a te</span>
+   </div>
+   <p class="hint">Patente, CQC, carta tachigrafica, visite mediche e altri tuoi documenti. Li vedi soltanto tu, da qualsiasi dispositivo con il tuo account: l’amministrazione non vi accede. PDF, JPG o PNG fino a 8 MB.</p>
+   <form id="personal-upload" class="personal-upload" novalidate>
+    <label for="personal-file">File</label>
+    <input id="personal-file" type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" required>
+    <label for="personal-title-input">Nome</label>
+    <input id="personal-title-input" type="text" maxlength="120" autocomplete="off" required>
+    <label for="personal-folder">Cartella</label>
+    <select id="personal-folder"></select>
+    <button type="submit" class="primary" id="personal-submit">Carica documento</button>
+    <progress id="personal-progress" hidden aria-label="Caricamento in corso"></progress>
+   </form>
+   <div class="personal-toolbar">
+    <label for="personal-filter">Mostra</label>
+    <select id="personal-filter" aria-label="Filtra per cartella"></select>
+    <button type="button" id="personal-trash-toggle" class="text-button" aria-pressed="false">Cestino</button>
+    <button type="button" id="personal-refresh" class="outline">Aggiorna</button>
+   </div>
+   <div id="personal-status" class="notice" role="status" aria-live="polite" hidden></div>
+   <div id="personal-list" class="document-list" aria-live="polite"></div>
   </section>
  </section>
 </main>
