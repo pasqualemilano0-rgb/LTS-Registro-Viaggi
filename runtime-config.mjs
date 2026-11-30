@@ -20,5 +20,13 @@ export default Object.freeze({
     "adminRecordsEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-admin-records",
     "payrollEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-payroll",
     "personalDocumentsEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-driver-documents"
+  },
+  "security": {
+    "enabled": false,
+    "mode": "off",
+    "endpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-security-center",
+    "releaseId": "anti-clone-v1-candidate",
+    "integrityMode": "off",
+    "releasePublicKey": null
   }
 });

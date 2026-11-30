@@ -109,7 +109,7 @@ test('offline worker activates new cache and precaches auth code without caching
 });
 test('HTML entry points are identical and use the new cache buster',()=>{
   assert.equal(html,shell);
-  assert.match(html,/app[.]css[?]v=20261128-role-documents-v1/);
+  assert.match(html,/app[.]css[?]v=20261130-anti-clone-v1/);
   assert.match(html,/app[.]mjs[?]v=20\d{6}-[a-z0-9-]+-v\d+/);
   assert.match(html,/<script type="module"/);
 });
@@ -353,7 +353,7 @@ test('dedicated admin console loads only verified administrative transport',asyn
  const css=readFileSync(new URL('../amministratore/admin.css',import.meta.url),'utf8');
  const model=await import('../amministratore/model.mjs');
  assert.match(adminHtml,/Content-Security-Policy/);
- assert.match(adminHtml,/src="\.\/admin[.]mjs\?v=20261128-role-navigation-v1"/);
+ assert.match(adminHtml,/src="\.\.\/origin-loader[.]mjs\?v=20261130-anti-clone-v1"[^>]+data-origin-modules="[^"]*admin[.]mjs\?v=20261128-role-navigation-v1/);
  assert.match(adminJs,/import \* as account from '\.\.\/account-access[.]mjs\?v=20261107-realtime-v1'/);
  assert.match(adminJs,/await account[.]verifySession\(\)/);
  assert.match(adminJs,/account[.]getRole\(\)!=='admin'/);
