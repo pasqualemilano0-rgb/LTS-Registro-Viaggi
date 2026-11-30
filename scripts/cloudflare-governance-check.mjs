@@ -322,7 +322,8 @@ export function estimateCosts(policy,priv){
     if(obsPct>guards.observabilityIngestionBudgetPercent) out.push(finding('cost','high',`Observability ingestion ~${estimate.toFixed(1)} MB/day (${obsPct}%) above ${guards.observabilityIngestionBudgetPercent}% of the free daily allowance: logs would be dropped`));
     else if(obsPct>=guards.observabilityIngestionWarnPercent) out.push(finding('cost','medium',`Observability ingestion ${obsPct}% of the free daily allowance`));
     if(ingestion===null) out.push(finding('cost','info','Observability ingestion is an estimate: read Billable Usage after 2026-12-01'));
-    obsSummary={workersEnabled:obs.workersEnabled,headSamplingRate:obs.headSamplingRate,ingestionMBPerDay:Math.round(estimate*100)/100,ingestionMeasured:ingestion!==null,allowanceMBPerDay:allowanceMB,usagePercent:obsPct};
+    if(Number.isInteger(obs.tracesEnabledWorkers)&&obs.tracesEnabledWorkers>0) out.push(finding('cost','medium',`Workers traces enabled on ${obs.tracesEnabledWorkers} Worker(s): add billable ingestion, require an approved ticket`));
+    obsSummary={workersEnabled:obs.workersEnabled,tracesEnabledWorkers:obs.tracesEnabledWorkers??null,headSamplingRate:obs.headSamplingRate,ingestionMBPerDay:Math.round(estimate*100)/100,ingestionMeasured:ingestion!==null,allowanceMBPerDay:allowanceMB,usagePercent:obsPct};
   }else out.push(finding('cost','medium','Observability usage not recorded in the private baseline'));
 
   if(priv.cloudflare.plan?.verified!==true) out.push(finding('cost','medium','Cloudflare plan not verified'));

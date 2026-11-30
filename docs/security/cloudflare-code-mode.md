@@ -67,6 +67,8 @@ Codex non esegue gli hook di Claude Code: per questo `execute` resta disabilitat
 
 Gruppi da concedere, tutti **Read**: Account Settings, Workers Scripts, Workers KV Storage, Workers Routes, Workers Observability, Account Analytics, Zone, DNS, Zone Settings, SSL and Certificates, Firewall Services. Nessun permesso `Edit`, nessun API token globale, nessun token in variabili d'ambiente o file.
 
+**Esito del collaudo del 30/11/2026 (connettore Code Mode di claude.ai).** Le letture sono concesse; Billing Read no (403). Una sonda `GET` su un endpoint che accetta solo *Workers Scripts Write* o *Queues Write* ha risposto 404 invece di 403: il consenso include **almeno uno scope di scrittura** e quindi non rispetta questo standard. Va revocato e riautorizzato con soli gruppi Read. Gli altri scope di scrittura non sono verificabili senza scritture.
+
 **Connettori già autorizzati.** Il connettore Cloudflare "Developer Platform" di claude.ai (deprecato) espone anche strumenti di scrittura: il consenso concesso non risulta limitato alla lettura. In Claude Code quegli strumenti sono negati (`permissions.deny` e guardia); altrove no. Revocarlo o ri-autorizzarlo con soli permessi Read.
 
 Verifica (solo letture, mai "provare" una scrittura): `whoami`, poi una `GET` per ciascun gruppo concesso (es. elenco Worker, namespace KV, zone) annotando `200`/`403`. Uno *step-up* di permessi richiesto dal server (`insufficient_scope`) va **rifiutato** salvo ticket approvato. Revoca: dashboard Cloudflare → profilo → applicazioni autorizzate.

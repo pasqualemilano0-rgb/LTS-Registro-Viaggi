@@ -19,12 +19,12 @@ Piano Cloudflare: **Workers Free**, confermato da schermata Abbonamenti del dash
 
 | Risorsa | Limite gratuito | Uso | Stato |
 | --- | --- | --- | --- |
-| Richieste Worker | 100.000/giorno | ~0,2% | ampio margine |
+| Richieste Worker | 100.000/giorno | ~0,2% (massimo ~1% negli ultimi 8 giorni) | ampio margine |
 | Cron trigger per account | **5** | 3 (60%) | margine: 2 cron; soglia di attenzione a 4 |
 | Scritture KV | 1.000/giorno | **~58% media, ~60% picco** | **attenzione**: nessuna nuova scrittura periodica senza piano di riduzione |
 | Letture / list KV | 100.000 / 1.000 al giorno | ~0,9% / ~14,4% | entro le quote di riferimento |
 | Worker per account | 100 | ~13% | ampio margine |
-| Observability (dal 1/12/2026) | 0,5 GB/giorno, 7 giorni | ~0,3% (stima) | Worker con campionamento 100%: ingestione effettiva non misurata |
+| Observability (dal 1/12/2026) | 0,5 GB/giorno, 7 giorni | ~0,3% (stima) | Abilitata su 3 Worker; tracce attive su 1 (richiede ticket); ingestione effettiva non misurabile senza accesso Billing/Usage |
 | Zone | — | 0 | nessuna protezione di zona attiva |
 | D1 / R2 | 10 database / R2 non attivo | 0 / non attivo | **non attivare R2** (richiede metodo di pagamento) |
 

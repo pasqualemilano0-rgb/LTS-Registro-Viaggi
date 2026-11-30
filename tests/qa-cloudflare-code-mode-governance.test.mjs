@@ -469,6 +469,8 @@ test('cost control with measurements: KV thresholds, Observability allowance, pl
   assert.ok(estimateCosts(policy,worse).findings.some(f=>f.severity==='high'&&/KV writes 850/.test(f.message)));
   worse.cloudflare.observability.ingestionMBPerDay=300;
   assert.ok(estimateCosts(policy,worse).findings.some(f=>f.severity==='high'&&/Observability ingestion/.test(f.message)));
+  worse.cloudflare.observability.tracesEnabledWorkers=1;
+  assert.ok(estimateCosts(policy,worse).findings.some(f=>/traces enabled on 1/.test(f.message)));
   worse.cloudflare.plan={value:'Workers Paid',verified:true};
   assert.ok(estimateCosts(policy,worse).findings.some(f=>f.severity==='high'&&/not Free/.test(f.message)));
   worse.measurements.cronTriggers=3;
