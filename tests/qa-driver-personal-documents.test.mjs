@@ -87,7 +87,7 @@ function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbE
    if(name==='lts_session_is_active')return {data:sessions.has(args.p_session_id),error:null};
    if(name==='lts_auth_take_attempt'){
     rateCalls.push(args);
-    return rateError?{data:null,error:{message:'rate store down'}}:{data:rateAllowed,error:null};
+    return rateError?{data:null,error:{message:'rate store down'}}:{data:rateAllowed&&args.p_max_attempts>=1&&args.p_max_attempts<=100,error:null};
    }
    return {data:null,error:'x'};
   },
@@ -185,7 +185,7 @@ test('persistent upload/download rate limits fail closed before Storage access',
  const allowed=fixture();await allowed.upload(tokens.a);
  const result=await allowed.call(tokens.a,'download',{id:allowed.docs[0].id});
  assert.equal(result.status,200);
- assert.deepEqual(allowed.rateCalls.map(x=>[x.p_max_attempts,x.p_window_seconds]),[[20,900],[180,900]]);
+ assert.deepEqual(allowed.rateCalls.map(x=>[x.p_max_attempts,x.p_window_seconds]),[[20,900],[100,900]]);
  for(const call of allowed.rateCalls)assert.match(call.p_subject_hash,/^[a-f0-9]{64}$/);
 });
 test('rename/organise uses version compare-and-swap across devices',async()=>{
