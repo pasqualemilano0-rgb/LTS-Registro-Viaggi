@@ -25,7 +25,7 @@ const server=createServer(async(req,res)=>{
  }
  const file=resolve(root,relative);
  if(!file.startsWith(root+sep)){res.writeHead(403).end('Forbidden');return;}
- try{res.writeHead(200,{'Content-Type':extname(file)==='.mjs'?'text/javascript':extname(file)==='.css'?'text/css':'text/plain'}).end(await readFile(file));}
+ try{const body=await readFile(file);res.writeHead(200,{'Content-Type':extname(file)==='.mjs'?'text/javascript':extname(file)==='.css'?'text/css':'text/plain'}).end(body);}
  catch{res.writeHead(404).end('Missing');}
 });
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));

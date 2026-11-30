@@ -1,0 +1,11 @@
+# LTS Cloudflare Code Mode Standard V1.1 — Codex project configuration.
+# Codex does not run the Claude Code read-only hooks, so `execute` is disabled
+# here: Codex may only search the API specification and the documentation.
+# Account audits run from Claude Code (structural guard) or with explicit
+# owner approval. OAuth: `codex mcp login cloudflare-api`, Read permissions only.
+# No credentials in this file.
+
+[mcp_servers.cloudflare-api]
+url = "https://mcp.cloudflare.com/mcp"
+enabled_tools = ["search", "docs", "whoami"]
+disabled_tools = ["execute"]

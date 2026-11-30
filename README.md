@@ -46,6 +46,10 @@ Le informazioni relative a clienti, viaggi e attività operative devono essere t
 
 I programmi e le informazioni dei terminal portuali sono forniti come supporto alla consultazione e possono subire variazioni. Per prenotazioni, accettazione dei carichi, orari e disposizioni operative fanno sempre fede i sistemi e le comunicazioni ufficiali dei terminal.
 
+## Sicurezza dell'infrastruttura
+
+Gli interventi infrastrutturali, gli audit di sicurezza e le verifiche pre/post rilascio seguono lo standard **LTS Cloudflare Code Mode V1.1**: accesso in sola lettura per impostazione predefinita, nessuna credenziale nel repository e nessun costo aggiuntivo. Documentazione: [docs/security/cloudflare-code-mode.md](docs/security/cloudflare-code-mode.md), [governance](docs/security/cloudflare-governance.md), [checklist](docs/security/cloudflare-audit-checklist.md), [rollback](docs/security/cloudflare-rollback.md), [costi e quote](docs/security/cloudflare-cost-control.md). Per segnalare una vulnerabilità vedere [SECURITY.md](SECURITY.md).
+
 ## Assistenza
 
 Per richieste di supporto, problemi di accesso o segnalazioni operative, utilizzare i riferimenti di assistenza disponibili all'interno dell'applicazione.
