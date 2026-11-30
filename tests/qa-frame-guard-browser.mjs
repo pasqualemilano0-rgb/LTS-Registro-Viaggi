@@ -62,7 +62,32 @@ try{
   await requested;
  }
  await context.close();
- console.log('PASS Chromium frame guard: 4 cross-origin frames blocked; 4 top-level entries load normally');
+ // A copied top-level document/password page must stop before application imports.
+ // All clone-host requests are fulfilled from local fixtures; no external site is contacted.
+ const clone=await browser.newContext({serviceWorkers:'block'});
+ const cloneOrigin='https://lts-clone.invalid';
+ const cloneRequests=[];
+ clone.on('request',request=>cloneRequests.push(request.url()));
+ await clone.route('**/*',async route=>{
+  const u=new URL(route.request().url());
+  if(u.origin!==cloneOrigin){await route.abort();return;}
+  const path=decodeURIComponent(u.pathname).replace(/^\/+/,'');
+  const file=resolve(root,path.endsWith('/')||!path?path+'index.html':path);
+  if(!file.startsWith(root+sep)){await route.abort();return;}
+  try{await route.fulfill({status:200,contentType:mime[extname(file)]||'application/octet-stream',body:await readFile(file)});}
+  catch{await route.fulfill({status:404,body:''});}
+ });
+ const clonePage=await clone.newPage();
+ for(const [path] of topLevel){
+  await clonePage.goto(cloneOrigin+'/'+path);
+  await clonePage.waitForSelector('main[role="alert"]');
+  assert.match(await clonePage.locator('body').innerText(),/Indirizzo LTS non autorizzato/);
+  assert.equal(await clonePage.locator('main a').getAttribute('href'),'https://pasqualemilano0-rgb.github.io/LTS-Registro-Viaggi/');
+  assert.equal(await clonePage.locator('input,form,#content,#workspace').count(),0,path);
+ }
+ assert.deepEqual(cloneRequests.filter(url=>/(?:driver-documents|personal-documents|admin-documents|recupera-password)\.mjs/.test(url)||url.includes('.supabase.co/')),[]);
+ await clone.close();
+ console.log('PASS Chromium frame/origin guard: 4 hostile frames and 4 cloned top-level pages blocked; 4 local top-level entries load normally');
 }finally{
  await browser?.close();
  await Promise.all([new Promise(ok=>app.close(ok)),new Promise(ok=>parent.close(ok))]);
