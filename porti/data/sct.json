@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-11-30T16:00:16.471Z",
+  "acquired_at": "2026-11-30T16:30:16.236Z",
   "rows": [
     {
       "vessel": "RMS ROSE",
@@ -211,15 +211,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GSL CHATEAU DIF",
-      "voyage": "FMX0D0N19",
-      "eta": "03/12/2026 22:00",
-      "closing": "03/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "AMSTERDAM EXPRESS",
       "voyage": "648W",
       "eta": "04/12/2026 00:00",
@@ -241,6 +232,15 @@
       "vessel": "MARGUERITE A",
       "voyage": "MAS32E26",
       "eta": "04/12/2026 00:00",
+      "closing": "03/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "GSL CHATEAU DIF",
+      "voyage": "FMX0D0N19",
+      "eta": "04/12/2026 08:00",
       "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -283,6 +283,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-11-30T16:00:16.471Z",
-  "data_changed_at": "2026-11-30T16:00:16.471Z"
+  "updated_at": "2026-11-30T16:30:16.236Z",
+  "data_changed_at": "2026-11-30T16:15:16.277Z"
 }
