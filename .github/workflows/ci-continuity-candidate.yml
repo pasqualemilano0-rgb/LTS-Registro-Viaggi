@@ -53,6 +53,9 @@ jobs:
           node --check sw.js
           node --test tests/*.test.mjs
           node tests/maps-redirect-diagnostic.mjs
+      - name: Gitleaks — candidate and reachable history (redacted, read-only)
+        if: ${{ !cancelled() }}
+        run: bash scripts/security-gitleaks.sh
   booking-auth-transport:
     name: booking-auth-transport
     if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
