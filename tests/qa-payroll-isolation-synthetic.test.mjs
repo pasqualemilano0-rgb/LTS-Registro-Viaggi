@@ -32,7 +32,9 @@ function syntheticPdf(extra=''){
   'trailer\n<< /Root 1 0 R /Size 2 >>\nstartxref\n'+offset+'\n%%EOF\n';
 }
 
-function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],expiry='2099-01-01T00:00:00Z',realGate=false,driverPdfAccess,uniqueIndex=false,skipPrecheck=false,flags=[],flagsError=false}={}){
+function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],expiry='2099-01-01T00:00:00Z',
+ realGate=false,driverPdfAccess,uniqueIndex=false,skipPrecheck=false,rateAllowed=true,rateError=false,
+ flags=[],flagsError=false}={}){
  const accounts=[
   {user_id:A,role:'driver',enabled:true,removed_at:null},
   {user_id:B,role:'driver',enabled:true,removed_at:null},
@@ -49,7 +51,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   {id:docB,driver_id:B,document_year:2026,category:'cedolino',state:'published',object_path:B+'/2026/'+docB+'.pdf',first_accessed_at:null,acknowledged_at:null},
   {id:draftA,driver_id:A,document_year:2026,category:'cedolino',state:'draft',object_path:A+'/2026/'+draftA+'.pdf',first_accessed_at:null,acknowledged_at:null}
  ];
- const audit=[],reads=[],writes=[],removed=[];
+ const audit=[],reads=[],writes=[],removed=[],rateCalls=[];
  class Query{
   constructor(table){this.table=table;this.filters=[];}
   select(){return this;}
@@ -101,6 +103,10 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
    }
   })},
   rpc:async (name,args)=>{
+   if(name==='lts_auth_take_attempt'){
+    rateCalls.push(args);
+    return rateError?{data:null,error:{message:'rate store down'}}:{data:rateAllowed,error:null};
+   }
    if(name==='lts_payroll_revoke'){
     const doc=docs.find(d=>d.id===args.p_document_id&&d.state==='published');
     if(args.p_actor_id!==M||!doc)return {data:null,error:null};
@@ -185,7 +191,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
    data:response.headers.get('content-type')?.includes('json')?
     await response.json():null};
  }
- return {call,callRaw,callUpload,docs,audit,reads,writes,removed,allowlist,names};
+ return {call,callRaw,callUpload,docs,audit,reads,writes,removed,rateCalls,allowlist,names};
 }
 
 test('driver pilot list is owner-scoped; authenticated MFA admin may manage documents',async()=>{
@@ -272,6 +278,21 @@ test('malformed or active PDF is denied before private Storage upload',async()=>
   assert.equal(r.status,400);
   assert.equal(x.writes.length,0,'invalid PDF must never reach Storage');
  }
+});
+test('persistent payroll upload/download rate limits fail closed before Storage',async()=>{
+ const denied=fixture({rateAllowed:false});
+ assert.equal((await denied.callUpload(tokens.admin,A)).status,429);
+ assert.equal(denied.writes.length,0);
+ assert.equal((await denied.call(tokens.admin,'download',{id:docA})).status,429);
+ assert.equal(denied.reads.length,0);
+ const broken=fixture({rateError:true});
+ assert.equal((await broken.callUpload(tokens.admin,A)).status,503);
+ assert.equal(broken.writes.length,0);
+ const allowed=fixture();
+ assert.equal((await allowed.callUpload(tokens.admin,A)).status,201);
+ assert.equal((await allowed.call(tokens.admin,'download',{id:docA})).status,200);
+ assert.deepEqual(allowed.rateCalls.map(x=>[x.p_max_attempts,x.p_window_seconds]),[[80,900],[180,900]]);
+ for(const call of allowed.rateCalls)assert.match(call.p_subject_hash,/^[a-f0-9]{64}$/);
 });
 
 test('a reassigned driver_a slot is rejected if its identity is not MILANO PASQUALE',async()=>{

@@ -32,6 +32,17 @@ const cors={'Access-Control-Allow-Origin':ORIGIN,...noCache};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{
  status,headers:{...cors,'Content-Type':'application/json; charset=utf-8'}});
 const fail=(status,message)=>{throw {status,message};};
+async function takeRateLimit(db,scope,userId,max){
+ const input=new TextEncoder().encode('lts-documents-v1:'+scope+':'+userId);
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',input)))
+  .map(x=>x.toString(16).padStart(2,'0')).join('');
+ // Existing PostgreSQL fixed-window limiter: persistent across Edge isolates.
+ const {data,error}=await db.rpc('lts_auth_take_attempt',{
+  p_subject_hash:digest,p_max_attempts:max,p_window_seconds:900
+ });
+ if(error)fail(503);
+ if(data!==true)fail(429,'Troppe richieste di documenti. Riprova tra qualche minuto.');
+}
 function key(current,legacy){
  const raw=Deno.env.get(current);
  if(raw)try{const val=JSON.parse(raw);if(typeof val?.default==='string'&&val.default.length>10)return val.default;}catch{}
@@ -156,6 +167,8 @@ async function upload(req,db,actor){
  if(writeErr||!created){
   await storage.remove([path]);
   if(writeErr?.code==='23505')fail(409,'Questo file è già presente nel tuo archivio.');
+  if(writeErr?.code==='P0001'&&writeErr?.message==='LTS_PERSONAL_DOCUMENT_LIMIT')
+   fail(409,'Hai raggiunto il limite di 100 documenti personali attivi.');
   fail(503,'Documento non registrato. Riprova.');
  }
  return {document:created};
@@ -168,6 +181,8 @@ async function change(db,actor,input,patch){
   .eq('id',id).eq('owner_id',actor.userId).eq('version',version)
   .select(COLUMNS).maybeSingle();
  if(error?.code==='23505')fail(409,'Un documento identico è già attivo nel tuo archivio.');
+ if(error?.code==='P0001'&&error?.message==='LTS_PERSONAL_DOCUMENT_LIMIT')
+  fail(409,'Hai raggiunto il limite di 100 documenti personali attivi.');
  if(error)fail(503);
  if(data)return {document:data};
  await owned(db,actor,id); // 404 when absent or not owned
@@ -205,22 +220,28 @@ Deno.serve(async req=>{
   const flags=await readReleaseFlags(api.db,name=>Deno.env.get(name));
   if(flags.LTS_DRIVER_DOCS_ENABLED!=='yes')fail(503,'Archivio personale non ancora attivo.');
   const actor=await authorized(req,api);
-  if((req.headers.get('content-type')||'').toLowerCase().startsWith('multipart/form-data;'))
+  if((req.headers.get('content-type')||'').toLowerCase().startsWith('multipart/form-data;')){
+   await takeRateLimit(api.db,'personal-upload',actor.userId,20);
    return json(await upload(req,api.db,actor),201);
+  }
   const input=await objectBody(req);
   if(input.action==='list')return json({documents:await list(api.db,actor,input)});
   if(input.action==='rename')return json(await change(api.db,actor,input,
    {title:cleanTitle(input.title),folder:validFolder(input.folder)}));
   if(input.action==='trash')return json(await change(api.db,actor,input,{deleted_at:new Date().toISOString()}));
   if(input.action==='restore')return json(await change(api.db,actor,input,{deleted_at:null}));
-  if(input.action==='download')return await download(api.db,actor,input.id);
+  if(input.action==='download'){
+   await takeRateLimit(api.db,'personal-download',actor.userId,180);
+   return await download(api.db,actor,input.id);
+  }
   fail(400);
  }catch(e){
-  const status=[400,401,403,404,409,413,415,503].includes(e?.status)?e.status:503;
+  const status=[400,401,403,404,409,413,415,429,503].includes(e?.status)?e.status:503;
   const messages={400:'Richiesta non valida.',401:'Effettua nuovamente l’accesso.',
    403:'Accesso non autorizzato.',404:'Documento non disponibile.',
    409:'Documento già presente o modificato.',413:'File troppo grande: massimo 8 MB.',
-   415:'Formato non supportato.',503:'Servizio documenti temporaneamente non disponibile.'};
+   415:'Formato non supportato.',429:'Troppe richieste di documenti. Riprova tra qualche minuto.',
+   503:'Servizio documenti temporaneamente non disponibile.'};
   // Unexpected runtime exceptions never disclose internal details.
   const controlled=e?.status===status&&typeof e?.message==='string'&&(status<500||/^(Archivio|Caricamento|Documento)/.test(e.message));
   return json({error:controlled?e.message:messages[status]},status);
