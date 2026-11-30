@@ -310,7 +310,7 @@ jobs:
             test "$(git rev-parse HEAD^2)" = "$PR_HEAD_SHA"
           fi
           # PR #249 head with the reviewed, narrowly scoped publishable-key allowlist.
-          audit_ref=adf3983f492fb9101dc6fdd4d6211835544dda70
+          audit_ref=ec363ff10716c1ae6d047341191482fe9e202ef1
           git fetch --no-tags origin "$audit_ref"
           test "$(git rev-parse FETCH_HEAD)" = "$audit_ref"
           work=$(mktemp -d)
@@ -364,7 +364,7 @@ jobs:
           # Service Worker cache line and is realigned only after #248 lands; the
           # combined 247+249+248+251 resolution is validated on the integration
           # candidate branch, so only the PRs sequenced before #248 are pinned here.
-          for spec in 247:3ceb3bfb57a9ff607e96ce3224bea019a4b75589 249:0cf7203f086eecc3d7ff51d2d193dbf13ef4433d; do
+          for spec in 247:3ceb3bfb57a9ff607e96ce3224bea019a4b75589 249:ec363ff10716c1ae6d047341191482fe9e202ef1; do
             n=${spec%%:*}; sha=${spec#*:}
             git fetch --no-tags origin "$sha"
             test "$(git rev-parse FETCH_HEAD)" = "$sha"
