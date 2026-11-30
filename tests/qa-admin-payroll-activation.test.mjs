@@ -25,7 +25,7 @@ test('the control-center administrative link uses the secured document workspace
 
 test('all operational administrative endpoints still require live JWT, role and MFA',()=>{
  assert.match(edge,/const PAYROLL_ADMIN_OPERATIONS_ENABLED=true/);
- assert.match(edge,/const PAYROLL_PILOT_LIST_ONLY=true/);
+ assert.match(edge,/const PAYROLL_PILOT_LIST_ONLY=Deno\.env\.get\('LTS_PAYROLL_DRIVER_PDF_ACCESS'\)!==PAYROLL_DRIVER_PDF_SCOPE;/);
  assert.match(edge,/auth\.getUser\(match\[1\]\)/);
  assert.match(edge,/await checkLtsSession\(api\.db,match\[1\],userId\)/);
  assert.match(edge,/if\(access\.role==='admin'\)\{\s*const mfa=await requireAdminMfa/);
