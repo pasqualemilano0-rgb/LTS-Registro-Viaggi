@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-11-30T12:15:38.000Z",
-  "acquired_at": "2026-11-30T14:00:16.194Z",
+  "source_updated_at": "2026-11-30T14:03:10.000Z",
+  "acquired_at": "2026-11-30T14:30:16.203Z",
   "rows": [
     {
       "vessel": "MSC PAMIRA III",
@@ -72,7 +72,7 @@
     {
       "vessel": "X PRESS SAGARMALA",
       "arrival_voyage": "648E",
-      "departure_voyage": "648W",
+      "departure_voyage": "649W",
       "eta": "02/12/26 08:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",

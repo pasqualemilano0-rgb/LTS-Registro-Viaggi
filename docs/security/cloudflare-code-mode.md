@@ -67,9 +67,9 @@ Codex non esegue gli hook di Claude Code: per questo `execute` resta disabilitat
 
 Gruppi da concedere, tutti **Read**: Account Settings, Workers Scripts, Workers KV Storage, Workers Routes, Workers Observability, Account Analytics, Zone, DNS, Zone Settings, SSL and Certificates, Firewall Services. Nessun permesso `Edit`, nessun API token globale, nessun token in variabili d'ambiente o file.
 
-**Esito del collaudo del 30/11/2026 (connettore Code Mode di claude.ai).** Le letture sono concesse; Billing Read no (403). Una sonda `GET` su un endpoint che accetta solo *Workers Scripts Write* o *Queues Write* ha risposto 404 invece di 403: il consenso include **almeno uno scope di scrittura** e quindi non rispetta questo standard. Va revocato e riautorizzato con soli gruppi Read. Gli altri scope di scrittura non sono verificabili senza scritture.
+**Esito del collaudo del 30/11/2026 (connettore Code Mode di claude.ai).** Letture funzionanti; Billing Read non disponibile (403). La sonda GET su una risorsa inesistente ha restituito 404: lo schema documenta gruppi Write, ma il codice HTTP da solo non prova che siano concessi. Il successivo controllo del grant nel dashboard del titolare mostra Workers Scripts Read, Workers KV Storage Read, Queues Read e gli altri scope di lettura esaminati, senza corrispondenti Write. Evidenza documentale favorevole per il grant ufficiale; la corrispondenza con il token della sessione e con eventuali altri client non è verificabile da ChatGPT. Non eseguire scritture di prova; non ripetere il consenso senza un motivo concreto.
 
-**Connettori già autorizzati.** Il connettore Cloudflare "Developer Platform" di claude.ai (deprecato) espone anche strumenti di scrittura: il consenso concesso non risulta limitato alla lettura. In Claude Code quegli strumenti sono negati (`permissions.deny` e guardia); altrove no. Revocarlo o ri-autorizzarlo con soli permessi Read.
+**Connettori già autorizzati.** Il vecchio Workers Bindings / Developer Platform ha scope D1 Write e Workers Write confermati dal dashboard; i dieci strumenti modificativi visibili in Claude sono bloccati, ma questo non revoca gli scope OAuth. Non utilizzarlo per LTS. Dismettere o ridurre il grant solo dopo controllo delle dipendenze e approvazione del titolare. Il progetto dichiara unicamente il server ufficiale; l'esistenza del grant legacy resta un rilievo aperto.
 
 Verifica (solo letture, mai "provare" una scrittura): `whoami`, poi una `GET` per ciascun gruppo concesso (es. elenco Worker, namespace KV, zone) annotando `200`/`403`. Uno *step-up* di permessi richiesto dal server (`insufficient_scope`) va **rifiutato** salvo ticket approvato. Revoca: dashboard Cloudflare → profilo → applicazioni autorizzate.
 
@@ -88,7 +88,7 @@ Le skill sono conoscenza, non permessi: non sostituiscono i controlli.
 | --- | --- |
 | Claude Code + Code Mode | Audit, diagnostica, esportazioni read-only con guardia strutturale |
 | Codex | Ricerca API/documentazione, revisione codice; nessun `execute` |
-| ChatGPT / altri assistenti | Analisi e revisione su materiale sanificato; nessun accesso diretto all'account |
+| ChatGPT / altri assistenti | Analisi e revisione; interrogazioni dell'account solo se connettore autorizzato e in lettura; scope di ogni client da verificare separatamente |
 | GitHub | PR, CI esistente, revisione; nessun merge senza titolare |
 | Supabase MCP | Advisor, elenco funzioni, `SELECT` sui cataloghi; nessuna migrazione o deploy senza ticket |
 
