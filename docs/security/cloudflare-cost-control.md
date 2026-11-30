@@ -15,7 +15,7 @@ Obiettivo: **costo aggiuntivo zero**. Solo funzioni incluse nei piani gratuiti; 
 
 ## 2. Limiti del piano Workers Free e uso reale
 
-Piano Cloudflare: **non verificato** (HTTP 403 sulle API di sottoscrizioni e fatturazione nell'audit operativo del 30/11/2026). Le quote Workers Free sono un riferimento, non la prova del piano attivo. Piano Supabase: **Free** (verificato via Supabase MCP). Uso misurato il 29/11/2026 (audit operativo; valori assoluti e dettaglio per risorsa solo nella baseline privata):
+Piano Cloudflare: **Workers Free**, confermato da schermata Abbonamenti del dashboard fornita dal titolare il 30/11/2026 (prodotto attivo). Le API di fatturazione restano inaccessibili (HTTP 403); il totale delle fatture non è verificato. Piano Supabase: **Free** (verificato via Supabase MCP). Uso misurato il 29/11/2026 (audit operativo; valori assoluti e dettaglio per risorsa solo nella baseline privata):
 
 | Risorsa | Limite gratuito | Uso | Stato |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ Controlli preventivi:
 
 ## 5. Piano
 
-Piano attivo non verificato; conferma in sola lettura con Code Mode (`GET /accounts/{account_id}/subscriptions`) dopo il consenso OAuth con Billing Read, oppure consultando il dashboard. Nessuna dichiarazione Release Ready finché il piano e i permessi effettivi non sono verificati.
+Workers Free attivo, confermato dal dashboard del titolare. L'accesso Billing Read via API non è stato verificato. Nessuna dichiarazione Release Ready finché i permessi OAuth effettivi non sono verificati.
 
 ## 6. Piano di ottimizzazione (senza eliminazioni)
 
