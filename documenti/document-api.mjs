@@ -13,7 +13,8 @@ function payrollEndpoint(){
  }
  const allowedPath=runtime.environment==='qa'&&auth.hostname==='sywxretbfgwxwhvdcknq.supabase.co'
   ?'/functions/v1/lts-payroll-secure-qa':'/functions/v1/lts-payroll';
- if(url.protocol!=='https:'||url.pathname!==allowedPath||
+ const expectedAuthOrigin=runtime.environment==='qa'?'https://sywxretbfgwxwhvdcknq.supabase.co':'https://otrqynkscpbeyuvdlgpg.supabase.co';
+ if(auth.origin!==expectedAuthOrigin||auth.pathname!=='/functions/v1/lts-phone-auth'||auth.username||auth.password||auth.search||auth.hash||url.protocol!=='https:'||url.pathname!==allowedPath||
     url.search||url.hash||url.username||url.password||url.origin!==auth.origin)
   throw Error('Servizio documenti non compatibile con questo account.');
  return url.href;
