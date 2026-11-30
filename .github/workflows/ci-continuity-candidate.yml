@@ -46,6 +46,8 @@ jobs:
             git merge-base --is-ancestor "$actual_base" refs/remotes/origin/main
             printf 'Verified PR head %s and main parent %s\n' "$PR_HEAD_SHA" "$actual_base"
           fi
+      - name: Gitleaks — candidate and reachable history (redacted, read-only)
+        run: bash scripts/security-gitleaks.sh
       - name: "Full JS regression and offline authorization contracts"
         run: |
           set -eu
