@@ -20,8 +20,11 @@ import {dedupedCustomerDirectory,matchingSharedCustomer,canonicalPersonalCustome
 import {combinedTripCustomerChoices,filterTripCustomerChoices,suggestTripCustomerChoices} from '/LTS-Registro-Viaggi/shared/trip-customer-choices.mjs';
 import { parseCustomerCsv, mergeCustomerCsv, exportCustomerCsv, MAX_CUSTOMER_CSV_BYTES } from '/LTS-Registro-Viaggi/shared/customer-csv.mjs';
 import {restoreDeletedPersonalCustomer,customerCsvChanges} from '/LTS-Registro-Viaggi/shared/customer-quality.mjs';
+import {createSecurityClient} from '/LTS-Registro-Viaggi/security-client.mjs';
 
+if(accountAccess.denyUnofficialAccountPage())throw Error('Indirizzo LTS non autorizzato.');
 const root = document.querySelector('#app');
+const deviceSecurity=createSecurityClient(accountAccess);
 // Returning from Control Center is navigation, never permission to restore an account.
 // Keep the gate active across retries and reloads until an explicit verified driver login.
 let manualRegisterEntry=new URL(location.href).searchParams.get('accesso')==='manuale';
@@ -114,6 +117,12 @@ function payrollProfileEligible(){
   accountAccess.getRole()==='driver'&&
   typeof runtimeConfig.accountAuth?.payrollEndpoint==='string'&&
   Boolean(runtimeConfig.accountAuth.payrollEndpoint.trim());
+}
+// The personal archive is owner-only and available to every verified driver
+// once configured: it does not depend on the payroll pilot allowlist.
+function personalArchiveConfigured(){
+ return typeof runtimeConfig.accountAuth?.personalDocumentsEndpoint==='string'&&
+  Boolean(runtimeConfig.accountAuth.personalDocumentsEndpoint.trim());
 }
 function resetPayrollProfileAccess(){
  payrollProfileAccess={owner:null,allowed:false,unread:null,retrySoon:false,checkedAt:0,pending:null,
@@ -1137,7 +1146,8 @@ function renderRegister(main){
   try{
    const module=await import('/LTS-Registro-Viaggi/shared/pdf.mjs');const logo=await module.loadPdfLogo();
    pdfReport=module.generateMonthlyPdf({state,month,logoDataUrl:logo});
-   render();toast('PDF del mese pronto: aprilo o condividilo.');
+   // Every trip stays in the PDF; a very full month is signalled, never shortened.
+   render();toast(pdfReport.legibility?.message||'PDF del mese pronto: aprilo o condividilo.');
   }catch(err){toast(err.message||'Impossibile creare il PDF.',true);pdf.disabled=false;}
  }}},icon('pdf'),'PDF del mese');
  main.append(el('div',{class:'month-row register-month-row'},
@@ -1149,7 +1159,8 @@ function renderRegister(main){
   const report=pdfReport;
   main.append(el('div',{class:'panel pdf-ready'},icon('pdf'),
    el('p',{},'Il tuo resoconto è pronto',
-    el('small',{},report.pages+' '+(report.pages===1?'pagina':'pagine')+' · senza importi')),
+    el('small',{},report.pages+' '+(report.pages===1?'pagina A4':'pagine')+' · senza importi'),
+    report.legibility?.message?el('small',{class:'pdf-legibility'},report.legibility.message):null),
    button('Apri / condividi','secondary',async()=>{
     try{const module=await import('/LTS-Registro-Viaggi/shared/pdf.mjs');await module.shareOrDownloadPdf(report);}
     catch(err){if(err.name!=='AbortError')toast(err.message||'Impossibile aprire il PDF.',true);}
@@ -1588,6 +1599,8 @@ function openProfile(required=false){
   if(payrollProfileEligible()){
     const accountOwner=accountAccess.getAccountId();
     const showAuthorizedDocuments=authorized=>{
+      // A payroll denial (expired pilot seat) must not hide the personal archive.
+      authorized=authorized||personalArchiveConfigured();
       if(!dialog.open||!payrollProfileEligible()||
          accountAccess.getAccountId()!==accountOwner)return;
       const current=body.querySelector('[data-profile-action="I MIEI DOCUMENTI"]');
@@ -1599,7 +1612,8 @@ function openProfile(required=false){
       }
       if(current)return;
       const item=menuButton('I MIEI DOCUMENTI',
-        'CEDOLINO · CU · ALTRI DOCUMENTI. Solo i tuoi PDF pubblicati.',
+        personalArchiveConfigured()?'CEDOLINI · CU · DOCUMENTI PERSONALI. Visibili solo a te.':
+          'CEDOLINO · CU · ALTRI DOCUMENTI. Solo i tuoi PDF pubblicati.',
         'pdf',()=>{
           const target=new URL('documenti/',import.meta.url);
           if(location.pathname.startsWith('/LTS-Registro-Viaggi/viaggi/'))target.pathname='/LTS-Registro-Viaggi/viaggi/documenti/';
@@ -1622,6 +1636,7 @@ function openProfile(required=false){
     // Previously server-approved access is rendered synchronously, with
     // background refresh; no new network call for every opening of Profile.
     if(payrollProfileCached(accountOwner))showAuthorizedDocuments(true);
+    else if(personalArchiveConfigured())showAuthorizedDocuments(true);
     void prefetchPayrollProfileAccess().then(showAuthorizedDocuments);
   }
 
@@ -2567,6 +2582,9 @@ async function initialize(){
   if(store.usingAccount()&&accountAccess.isVerified()){
    lastDriverVerifiedAt=Date.now();
    void prefetchPayrollProfileAccess();
+   // Rollout-safe: disabled by default, best-effort in shadow mode and never
+   // blocks the driver's register or offline archive during the transition.
+   void deviceSecurity.heartbeat().catch(()=>{});
   }
   const subscribe=store.subscribeStatus||store.onStatus;if(subscribe)subscribe(setStatus);
   if(!subscribed&&store.subscribeState){store.subscribeState(receiveState);subscribed=true;}

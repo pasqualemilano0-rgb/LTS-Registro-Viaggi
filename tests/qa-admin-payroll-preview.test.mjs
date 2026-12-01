@@ -42,8 +42,8 @@ test('protected admin document flow and server checks remain untouched',()=>{
  assert.doesNotMatch(secure,/account\.verifyAdminTotp/);
  assert.match(api,/await checkLtsSession\(/);
  assert.match(api,/await requireAdminMfa\(/);
- assert.match(api,/PAYROLL_PILOT_LIST_ONLY=true/);
- assert.match(api,/if\(actor.role==='driver'&&\(PAYROLL_PILOT_LIST_ONLY\|\|!PAYROLL_ENABLED\)/);
+ assert.match(api,/const allDrivers=f\.LTS_PAYROLL_AUDIENCE==='all-drivers';[\s\S]*driverPdf:enabled&&\(allDrivers\|\|f\.LTS_PAYROLL_DRIVER_PDF_ACCESS===PAYROLL_DRIVER_PDF_SCOPE\)/);
+ assert.match(api,/if\(actor\.role==='driver'&&!actor\.release\.driverPdf&&input\.action!=='list'\)/);
  assert.match(api,/const PAYROLL_ADMIN_OPERATIONS_ENABLED=true/);
 });
 

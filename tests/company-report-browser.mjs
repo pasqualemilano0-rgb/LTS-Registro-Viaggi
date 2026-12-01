@@ -12,6 +12,7 @@ const {chromium,webkit}=createRequire(import.meta.url)(runner+'/node_modules/pla
 const engine=process.env.LTS_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const mockAccount=String.raw`
 const mockAdminPresent=()=>globalThis.__mockAdminAuthorized!==false;
+export const denyUnofficialAccountPage=()=>false;
 export const hasSession=()=>mockAdminPresent();
 export const isVerified=()=>mockAdminPresent();
 export const getRole=()=>mockAdminPresent()?'admin':null;
@@ -333,7 +334,11 @@ const origin='http://127.0.0.1:'+server.address().port;
 let browser;
 try{
  browser=await (engine==='webkit'?webkit:chromium).launch(engine==='webkit'?{headless:true}:{headless:true,args:['--no-sandbox'],...(process.env.LTS_BROWSER_EXECUTABLE?{executablePath:process.env.LTS_BROWSER_EXECUTABLE}:{})});
- const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ // The fixtures describe November 2026 and the dashboard opens on the current
+ // month: freeze the page clock there so the test does not depend on today.
+ const FIXTURE_NOW=new Date('2026-11-20T09:00:00Z');
+ const newFixturePage=async options=>{const opened=await browser.newPage(options);await opened.clock.setFixedTime(FIXTURE_NOW);return opened;};
+ const page=await newFixturePage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  const mobileMore=page.locator('#admin-nav-more');
  async function openAdminTab(id){
@@ -1231,7 +1236,7 @@ try{
  await page.close();
  // Deep links to Documents must fail closed without a session, or without MFA.
  for(const kind of ['no-session','missing-mfa']){
-  const denied=await browser.newPage({viewport:{width:390,height:844}});
+  const denied=await newFixturePage({viewport:{width:390,height:844}});
   await denied.addInitScript(kind=>{
    if(kind==='no-session')globalThis.__mockAdminAuthorized=false;
    else globalThis.__mockAdminMfaVerified=false;
@@ -1252,7 +1257,7 @@ try{
  }
  // Desktop navigation: the protected dashboard must retain working tabs with its
  // new dark sidebar; never make a non-verified page visible via CSS.
- const desktop=await browser.newPage({viewport:{width:1440,height:900}});
+ const desktop=await newFixturePage({viewport:{width:1440,height:900}});
  const desktopErrors=[];desktop.on('pageerror',e=>desktopErrors.push(String(e)));
  await desktop.goto(origin+'/amministratore/',{waitUntil:'networkidle',timeout:20000});
  await desktop.locator('#admin-area-choice').waitFor({state:'visible'});
@@ -1278,7 +1283,7 @@ try{
  await desktop.close();
  // Shared driver theme visual regression with fixed DOM; avoid reading real
  // trips or depending on network authentication for a CSS-only change.
- const driver=await browser.newPage({viewport:{width:1440,height:900}});
+ const driver=await newFixturePage({viewport:{width:1440,height:900}});
  await driver.setContent('<div id="app"><div class="app-frame"><div class="app-scroll"><header class="topbar">LTS</header><main class="app-main"><h1>Registro viaggi</h1></main></div><nav class="bottom-nav"><button class="nav-item active">Viaggi</button><button class="nav-item">Clienti</button></nav></div></div>');
  await driver.addStyleTag({path:resolve(dir,'app.css')});
  await driver.addStyleTag({path:resolve(dir,'pro-theme.css')});

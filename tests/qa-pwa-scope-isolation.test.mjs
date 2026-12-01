@@ -20,7 +20,12 @@ test('scoped HTML uses the same audited register and document modules without co
  const legacy=read('index.html'),scoped=read('viaggi/index.html');
  assert.equal(scoped,legacy.replaceAll('https://pasqualemilano0-rgb.github.io/LTS-Registro-Viaggi/">','https://pasqualemilano0-rgb.github.io/LTS-Registro-Viaggi/viaggi/">'));
  const documents=read('documenti/index.html'),newDocuments=read('viaggi/documenti/index.html');
- assert.equal(newDocuments,documents.replaceAll('href="../assets/','href="../../assets/').replaceAll('src="../assets/','src="../../assets/').replace('href="./documents.css','href="../../documenti/documents.css').replace('src="./driver-documents.mjs','src="../../documenti/driver-documents.mjs'));
+ assert.equal(newDocuments,documents.replaceAll('href="../assets/','href="../../assets/')
+  .replaceAll('src="../assets/','src="../../assets/')
+  .replace('href="./documents.css','href="../../documenti/documents.css')
+  .replace('src="../frame-loader.mjs','src="../../frame-loader.mjs')
+  .replace('data-frame-modules="./driver-documents.mjs','data-frame-modules="../../documenti/driver-documents.mjs')
+  .replace(' ./personal-documents.mjs',' ../../documenti/personal-documents.mjs'));
  for(const match of newDocuments.matchAll(/(?:href|src)="([^"]+)"/g)){
   const target=new URL(match[1],origin+driver.scope+'documenti/');
   if(match[1]==='../')assert.equal(target.pathname,driver.scope);
@@ -34,7 +39,7 @@ test('driver worker never substitutes the register for admin, legacy admin or do
  const hits=[];
  const worker={location:{origin},addEventListener(type,fn){if(type==='fetch')handler=fn;}};
  vm.runInNewContext(read('sw.js'),{self:worker,URL,Response,fetch:async()=>{throw Error('offline')},
-  caches:{open:async name=>{assert.match(name,/20261128-role-documents-v1$/);return {match:async path=>{hits.push(path);return new Response(path)}}}}});
+  caches:{open:async name=>{assert.match(name,/20261201-pdf-autofit-v2$/);return {match:async path=>{hits.push(path);return new Response(path)}}}}});
  function request(path){
   let response;
   handler({request:{url:origin+BASE+path,method:'GET',mode:'navigate'},respondWith(v){response=v}});

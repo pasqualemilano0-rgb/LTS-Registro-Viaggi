@@ -53,6 +53,9 @@ jobs:
           node --check sw.js
           node --test tests/*.test.mjs
           node tests/maps-redirect-diagnostic.mjs
+      - name: Gitleaks — candidate and reachable history (redacted, read-only)
+        if: ${{ !cancelled() }}
+        run: bash scripts/security-gitleaks.sh
   booking-auth-transport:
     name: booking-auth-transport
     if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
@@ -222,6 +225,11 @@ jobs:
           node tests/qa-admin-installable-browser.mjs
           node tests/qa-offline-store-browser.mjs
           node tests/qa-store-cas-browser.mjs
+          node tests/qa-documents-browser.mjs
+          node tests/qa-personal-documents-browser.mjs
+          node tests/qa-frame-guard-browser.mjs
+          node tests/qa-security-device-browser.mjs
+          node tests/qa-monthly-pdf-a4-browser.mjs
       - name: "Safari WebKit mobile, offline and account isolation"
         run: |
           set -eu
@@ -234,6 +242,9 @@ jobs:
           node tests/qa-cnt-browser.mjs
           node tests/qa-offline-store-browser.mjs
           node tests/qa-store-cas-browser.mjs
+          node tests/qa-frame-guard-browser.mjs
+          node tests/qa-security-device-browser.mjs
+          node tests/qa-monthly-pdf-a4-browser.mjs
       - name: Preserve synthetic browser evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -242,3 +253,137 @@ jobs:
           path: browser-evidence
           retention-days: 1
           if-no-files-found: warn
+
+  security-postgres-isolated:
+    name: security-postgres-isolated
+    if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: lts_anti_clone_test
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lts_anti_clone_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify candidate and run isolated PostgreSQL contracts
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGDATABASE: lts_anti_clone_test
+          PGUSER: postgres
+          PGPASSWORD: synthetic-ci-only
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            test "$(git rev-parse HEAD^2)" = "$PR_HEAD_SHA"
+          fi
+          psql -X -c 'select version()'
+          bash scripts/qa-security-postgres-isolated.sh
+  anti-clone-security-audit:
+    name: anti-clone-security-audit
+    if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify candidate and reuse reviewed API Shield Gitleaks scanner
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            test "$(git rev-parse HEAD^2)" = "$PR_HEAD_SHA"
+          fi
+          # PR #249 head with the reviewed, narrowly scoped publishable-key allowlist.
+          audit_ref=2416f3240ac013d6e385d817a7345f7cbecca5c1
+          git fetch --no-tags origin "$audit_ref"
+          test "$(git rev-parse FETCH_HEAD)" = "$audit_ref"
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          if [ ! -f .gitleaks.toml ]; then
+            git show "$audit_ref":.gitleaks.toml > .gitleaks.toml
+          fi
+          git show "$audit_ref":scripts/security-gitleaks.sh > "$work/gitleaks.sh"
+          bash "$work/gitleaks.sh"
+      - name: Semgrep community scan (local, no report upload)
+        if: always() && !cancelled()
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          python3 -m venv "$work/venv"
+          "$work/venv/bin/pip" install --disable-pip-version-check 'semgrep==1.187.0' > "$work/install.log" 2>&1 || { echo 'Semgrep installation failed'; exit 1; }
+          "$work/venv/bin/semgrep" --version
+          rc=0
+          "$work/venv/bin/semgrep" scan --config p/owasp-top-ten --metrics=off --disable-version-check --error --json --output "$work/results.json" --quiet security-client.mjs security-device-vault.mjs security-protocol.mjs origin-loader.mjs release-integrity.mjs supabase/functions/lts-security-center > "$work/scan.log" 2>&1 || rc=$?
+          if [ -f "$work/results.json" ]; then
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("Semgrep findings:",len(d.get("results",[])),"errors:",len(d.get("errors",[]))); sys.exit(bool(d.get("errors")))' "$work/results.json"
+          else
+            echo 'Semgrep did not produce results'; exit 1
+          fi
+          exit "$rc"
+
+  anti-clone-integration-preview:
+    name: anti-clone-integration-preview
+    if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi' && github.event.pull_request.number == 248
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate compatibility with pinned PR heads in a disposable local worktree
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^2)" = "$PR_HEAD_SHA"
+          work=$(mktemp -d)
+          trap 'git worktree remove --force "$work/tree" >/dev/null 2>&1 || true; rm -rf -- "$work"' EXIT
+          git worktree add --detach "$work/tree" "$GITHUB_SHA"
+          failed=0
+          # Release order is 247 -> 249 -> 248 -> 251. PR #251 changes the same
+          # Service Worker cache line and is realigned only after #248 lands; the
+          # combined 247+249+248+251 resolution is validated on the integration
+          # candidate branch, so only the PRs sequenced before #248 are pinned here.
+          for spec in 247:3372acfc1ece2cf59abf528ec388eb7e4bd0955d 249:2416f3240ac013d6e385d817a7345f7cbecca5c1; do
+            n=${spec%%:*}; sha=${spec#*:}
+            git fetch --no-tags origin "$sha"
+            test "$(git rev-parse FETCH_HEAD)" = "$sha"
+            if git -C "$work/tree" -c user.name='LTS synthetic integration' -c user.email='ci@example.invalid' merge --no-ff --no-edit "$sha" > "$work/merge.log" 2>&1; then
+              printf 'PR #%s: local integration clean\n' "$n"
+            else
+              printf 'PR #%s: local integration failed; conflicting paths only:\n' "$n"
+              git -C "$work/tree" diff --name-only --diff-filter=U
+              git -C "$work/tree" merge --abort || true
+              failed=1
+            fi
+          done
+          test "$failed" = 0
+          cd "$work/tree"
+          node --version
+          node --test tests/*.test.mjs
+          python3 -m unittest discover -s tests -p 'test_*.py'

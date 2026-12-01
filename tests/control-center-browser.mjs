@@ -46,7 +46,7 @@ const server=createServer(async(req,res)=>{
  if(path==='/fixture'){res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'}).end(shell);return;}
  if(path==='/fixture.mjs'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(fixture);return;}
  const target=resolve(root,path.slice(1));if(!target.startsWith(root+sep)){res.writeHead(403).end();return;}
- try{res.writeHead(200,{'Content-Type':mime[extname(target)]||'application/octet-stream','Cache-Control':'no-store'}).end(await readFile(target));}catch{res.writeHead(404).end();}
+ try{const body=await readFile(target);res.writeHead(200,{'Content-Type':mime[extname(target)]||'application/octet-stream','Cache-Control':'no-store'}).end(body);}catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;

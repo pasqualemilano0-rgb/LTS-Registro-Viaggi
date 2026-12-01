@@ -18,6 +18,15 @@ export default Object.freeze({
     "sharedMapsEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-shared-maps",
     "mapsReaderEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-maps-reader",
     "adminRecordsEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-admin-records",
-    "payrollEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-payroll"
+    "payrollEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-payroll",
+    "personalDocumentsEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-driver-documents"
+  },
+  "security": {
+    "enabled": false,
+    "mode": "off",
+    "endpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-security-center",
+    "releaseId": "anti-clone-v1-candidate",
+    "integrityMode": "off",
+    "releasePublicKey": null
   }
 });

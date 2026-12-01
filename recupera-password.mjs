@@ -1,5 +1,8 @@
 // LTS password recovery: no service-role secrets, no user data or session storage.
 // Publishable key is intentionally public; this page never uses admin privileges.
+import {denyFramedPage} from './frame-guard.mjs';
+// A password form must never be framed by another site (no frame headers on Pages).
+if(denyFramedPage())throw new Error('Pagina non disponibile in un frame.');
 const SUPABASE='https://otrqynkscpbeyuvdlgpg.supabase.co';
 const API_KEY='sb_publishable_9yp1GCs-X5lJ9EJth_oB1g_jzG7m5OJ';
 const RECOVERY_URL='https://pasqualemilano0-rgb.github.io/LTS-Registro-Viaggi/recupera-password.html';

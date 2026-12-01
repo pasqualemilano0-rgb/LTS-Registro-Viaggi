@@ -7,10 +7,13 @@ import {fileURLToPath} from 'node:url';
 const QA_ORIGIN='https://lts-test-pr205.pasqualemilano0.workers.dev';
 const QA_SUPABASE='https://sywxretbfgwxwhvdcknq.supabase.co';
 const QA_ENDPOINT=QA_SUPABASE+'/functions/v1/lts-payroll-secure-qa';
+// Personal archive: owner-only Edge on the SAME QA Auth project.
+const QA_PERSONAL_ENDPOINT=QA_SUPABASE+'/functions/v1/lts-driver-documents';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const SOURCE_FILES=[
  'documenti/index.html','documenti/documents.css','documenti/driver-documents.mjs',
  'documenti/document-api.mjs','documenti/admin-documents.mjs',
+ 'documenti/personal-api.mjs','documenti/personal-documents.mjs',
  'amministratore/buste-paga/index.html','amministratore/admin-area-choice.css',
  'amministratore/admin-area-choice.mjs','assets/admin-hero-napoli.svg','assets/admin-card-logistica.svg'
 ];
@@ -33,7 +36,8 @@ export function prepareDocumentsQa(root,source=ROOT){
   throw Error('Refused: runtime not isolated to the real LTS TEST QA origin');
  if(runtime.includes('"payrollEndpoint"'))throw Error('QA payroll endpoint already configured: review manually');
  runtime=once(runtime,'"adminRecordsEndpoint": '+JSON.stringify(QA_SUPABASE+'/functions/v1/lts-admin-records'),
-  '"adminRecordsEndpoint": '+JSON.stringify(QA_SUPABASE+'/functions/v1/lts-admin-records')+',\n    "payrollEndpoint": '+JSON.stringify(QA_ENDPOINT),'QA runtime');
+  '"adminRecordsEndpoint": '+JSON.stringify(QA_SUPABASE+'/functions/v1/lts-admin-records')+',\n    "payrollEndpoint": '+JSON.stringify(QA_ENDPOINT)+
+  ',\n    "personalDocumentsEndpoint": '+JSON.stringify(QA_PERSONAL_ENDPOINT),'QA runtime');
  let app=readFileSync(appPath,'utf8');
  if(app.includes("menuButton('I MIEI DOCUMENTI'"))throw Error('QA profile already has a document link');
  const anchor='  const syncInfo=store.getSyncInfo();';
@@ -61,6 +65,11 @@ export function prepareDocumentsQa(root,source=ROOT){
  const writes=[{path:'runtime-config.mjs',text:runtime},{path:'app.mjs',text:app},{path:'amministratore/index.html',text:admin}];
  for(const file of SOURCE_FILES){
   let content=readFileSync(join(source,file),'utf8');
+  // The production modules pin the Auth origin in source. The isolated QA
+  // export must replace that trust anchor together with its CSP, then the
+  // final all-files scan below proves that no production endpoint remains.
+  if(file.startsWith('documenti/')&&file.endsWith('.mjs'))
+   content=content.replaceAll('otrqynkscpbeyuvdlgpg.supabase.co','sywxretbfgwxwhvdcknq.supabase.co');
   if(file.endsWith('index.html')){
    if(!content.includes('otrqynkscpbeyuvdlgpg.supabase.co'))throw Error('QA CSP source check failed: '+file);
    content=content.replaceAll('https://otrqynkscpbeyuvdlgpg.supabase.co',QA_SUPABASE);
@@ -81,7 +90,7 @@ export function prepareDocumentsQa(root,source=ROOT){
  copyFileSync(join(source,photo),join(folder,photo));
  // The immutable Worker security policy must ALSO permit QA endpoint + frame-src blob:
  // do not deploy these assets until its CSP is reviewed and updated safely.
- return {files:[...writes.map(x=>x.path),photo],api:QA_ENDPOINT,workerCspRequired:true};
+ return {files:[...writes.map(x=>x.path),photo],api:QA_ENDPOINT,personalApi:QA_PERSONAL_ENDPOINT,workerCspRequired:true};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const dir=process.argv[2];

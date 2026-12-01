@@ -13,7 +13,8 @@ function payrollEndpoint(){
  }
  const allowedPath=runtime.environment==='qa'&&auth.hostname==='sywxretbfgwxwhvdcknq.supabase.co'
   ?'/functions/v1/lts-payroll-secure-qa':'/functions/v1/lts-payroll';
- if(url.protocol!=='https:'||url.pathname!==allowedPath||
+ const expectedAuthOrigin=runtime.environment==='qa'?'https://sywxretbfgwxwhvdcknq.supabase.co':'https://otrqynkscpbeyuvdlgpg.supabase.co';
+ if(auth.origin!==expectedAuthOrigin||auth.pathname!=='/functions/v1/lts-phone-auth'||auth.username||auth.password||auth.search||auth.hash||url.protocol!=='https:'||url.pathname!==allowedPath||
     url.search||url.hash||url.username||url.password||url.origin!==auth.origin)
   throw Error('Servizio documenti non compatibile con questo account.');
  return url.href;
@@ -23,7 +24,7 @@ async function request(payload,{multipart=false,pdf=false}={}){
  const token=await account.getVerifiedAccessToken();
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),multipart?90000:30000);
  try{
-  const response=await fetch(payrollEndpoint(),{method:'POST',mode:'cors',cache:'no-store',
+  const response=await fetch(payrollEndpoint(),{method:'POST',mode:'cors',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
    credentials:'omit',headers:{Authorization:'Bearer '+token,...(multipart?{}:{'Content-Type':'application/json'})},
    body:multipart?payload:JSON.stringify(payload),signal:abort.signal});
   if(!response.ok){

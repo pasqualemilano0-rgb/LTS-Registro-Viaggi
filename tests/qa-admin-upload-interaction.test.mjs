@@ -89,7 +89,7 @@ test('disabled recipient is refused before any upload request',async()=>{
  f.el('files').files=[f.sample()];
  await f.submit();
  assert.equal(f.calls.length,0);
- assert.match(f.el('upload-feedback').textContent,/MILANO PASQUALE/);
+ assert.match(f.el('upload-feedback').textContent,/non abilitato dal server/);
 });
 
 test('network failure appears next to form, not only in page-top notice',async()=>{

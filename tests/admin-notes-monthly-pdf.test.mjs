@@ -38,6 +38,7 @@ test('monthly PDF places only administrative notes after trip rows',()=>{
   setProperties(){} setFont(){} setFontSize(){} setTextColor(){} setDrawColor(){}
   setLineWidth(){} line(){} addImage(){} setPage(){}
   splitTextToSize(text){return [String(text)];}
+  getTextWidth(text){return String(text).length*1.5;}
   getImageProperties(){return {width:100,height:40};}
   getNumberOfPages(){return this.pages;}
   text(){} output(){return new Blob(['pdf']);}

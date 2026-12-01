@@ -30,15 +30,41 @@ function withRefreshLock(task){
  return navigator.locks?.request?navigator.locks.request('lts-driver-refresh-lock',task):task();
 }
 
+// Browser-side anti-phishing guard for unmodified copies. Not server attestation.
+// Loopback is retained for existing isolated synthetic browser tests only.
+const OFFICIAL_LTS='https://pasqualemilano0-rgb.github.io/LTS-Registro-Viaggi/';
+export function isOfficialAccountPage(locationLike=globalThis.location){
+ try{
+  const u=new URL(locationLike.href);
+  if(u.username||u.password)return false;
+  if(u.origin==='https://pasqualemilano0-rgb.github.io')
+   return u.pathname.startsWith('/LTS-Registro-Viaggi/');
+  if(u.origin==='https://lts-test-pr205.pasqualemilano0.workers.dev')
+   return runtime.environment==='qa'&&new URL(runtime.accountAuth.loginEndpoint).origin==='https://sywxretbfgwxwhvdcknq.supabase.co';
+  return ['http:','https:'].includes(u.protocol)&&['127.0.0.1','localhost','[::1]'].includes(u.hostname);
+ }catch{return false;}
+}
+export function denyUnofficialAccountPage(win=globalThis.window,doc=globalThis.document){
+ if(isOfficialAccountPage(win?.location))return false;
+ try{
+  const main=doc.createElement('main');main.setAttribute('role','alert');
+  const heading=doc.createElement('h1');heading.textContent='Indirizzo LTS non autorizzato';
+  const note=doc.createElement('p');note.textContent='Non inserire credenziali. Apri LTS solo dal sito ufficiale.';
+  const link=doc.createElement('a');link.href=OFFICIAL_LTS;link.rel='noopener noreferrer';link.textContent='Apri LTS ufficiale';
+  main.append(heading,note,link);doc.body.replaceChildren(main);
+ }catch{try{doc.documentElement.hidden=true;}catch{}}
+ return true;
+}
 export function isEnabled(){return runtime.accountAuth?.enabled===true;}
 function url(which){
+ if(typeof window!=='undefined'&&!isOfficialAccountPage(window.location))throw Error('Indirizzo LTS non autorizzato.');
  if(!isEnabled())throw new Error('Accesso autisti non disponibile.');
  const address=runtime.accountAuth?.[which];
  const result=new URL(address);
  if(result.protocol!=='https:'||
      result.hostname!=='otrqynkscpbeyuvdlgpg.supabase.co'||
      result.username||result.password||result.search||result.hash||
-     !['/functions/v1/lts-phone-auth','/functions/v1/lts-account-state','/functions/v1/lts-driver-onboarding','/functions/v1/lts-company-report','/functions/v1/lts-company-tariffs','/functions/v1/lts-admin-records'].includes(result.pathname))
+     result.port||result.pathname!==({loginEndpoint:'/functions/v1/lts-phone-auth',archiveEndpoint:'/functions/v1/lts-account-state',onboardingEndpoint:'/functions/v1/lts-driver-onboarding',reportEndpoint:'/functions/v1/lts-company-report',tariffsEndpoint:'/functions/v1/lts-company-tariffs',adminRecordsEndpoint:'/functions/v1/lts-admin-records'})[which])
    throw new Error('Servizio account non configurato in modo sicuro.');
  return result.href;
 }

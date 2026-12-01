@@ -1,0 +1,22 @@
+# Never commit secrets or local tooling state (this repository is public).
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.pfx
+service-account*.json
+*-service-role*
+.wrangler/
+supabase/.temp/
+supabase/.branches/
+node_modules/
+*.log
+.DS_Store
+
+# Python bytecode from local test runs
+__pycache__/
+*.py[cod]

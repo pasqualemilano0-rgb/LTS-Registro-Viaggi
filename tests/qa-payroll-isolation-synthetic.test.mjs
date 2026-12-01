@@ -8,12 +8,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {validatePayrollPdf} from '../supabase/functions/lts-payroll/pdf-security.mjs';
+import {readReleaseFlags} from '../supabase/functions/lts-payroll/release-flags.mjs';
 
-const src=readFileSync(new URL('../supabase/functions/lts-payroll/index.ts',import.meta.url),'utf8')
- .replace(/^import .+;\s*$/gm,'')
- // Tests can disable the hard-coded production pilot guard to retain coverage
- // of the full future download flow WITHOUT changing deployed source.
- .replace('const PAYROLL_PILOT_LIST_ONLY=true;','const PAYROLL_PILOT_LIST_ONLY=globalTestPilot;');
+const realSrc=readFileSync(new URL('../supabase/functions/lts-payroll/index.ts',import.meta.url),'utf8')
+ .replace(/^import .+;\s*$/gm,'');
+// Every test runs the UNMODIFIED handler source; the release model is driven
+// only by environment values and the synthetic lts_release_flags table.
+const src=realSrc;
 const A='00000000-0000-4000-8000-000000000001';
 const B='00000000-0000-4000-8000-000000000002';
 const M='00000000-0000-4000-8000-000000000003';
@@ -31,7 +32,9 @@ function syntheticPdf(extra=''){
   'trailer\n<< /Root 1 0 R /Size 2 >>\nstartxref\n'+offset+'\n%%EOF\n';
 }
 
-function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],expiry='2099-01-01T00:00:00Z'}={}){
+function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],expiry='2099-01-01T00:00:00Z',
+ realGate=false,driverPdfAccess,uniqueIndex=false,skipPrecheck=false,rateAllowed=true,rateError=false,
+ flags=[],flagsError=false}={}){
  const accounts=[
   {user_id:A,role:'driver',enabled:true,removed_at:null},
   {user_id:B,role:'driver',enabled:true,removed_at:null},
@@ -48,7 +51,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   {id:docB,driver_id:B,document_year:2026,category:'cedolino',state:'published',object_path:B+'/2026/'+docB+'.pdf',first_accessed_at:null,acknowledged_at:null},
   {id:draftA,driver_id:A,document_year:2026,category:'cedolino',state:'draft',object_path:A+'/2026/'+draftA+'.pdf',first_accessed_at:null,acknowledged_at:null}
  ];
- const audit=[],reads=[],writes=[];
+ const audit=[],reads=[],writes=[],removed=[],rateCalls=[];
  class Query{
   constructor(table){this.table=table;this.filters=[];}
   select(){return this;}
@@ -56,14 +59,15 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   in(key,values){this.filters.push(row=>values.includes(row[key]));return this;}
   update(patch){this.patch=patch;return this;}
   eq(key,val){this.filters.push(row=>row[key]===val);return this;}
-  neq(key,val){this.filters.push(row=>row[key]!==val);return this;}
+  neq(key,val){this.filters.push(row=>row[key]!==val);if(skipPrecheck&&key==='state')this.filters.push(()=>false);return this;}
   gt(key,val){this.filters.push(row=>row[key]>val);return this;}
   is(key,val){this.filters.push(row=>row[key]===val);return this;}
   order(){return this;}
   range(){return this;}
   values(){
    const rows=this.table==='lts_account_access'?accounts:this.table==='lts_payroll_documents'?docs:
-    this.table==='lts_payroll_test_allowlist'?allowlist:this.table==='lts_pending_drivers'?names:[];
+    this.table==='lts_payroll_test_allowlist'?allowlist:this.table==='lts_pending_drivers'?names:
+    this.table==='lts_release_flags'?flags:[];
    return rows.filter(row=>this.filters.every(test=>test(row)));
   }
   maybeSingle(){
@@ -71,9 +75,15 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
    if(row&&this.patch)Object.assign(row,this.patch);
    return Promise.resolve({data:row,error:null});
   }
-  then(resolve,reject){return Promise.resolve({data:this.values(),error:null}).then(resolve,reject);}
+  then(resolve,reject){
+   if(this.table==='lts_release_flags'&&flagsError)return Promise.resolve({data:null,error:{message:'down'}}).then(resolve,reject);
+   return Promise.resolve({data:this.values(),error:null}).then(resolve,reject);}
   insert(entry){
    if(this.table==='lts_payroll_documents'){
+    // Simulates the partial unique index (driver, year, sha256) on active rows.
+    if(uniqueIndex&&docs.some(d=>d.state!=='archived'&&d.driver_id===entry.driver_id&&
+       d.document_year===entry.document_year&&d.sha256_hex===entry.sha256_hex))
+     return {select(){return {single:async()=>({data:null,error:{code:'23505',message:'duplicate key PRIVATE_INDEX_NAME'}})}}};
     docs.push(entry);
     return {select(){return {single:async()=>({data:{id:entry.id},error:null})}}};
    }
@@ -84,7 +94,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
   from:table=>new Query(table),
   storage:{from:()=>({
    upload:async path=>{writes.push(path);return {error:null};},
-   remove:async()=>({error:null}),
+   remove:async paths=>{removed.push(...paths);return {error:null};},
    download:async path=>{
     reads.push(path);
     return docs.some(d=>d.object_path===path)?
@@ -93,6 +103,10 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
    }
   })},
   rpc:async (name,args)=>{
+   if(name==='lts_auth_take_attempt'){
+    rateCalls.push(args);
+    return rateError?{data:null,error:{message:'rate store down'}}:{data:rateAllowed&&args.p_max_attempts>=1&&args.p_max_attempts<=100,error:null};
+   }
    if(name==='lts_payroll_revoke'){
     const doc=docs.find(d=>d.id===args.p_document_id&&d.state==='published');
     if(args.p_actor_id!==M||!doc)return {data:null,error:null};
@@ -125,6 +139,8 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
  const deno={
   env:{get:key=>({
    LTS_PAYROLL_ENABLED:enabled?'yes':null,
+   // preview=true: list-only pilot; preview=false: pilot PDF scope for MILANO PASQUALE.
+   LTS_PAYROLL_DRIVER_PDF_ACCESS:driverPdfAccess!==undefined?driverPdfAccess:(preview?null:'milano-pasquale-only'),
    SUPABASE_URL:'https://unit-test.supabase.co',
    SUPABASE_PUBLISHABLE_KEYS:JSON.stringify({default:'public-key-at-least-11-characters'}),
    SUPABASE_SECRET_KEYS:JSON.stringify({default:'secret-key-at-least-11-characters'})
@@ -138,8 +154,8 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
    if(token===tokens.errorAdmin)throw {status:503,message:'PRIVATE_DATABASE_CONNECTION_STRING_DO_NOT_LEAK'};
   },
   requireAdminMfa:async()=>({enrolled:adminMfa,verified:adminMfa}),
-  validatePayrollPdf,
-  Deno:deno,globalTestPilot:preview,URL,Request,Response,Blob,File,TextDecoder,TextEncoder,crypto,atob,
+  validatePayrollPdf,readReleaseFlags,
+  Deno:deno,URL,Request,Response,Blob,File,TextDecoder,TextEncoder,crypto,atob,
   console
  },{timeout:2000});
  assert.equal(typeof handler,'function');
@@ -175,7 +191,7 @@ function fixture({adminMfa=true,enabled=true,preview=false,allowedUsers=[A,B,M],
    data:response.headers.get('content-type')?.includes('json')?
     await response.json():null};
  }
- return {call,callRaw,callUpload,docs,audit,reads,writes,allowlist,names};
+ return {call,callRaw,callUpload,docs,audit,reads,writes,removed,rateCalls,allowlist,names};
 }
 
 test('driver pilot list is owner-scoped; authenticated MFA admin may manage documents',async()=>{
@@ -263,6 +279,21 @@ test('malformed or active PDF is denied before private Storage upload',async()=>
   assert.equal(x.writes.length,0,'invalid PDF must never reach Storage');
  }
 });
+test('persistent payroll upload/download rate limits fail closed before Storage',async()=>{
+ const denied=fixture({rateAllowed:false});
+ assert.equal((await denied.callUpload(tokens.admin,A)).status,429);
+ assert.equal(denied.writes.length,0);
+ assert.equal((await denied.call(tokens.admin,'download',{id:docA})).status,429);
+ assert.equal(denied.reads.length,0);
+ const broken=fixture({rateError:true});
+ assert.equal((await broken.callUpload(tokens.admin,A)).status,503);
+ assert.equal(broken.writes.length,0);
+ const allowed=fixture();
+ assert.equal((await allowed.callUpload(tokens.admin,A)).status,201);
+ assert.equal((await allowed.call(tokens.admin,'download',{id:docA})).status,200);
+ assert.deepEqual(allowed.rateCalls.map(x=>[x.p_max_attempts,x.p_window_seconds]),[[80,900],[100,900]]);
+ for(const call of allowed.rateCalls)assert.match(call.p_subject_hash,/^[a-f0-9]{64}$/);
+});
 
 test('a reassigned driver_a slot is rejected if its identity is not MILANO PASQUALE',async()=>{
  const x=fixture({allowedUsers:[B]});
@@ -292,7 +323,7 @@ test('admin may publish a draft to allowlisted driver only',async()=>{
 test('autista B cannot read PDF or acknowledge receipt for autista A',async()=>{
  const x=fixture();
  assert.equal((await x.call(tokens.b,'download',{id:docA})).status,403);
- assert.equal((await x.call(tokens.b,'acknowledge',{id:docA})).status,409);
+ assert.equal((await x.call(tokens.b,'acknowledge',{id:docA})).status,403,'non-authorized driver stopped before RPC');
  assert.equal(x.docs[0].first_accessed_at,null);
  assert.equal(x.docs[0].acknowledged_at,null);
 });
@@ -347,7 +378,7 @@ test('one receipt survives repeated lists and PDF opens; admin sees original tim
 
 test('forged client receipt fields never bypass server PDF gate',async()=>{
  const x=fixture();
- assert.equal((await x.call(tokens.b,'acknowledge',{id:docA,driverId:A,confirmed:true})).status,409);
+ assert.equal((await x.call(tokens.b,'acknowledge',{id:docA,driverId:A,confirmed:true})).status,403);
  assert.equal((await x.call(tokens.a,'acknowledge',{id:draftA,confirmed:true})).status,409);
  assert.equal((await x.call(tokens.a,'download',{id:docA,acknowledged_at:'2099-01-01',confirmed:true})).status,409);
  assert.equal(x.reads.length,0,'denied before reaching storage');
@@ -520,4 +551,128 @@ test('PDF Storage identity cannot be reassigned through a different year',async(
  x.docs[0].acknowledged_at='2026-11-18T10:03:00Z';
  assert.equal((await x.call(tokens.a,'download',{id:docA})).status,503);
  assert.equal(x.reads.length,0);
+});
+
+// ---- LTS DOCUMENTI V1.0: controlled exit from PAYROLL_PILOT_LIST_ONLY ----
+// These tests execute the UNMODIFIED handler source. Only env values change.
+const DRIVER_ACTIONS=['download','acknowledge'];
+test('real gate: unset, empty or near-miss env values keep drivers list-only',async()=>{
+ for(const value of [null,'','yes','true','1','all','MILANO-PASQUALE-ONLY',' milano-pasquale-only','milano-pasquale-only ']){
+  const x=fixture({realGate:true,enabled:true,driverPdfAccess:value,allowedUsers:[A]});
+  assert.equal((await x.call(tokens.a,'list')).status,200,'list allowed for '+JSON.stringify(value));
+  for(const action of DRIVER_ACTIONS)
+   assert.equal((await x.call(tokens.a,action,{id:docA})).status,503,action+' with '+JSON.stringify(value));
+  assert.equal(x.reads.length,0);assert.equal(x.audit.length,0);
+  assert.equal(x.docs[0].acknowledged_at,null);
+ }
+});
+test('real gate: scope value without LTS_PAYROLL_ENABLED=yes stays list-only',async()=>{
+ const x=fixture({realGate:true,enabled:false,driverPdfAccess:'milano-pasquale-only',allowedUsers:[A]});
+ for(const action of DRIVER_ACTIONS)assert.equal((await x.call(tokens.a,action,{id:docA})).status,503);
+ assert.equal(x.reads.length,0);
+});
+test('real gate enabled: MILANO PASQUALE completes confirm, download and first access',async()=>{
+ const x=fixture({realGate:true,enabled:true,driverPdfAccess:'milano-pasquale-only',allowedUsers:[A]});
+ assert.equal((await x.call(tokens.a,'download',{id:docA})).status,409,'confirmation still mandatory');
+ assert.equal(x.reads.length,0);
+ assert.equal((await x.call(tokens.a,'acknowledge',{id:docA})).status,200);
+ const pdf=await x.call(tokens.a,'download',{id:docA});
+ assert.equal(pdf.status,200);
+ assert.ok(x.docs[0].first_accessed_at);
+ assert.equal(x.reads.length,1);
+});
+test('real gate enabled: a second allowlisted driver is NOT enabled automatically',async()=>{
+ const x=fixture({realGate:true,enabled:true,driverPdfAccess:'milano-pasquale-only',allowedUsers:[A,B]});
+ assert.equal((await x.call(tokens.b,'list')).status,200,'own metadata list unchanged');
+ for(const id of [docB,docA])for(const action of DRIVER_ACTIONS)
+  assert.equal((await x.call(tokens.b,action,{id})).status,403,action+' '+id);
+ assert.equal(x.reads.length,0);
+ assert.equal(x.docs[1].acknowledged_at,null);
+});
+test('real gate enabled: expired driver_a seat closes PDF access for everyone',async()=>{
+ const x=fixture({realGate:true,enabled:true,driverPdfAccess:'milano-pasquale-only',allowedUsers:[A],expiry:'2026-11-26T08:59:00Z'});
+ for(const action of ['list',...DRIVER_ACTIONS])assert.equal((await x.call(tokens.a,action,{id:docA})).status,403);
+ assert.equal(x.reads.length,0);
+});
+test('real gate enabled: driver_a seat with a different identity grants nothing',async()=>{
+ const x=fixture({realGate:true,enabled:true,driverPdfAccess:'milano-pasquale-only',allowedUsers:[A]});
+ x.names[0].first_name='Mario';
+ for(const action of DRIVER_ACTIONS)assert.equal((await x.call(tokens.a,action,{id:docA})).status,403);
+ assert.equal(x.reads.length,0);
+});
+test('real gate enabled: admin, revoked sessions and drafts keep their restrictions',async()=>{
+ const x=fixture({realGate:true,enabled:true,driverPdfAccess:'milano-pasquale-only',allowedUsers:[A]});
+ assert.equal((await x.call(tokens.revoked,'download',{id:docA})).status,403);
+ assert.equal((await x.call(tokens.a,'download',{id:draftA})).status,403);
+ assert.equal((await x.call(tokens.a,'publish',{id:draftA})).status,403);
+ assert.equal((await x.call(tokens.a,'drivers')).status,403);
+ assert.equal((await x.call(tokens.admin,'acknowledge',{id:docA})).status,403,'admin cannot confirm for a driver');
+ assert.equal(x.docs[0].acknowledged_at,null);
+});
+
+test('duplicate PDF: pre-check returns 409 and nothing reaches Storage',async()=>{
+ const x=fixture({allowedUsers:[A]});
+ assert.equal((await x.callUpload(tokens.admin,A)).status,201);
+ const again=await x.callUpload(tokens.admin,A);
+ assert.equal(again.status,409);
+ assert.equal(x.writes.length,1,'second copy never uploaded');
+});
+test('duplicate PDF race: unique index violation cleans Storage and returns safe 409',async()=>{
+ // skipPrecheck simulates two concurrent uploads that both pass the read check.
+ const x=fixture({allowedUsers:[A],uniqueIndex:true,skipPrecheck:true});
+ assert.equal((await x.callUpload(tokens.admin,A)).status,201);
+ const race=await x.callUpload(tokens.admin,A);
+ assert.equal(race.status,409);
+ assert.equal(JSON.stringify(race.data).includes('PRIVATE_INDEX_NAME'),false,'no DB detail leak');
+ assert.equal(x.writes.length,2);
+ assert.deepEqual(x.removed,[x.writes[1]],'orphan object removed');
+ assert.equal(x.docs.length,4,'only one active row');
+});
+
+// ---- All drivers: owner-controlled audience (lts_release_flags) ----
+const ALL=[{name:'LTS_PAYROLL_ENABLED',value:'yes'},{name:'LTS_PAYROLL_AUDIENCE',value:'all-drivers'}];
+test('all-drivers: any enabled driver without an allowlist seat reads only own documents',async()=>{
+ const x=fixture({enabled:false,driverPdfAccess:null,allowedUsers:[],flags:ALL});
+ const b=await x.call(tokens.b,'list');
+ assert.equal(b.status,200,'no allowlist seat needed');
+ assert.deepEqual(b.data.documents.map(d=>d.id),[docB]);
+ assert.equal((await x.call(tokens.b,'download',{id:docB})).status,409,'cedolino still needs confirmation');
+ assert.equal((await x.call(tokens.b,'acknowledge',{id:docB})).status,200);
+ assert.equal((await x.call(tokens.b,'download',{id:docB})).status,200);
+ assert.equal((await x.call(tokens.b,'download',{id:docA})).status,403,'never another driver');
+ assert.equal((await x.call(tokens.b,'acknowledge',{id:docA})).status,409);
+ assert.equal((await x.call(tokens.b,'download',{id:draftA})).status,403,'never a draft');
+ assert.equal((await x.call(tokens.revoked,'list')).status,403,'revoked session still refused');
+ assert.equal((await x.call(tokens.b,'publish',{id:draftA})).status,403,'driver cannot publish');
+});
+test('all-drivers: MFA admin may upload and publish to any active driver; roster all enabled',async()=>{
+ const x=fixture({enabled:false,driverPdfAccess:null,allowedUsers:[],flags:ALL});
+ const roster=await x.call(tokens.admin,'drivers');
+ assert.equal(roster.status,200);
+ assert.equal(roster.data.drivers.every(d=>d.documents_enabled),true);
+ const up=await x.callUpload(tokens.admin,B);
+ assert.equal(up.status,201);
+ assert.equal(x.docs.at(-1).driver_id,B);
+ assert.equal((await x.call(tokens.admin,'publish',{id:up.data.id})).status,200);
+ const noMfa=fixture({adminMfa:false,flags:ALL,allowedUsers:[]});
+ assert.equal((await noMfa.callUpload(tokens.admin,B)).status,428,'MFA still mandatory');
+ assert.equal(noMfa.writes.length,0);
+});
+test('all-drivers without LTS_PAYROLL_ENABLED=yes: list only, PDF closed',async()=>{
+ const x=fixture({enabled:false,driverPdfAccess:null,allowedUsers:[],flags:[{name:'LTS_PAYROLL_AUDIENCE',value:'all-drivers'}]});
+ assert.equal((await x.call(tokens.b,'list')).status,200);
+ for(const action of ['download','acknowledge'])assert.equal((await x.call(tokens.b,action,{id:docB})).status,503);
+ assert.equal(x.reads.length,0);
+});
+test('release flags: DB row overrides env; unreadable table keeps pilot and closes PDF',async()=>{
+ const off=fixture({enabled:true,allowedUsers:[A],flags:[{name:'LTS_PAYROLL_ENABLED',value:'no'}]});
+ assert.equal((await off.call(tokens.a,'download',{id:docA})).status,503,'DB switch-off wins over env');
+ const broken=fixture({enabled:true,allowedUsers:[],flagsError:true});
+ assert.equal((await broken.call(tokens.b,'list')).status,403,'no audience widening on read error');
+ const brokenPilot=fixture({enabled:true,allowedUsers:[A],flagsError:true});
+ assert.equal((await brokenPilot.call(tokens.a,'download',{id:docA})).status,503,'PDF closed on read error');
+ for(const value of ['everyone','all','ALL-DRIVERS','all-drivers ',' all-drivers','all-drivers-x']){
+  const bogus=fixture({enabled:false,driverPdfAccess:null,allowedUsers:[],flags:[...ALL.slice(0,1),{name:'LTS_PAYROLL_AUDIENCE',value}]});
+  assert.equal((await bogus.call(tokens.b,'list')).status,403,'only the exact audience value widens access: '+JSON.stringify(value));
+ }
 });

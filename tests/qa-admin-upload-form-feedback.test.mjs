@@ -55,9 +55,9 @@ test('selection for another driver or unavailable pilot is refused on client and
  for(const recipient of [null,{documents_enabled:false}]){
   const result=validateUploadFields({...valid(),recipient});
   assert.equal(result.field,'driver');
-  assert.match(result.message,/MILANO PASQUALE/);
+  assert.match(result.message,/non abilitato dal server/);
  }
- assert.match(edge,/if\(driverId!==await requireMilanoPasqualeRecipient\(db\)\)/);
+ assert.match(edge,/if\(!actor\.release\.allDrivers&&driverId!==await requireMilanoPasqualeRecipient\(db\)\)/);
  assert.match(edge,/if\(doc\.driver_id!==await requireMilanoPasqualeRecipient\(db\)\)/);
  assert.match(edge,/await requireAdminMfa\(api\.db,match\[1\],userId\)/);
 });

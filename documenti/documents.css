@@ -349,3 +349,20 @@ input[type=file]{border-style:dashed}
 .admin-payroll-page #upload-submit:disabled{
  cursor:progress;
 }
+
+/* «I miei documenti» — archivio personale (mobile-first, Android) */
+.personal-upload{display:grid;gap:8px;margin:14px 0;padding:14px;border-radius:14px;background:rgba(0,111,137,.06)}
+.personal-upload label,.personal-toolbar label{font-size:.82rem;font-weight:700;letter-spacing:.02em}
+.personal-upload input,.personal-upload select,.personal-toolbar select,.personal-edit input,.personal-edit select{
+ width:100%;min-height:44px;box-sizing:border-box;font:inherit;border-radius:10px;border:1px solid #b8c7cc;padding:8px 10px;background:#fff;color:inherit}
+.personal-upload progress{width:100%;height:6px}
+.personal-toolbar{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin:8px 0}
+.personal-toolbar button{min-height:44px}
+.personal-row .actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.personal-row .actions button{min-height:40px}
+.text-button.danger{color:#b3261e}
+.notice.success{border-color:#2e7d32;color:#1b5e20}
+.document-image-preview{display:block;max-width:100%;max-height:70vh;margin:10px auto;object-fit:contain}
+.personal-edit form{display:grid;gap:8px;min-width:min(86vw,420px)}
+.empty-personal{margin:14px 0}
+@media (max-width:420px){.personal-row{flex-direction:column;align-items:stretch}.personal-row .actions{justify-content:flex-start}}
