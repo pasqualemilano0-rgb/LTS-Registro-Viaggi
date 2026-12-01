@@ -67,5 +67,5 @@ test('offline cache contains only the pure helper and does not intercept private
  assert.doesNotMatch(sw,/"\/LTS-Registro-Viaggi\/documenti\//);
  assert.match(sw,/\['documenti','viaggi\/documenti'\].*return;/);
  assert.match(sw,/request\.method !== 'GET'/);
- assert.match(read('index.html'),/app\.mjs\?v=20261201-pwa-smart-resume-v1/);
+ assert.match(read('index.html'),/app\.mjs\?v=20261201-pwa-direct-open-v1/);
 });
