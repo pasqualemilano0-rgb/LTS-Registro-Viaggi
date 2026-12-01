@@ -26,8 +26,7 @@ const mime={'.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; char
 const server=createServer(async(req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1');
  if(url.pathname===prefix+'__pdf-harness.html'){
-  res.writeHead(200,{'Content-Type':mime['.html']}).end('<!doctype html><meta charset="utf-8">'+
-   '<script src="'+prefix+'assets/vendor/jspdf.umd.min.js"></script><script src="'+prefix+'assets/vendor/jspdf.plugin.autotable.min.js"></script>');
+  res.writeHead(200,{'Content-Type':mime['.html']}).end('<!doctype html><meta charset="utf-8"><title>Lazy PDF harness</title>');
   return;
  }
  if(!url.pathname.startsWith(prefix)){res.writeHead(404).end();return;}
@@ -48,7 +47,11 @@ try{
  const results=await page.evaluate(async()=>{
   const D=await import('/LTS-Registro-Viaggi/shared/domain.mjs');
   const P=await import('/LTS-Registro-Viaggi/shared/pdf.mjs');
-  const logo=await P.loadPdfLogo();
+  if(globalThis.jspdf)throw Error('PDF engine loaded before use');
+  const [engine,second,logo]=await Promise.all([P.loadPdfEngine(),P.loadPdfEngine(),P.loadPdfLogo()]);
+  if(engine!==second||engine!==globalThis.jspdf.jsPDF)throw Error('PDF engine not shared');
+  if(document.querySelectorAll('script[src*="jspdf."]').length!==2)throw Error('Vendor scripts loaded more than once');
+  if(typeof new engine().autoTable!=='function')throw Error('AutoTable unavailable');
   class SpyPdf extends globalThis.jspdf.jsPDF{
    constructor(...args){
     super(...args);SpyPdf.last=this;this.drawn=[];
