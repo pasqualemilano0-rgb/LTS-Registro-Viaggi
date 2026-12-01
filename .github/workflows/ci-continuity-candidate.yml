@@ -294,6 +294,59 @@ jobs:
           fi
           psql -X -c 'select version()'
           bash scripts/qa-security-postgres-isolated.sh
+  backup-restore-drill-isolated:
+    name: backup-restore-drill-isolated
+    if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Synthetic data only: disposable local PostgreSQL, loopback mocks, no repository secrets.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: lts_dr_ci
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lts_dr_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify candidate and run the isolated backup/restore drill
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGDATABASE: lts_dr_ci
+          PGUSER: postgres
+          PGPASSWORD: synthetic-ci-only
+          LTS_DR_EVIDENCE: ${{ runner.temp }}/lts-dr-drill-evidence.json
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            test "$(git rev-parse HEAD^2)" = "$PR_HEAD_SHA"
+          fi
+          node --version
+          pg_dump --version
+          psql -X -c 'select version()'
+          node --test tests/qa-dr-backup.test.mjs
+          node tests/qa-dr-restore-drill.mjs
+      - name: Preserve synthetic drill evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lts-dr-drill-synthetic-evidence
+          path: ${{ runner.temp }}/lts-dr-drill-evidence.json
+          retention-days: 1
+          if-no-files-found: warn
   anti-clone-security-audit:
     name: anti-clone-security-audit
     if: github.repository == 'pasqualemilano0-rgb/LTS-Registro-Viaggi'
