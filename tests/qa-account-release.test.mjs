@@ -70,7 +70,11 @@ test('installed PWA refreshes current data and update assets without dropping un
   assert.match(source,/NETWORK_FIRST_CODE/);
   assert.match(source,/app[.]mjs'/);
   assert.match(source,/app[.]css'/);
-  assert.match(source,/cache: 'reload'/);
+  assert.match(source,/cache: 'reload'/); // install: fresh release bytes
+  // Online starts revalidate every page and app module with the server (ETag/304),
+  // never answering from Cache Storage while the network responds.
+  assert.match(source,/fetch\(request, \{ cache: isPort \? 'reload' : 'no-cache' \}\)/);
+  assert.match(source,/fetch\(request, \{ cache: isPortCode \? 'reload' : 'no-cache' \}\)/);
   assert.match(source,/url[.]origin !== self[.]location[.]origin/);
  }
  assert.equal(read('index.html'),read('shell.html'));
@@ -178,7 +182,8 @@ test('network-first account modules show latest UI while keeping offline fallbac
   };
   assert.equal(await readPath(appPath),'NEW_APP_JS');
   assert.equal(calls.length,1);
-  assert.equal(calls[0].options.cache,'reload');
+  // Revalidated with the server on every online start (ETag/304), never stale.
+  assert.equal(calls[0].options.cache,'no-cache');
   online=false;
   assert.equal(await readPath(appPath),'NEW_APP_JS');
   assert.equal(calls.length,2);

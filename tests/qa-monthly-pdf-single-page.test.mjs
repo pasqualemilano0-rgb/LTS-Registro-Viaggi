@@ -140,7 +140,7 @@ test('the app shows the readability notice and the release versions advance toge
  assert.match(app,/report\.legibility\?\.message\?el\('small',\{class:'pdf-legibility'\},report\.legibility\.message\):null/);
  const worker=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
  assert.match(worker,/"\/LTS-Registro-Viaggi\/shared\/pdf\.mjs"/);
- assert.match(worker,/20261201-fast-startup-v2/);
+ assert.match(worker,/20261201-fast-startup-v3/);
 });
 
 
