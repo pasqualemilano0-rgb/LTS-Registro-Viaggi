@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-01T10:30:16.230Z",
+  "acquired_at": "2026-12-01T11:00:16.235Z",
   "rows": [
     {
       "vessel": "GRANDE TOGO",
@@ -43,7 +43,7 @@
       "vessel": "VENTO DI GRECALE",
       "voyage": "840",
       "eta": "01/12/2026 00:00",
-      "closing": "01/12/2026 12:00",
+      "closing": "01/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -88,7 +88,7 @@
       "vessel": "ATRIA",
       "voyage": "ATI0626E",
       "eta": "01/12/2026 00:00",
-      "closing": "01/12/2026 12:00",
+      "closing": "01/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-01T10:30:16.230Z",
-  "data_changed_at": "2026-12-01T09:00:16.272Z"
+  "updated_at": "2026-12-01T11:00:16.235Z",
+  "data_changed_at": "2026-12-01T11:00:16.235Z"
 }
