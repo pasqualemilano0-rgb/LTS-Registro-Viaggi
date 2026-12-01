@@ -38,8 +38,8 @@ test('ordinary direct entry does not suppress remembered driver sign-in',()=>{
 test('manual entry is gated before reading or restoring the session',()=>{
  const init=app.slice(app.indexOf('async function initialize(){'));
  assert.match(init,/^async function initialize\(\)\{\s*try\{\s*if\(manualRegisterEntry\)\{[\s\S]*?await renderFirstBootGate\([\s\S]*?return;\s*\}/);
- assert.ok(init.indexOf('if(manualRegisterEntry)')<init.indexOf('accountAccess.restoreDriverSession()'));
- assert.ok(init.indexOf('if(manualRegisterEntry)')<init.indexOf('store.activateAccountFromSession()'));
+ assert.ok(init.indexOf('if(manualRegisterEntry)')<init.indexOf('store.activateAccountFromSession({fastStartup:true})'));
+ assert.doesNotMatch(init.slice(0,init.indexOf('store.activateAccountFromSession({fastStartup:true})')), /restoreDriverSession/);
  assert.ok(app.includes('manualRegisterEntry&&hasPreviousSession?null:accountLoginFields'));
  assert.ok(app.includes('if(manualRegisterEntry&&accountAccess.hasSession())'));
  assert.equal(app.split('completeManualRegisterEntry(logged)').length-1,3);
