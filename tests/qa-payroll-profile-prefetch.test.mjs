@@ -144,7 +144,7 @@ test('profile prefetch happens at bootstrap and verified resume, not on click',(
  assert.match(profile,/void prefetchPayrollProfileAccess\(\)\.then\(showAuthorizedDocuments\)/);
  const boot=app.slice(app.indexOf('async function initialize(){'),app.indexOf('// Update the complete read-only corporate catalog'));
  assert.match(boot,/if\(store\.usingAccount\(\)&&accountAccess\.isVerified\(\)\)lastDriverVerifiedAt=Date\.now\(\);/);
- assert.match(boot,/render\(\);\s*if\(result\?\.startupFromCache\)store\.refreshStartupArchive\(\);\s*if\(store\.usingAccount\(\)&&accountAccess\.isVerified\(\)\)\{\s*void prefetchPayrollProfileAccess\(\)/);
+ assert.match(boot,/render\(\);\s*performance\.mark\('lts-startup-rendered'\);\s*performance\.measure\([^\n]+\);\s*if\(result\?\.startupFromCache\)store\.refreshStartupArchive\(\);\s*if\(store\.usingAccount\(\)&&accountAccess\.isVerified\(\)\)\{\s*void prefetchPayrollProfileAccess\(\)/);
  assert.ok(boot.indexOf('lastDriverVerifiedAt=Date.now();')<boot.indexOf('render();'));
  assert.doesNotMatch(boot,/await prefetchPayrollProfileAccess\(/);
  assert.match(app,/driverSessionShield\.close\(\);\s*void prefetchPayrollProfileAccess\(payrollProfileAccess\.allowed\)/);
