@@ -1,49 +1,13 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-01T22:30:16.231Z",
+  "acquired_at": "2026-12-01T23:00:16.331Z",
   "rows": [
     {
-      "vessel": "GRANDE TOGO",
-      "voyage": "GRT0726",
-      "eta": "30/11/2026 00:00",
-      "closing": "28/11/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "GRANDE SCANDINAVIA",
-      "voyage": "GSC0826",
-      "eta": "30/11/2026 00:00",
-      "closing": "28/11/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
-      "eta": "30/11/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "ALOPO",
-      "voyage": "2126W",
-      "eta": "30/11/2026 08:00",
-      "closing": "30/11/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "VENTO DI GRECALE",
-      "voyage": "840",
+      "vessel": "GRANDE SVEZIA",
+      "voyage": "GSV0826S",
       "eta": "01/12/2026 00:00",
-      "closing": "01/12/2026 12:00 CLOSED",
+      "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -58,8 +22,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GRANDE SVEZIA",
-      "voyage": "GSV0826S",
+      "vessel": "STENA SHIPPER",
+      "voyage": "011226E",
       "eta": "01/12/2026 00:00",
       "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -67,10 +31,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "STENA SHIPPER",
-      "voyage": "011226E",
+      "vessel": "VENTO DI GRECALE",
+      "voyage": "840",
       "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00 CLOSED",
+      "closing": "01/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -103,19 +67,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ARGENTINIAN",
-      "voyage": "0HWLGE1MA",
+      "vessel": "GREEN OCEAN",
+      "voyage": "649W",
       "eta": "02/12/2026 00:00",
-      "closing": "02/12/2026 17:00",
+      "closing": "01/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "GREEN OCEAN",
-      "voyage": "649W",
+      "vessel": "ARGENTINIAN",
+      "voyage": "0HWLGE1MA",
       "eta": "02/12/2026 00:00",
-      "closing": "01/12/2026 17:00 CLOSED",
+      "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -157,8 +121,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ATRIA",
-      "voyage": "ATI0626E",
+      "vessel": "MARGUERITE A",
+      "voyage": "MAS32E26",
       "eta": "04/12/2026 00:00",
       "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -175,8 +139,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MARGUERITE A",
-      "voyage": "MAS32E26",
+      "vessel": "ATRIA",
+      "voyage": "ATI0626E",
       "eta": "04/12/2026 00:00",
       "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -211,21 +175,21 @@
       "status": "PENDING"
     },
     {
-      "vessel": "COSCO ANTWERP",
-      "voyage": "648N",
-      "eta": "06/12/2026 00:00",
-      "closing": "04/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MIRA",
       "voyage": "MIR0226E",
       "eta": "06/12/2026 00:00",
       "closing": "05/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "COSCO ANTWERP",
+      "voyage": "648N",
+      "eta": "06/12/2026 00:00",
+      "closing": "04/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -245,8 +209,44 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "MSC ATHOS",
+      "voyage": "MG649W",
+      "eta": "09/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ASTRAIOS",
+      "voyage": "0HWLKE1MA",
+      "eta": "09/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ECO OSTRO",
+      "voyage": "650W",
+      "eta": "09/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "AMELIE BORCHARD",
+      "voyage": "0210",
+      "eta": "09/12/2026 08:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-01T22:30:16.231Z",
-  "data_changed_at": "2026-12-01T17:45:16.274Z"
+  "updated_at": "2026-12-01T23:00:16.331Z",
+  "data_changed_at": "2026-12-01T23:00:16.331Z"
 }
