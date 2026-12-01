@@ -789,10 +789,11 @@ test('embedded access cannot display register or admin credential inputs',()=>{
  assert.doesNotMatch(app,/frame-ancestors.*<meta/i);
 });
 
-test('driver boot uses text only and no artificial delay',()=>{
+test('driver boot opens without an intermediate screen or artificial delay',()=>{
  for(const page of ['index.html','shell.html','viaggi/index.html']){
   const doc=read(page);
-  assert.match(doc,/role="status" aria-live="polite">Accesso a LTS/);
+  assert.match(doc,/<div id="app"><\/div>/);
+  assert.doesNotMatch(doc,/Accesso a LTS|boot-photo-intro/);
   assert.doesNotMatch(doc,/photo-splash|photo-loading-bar|lts-full-photo-hd/);
  }
  assert.doesNotMatch(app,/MIN_INITIAL_SPLASH_MS|finishInitialTruckLoading|photo-splash/);
@@ -802,6 +803,33 @@ test('driver boot uses text only and no artificial delay',()=>{
  assert.match(app,/if\(transientDriverSessionError\(error\)\)\{\s*await renderFirstBootConnectionGate/);
  assert.match(app,/if\(!accountAccess[.]hasSession\(\)\)\{\s*await renderFirstBootGate\(\);return;/);
 });
+test('driver loader reports real import failures only, without an automatic reload',async()=>{
+ const source=read('origin-loader.mjs');
+ const start=source.indexOf(' try{\n  await Promise.all(modules.map');
+ const end=source.lastIndexOf('\n}');
+ assert.ok(start>=0&&end>start);
+ const nodes=[];
+ const root={hasChildNodes:()=>nodes.length>0,replaceChildren(...items){nodes.splice(0,nodes.length,...items)}};
+ const node=()=>({children:[],setAttribute(){},append(...items){this.children.push(...items)},addEventListener(name,fn){this[name]=fn}});
+ const document={querySelector:()=>root,createElement:node};
+ let reloads=0;
+ const location={reload(){reloads++}};
+ const body=source.slice(start,end).replace('await Promise.all(modules.map(url=>import(url.href)));','await load();');
+ const run=new Function('modules','document','location','BASE','load','return (async()=>{'+body+'})();');
+ const modules=[{pathname:'/LTS-Registro-Viaggi/app.mjs'}],base='/LTS-Registro-Viaggi/';
+ await run(modules,document,location,base,async()=>{});
+ assert.equal(nodes.length,0);
+ await run(modules,document,location,base,async()=>{throw Error('offline')});
+ assert.equal(nodes.length,1);assert.equal(reloads,0);
+ assert.equal(nodes[0].children[0].textContent,'Il registro non è disponibile');
+ nodes[0].children[2].click();assert.equal(reloads,1);
+ await assert.rejects(run(modules,document,location,base,async()=>{throw Error('offline')}));
+ assert.equal(nodes.length,1);
+ nodes.length=0;
+ await assert.rejects(run([{pathname:base+'amministratore/admin.mjs'}],document,location,base,async()=>{throw Error('offline')}));
+ assert.equal(nodes.length,0);
+});
+
 test('controller changes announce once and never restart an active PWA',()=>{
  const start=app.indexOf('function announceAppUpdate()');
  const end=app.indexOf("navigator.serviceWorker?.addEventListener('controllerchange'",start);
