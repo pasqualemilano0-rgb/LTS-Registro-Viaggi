@@ -1,7 +1,30 @@
 import { monthlyTrips, SERVICES, formatMonth } from './domain.mjs';
 
 const SERVICE_LABELS = Object.fromEntries(SERVICES.map(service => [service.key, service.label]));
-let logoPromise;
+let logoPromise, enginePromise;
+const PDF_VENDOR='/LTS-Registro-Viaggi/assets/vendor/';
+function loadVendorScript(file){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=PDF_VENDOR+file;script.async=true;
+    script.onload=()=>resolve();
+    script.onerror=()=>{script.remove();reject(new Error('Generatore PDF non disponibile. Riprova.'));};
+    document.head.append(script);
+  });
+}
+/** Defer expensive library parsing until explicitly requesting a PDF.
+ * Both vendored scripts stay in the offline service worker precache. */
+export function loadPdfEngine(){
+  if(!enginePromise)enginePromise=(async()=>{
+    if(typeof globalThis.jspdf?.jsPDF!=='function')await loadVendorScript('jspdf.umd.min.js');
+    const jsPDF=globalThis.jspdf?.jsPDF;
+    if(typeof jsPDF!=='function')throw new Error('Generatore PDF non disponibile. Riprova.');
+    if(typeof jsPDF.API?.autoTable!=='function')await loadVendorScript('jspdf.plugin.autotable.min.js');
+    if(typeof jsPDF.API?.autoTable!=='function')throw new Error('Generatore tabella PDF non disponibile. Riprova.');
+    return jsPDF;
+  })().catch(error=>{enginePromise=null;throw error;});
+  return enginePromise;
+}
 
 /** Load ahead of the share gesture; the PDF itself stays entirely on the device. */
 export function loadPdfLogo(url = '/LTS-Registro-Viaggi/assets/lts-logo-pdf.png') {
