@@ -60,8 +60,8 @@ test('installed PWA refreshes current data and update assets without dropping un
  for(const source of [mainApp]){
   assert.match(source,/controllerchange/);
   assert.match(source,/registration[.]update\(\)/);
-  assert.match(source,/safeAppUpdateReload\(\)/);
-  assert.match(source,/store[.]getSyncInfo[?][.]\(\)[.]pending/);
+  assert.match(source,/announceAppUpdate\(\)/);
+  assert.doesNotMatch(source,/location[.]reload\(/);
   assert.match(source,/tab==='insert'/);
   assert.match(source,/document[.]querySelector\('dialog\[open\]'\)/);
  }
@@ -789,62 +789,34 @@ test('embedded access cannot display register or admin credential inputs',()=>{
  assert.doesNotMatch(app,/frame-ancestors.*<meta/i);
 });
 
-test('complete LTS Scania photo stays still while only the progress bar moves',()=>{
- const photoCss=read('photo-splash.css'),fallbackCss=read('truck-loader.css');
- for(const page of ['index.html','shell.html']){
+test('driver boot uses text only and no artificial delay',()=>{
+ for(const page of ['index.html','shell.html','viaggi/index.html']){
   const doc=read(page);
-  assert.match(doc,/class="boot boot-photo-intro"/);
-  assert.match(doc,/class="photo-splash"/);
-  assert.match(doc,/class="photo-loading-bar"/);
-  assert.match(doc,/width="941" height="1672"/);
-  assert.match(doc,/assets\/lts-full-photo-hd[.]webp/);
-  assert.match(doc,/photo-splash[.]css[?]v=20261106-scania-photo-hd-v2/);
-  assert.match(doc,/aria-label="Caricamento LTS in corso"/);
-  assert.doesNotMatch(doc,/class="truck-loader-vehicle"/);
+  assert.match(doc,/role="status" aria-live="polite">Accesso a LTS/);
+  assert.doesNotMatch(doc,/photo-splash|photo-loading-bar|lts-full-photo-hd/);
  }
- assert.match(photoCss,/object-fit:contain/);
- assert.match(photoCss,/aspect-ratio:941\/1672/);
- assert.match(photoCss,/@keyframes lts-photo-bar-sweep/);
- assert.match(photoCss,/animation:lts-photo-bar-sweep 1[.]65s ease-in-out infinite/);
- assert.match(photoCss,/@keyframes lts-photo-bar-lanes/);
- assert.doesNotMatch(photoCss,/truck.*animation|truck.*transform/i);
- assert.doesNotMatch(fallbackCss,/@keyframes lts-truck-approach/);
- assert.doesNotMatch(fallbackCss,/@keyframes lts-truck-arrive/);
- assert.match(photoCss,/prefers-reduced-motion:reduce/);
- assert.match(sw,/assets\/lts-full-photo-hd[.]webp/);
- assert.match(sw,/photo-splash[.]css/);
- const image=readFileSync(new URL('../assets/lts-full-photo-hd.webp',import.meta.url));
- assert.ok(image.length>180000 && image.length<550000, 'the HD photo must retain crisp details while staying mobile-friendly');
- assert.equal(image.toString('ascii',0,4),'RIFF');
- assert.equal(image.toString('ascii',8,12),'WEBP');
-});
-test('Scania photo waits 2.5 seconds before showing login or personal register',async()=>{
- const start=app.indexOf('const MIN_INITIAL_SPLASH_MS=2500;');
- const end=app.indexOf('\nfunction renderSavedSessionConnectionGate(',start);
- assert.ok(start>=0&&end>start,'boot duration logic must be present');
- const code=app.slice(start,end)+'\nreturn {finishInitialTruckLoading,renderFirstBootGate};';
- const trial=async({now=0,connected=true,withLoader=true}={})=>{
-  const timers=[],shown=[],loader={isConnected:connected};
-  const root={querySelector:()=>withLoader?loader:null};
-  const renderAccountGate=message=>shown.push(message||'login');
-  const clock={value:0}; // The splash timer starts when the module executes.
-  const {finishInitialTruckLoading,renderFirstBootGate}=new Function(
-   'root','performance','setTimeout','renderAccountGate',code)(
-   root,{now:()=>clock.value},(resolve,ms)=>{timers.push(ms);resolve();},renderAccountGate);
-  clock.value=now; // Simulate elapsed time before authentication finishes.
-  const first=await finishInitialTruckLoading();
-  const second=await finishInitialTruckLoading();
-  await renderFirstBootGate('Accesso autisti');
-  return {first,second,timers,shown};
- };
- assert.deepEqual(await trial(),{first:true,second:true,timers:[2500],shown:['Accesso autisti']});
- assert.deepEqual(await trial({now:6900}),{first:true,second:true,timers:[],shown:['Accesso autisti']});
- assert.deepEqual(await trial({connected:false}),{first:false,second:false,timers:[2500],shown:[]});
- assert.deepEqual(await trial({withLoader:false}),{first:true,second:true,timers:[],shown:['Accesso autisti']});
+ assert.doesNotMatch(app,/MIN_INITIAL_SPLASH_MS|finishInitialTruckLoading|photo-splash/);
+ assert.doesNotMatch(sw,/photo-splash[.]css|lts-full-photo-hd[.]webp/);
+ assert.match(app,/await store[.]activateAccountFromSession\(\)/);
+ assert.match(app,/await recoverEditorScratchpad\(\);[\s\S]*?render\(\)/);
  assert.match(app,/if\(transientDriverSessionError\(error\)\)\{\s*await renderFirstBootConnectionGate/);
  assert.match(app,/if\(!accountAccess[.]hasSession\(\)\)\{\s*await renderFirstBootGate\(\);return;/);
- assert.match(app,/if\(!\(await finishInitialTruckLoading\(\)\)\)return;\s*render\(\)/);
- assert.match(sw,/const CACHE = PREFIX \+ '20\d{6}-[a-z0-9-]+-v\d+'/);
+});
+test('controller changes announce once and never restart an active PWA',()=>{
+ const start=app.indexOf('function announceAppUpdate()');
+ const end=app.indexOf("navigator.serviceWorker?.addEventListener('controllerchange'",start);
+ const messages=[];
+ const notify=new Function('toast','let appWorkerChangePending=false;'+app.slice(start,end)+';return announceAppUpdate;')(value=>messages.push(value));
+ assert.equal(notify(),true);assert.equal(notify(),false);
+ assert.equal(messages.length,1);
+ assert.doesNotMatch(app,/location[.]reload\(/);
+});
+test('driver history uses view names only and protects drafts on back navigation',()=>{
+ assert.match(app,/history\[push\?'pushState':'replaceState'\]/);
+ assert.match(app,/window[.]addEventListener\('popstate'/);
+ assert.match(app,/event[.]state\?\.ltsDriverTab/);
+ assert.match(app,/if\(tab==='insert'&&tripDraftHasWork\(draft,editingId,draftBaselineDate\)\)\{/);
+ assert.match(app,/navigate\(next,\{fromHistory:true\}\)/);
 });
 
 test('activation confirmation is visible and personal register requires verified login',()=>{
@@ -874,24 +846,12 @@ test('activation confirmation is visible and personal register requires verified
  assert.match(read('sw.js'),/activation-feedback[.]css/);
 });
 
-test('photo splash is paired with immutable offline image and safe accessible loading state',()=>{
- const photo=read('photo-splash.css');
- for(const p of ['index.html','shell.html']){
-  const doc=read(p);
-  assert.match(doc,/class="photo-splash-art"/);
-  assert.match(doc,/src="\/LTS-Registro-Viaggi\/assets\/lts-full-photo-hd[.]webp"/);
-  assert.match(doc,/role="status" aria-label="Caricamento LTS in corso"/);
-  assert.match(doc,/fetchpriority="high"/);
-  assert.match(doc,/class="photo-loading-bar" aria-hidden="true"/);
- }
- assert.match(photo,/top:72[.]2%/);
- assert.match(photo,/left:7[.]5%/);
- assert.match(photo,/background:linear-gradient/);
- assert.match(photo,/prefers-reduced-motion:reduce/);
- assert.match(app,/root[.]querySelector\('\.photo-splash'\)/);
- assert.doesNotMatch(photo,/url\(["']?https?:/);
+test('native PWA manifest keeps its standalone launch and icon',()=>{
+ const manifest=JSON.parse(read('manifest.webmanifest'));
+ assert.equal(manifest.display,'standalone');
+ assert.equal(manifest.start_url,'/LTS-Registro-Viaggi/viaggi/');
+ assert.ok(manifest.icons.some(icon=>icon.sizes==='512x512'));
 });
-
 
 test('approved high-resolution login art leaves native secure account entry usable',()=>{
  const page=read('index.html'),shell=read('shell.html'),app=read('app.mjs');
