@@ -36,7 +36,7 @@ async function setup(){
   window.BroadcastChannel=undefined;
  });
  const archives=new Map([[ID,{state:structuredClone(initial),revision:1}]]),receipts=new Map();
- let hold=null,authMode='driver',archiveRequests=0;
+ let hold=null,authMode='driver',archiveRequests=0,sessionChecks=0;
  const record=id=>{if(!archives.has(id))archives.set(id,{state:emptyState(),revision:1});return archives.get(id);};
  await context.route('https://**/*',async route=>{
   const req=route.request(),endpoint=new URL(req.url()).pathname;
@@ -44,7 +44,11 @@ async function setup(){
   const bearer=req.headers().authorization;
   assert.ok(bearer==='Bearer '+TOKEN||bearer==='Bearer '+OTHER,'Actual authenticated request must carry its session bearer');
   const id=bearer==='Bearer '+OTHER?SECOND:ID;
-  if(endpoint.endsWith('/lts-phone-auth'))return route.fulfill({json:{active:true,user_id:id,role:authMode==='mfa'?'admin':'driver',...(authMode==='mfa'?{mfa_enrolled:true,mfa_verified:false}:{})}});
+  if(endpoint.endsWith('/lts-phone-auth')){
+   sessionChecks++;
+   if(authMode==='revoked')return route.fulfill({status:403,json:{error:'Sessione revocata'}});
+   return route.fulfill({json:{active:true,user_id:id,role:authMode==='mfa'?'admin':'driver',...(authMode==='mfa'?{mfa_enrolled:true,mfa_verified:false}:{})}});
+  }
   if(!endpoint.endsWith('/lts-account-state'))return route.abort();
   archiveRequests++;
   const body=req.postDataJSON(),archive=record(id);
@@ -78,7 +82,7 @@ async function setup(){
   if(activate)await page.evaluate(async()=>window.snapshot=await store.activateAccountFromSession());
   return page;
  };
- return {context,open,archives,receipts,setAuthMode(value){authMode=value;},get requests(){return archiveRequests;},pause(action){hold={action,started:deferred(),release:deferred()};return hold;}};
+ return {context,open,archives,receipts,setAuthMode(value){authMode=value;},get requests(){return archiveRequests;},get sessionChecks(){return sessionChecks;},pause(action){hold={action,started:deferred(),release:deferred()};return hold;}};
 }
 const save=(page,field,value)=>page.evaluate(({field,value})=>{
  const state=structuredClone(window.snapshot.state);state.profile[field]=value;
@@ -94,6 +98,42 @@ try{
   assert.equal(t.requests,0);
   t.setAuthMode('mfa');const mfa=await p.evaluate(()=>outcome(()=>store.activateAccountFromSession()));
   assert.equal(mfa.ok,false);assert.equal(await p.evaluate(()=>auth.isVerified()),false);assert.equal(t.requests,0);
+  await t.context.close();
+ }
+ // A fresh verified session can open a clean matching cache before remote download.
+ {
+  const t=await setup();
+  t.archives.get(ID).state=validateState({...initial,customers:[{id:'cached-customer',name:'CACHE',city:'NAPOLI'}]});
+  const first=await t.open({activate:false});
+  const initialLoad=await first.evaluate(()=>store.activateAccountFromSession({fastStartup:true}));
+  assert.equal(Boolean(initialLoad.startupFromCache),false,'First access must load the server archive');
+  assert.equal(t.requests,1);
+  assert.equal(t.sessionChecks,1);
+  await first.close();
+  t.archives.get(ID).state.customers[0].name='REMOTE';
+  t.archives.get(ID).revision++;
+  const p=await t.open({activate:false});
+  const cached=await p.evaluate(()=>store.activateAccountFromSession({fastStartup:true}));
+  assert.equal(cached.startupFromCache,true);
+  assert.equal(cached.state.customers[0].name,'CACHE');
+  assert.equal(t.requests,1,'No remote archive download before cache is returned');
+  assert.equal(t.sessionChecks,2,'A new live session check remains mandatory');
+  const current=await p.evaluate(()=>store.syncPending());
+  assert.equal(current.state.customers[0].name,'REMOTE');
+  assert.equal(current.revision,2);
+  assert.equal(t.requests,2);
+  await p.close();
+  t.setAuthMode('revoked');
+  const denied=await t.open({activate:false});
+  assert.equal((await denied.evaluate(()=>outcome(()=>store.activateAccountFromSession({fastStartup:true})))).ok,false);
+  assert.equal(await denied.evaluate(()=>store.usingAccount()),false);
+  assert.equal(t.requests,2,'Revoked account never opens local or remote archive');
+  t.setAuthMode('driver');
+  const other=await t.open({id:SECOND,token:OTHER,activate:false});
+  const separate=await other.evaluate(()=>store.activateAccountFromSession({fastStartup:true}));
+  assert.equal(Boolean(separate.startupFromCache),false);
+  assert.equal(separate.state.customers.length,0);
+  assert.equal(separate.user.id,'account:'+SECOND);
   await t.context.close();
  }
  // Two offline tabs race from the same baseline without Web Locks.
