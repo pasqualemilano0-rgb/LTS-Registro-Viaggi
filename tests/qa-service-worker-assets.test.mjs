@@ -10,6 +10,17 @@ function coreAssetPaths(){
  assert.ok(chunk,'service worker precache CORE list is required');
  return [...chunk[1].matchAll(/["']\/LTS-Registro-Viaggi\/([^"'?#]+)["']/g)].map(m=>m[1]);
 }
+function staticGraph(){
+ const B='/LTS-Registro-Viaggi/',seen=new Set();
+ const walk=file=>{
+  for(const m of read(file).matchAll(/^\s*import\s+(?:[^'"]*?from\s+)?['"]([^'"]+)['"]/gm)){
+   const raw=m[1];if(!raw.startsWith(B)&&!raw.startsWith('.'))continue;
+   const abs=raw.startsWith(B)?raw:new URL(raw,'https://x'+B+file).pathname;
+   if(seen.has(abs))continue;seen.add(abs);walk(abs.slice(B.length).split('?')[0]);
+  }
+ };
+ walk('app.mjs');return seen;
+}
 test('every declared PWA core asset exists and is not an empty placeholder',()=>{
  const files=coreAssetPaths();
  assert.ok(files.length>30,'unexpectedly short offline core list');
@@ -48,10 +59,11 @@ test('driver startup preloads only exact local module URLs, and only after the o
   assert.match(script[1],/\/origin-loader\.mjs\?v=/);
   assert.match(script[2],/^\/LTS-Registro-Viaggi\/app\.mjs\?v=[^ ]+$/);
   const links=script[3].split(' ');
-  assert.equal(links.length,4);
   assert.equal(new Set(links).size,links.length);
-  // Each preload is the exact specifier app.mjs imports, so nothing downloads twice.
-  for(const url of links)assert.ok(app.includes("'"+url+"'"),url);
+  // Fast Startup V3: the WHOLE static graph of app.mjs is preloaded in parallel
+  // (no import waterfall). Each preload is the exact resolved specifier used by
+  // an importer, so nothing downloads twice and nothing outside the graph loads.
+  assert.deepEqual([...links].sort(),[...staticGraph()].sort(),path);
  }
  const guard=loader.indexOf('if(!trusted()){'),warm=loader.indexOf("link.rel='modulepreload'");
  assert.ok(guard>0&&warm>guard,'preloads must be emitted only in the trusted branch');

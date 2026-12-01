@@ -87,7 +87,7 @@ test('published import chain is fully versioned and displays consistent list/det
  assert.doesNotMatch(rules,/NAVE IN ACCETTAZIONE/);
  assert.match(port,/side\.append\(badge\(verdict\.label,verdict\.kind\)/);
  assert.match(port,/results\.append\(deliveryPanel\(conatecoForecastDelivery\(row,feed\)\)\)/);
- assert.match(worker,/20261201-fast-startup-v2/);
+ assert.match(worker,/20261201-fast-startup-v3/);
  assert.match(worker,/const isPortCode = isPort &&/);
  assert.match(worker,/NETWORK_FIRST_CODE\.has\(url\.pathname\) \|\| isPortCode/);
  assert.match(worker,/if \(isPort && \(url\.pathname\.startsWith\(PORT_BASE \+ 'data\/'\)/);
@@ -97,7 +97,7 @@ test('CNT release versions agree across all entry points and worker cache',()=>{
  // The worker advances independently for offline preparation; retain the approved driver asset release;
  // the independently versioned Porti import chain keeps its verified CNT tag.
   for(const path of ['index.html','viaggi/index.html','shell.html']) assert.match(read(path),/20261130-anti-clone-v1/,path);
-  assert.match(worker,/20261201-fast-startup-v2/);
+  assert.match(worker,/20261201-fast-startup-v3/);
  for(const path of ['app.mjs','porti\/index.html','porti-access.mjs','porti\/app.js']) assert.match(read(path),/20261127-cnt-v2/,path);
  assert.doesNotMatch(worker,/indexedDB\.deleteDatabase|localStorage\.clear/);
  assert.match(worker,/name\.startsWith\(PREFIX\) && name !== CACHE/);

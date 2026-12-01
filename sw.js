@@ -1,6 +1,6 @@
 const BASE = "/LTS-Registro-Viaggi/";
 const PREFIX = "lts-iphone-pages-0aa8d087d02b-";
-const CACHE = PREFIX + '20261201-fast-startup-v2';
+const CACHE = PREFIX + '20261201-fast-startup-v3';
 const CORE = [
   "/LTS-Registro-Viaggi/account-access.mjs",
   "/LTS-Registro-Viaggi/app.css",
@@ -136,7 +136,10 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     // An old browser HTTP cache may hold Porti/index.html and its original import URLs.
     // Always revalidate the Porti document when connected, retaining offline fallback.
-    event.respondWith(fetch(request, { cache: 'reload' }).catch(async () => {
+    // Conditional revalidation (ETag/304): always checked with the server, never
+    // served stale while online, but unchanged bytes are not downloaded again.
+    // Porti keeps 'reload' (legacy stale HTTP cache of its document).
+    event.respondWith(fetch(request, { cache: isPort ? 'reload' : 'no-cache' }).catch(async () => {
       if (isPort) {
         const page = await (await caches.open(CACHE)).match(PORT_BASE + 'index.html', { ignoreVary: true });
         if (!page) return Response.error();
@@ -160,7 +163,7 @@ self.addEventListener('fetch', event => {
     if (NETWORK_FIRST_CODE.has(url.pathname) || isPortCode) {
       event.respondWith((async () => {
         try {
-          const fresh = await fetch(request, { cache: 'reload' });
+          const fresh = await fetch(request, { cache: isPortCode ? 'reload' : 'no-cache' });
           if (!fresh.ok || fresh.redirected) throw new Error('Static module unavailable');
           // Offline cache write failures must not replace a valid fresh response.
           try { await (await caches.open(CACHE)).put(url.pathname, fresh.clone()); } catch {}
