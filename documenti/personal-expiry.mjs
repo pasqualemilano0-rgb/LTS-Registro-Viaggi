@@ -359,7 +359,7 @@ async function pushInit(){
  push.env=detectPushEnvironment(window);
  if(!push.env.supported){
   push.ready=false;
-  pushPaint(/\bLTSAndroid\//.test(navigator.userAgent)?'Nell’app Android le scadenze sono nel Centro notifiche e nella dashboard LTS. Per gli avvisi ad app chiusa apri LTS in Chrome e installala.':push.env.message);
+  pushPaint(push.env.message);
   return;
  }
  if(push.busy)return;
