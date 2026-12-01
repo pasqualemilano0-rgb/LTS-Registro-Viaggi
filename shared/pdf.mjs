@@ -468,22 +468,22 @@ export function generateMonthlyPdf({ state, month, logoDataUrl, jsPDF = globalTh
       const attempt = font === layout.fontSize ? layout : plan(ctx, font, option);
       if (!attempt?.fits) continue;
       const doc = render(jsPDF, ctx, attempt);
-      if (doc.getNumberOfPages() === 1) return finish(doc, attempt, rows.length, month, false);
+      if (doc.getNumberOfPages() === 1) return finish(doc, attempt, rows.length, month, false, driver);
     }
   }
   // Physically impossible on one sheet: same full-width table, readable size, more pages.
   for (let font = 7.5; font >= MIN_PDF_FONT; font = round1(font - 0.5)) {
     const layout = plan(ctx, font, { compact: false, inline: false, margin: 11 }) ?? plan(ctx, font, { compact: false, inline: true, margin: 7 });
-    if (layout) return finish(render(jsPDF, ctx, layout, { allowPages: true }), layout, rows.length, month, false);
+    if (layout) return finish(render(jsPDF, ctx, layout, { allowPages: true }), layout, rows.length, month, false, driver);
   }
   // A single value wider than the whole page: cut only that value, and say so.
   const layout = { fontSize: MIN_PDF_FONT, inline: true, margin: 7, ...scaleFor(MIN_PDF_FONT), ...headerFor(ctx, false),
     notes: { columns: 0, height: 0, plain: notes.map(note => `${note.date} · ${note.container} · ${note.city} · ${note.client} — Nota: ${note.note}`) } };
   layout.widths = HEAD.map(() => (PAGE_WIDTH - 14) / HEAD.length);
-  return finish(render(jsPDF, ctx, layout, { allowPages: true }), layout, rows.length, month, true);
+  return finish(render(jsPDF, ctx, layout, { allowPages: true }), layout, rows.length, month, true, driver);
 }
 
-function finish(doc, layout, tripCount, month, forcedBreak) {
+function finish(doc, layout, tripCount, month, forcedBreak, driver) {
   const pages = doc.getNumberOfPages();
   let legibility = pages === 1 ? legibilityFor(layout.fontSize)
     : { level: 'piu-pagine', message: 'Troppi dati per una sola pagina leggibile: il resoconto continua su più pagine, senza omettere viaggi o note.' };
