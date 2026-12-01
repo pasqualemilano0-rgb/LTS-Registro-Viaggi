@@ -417,7 +417,7 @@ export function activateAccountFromSession({ fastStartup = false } = {}) {
     }
     accountOwner = nextOwner; ownerEpoch++;
     active = null; blocked = false; published = '';
-    if (fastStartup && identity.role === 'driver' && account.getRole() === 'driver' && account.getAccountId() === nextOwner) {
+    if (fastStartup && account.isEnabled() && identity.role === 'driver' && account.getRole() === 'driver' && account.getAccountId() === nextOwner) {
       const ownerLease = lease();
       const local = await localGet(nextOwner);
       assertLease(ownerLease);
@@ -427,7 +427,10 @@ export function activateAccountFromSession({ fastStartup = false } = {}) {
       if (local?.user?.id === nextOwner && Number.isSafeInteger(local.revision) && local.revision >= 0 &&
           local.pending === false && !local.outbox && !local.conflict && local.state) {
         let localState = null;
-        try { localState = validateState(local.state); } catch { /* use the remote archive instead */ }
+        try {
+          localState = validateState(local.state);
+          if (local.baseState) validateState(local.baseState);
+        } catch { localState = null; /* use the remote archive instead */ }
         if (localState?.profile.firstName && localState.profile.lastName &&
             (localState.trips.length || localState.customers.length || localState.tariffs.length)) {
           remember(nextOwner, local);
