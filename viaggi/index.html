@@ -33,7 +33,6 @@
   <link rel="icon" type="image/png" href="/LTS-Registro-Viaggi/assets/icon-192.png">
   <link rel="stylesheet" href="/LTS-Registro-Viaggi/app.css?v=20261130-anti-clone-v1">
   <link rel="stylesheet" href="/LTS-Registro-Viaggi/truck-loader.css?v=20261106-scania-s-v1">
-  <link rel="stylesheet" href="/LTS-Registro-Viaggi/photo-splash.css?v=20261106-scania-photo-hd-v2">
   <link rel="stylesheet" href="/LTS-Registro-Viaggi/activation-feedback.css?v=20261106-onboarding-v1">
   <link rel="stylesheet" href="/LTS-Registro-Viaggi/login-premium.css?v=20261106-login-hd-v1">
   <link rel="stylesheet" href="/LTS-Registro-Viaggi/visual-theme.css?v=20261108-rc3-v1">
@@ -41,19 +40,11 @@
 </head>
 <body>
   <div id="app">
-    <div class="boot boot-photo-intro">
-      <div class="photo-splash" role="status" aria-label="Caricamento LTS in corso">
-        <img class="photo-splash-art"
-             src="/LTS-Registro-Viaggi/assets/lts-full-photo-hd.webp"
-             alt="LTS Registro Viaggi: Scania Serie S bianco, rimorchio blu, panorama al tramonto e logo aziendale."
-             width="941" height="1672" decoding="async" fetchpriority="high">
-        <span class="photo-loading-bar" aria-hidden="true"></span>
-      </div>
-    </div>
+    <div class="boot" role="status" aria-live="polite">Accesso a LTS…</div>
   </div>
   <noscript>Per usare LTS Registro Viaggi attiva JavaScript nelle impostazioni di Safari.</noscript>
   <script src="/LTS-Registro-Viaggi/assets/vendor/jspdf.umd.min.js" defer></script>
   <script src="/LTS-Registro-Viaggi/assets/vendor/jspdf.plugin.autotable.min.js" defer></script>
-  <script type="module" async src="/LTS-Registro-Viaggi/origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="/LTS-Registro-Viaggi/app.mjs?v=20261201-pdf-a4-v1" data-origin-preload="/LTS-Registro-Viaggi/account-access.mjs /LTS-Registro-Viaggi/client-store.mjs /LTS-Registro-Viaggi/runtime-config.mjs /LTS-Registro-Viaggi/shared/domain.mjs"></script>
+  <script type="module" async src="/LTS-Registro-Viaggi/origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="/LTS-Registro-Viaggi/app.mjs?v=20261201-pwa-smart-resume-v1" data-origin-preload="/LTS-Registro-Viaggi/account-access.mjs /LTS-Registro-Viaggi/client-store.mjs /LTS-Registro-Viaggi/runtime-config.mjs /LTS-Registro-Viaggi/shared/domain.mjs"></script>
 </body>
 </html>

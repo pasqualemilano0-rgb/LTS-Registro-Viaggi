@@ -61,7 +61,9 @@ test('driver wiring: account-scoped IndexedDB scratchpad, visible sync and guard
  assert.match(store,/export function clearTripEditorDraft\(\)/);
  assert.match(app,/await recoverEditorScratchpad\(\)/);
  assert.match(app,/await store[.]clearTripEditorDraft\(\)/);
- assert.match(app,/function navigate\(next,\{keepDraft=false\}=\{\}\)/);
+ assert.match(app,/function navigate\(next,\{keepDraft=false,fromHistory=false\}=\{\}\)/);
+ assert.match(app,/if\(next!==tab&&tab==='insert'&&!keepDraft&&tripDraftHasWork\(draft,editingId,draftBaselineDate\)\)/);
+ assert.match(app,/await saveEditorScratchpad\(\);navigate\(next,\{keepDraft:true\}\)/);
  assert.match(app,/if\(warnings[.]length\)confirmAction/);
  assert.match(app,/possibleTripDuplicate\(state[.]trips,draft,editingId\)/);
  assert.match(app,/missingEstimateTariffs/);
