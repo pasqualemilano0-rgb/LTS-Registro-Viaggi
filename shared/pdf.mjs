@@ -420,6 +420,12 @@ function tableModel(rows, m) {
   return { m, cells: rows.map(row => row.map((cell, c) => cellModel(cell, c === 1, m))), headUnits: HEAD.map(label => m.unit(label, true)) };
 }
 
+export function monthlyPdfFileName(driver, month) {
+  const name = String(driver ?? '').normalize('NFC').toLocaleUpperCase('it-IT')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '') || 'AUTISTA';
+  return `${name}_${formatMonth(month).toUpperCase().replace(' ', '_')}.pdf`;
+}
+
 /**
  * Smart AutoFit: the largest readable type for one full-width table on one A4
  * page, verified on the rendered document. All rows and notes are kept.
@@ -483,7 +489,7 @@ function finish(doc, layout, tripCount, month, forcedBreak) {
     : { level: 'piu-pagine', message: 'Troppi dati per una sola pagina leggibile: il resoconto continua su più pagine, senza omettere viaggi o note.' };
   if (forcedBreak) legibility = { level: 'piu-pagine', message: 'Un valore è più largo della pagina ed è stato diviso su più righe; nessun dato è stato omesso.' };
   return {
-    blob: doc.output('blob'), fileName: `LTS-Viaggi-${month}.pdf`, pages, tripCount,
+    blob: doc.output('blob'), fileName: monthlyPdfFileName(driver, month), pages, tripCount,
     singlePage: pages === 1, fontSize: layout.fontSize, columns: 1, legibility,
     layout: { margin: layout.margin, compactHeader: Boolean(layout.compact), inline: Boolean(layout.inline), noteColumns: layout.notes?.columns ?? 0, widths: layout.widths.map(round1) },
   };
