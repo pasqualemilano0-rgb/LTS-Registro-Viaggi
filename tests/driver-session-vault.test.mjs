@@ -6,6 +6,7 @@ const ID='11111111-1111-4111-8111-111111111111';
 const vaultSource=readFileSync(new URL('../driver-session-vault.mjs',import.meta.url),'utf8');
 const authSource=readFileSync(new URL('../account-access.mjs',import.meta.url),'utf8');
 const appSource=readFileSync(new URL('../app.mjs',import.meta.url),'utf8');
+const storeSource=readFileSync(new URL('../client-store.mjs',import.meta.url),'utf8');
 
 // Real AES-GCM/WebCrypto with a minimal asynchronous IndexedDB test double.
 const backing=new Map();
@@ -59,10 +60,11 @@ test('logout can erase durable secret; admin may not be stored as driver',async(
  assert.equal(await vault.readDriverToken(),null);
 });
 test('driver app always verifies backend identity before cached trips and retains offline gate',()=>{
- assert.match(appSource,/await accountAccess[.]restoreDriverSession\(\)/);
- assert.match(appSource,/result=await store[.]activateAccountFromSession\(\)/);
- assert.ok(appSource.indexOf('await accountAccess.restoreDriverSession()')<
-   appSource.indexOf('result=await store.activateAccountFromSession()'));
+ assert.match(appSource,/result=await store[.]activateAccountFromSession\(\{fastStartup:true\}\)/);
+ assert.match(storeSource,/await account[.]restoreDriverSession\(\)/);
+ assert.match(storeSource,/restored && account[.]isVerified\(\) && account[.]getRole\(\) === 'driver'/);
+ assert.match(storeSource,/await account[.]verifySession\(\)/);
+ assert.ok(storeSource.indexOf('const identity = restoredOwner')<storeSource.indexOf('const local = await localGet(nextOwner)'));
  assert.match(authSource,/if\(restored\)await verifySession\(\)/);
  assert.match(authSource,/if\(\[401,403\][.]includes\(error[.]status\)\)revoke\(\)/);
  assert.match(authSource,/lts-driver-refresh-lock/);
