@@ -75,6 +75,35 @@ test('driver app always verifies backend identity before cached trips and retain
  assert.match(appSource,/driverSessionShield[.]show/);
 });
 
+test('startup reuses only a verified restoration; existing sessions still check the server',async()=>{
+ const start=storeSource.indexOf('export function activateAccountFromSession(');
+ const end=storeSource.indexOf('export function usingAccount()',start);
+ assert.ok(start>=0&&end>start);
+ const source=storeSource.slice(start,end).replace('export function','function');
+ const build=new Function('account','loadRecord','localGet',
+  'let ownerEpoch=0,accountOwner=null,active=null,blocked=false,published="";'+
+  'const enqueue=run=>run(),lease=()=>({owner:accountOwner,epoch:ownerEpoch}),assertLease=()=>{};'+
+  source+';return activateAccountFromSession;');
+ const run=async({hasSession=false,restores=true,verifyOnRestore=true,denied=false}={})=>{
+  let has=hasSession,verified=false,restoreCalls=0,verifyCalls=0,archiveReads=0,localReads=0;
+  const account={
+   hasSession:()=>has,isVerified:()=>verified,isEnabled:()=>true,getRole:()=>'driver',getAccountId:()=>has?'account:'+ID:null,
+   async restoreDriverSession(){restoreCalls++;if(!restores)return false;has=true;verified=verifyOnRestore;return true;},
+   async verifySession(){verifyCalls++;if(denied)throw Error('revoked');verified=true;return {user_id:ID,role:'driver'};}
+  };
+  const activate=build(account,async options=>{archiveReads++;assert.equal(options.requireOnline,true);return 'remote';},
+   async()=>{localReads++;return null;});
+  let result,error;
+  try{result=await activate({fastStartup:true});}catch(e){error=e.message;}
+  return {result,error,restoreCalls,verifyCalls,archiveReads,localReads};
+ };
+ assert.deepEqual(await run(),{result:'remote',error:undefined,restoreCalls:1,verifyCalls:0,archiveReads:1,localReads:1});
+ assert.deepEqual(await run({hasSession:true}),{result:'remote',error:undefined,restoreCalls:0,verifyCalls:1,archiveReads:1,localReads:1});
+ assert.deepEqual(await run({verifyOnRestore:false}),{result:'remote',error:undefined,restoreCalls:1,verifyCalls:1,archiveReads:1,localReads:1});
+ assert.deepEqual(await run({restores:false}),{result:null,error:undefined,restoreCalls:1,verifyCalls:0,archiveReads:0,localReads:0});
+ assert.deepEqual(await run({hasSession:true,denied:true}),{result:undefined,error:'revoked',restoreCalls:0,verifyCalls:1,archiveReads:0,localReads:0});
+});
+
 test('first login survives browser restart; disabled driver cannot restore; offline token remains for retry',async()=>{
  const records=new Map(),mode={allowed:true,refresh:'refresh-test-00001',next:1};
  const sessionStorage={getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,String(v)),removeItem:k=>records.delete(k)};
