@@ -140,6 +140,8 @@ export function signOut(){
  try{localStorage.setItem(MODE_KEY,'account');}catch{}
  // A pending token rotation must finish before the durable credential is erased.
  void enqueueVault(()=>clearDriverToken()).catch(()=>{});
+ // Smart Scadenze: the encrypted offline expiry summary never outlives the session.
+ void import('./shared/expiry-summary-cache.mjs').then(m=>m.clearExpirySummary()).catch(()=>{});
 }
 /** User-initiated logout: clear locally immediately, then revoke this verified
  * session on the backend. Return false for offline/server failure; never pretend

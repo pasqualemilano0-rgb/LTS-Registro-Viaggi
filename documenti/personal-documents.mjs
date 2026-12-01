@@ -7,6 +7,7 @@
 import * as account from '../account-access.mjs';
 import * as api from './personal-api.mjs';
 import {denyFramedPage} from '../frame-guard.mjs';
+import {initExpiry,reloadExpiry,hideExpiry} from './personal-expiry.mjs';
 if(denyFramedPage())throw new Error('Pagina non disponibile in un frame.');
 const $=id=>document.getElementById(id);
 const folderName=new Map(api.FOLDERS);
@@ -93,7 +94,8 @@ function row(doc){
  return item;
 }
 async function load(){
- if(!active())return;
+ // The file archive is one of the three views (Scadenze, Notifiche, Archivio file).
+ if(!active()||$('archive-view').hidden)return;
  const g=++generation,owner=account.getAccountId();
  busy=true;$('personal-list').setAttribute('aria-busy','true');$('personal-refresh').disabled=true;
  const loading=el('p','hint personal-loading','Caricamento documenti…');
@@ -120,14 +122,15 @@ function show(on){
  tab.classList.toggle('selected',on);tab.setAttribute('aria-pressed',String(on));
  if(on){
   for(const b of document.querySelectorAll('[data-category]')){b.classList.remove('selected');b.setAttribute('aria-pressed','false');}
-  status('');void load();
- }else clear();
+  status('');reloadExpiry();
+ }else{clear();hideExpiry();}
 }
 export function openPersonal(){show(true);}
 function init(){
  if(!api.personalConfigured())return;
  const tab=document.querySelector('[data-personal-tab]');
  tab.hidden=false;
+ initExpiry({openPreview,refreshArchive:()=>void load()});
  fillFolders($('personal-folder'),false);$('personal-folder').value='altro';
  fillFolders($('personal-filter'),true);
  tab.addEventListener('click',()=>show(true));
@@ -160,8 +163,12 @@ function init(){
   $('personal-list').replaceChildren();void load();
  });
  // Cross-device sync: refetch on return to foreground and every minute while visible.
- document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else void load();});
- window.addEventListener('pagehide',clear);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();hideExpiry();}else reloadExpiry();});
+ window.addEventListener('pagehide',()=>{clear();hideExpiry();});
+ // Deep link from a push notice or the dashboard card: open «Personali».
+ if(['#scadenze','#notifiche'].includes(location.hash)||
+    document.documentElement.dataset.ltsPersonalFallback==='1')show(true);
+ window.addEventListener('lts-documents-ready',()=>{if(!$('personal').hidden)reloadExpiry();});
  window.addEventListener('lts-account-locked',()=>{clear();if(!$('personal').hidden)status('Sessione chiusa. Accedi nuovamente.','error');});
  refreshTimer=setInterval(()=>{if(!busy)void load();},60000);
 }

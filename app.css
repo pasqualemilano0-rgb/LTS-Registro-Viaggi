@@ -923,3 +923,15 @@ body.lts-driver-session-blocked dialog[open]{visibility:hidden!important;pointer
  letter-spacing:0;box-shadow:0 1px 4px #3333;
  pointer-events:none;
 }
+
+/* LTS Documenti Personali – Smart Scadenze V1.0 · dashboard card */
+.doc-expiry-card{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:13px 14px;border-radius:14px;border:1px solid #c9dbe3;background:#f4f9fb;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:56px}
+.doc-expiry-card[hidden]{display:none!important}
+.doc-expiry-card .doc-expiry-copy{display:grid;gap:3px;flex:1;min-width:0}
+.doc-expiry-card strong{font-size:14px}.doc-expiry-card small{font-size:12px;color:#516877}
+.doc-expiry-card .icon{width:20px;height:20px;flex:none;color:#4d6676}
+.doc-expiry-dot{width:14px;height:14px;border-radius:50%;flex:none;background:#9aa9b2}
+.doc-expiry-card.level-green{border-color:#b9e0c8;background:#f2fbf5}.doc-expiry-card.level-green .doc-expiry-dot{background:#1e8a4c}
+.doc-expiry-card.level-orange{border-color:#f5cf9a;background:#fff8ee}.doc-expiry-card.level-orange .doc-expiry-dot{background:#e07b00}
+.doc-expiry-card.level-red{border-color:#f1b9b5;background:#fff5f4}.doc-expiry-card.level-red .doc-expiry-dot{background:#c62828}
+.doc-expiry-card:focus-visible{outline:3px solid #63b9cc;outline-offset:2px}
