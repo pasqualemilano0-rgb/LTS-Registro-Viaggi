@@ -50,6 +50,6 @@ test('admin startup preserves the previous driver session and requires explicit 
 });
 test('explicit return route and asset versions stay aligned',()=>{
  assert.match(read('amministratore/index.html'),/href="\.\.\/\?accesso=manuale"/);
- for(const path of ['index.html','viaggi/index.html'])assert.ok(read(path).includes('app.mjs?v=20261201-pdf-a4-v1'));
- assert.ok(read('sw.js').includes("const CACHE = PREFIX + '20261201-pdf-autofit-v2';"));
+ for(const path of ['index.html','viaggi/index.html'])assert.ok(read(path).includes('app.mjs?v=20261201-doc-expiry-v1'));
+ assert.ok(read('sw.js').includes("const CACHE = PREFIX + '20261201-doc-expiry-v1';"));
 });

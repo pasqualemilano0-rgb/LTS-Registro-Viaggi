@@ -69,6 +69,10 @@ async function route(context){
    store.docs.push(doc);return reply(201,{document:doc});
   }
   const input=JSON.parse(req.postData()||'{}');store.calls.push(input.action);
+  // Smart Scadenze views (covered by qa-document-expiry-browser.mjs): empty state.
+  if(input.action==='records')return reply(200,{records:[],attachments:{},today:'2026-11-30'});
+  if(input.action==='notifications')return reply(200,{notifications:[],unread:0,today:'2026-11-30'});
+  if(input.action==='summary')return reply(200,{items:[],unread:0,today:'2026-11-30'});
   const doc=store.docs.find(d=>d.id===input.id);
   if(input.action==='list')return reply(200,{documents:store.docs.filter(d=>input.trash?d.deleted_at:!d.deleted_at)
    .filter(d=>!input.folder||d.folder===input.folder).slice().reverse()});
@@ -90,6 +94,8 @@ async function device(browser,{role='driver'}={}){
  const page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+prefix+'documenti/?from=profile',{waitUntil:'load'});
+ // The file archive is now the third view of «Documenti personali».
+ if(role==='driver'){await page.waitForSelector('[data-personal-view="archivio"]:visible');await page.click('[data-personal-view="archivio"]');}
  return {context,page,errors};
 }
 const titles=page=>page.locator('#personal-list .personal-row strong').allTextContents();
@@ -108,7 +114,7 @@ try{
   await a.page.waitForSelector('#personal:not([hidden])');
   assert.equal(await a.page.locator('#payroll-panel').isHidden(),true);
   assert.equal(await a.page.locator('[data-personal-tab]').getAttribute('aria-pressed'),'true');
-  await a.page.waitForSelector('.empty-personal');
+  await a.page.waitForSelector('#personal-list .empty-personal');
   assert.ok(await a.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal overflow');
  });
  await step('upload PDF with auto-filled name, progress state and success message',async()=>{
@@ -205,7 +211,11 @@ try{
  await step('logout + reinstall: a fresh device with empty storage gets everything back',async()=>{
   await a.context.close();await b.context.close();
   const c=await device(browser);
-  assert.equal(await c.page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+  // Only the documented Smart Scadenze offline summary (kind + expiry date) may exist.
+  const stored=await c.page.evaluate(()=>({keys:Object.keys(localStorage),session:sessionStorage.length,summary:localStorage.getItem('lts-doc-expiry-summary-v1')}));
+  assert.equal(stored.session,0);
+  assert.deepEqual(stored.keys.filter(k=>k!=='lts-doc-expiry-summary-v1'),[]);
+  if(stored.summary)assert.deepEqual(Object.keys(JSON.parse(stored.summary)).sort(),['items','owner','savedAt','unread','v']);
   await c.page.waitForFunction(()=>document.querySelectorAll('#personal-list .personal-row').length===2);
   const cached=await c.page.evaluate(async()=>{const out=[];for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())out.push(r.url);return out;});
   assert.equal(cached.length,0,'no document or API response cached');

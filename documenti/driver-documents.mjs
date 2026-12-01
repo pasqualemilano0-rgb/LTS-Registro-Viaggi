@@ -72,6 +72,8 @@ function payrollConfigured(){
 // Payroll tabs unavailable (not configured or not enabled for this account):
 // the driver still reaches the personal archive when it is configured.
 function payrollUnavailable(){
+ // Remembered for the personal module if it finishes loading after this call.
+ document.documentElement.dataset.ltsPersonalFallback='1';
  for(const b of document.querySelectorAll('[data-category]'))b.hidden=true;
  document.querySelector('[data-personal-tab]')?.click();
 }
@@ -98,6 +100,7 @@ async function authenticate(){
   }
   $('locked').hidden=true;$('content').hidden=false;
   note('');
+  window.dispatchEvent(new Event('lts-documents-ready'));
   if(!payrollConfigured()){payrollUnavailable();return;}
   await load();
  }catch(error){

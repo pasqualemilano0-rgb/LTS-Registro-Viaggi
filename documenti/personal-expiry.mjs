@@ -1,0 +1,445 @@
+/**
+ * LTS Documenti Personali – Smart Scadenze V1.0 (inside «Documenti personali»).
+ * Views: Scadenze (patenti e categorie, CQC, carta tachigrafica, ADR,
+ * personalizzati; rinnovo), Notifiche (centro notifiche + push) and the
+ * pre-existing file archive. Attachments are files of that same archive.
+ * The server is the single source of truth (cross-device sync by refetch and
+ * version compare-and-swap). The only browser persistence is the minimal
+ * dashboard summary (kind + expiry date) bound to this account.
+ * All text is inserted with textContent: no HTML from data is ever parsed.
+ */
+import * as account from '../account-access.mjs';
+import * as api from './personal-api.mjs';
+import * as X from '../shared/document-expiry.mjs';
+import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
+import {detectPushEnvironment,applicationServerKey} from '../push-client.mjs';
+
+const $=id=>document.getElementById(id);
+const fmt=iso=>typeof iso==='string'&&iso.length===10?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'—';
+const LEVEL_TEXT={red:'Rosso: scaduto o in scadenza entro 30 giorni',orange:'Arancione: in scadenza entro 90 giorni',
+ green:'Verde: valido',none:'Senza scadenza'};
+let view='scadenze',trash=false,generation=0,records=[],attachments={},today=X.todayIn(),busy=false;
+let openPreview=()=>{},refreshArchive=()=>{};
+const push={env:null,key:null,registration:null,subscription:null,enabled:false,conflict:false,busy:false,ready:false};
+
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=String(text);return n;}
+function button(label,cls,fn,type='button'){
+ const b=el('button',cls,label);b.type=type;
+ if(fn)b.addEventListener('click',async event=>{
+  b.disabled=true;try{await fn(event);}catch(error){status(error?.message||'Operazione non riuscita.','error');}finally{b.disabled=false;}
+ });
+ return b;
+}
+function status(message='',kind='info'){
+ const box=$('expiry-status');if(!box)return;
+ box.textContent=message;box.hidden=!message;
+ box.classList.toggle('error',kind==='error');box.classList.toggle('success',kind==='success');
+}
+const active=()=>!$('personal').hidden&&!document.hidden&&account.isVerified()&&account.getRole()==='driver';
+const titleOf=r=>r.kind==='personalizzato'?(r.label||'Documento personale'):X.kindLabel(r.kind)+(r.label?' · '+r.label:'');
+function daysText(days){
+ if(days===null)return 'Nessuna scadenza';
+ if(days<0)return 'Scaduto da '+(-days)+(days===-1?' giorno':' giorni');
+ if(days===0)return 'Scade oggi';
+ return days===1?'Scade domani':'Scade tra '+days+' giorni';
+}
+function indicator(level,label){
+ const dot=el('span','validity-dot level-'+level);dot.setAttribute('role','img');
+ dot.setAttribute('aria-label',LEVEL_TEXT[level]+(label?' · '+label:''));
+ return dot;
+}
+
+/* ---------------------------------------------------------------- views */
+function setView(next){
+ view=next;
+ for(const b of document.querySelectorAll('[data-personal-view]')){
+  const on=b.dataset.personalView===next;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));
+ }
+ for(const pane of document.querySelectorAll('[data-personal-pane]'))pane.hidden=pane.dataset.personalPane!==next;
+ status('');
+ if(next==='scadenze')void loadRecords();
+ else if(next==='notifiche'){void loadNotifications();void pushInit();}
+ else refreshArchive();
+}
+function clear(){
+ generation++;busy=false;records=[];attachments={};
+ $('expiry-list')?.replaceChildren();$('notifications-list')?.replaceChildren();$('expiry-summary')?.replaceChildren();
+ for(const d of document.querySelectorAll('dialog.expiry-editor'))d.close();
+}
+
+/* ------------------------------------------------------------- records */
+function renderSummary(list){
+ const box=$('expiry-summary');
+ const s=X.summarize(list,today);
+ box.className='expiry-summary level-'+s.level;
+ if(!s.counts.total){box.replaceChildren(el('p','hint','Aggiungi patente, CQC, carta tachigrafica, ADR o altri documenti: LTS calcola i giorni residui e ti avvisa prima della scadenza.'));return;}
+ const chips=el('div','expiry-chips');
+ const chip=(level,n,text)=>{if(!n)return;const c=el('span','expiry-chip level-'+level);c.append(indicator(level),el('span','',n+' '+text));chips.append(c);};
+ chip('red',s.counts.red,s.counts.red===1?'urgente o scaduto':'urgenti o scaduti');
+ chip('orange',s.counts.orange,'in scadenza');
+ chip('green',s.counts.green,s.counts.green===1?'valido':'validi');
+ chip('none',s.counts.none,'senza scadenza');
+ const next=s.next?el('p','expiry-next','Prossima scadenza: '+X.kindLabel(s.next.kind)+' · '+daysText(s.next.days).toLowerCase()+' ('+fmt(s.next.expires_on)+')'):null;
+ box.replaceChildren(chips,...(next?[next]:[]));
+}
+function attachmentButton(id,label){
+ const meta=attachments[id];
+ if(!meta)return el('span','attachment-missing',label+': non disponibile');
+ if(meta.trashed)return el('span','attachment-missing',label+': nel cestino dell’archivio');
+ return button(label+(meta.mime_type==='application/pdf'?' (PDF)':''),'outline small',async()=>{
+  const g=generation;const blob=await api.download(id);
+  if(g===generation&&active())openPreview(blob,{title:label,original_filename:meta.title||'documento'});
+ });
+}
+function recordCard(r){
+ const expiry=r.effective_expires_on??X.effectiveExpiry(r);
+ const days=expiry?X.daysUntil(expiry,today):null;
+ const state=X.validityStatus(days);
+ const card=el('article','expiry-card level-'+state.level);card.dataset.id=r.id;
+ const head=el('div','expiry-card-head');
+ head.append(indicator(state.level,state.label));
+ const titles=el('div','expiry-card-title');
+ titles.append(el('strong','',titleOf(r)),el('span','expiry-days',r.deleted_at?'Nel cestino':state.label));
+ head.append(titles);
+ const facts=el('dl','expiry-facts');
+ const fact=(k,v)=>{if(v===null||v===undefined||v==='')return;facts.append(el('dt','',k),el('dd','',v));};
+ fact('Numero',r.document_number);
+ fact('Rilascio',r.issued_on?fmt(r.issued_on):null);
+ fact('Scadenza',r.expires_on?fmt(r.expires_on):'Nessuna');
+ if(r.renewal_count)fact('Rinnovi',String(r.renewal_count));
+ fact('Preavvisi',(r.reminder_days||[]).map(d=>d===0?'alla scadenza':d+' gg').join(', '));
+ card.append(head,facts);
+ if(Array.isArray(r.categories)&&r.categories.length){
+  const cats=el('ul','expiry-categories');cats.setAttribute('aria-label','Categorie');
+  const names=new Map([...X.CQC_CATEGORIES,...X.ADR_CATEGORIES]);
+  for(const c of r.categories){
+   const li=el('li','expiry-category');
+   if(c.expires_on){
+    const d=X.daysUntil(c.expires_on,today),st=X.validityStatus(d);
+    li.classList.add('level-'+st.level);li.append(indicator(st.level,st.label),el('span','',(names.get(c.code)||c.code)+' · '+fmt(c.expires_on)));
+   }else li.append(el('span','',names.get(c.code)||c.code));
+   cats.append(li);
+  }
+  card.append(cats);
+ }
+ if(r.notes)card.append(el('p','expiry-notes',r.notes));
+ const files=el('div','actions expiry-files');
+ if(r.front_document_id)files.append(attachmentButton(r.front_document_id,r.back_document_id?'Fronte':'Allegato'));
+ if(r.back_document_id)files.append(attachmentButton(r.back_document_id,'Retro'));
+ if(files.children.length)card.append(files);
+ const actions=el('div','actions');
+ if(r.deleted_at){
+  actions.append(button('Ripristina','outline',async()=>{await api.restoreRecord(r.id,r.version);status('Documento ripristinato.','success');await loadRecords();}));
+ }else{
+  actions.append(button('Rinnova','primary small',async()=>openEditor(r,'renew')),
+   button('Modifica','outline small',async()=>openEditor(r,'edit')),
+   button('Elimina','text-button danger',async()=>{
+    if(!window.confirm('Spostare «'+titleOf(r)+'» nel cestino? Gli allegati restano nell’archivio file. Potrai ripristinarlo.'))return;
+    await api.trashRecord(r.id,r.version);status('Documento spostato nel cestino.','success');await loadRecords();
+   }));
+ }
+ card.append(actions);
+ return card;
+}
+async function loadRecords(){
+ if(!active()||busy)return;
+ const g=++generation,owner=account.getAccountId();
+ busy=true;$('expiry-list').setAttribute('aria-busy','true');
+ if(!$('expiry-list').children.length)$('expiry-list').append(el('p','hint','Caricamento scadenze…'));
+ try{
+  const result=await api.records(trash);
+  if(g!==generation||owner!==account.getAccountId()||!active())return;
+  if(!Array.isArray(result?.records))throw Error('Elenco scadenze non valido.');
+  today=X.parseIsoDate(result.today)||X.todayIn();
+  records=result.records;attachments=result.attachments&&typeof result.attachments==='object'?result.attachments:{};
+  const cards=records.map(recordCard);
+  $('expiry-list').replaceChildren(...cards);
+  if(!cards.length)$('expiry-list').append(el('p','hint empty-personal',trash?'Il cestino è vuoto.':'Nessun documento con scadenza.'));
+  if(!trash){
+   renderSummary(records);
+   saveExpirySummary(owner,{items:records.map(r=>({kind:r.kind,effective_expires_on:r.effective_expires_on??null})),unread:Number($('expiry-unread').dataset.count||0)});
+   void refreshUnread();
+  }
+ }catch(error){if(g===generation)status(error.message||'Impossibile aggiornare le scadenze.','error');}
+ finally{if(g===generation){busy=false;$('expiry-list').setAttribute('aria-busy','false');}}
+}
+
+/* --------------------------------------------------------------- editor */
+function field(label,input,hint){
+ const wrap=el('label','expiry-field');wrap.append(el('span','',label),input);
+ if(hint)wrap.append(el('small','hint',hint));
+ return wrap;
+}
+function dateInput(value){const i=el('input');i.type='date';i.min=X.MIN_DATE;i.max=X.MAX_DATE;i.value=value||'';return i;}
+function categoryOptions(kind){
+ if(kind==='patente')return X.LICENSE_CATEGORIES.map(c=>[c,c]);
+ if(kind==='cqc')return X.CQC_CATEGORIES;
+ if(kind==='adr')return X.ADR_CATEGORIES;
+ return [];
+}
+function fileSlot(label,currentId,files){
+ const box=el('fieldset','expiry-attachment');box.append(el('legend','',label));
+ const select=el('select');select.append(new Option('Nessun allegato',''));
+ for(const f of files)select.append(new Option(f.title+' ('+(f.mime_type==='application/pdf'?'PDF':f.mime_type==='image/png'?'PNG':'JPG')+')',f.id));
+ if(currentId&&!files.some(f=>f.id===currentId))select.append(new Option('Allegato attuale',currentId));
+ select.value=currentId||'';
+ const upload=el('input');upload.type='file';upload.accept='application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png';
+ upload.setAttribute('capture','environment');
+ box.append(field('Scegli dall’archivio',select),field('Oppure carica (foto o PDF, max 8 MB)',upload));
+ return {box,select,upload};
+}
+async function openEditor(record,mode){
+ const renew=mode==='renew',create=mode==='create';
+ let files=[];
+ try{const list=await api.list({});files=Array.isArray(list?.documents)?list.documents:[];}catch{files=[];}
+ const dialog=el('dialog','document-preview expiry-editor');
+ const form=el('form');form.noValidate=true;
+ form.append(el('h2','',create?'Nuovo documento':renew?'Rinnova documento':'Modifica documento'));
+ if(renew)form.append(el('p','hint','Inserisci le nuove date: il ciclo di avvisi riparte dalla nuova scadenza e gli avvisi precedenti vengono archiviati.'));
+ const kind=el('select');for(const [v,l] of X.KINDS)kind.append(new Option(l,v));
+ kind.value=record?.kind||'patente';kind.disabled=!create;
+ const label=el('input');label.maxLength=80;label.value=record?.label||'';label.autocomplete='off';
+ const number=el('input');number.maxLength=40;number.value=record?.document_number||'';number.autocomplete='off';number.autocapitalize='characters';
+ const issued=dateInput(renew?today:record?.issued_on),expires=dateInput(renew?'':record?.expires_on);
+ const notes=el('textarea');notes.maxLength=1000;notes.rows=3;notes.value=record?.notes||'';
+ const cats=el('fieldset','expiry-category-picker');
+ const catState=new Map((record?.categories||[]).map(c=>[c.code,renew?null:(c.expires_on||null)]));
+ const drawCategories=()=>{
+  cats.replaceChildren(el('legend','',kind.value==='patente'?'Categorie (scadenza per categoria facoltativa, campo 11)':'Categorie'));
+  const options=categoryOptions(kind.value);
+  cats.hidden=!options.length;
+  for(const [code,name] of options){
+   const row=el('div','expiry-category-row');
+   const check=el('input');check.type='checkbox';check.checked=catState.has(code);check.id='cat-'+code;
+   const lab=el('label','',name);lab.htmlFor=check.id;
+   row.append(check,lab);
+   if(kind.value==='patente'){
+    const d=dateInput(catState.get(code)||'');d.disabled=d.hidden=!check.checked;d.setAttribute('aria-label','Scadenza categoria '+code);
+    d.addEventListener('change',()=>catState.set(code,d.value||null));
+    check.addEventListener('change',()=>{d.disabled=d.hidden=!check.checked;if(check.checked)catState.set(code,d.value||null);else catState.delete(code);});
+    row.append(d);
+   }else check.addEventListener('change',()=>{if(check.checked)catState.set(code,null);else catState.delete(code);});
+   cats.append(row);
+  }
+ };
+ kind.addEventListener('change',()=>{catState.clear();drawCategories();labelWrap.firstChild.textContent=kind.value==='personalizzato'?'Nome del documento *':'Descrizione (facoltativa)';});
+ drawCategories();
+ const labelWrap=field(kind.value==='personalizzato'?'Nome del documento *':'Descrizione (facoltativa)',label);
+ const front=fileSlot('Fronte o PDF unico',record?.front_document_id,files),back=fileSlot('Retro (facoltativo)',record?.back_document_id,files);
+ const reminders=el('fieldset','expiry-reminders');reminders.append(el('legend','','Preavvisi'));
+ const chosen=new Set(record?.reminder_days||X.DEFAULT_REMINDER_DAYS);
+ const reminderList=el('div','expiry-reminder-list');
+ const drawReminders=()=>{
+  reminderList.replaceChildren();
+  for(const d of [...new Set([...X.DEFAULT_REMINDER_DAYS,...chosen])].sort((a,b)=>b-a)){
+   const id='rem-'+d+'-'+Math.random().toString(36).slice(2,7);
+   const c=el('input');c.type='checkbox';c.id=id;c.checked=chosen.has(d)||d===0;c.disabled=d===0;
+   c.addEventListener('change',()=>{if(c.checked)chosen.add(d);else chosen.delete(d);});
+   const l=el('label','',d===0?'Alla scadenza':d===1?'1 giorno prima':d+' giorni prima');l.htmlFor=id;
+   const row=el('span','expiry-reminder');row.append(c,l);reminderList.append(row);
+  }
+ };
+ drawReminders();
+ const extra=el('input');extra.type='number';extra.min='1';extra.max='365';extra.step='1';extra.inputMode='numeric';extra.placeholder='es. 120';
+ const addExtra=button('Aggiungi','outline small',async()=>{
+  const n=Number(extra.value);
+  if(!Number.isInteger(n)||n<1||n>365){status('Preavviso fra 1 e 365 giorni.','error');return;}
+  if(chosen.size>=X.MAX_REMINDERS&&!chosen.has(n)){status('Massimo '+X.MAX_REMINDERS+' preavvisi.','error');return;}
+  chosen.add(n);extra.value='';drawReminders();
+ });
+ const extraRow=el('div','expiry-reminder-extra');extraRow.append(field('Preavviso personalizzato (giorni)',extra),addExtra);
+ reminders.append(reminderList,extraRow);
+ const error=el('p','notice error');error.hidden=true;error.setAttribute('role','alert');
+ const save=el('button','primary',renew?'Conferma rinnovo':'Salva');save.type='submit';
+ const cancel=button('Annulla','text-button',async()=>dialog.close());
+ const buttons=el('div','preview-actions');buttons.append(cancel,save);
+ form.append(field('Tipo di documento',kind),labelWrap,field('Numero documento',number,'Visibile solo a te; non compare mai nelle notifiche.'),
+  cats,field('Data di rilascio',issued),field(kind.value==='personalizzato'?'Data di scadenza (facoltativa)':'Data di scadenza *',expires),
+  front.box,back.box,reminders,field('Note',notes),error,buttons);
+ dialog.append(form);
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();error.hidden=true;save.disabled=true;
+  try{
+   const upload=async(slot,side)=>{
+    const file=slot.upload.files?.[0];
+    if(!file)return slot.select.value||null;
+    status('Caricamento '+side+' in corso… non chiudere l’app.');
+    const base=kind.value==='personalizzato'?(label.value.trim()||'Documento'):X.kindLabel(kind.value);
+    const result=await api.upload(file,{title:(base+' – '+side).slice(0,120),folder:X.KIND_FOLDER[kind.value]});
+    return result?.document?.id||null;
+   };
+   const input={kind:kind.value,label:label.value,document_number:number.value,issued_on:issued.value,
+    expires_on:expires.value,notes:notes.value,reminder_days:[...chosen],
+    categories:[...catState].map(([code,expires_on])=>({code,expires_on})),
+    front_document_id:front.select.value||null,back_document_id:back.select.value||null};
+   // Validate locally before any upload, then again on the server.
+   X.validateRecordInput({...input,front_document_id:null,back_document_id:null},today);
+   if(renew)X.validateRenewal(record,X.validateRecordInput({...input,front_document_id:null,back_document_id:null},today));
+   input.front_document_id=await upload(front,'fronte');
+   input.back_document_id=await upload(back,'retro');
+   const valid=X.validateRecordInput(input,today);
+   if(create)await api.createRecord(valid);
+   else if(renew)await api.renewRecord(record.id,record.version,valid);
+   else await api.updateRecord(record.id,record.version,valid);
+   dialog.close();
+   status(create?'Documento aggiunto: riceverai gli avvisi prima della scadenza.':renew?'Rinnovo registrato: nuova scadenza attiva su tutti i dispositivi.':'Documento aggiornato.','success');
+   refreshArchive();
+  }catch(e){
+   error.textContent=e?.message||'Salvataggio non riuscito.';error.hidden=false;status('');
+   if(e?.status===409&&/altro dispositivo/.test(e.message||''))dialog.close();
+  }finally{save.disabled=false;void loadRecords();}
+ });
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.append(dialog);dialog.showModal();
+}
+
+/* -------------------------------------------------------- notifications */
+async function refreshUnread(){
+ try{
+  const r=await api.expirySummary();
+  if(!active())return;
+  paintUnread(Number.isSafeInteger(r?.unread)?r.unread:0);
+  saveExpirySummary(account.getAccountId(),{items:Array.isArray(r?.items)?r.items:[],unread:r?.unread||0});
+ }catch{/* the badge is informative only */}
+}
+function paintUnread(count){
+ const badge=$('expiry-unread');badge.dataset.count=String(count);
+ badge.textContent=count>99?'99+':String(count);badge.hidden=!count;
+ badge.setAttribute('aria-label',count+' notifiche non lette');
+}
+function noticeText(n){
+ const days=X.daysUntil(n.expires_on,today);
+ const name='«'+(n.kind==='personalizzato'?(n.label||'Documento personale'):X.kindLabel(n.kind))+'»';
+ if(days<0)return name+' è scaduto il '+fmt(n.expires_on)+'.';
+ if(days===0)return name+' scade oggi ('+fmt(n.expires_on)+').';
+ return name+' scade tra '+days+(days===1?' giorno':' giorni')+' ('+fmt(n.expires_on)+').';
+}
+async function loadNotifications(){
+ if(!active())return;
+ const g=generation,owner=account.getAccountId();
+ const list=$('notifications-list');
+ if(!list.children.length)list.append(el('p','hint','Caricamento notifiche…'));
+ try{
+  const result=await api.notifications();
+  if(g!==generation||owner!==account.getAccountId()||!active())return;
+  if(!Array.isArray(result?.notifications))throw Error('Notifiche non valide.');
+  today=X.parseIsoDate(result.today)||today;
+  paintUnread(result.unread||0);
+  const items=result.notifications.map(n=>{
+   const days=X.daysUntil(n.expires_on,today),st=X.validityStatus(days);
+   const row=el('article','notice-row level-'+st.level+(n.read_at?' read':' unread'));
+   const text=el('div','notice-text');
+   text.append(el('strong','',noticeText(n)),el('small','',(n.threshold===0?'Avviso alla scadenza':'Preavviso di '+n.threshold+' giorni')+' · '+
+    new Intl.DateTimeFormat('it-IT',{dateStyle:'short'}).format(new Date(n.created_at))));
+   row.append(indicator(st.level,st.label),text);
+   if(!n.read_at)row.append(button('Segna come letta','text-button',async()=>{await api.markNotificationsRead([n.id]);await loadNotifications();}));
+   return row;
+  });
+  list.replaceChildren(...items);
+  if(!items.length)list.append(el('p','hint empty-personal','Nessuna notifica. Gli avvisi compaiono qui a 90, 60, 30, 15, 7 e 1 giorno e alla scadenza (o secondo i preavvisi scelti).'));
+  $('notifications-read-all').disabled=!result.unread;
+ }catch(error){if(g===generation)status(error.message||'Impossibile aggiornare le notifiche.','error');}
+}
+
+/* ------------------------------------------------------------------ push */
+function pushPaint(message,error=false){
+ const s=$('push-state');s.textContent=message;s.classList.toggle('error',error);
+ $('push-enable').disabled=!push.ready||push.busy||push.conflict||globalThis.Notification?.permission==='denied';
+ $('push-enable').textContent=push.enabled?'Aggiorna su questo dispositivo':'Attiva notifiche push';
+ $('push-test').disabled=!push.enabled||push.busy;$('push-disable').disabled=!push.enabled||push.busy;
+ $('push-actions').hidden=!push.env?.supported||!push.ready;
+}
+function sameKey(subscription,key){
+ const current=subscription?.options?.applicationServerKey;
+ if(!current)return true; // browsers that do not expose it: the server decides
+ const bytes=new Uint8Array(current);
+ return bytes.length===key.length&&bytes.every((b,i)=>b===key[i]);
+}
+async function pushInit(){
+ push.env=detectPushEnvironment(window);
+ if(!push.env.supported){
+  push.ready=false;
+  pushPaint(/\bLTSAndroid\//.test(navigator.userAgent)?'Nell’app Android le scadenze sono nel Centro notifiche e nella dashboard LTS. Per gli avvisi ad app chiusa apri LTS in Chrome e installala.':push.env.message);
+  return;
+ }
+ if(push.busy)return;
+ push.busy=true;pushPaint('Controllo notifiche…');
+ try{
+  const config=await api.pushConfig();
+  if(!config?.available){push.ready=false;pushPaint('Notifiche push non ancora attive. Il centro notifiche e la dashboard funzionano comunque.');return;}
+  push.key=applicationServerKey(config.publicKey);
+  let timer;
+  push.registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Apri prima LTS dalla schermata Home, poi torna qui.')),12000);})]).finally(()=>clearTimeout(timer));
+  push.subscription=await push.registration.pushManager.getSubscription();
+  push.conflict=Boolean(push.subscription&&!sameKey(push.subscription,push.key));
+  push.ready=true;
+  if(push.conflict){
+   pushPaint('Questo dispositivo ha già un’altra registrazione notifiche LTS: per non interrompere i promemoria esistenti non viene modificata. Le scadenze restano nel Centro notifiche.');return;
+  }
+  push.enabled=Boolean(push.subscription&&Notification.permission==='granted'&&(await api.pushStatus(push.subscription.toJSON()))?.enabled);
+  pushPaint(Notification.permission==='denied'?'Notifiche bloccate: consentile nelle impostazioni del dispositivo per LTS.':
+   push.enabled?'Avvisi push attivi su questo dispositivo, anche ad app chiusa.':'Attiva le notifiche per ricevere gli avvisi anche ad app chiusa.');
+ }catch(error){push.ready=false;pushPaint(error?.message||'Notifiche non verificabili ora. Riprova più tardi.',true);}
+ finally{push.busy=false;$('push-test').disabled=!push.enabled;$('push-disable').disabled=!push.enabled;$('push-enable').disabled=!push.ready||push.conflict;}
+}
+async function pushEnable(){
+ if(!push.ready||push.busy||push.conflict)return;
+ push.busy=true;
+ try{
+  // No await before this call: Safari requires the button activation.
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted'){pushPaint(permission==='denied'?'Notifiche non consentite. Puoi abilitarle nelle impostazioni del dispositivo.':'Nessun consenso: gli avvisi push restano disattivati.');return;}
+  push.subscription=await push.registration.pushManager.getSubscription()||
+   await push.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:push.key});
+  const timeZone=Intl.DateTimeFormat().resolvedOptions().timeZone||X.EXPIRY_TIME_ZONE;
+  const result=await api.pushSubscribe(push.subscription.toJSON(),timeZone);
+  if(result?.enabled!==true)throw Error('Attivazione non confermata.');
+  push.enabled=true;pushPaint('Avvisi push attivi su questo dispositivo, anche ad app chiusa.');
+ }catch(error){pushPaint(error?.message||'Attivazione non completata. Riprova.',true);}
+ finally{push.busy=false;pushPaint($('push-state').textContent,$('push-state').classList.contains('error'));}
+}
+async function pushDisable(){
+ if(!push.subscription||push.busy)return;
+ push.busy=true;
+ try{
+  // Server-side only: the browser registration may also serve the trip reminders.
+  await api.pushUnsubscribe(push.subscription.toJSON());
+  push.enabled=false;pushPaint('Avvisi push disattivati su questo dispositivo. Il centro notifiche resta attivo.');
+ }catch(error){pushPaint(error?.message||'Disattivazione non confermata. Riprova.',true);}
+ finally{push.busy=false;pushPaint($('push-state').textContent,$('push-state').classList.contains('error'));}
+}
+async function pushTest(){
+ if(!push.enabled||push.busy)return;
+ push.busy=true;
+ try{
+  const r=await api.pushTest(push.subscription.toJSON());
+  pushPaint(r?.sent?'Prova inviata: controlla le notifiche del dispositivo.':'Prova non confermata dal servizio push. Riprova più tardi.',!r?.sent);
+ }catch(error){pushPaint(error?.message||'Prova non riuscita.',true);}
+ finally{push.busy=false;pushPaint($('push-state').textContent,$('push-state').classList.contains('error'));}
+}
+
+/* ------------------------------------------------------------------ init */
+export function reloadExpiry(){if(!$('personal')?.hidden)setView(view);}
+export function hideExpiry(){clear();}
+export function initExpiry(options={}){
+ if(typeof options.openPreview==='function')openPreview=options.openPreview;
+ if(typeof options.refreshArchive==='function')refreshArchive=options.refreshArchive;
+ for(const b of document.querySelectorAll('[data-personal-view]'))b.addEventListener('click',()=>setView(b.dataset.personalView));
+ $('expiry-add').addEventListener('click',()=>void openEditor(null,'create').catch(e=>status(e.message,'error')));
+ $('expiry-trash-toggle').addEventListener('click',()=>{
+  trash=!trash;$('expiry-trash-toggle').setAttribute('aria-pressed',String(trash));
+  $('expiry-trash-toggle').textContent=trash?'Torna alle scadenze':'Cestino';
+  $('expiry-add').hidden=trash;$('expiry-list').replaceChildren();void loadRecords();
+ });
+ $('notifications-read-all').addEventListener('click',async()=>{
+  try{await api.markNotificationsRead('all');await loadNotifications();}catch(e){status(e.message,'error');}
+ });
+ $('push-enable').addEventListener('click',()=>void pushEnable());
+ $('push-disable').addEventListener('click',()=>void pushDisable());
+ $('push-test').addEventListener('click',()=>void pushTest());
+ if(location.hash==='#notifiche')view='notifiche';
+ window.addEventListener('lts-account-locked',()=>{clear();clearExpirySummary();});
+ setInterval(()=>{if(active()&&!busy&&!document.querySelector('dialog.expiry-editor[open]')){
+  today=X.todayIn();if(view==='scadenze')void loadRecords();else if(view==='notifiche')void loadNotifications();
+ }},60000);
+}

@@ -12,6 +12,7 @@ import {runInNewContext} from 'node:vm';
 import {checkLtsSession} from '../supabase/functions/lts-driver-documents/lts-session.mjs';
 import {inspectPersonalFile,PERSONAL_MAX_BYTES} from '../supabase/functions/lts-driver-documents/personal-file-security.mjs';
 import {readReleaseFlags} from '../supabase/functions/lts-driver-documents/release-flags.mjs';
+import {handleExpiryAction,EXPIRY_ACTIONS} from '../supabase/functions/lts-driver-documents/expiry-handler.mjs';
 
 const dir=new URL('../supabase/functions/lts-driver-documents/',import.meta.url);
 const src=readFileSync(new URL('index.ts',dir),'utf8').replace(/^import .+;\s*$/gm,'');
@@ -100,7 +101,7 @@ function fixture({enabled=true,roles={[A]:'driver',[B]:'driver',[M]:'admin'},dbE
  const ids={[tokens.a]:A,[tokens.b]:B,[tokens.admin]:M,[tokens.revoked]:A};
  const auth={auth:{getUser:async t=>({data:{user:ids[t]?{id:ids[t]}:null},error:ids[t]?null:'bad'})}};
  let handler;
- runInNewContext(src,{createClient:(_u,k)=>k.startsWith('pub')?auth:db,checkLtsSession,inspectPersonalFile,PERSONAL_MAX_BYTES,readReleaseFlags,
+ runInNewContext(src,{createClient:(_u,k)=>k.startsWith('pub')?auth:db,checkLtsSession,inspectPersonalFile,PERSONAL_MAX_BYTES,readReleaseFlags,handleExpiryAction,EXPIRY_ACTIONS,
   Deno:{env:{get:k=>({LTS_DRIVER_DOCS_ENABLED:enabled?'yes':null,SUPABASE_URL:'https://unit.supabase.co',
    SUPABASE_PUBLISHABLE_KEYS:JSON.stringify({default:'pub-key-0123456789'}),SUPABASE_SECRET_KEYS:JSON.stringify({default:'sec-key-0123456789'})})[k]||null},
    serve(fn){handler=fn;}},
@@ -296,4 +297,19 @@ test('release switch from lts_release_flags: DB row wins, missing row falls back
 test('release-flags module is identical in both functions',()=>{
  assert.equal(readFileSync(new URL('release-flags.mjs',dir),'utf8'),
   readFileSync(new URL('../supabase/functions/lts-payroll/release-flags.mjs',import.meta.url),'utf8'));
+});
+
+test('Smart Scadenze actions share the same gate: admin 403, revoked session 403, release off 503, unknown 400',async()=>{
+ const f=fixture();
+ for(const action of ['records','summary','notifications','push_config','record_create']){
+  assert.equal((await f.call(tokens.admin,action)).status,403,action);
+  assert.equal((await f.call(tokens.revoked,action)).status,403,action);
+  assert.equal((await f.call('not-a-token',action)).status,401,action);
+ }
+ assert.equal((await f.call(tokens.a,'records',{},'https://evil.example')).status,403);
+ assert.equal((await f.call(tokens.a,'unknown_action')).status,400);
+ const push=await f.call(tokens.a,'push_config');
+ assert.equal(push.status,200);assert.deepEqual(push.data,{available:false,publicKey:null},'no VAPID secret: push disabled, centre still works');
+ const off=fixture({enabled:false});
+ assert.equal((await off.call(tokens.a,'records')).status,503);
 });
