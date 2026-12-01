@@ -157,8 +157,8 @@ async function loadRecords(){
   if(!cards.length)$('expiry-list').append(el('p','hint empty-personal',trash?'Il cestino è vuoto.':'Nessun documento con scadenza.'));
   if(!trash){
    renderSummary(records);
-   saveExpirySummary(owner,{items:records.map(r=>({kind:r.kind,effective_expires_on:r.effective_expires_on??null})),unread:Number($('expiry-unread').dataset.count||0)});
-   void refreshUnread();
+   void saveExpirySummary(owner,{items:records.map(r=>({kind:r.kind,effective_expires_on:r.effective_expires_on??null})),unread:Number($('expiry-unread').dataset.count||0)});
+   void refreshUnread();void pushRebind();
   }
  }catch(error){if(g===generation)status(error.message||'Impossibile aggiornare le scadenze.','error');}
  finally{if(g===generation){busy=false;$('expiry-list').setAttribute('aria-busy','false');}}
@@ -299,7 +299,7 @@ async function refreshUnread(){
   const r=await api.expirySummary();
   if(!active())return;
   paintUnread(Number.isSafeInteger(r?.unread)?r.unread:0);
-  saveExpirySummary(account.getAccountId(),{items:Array.isArray(r?.items)?r.items:[],unread:r?.unread||0});
+  void saveExpirySummary(account.getAccountId(),{items:Array.isArray(r?.items)?r.items:[],unread:r?.unread||0});
  }catch{/* the badge is informative only */}
 }
 function paintUnread(count){
@@ -418,6 +418,19 @@ async function pushTest(){
  finally{push.busy=false;pushPaint($('push-state').textContent,$('push-state').classList.contains('error'));}
 }
 
+/** Same driver back on a device with push already on: re-bind it to the live
+ * session without prompts (logout/re-login would otherwise silence it). */
+let rebound=false;
+async function pushRebind(){
+ if(rebound||globalThis.Notification?.permission!=='granted'||!navigator.serviceWorker?.getRegistration)return;
+ rebound=true;
+ try{
+  const registration=await navigator.serviceWorker.getRegistration();
+  const subscription=await registration?.pushManager?.getSubscription();
+  if(subscription&&active())await api.pushStatus(subscription.toJSON());
+ }catch{/* informative only */}
+}
+
 /* ------------------------------------------------------------------ init */
 export function reloadExpiry(){if(!$('personal')?.hidden)setView(view);}
 export function hideExpiry(){clear();}
@@ -438,7 +451,7 @@ export function initExpiry(options={}){
  $('push-disable').addEventListener('click',()=>void pushDisable());
  $('push-test').addEventListener('click',()=>void pushTest());
  if(location.hash==='#notifiche')view='notifiche';
- window.addEventListener('lts-account-locked',()=>{clear();clearExpirySummary();});
+ window.addEventListener('lts-account-locked',()=>{clear();void clearExpirySummary();});
  setInterval(()=>{if(active()&&!busy&&!document.querySelector('dialog.expiry-editor[open]')){
   today=X.todayIn();if(view==='scadenze')void loadRecords();else if(view==='notifiche')void loadNotifications();
  }},60000);

@@ -16,8 +16,8 @@
     // Smart Scadenze: fixed generic text. Never document type, number or date.
     if (kind === 'doc_expiry') return {
       kind, day, section: 'documents',
-      title: 'LTS · Scadenze documenti',
-      body: 'Hai documenti personali con scadenze da controllare. Apri LTS per i dettagli.',
+      title: 'LTS Registro Viaggi',
+      body: 'Un tuo documento personale è in scadenza. Apri LTS per verificare.',
     };
     return {
       kind, day, section: monthly ? 'register' : 'insert',

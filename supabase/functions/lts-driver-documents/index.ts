@@ -9,7 +9,6 @@ import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
 import {checkLtsSession} from './lts-session.mjs';
 import {inspectPersonalFile,PERSONAL_MAX_BYTES} from './personal-file-security.mjs';
 import {readReleaseFlags} from './release-flags.mjs';
-import {handleExpiryAction,EXPIRY_ACTIONS} from './expiry-handler.mjs';
 
 const ORIGIN=(()=>{
  const value=Deno.env.get('LTS_DRIVER_DOCS_ALLOWED_ORIGIN')||'https://pasqualemilano0-rgb.github.io';
@@ -236,9 +235,6 @@ Deno.serve(async req=>{
    await takeRateLimit(api.db,'personal-download',actor.userId,100);
    return await download(api.db,actor,input.id);
   }
-  // Smart Scadenze V1.0: same JWT + live session + driver-only gate as above.
-  if(EXPIRY_ACTIONS.has(input.action))return json(await handleExpiryAction({db:api.db,actor,input,
-   env:name=>Deno.env.get(name)||null,rateLimit:(scope,max)=>takeRateLimit(api.db,scope,actor.userId,max)}));
   fail(400);
  }catch(e){
   const status=[400,401,403,404,409,413,415,429,503].includes(e?.status)?e.status:503;
@@ -248,7 +244,7 @@ Deno.serve(async req=>{
    415:'Formato non supportato.',429:'Troppe richieste di documenti. Riprova tra qualche minuto.',
    503:'Servizio documenti temporaneamente non disponibile.'};
   // Unexpected runtime exceptions never disclose internal details.
-  const controlled=e?.status===status&&typeof e?.message==='string'&&(status<500||/^(Archivio|Caricamento|Documento|Notifiche)/.test(e.message));
+  const controlled=e?.status===status&&typeof e?.message==='string'&&(status<500||/^(Archivio|Caricamento|Documento)/.test(e.message));
   return json({error:controlled?e.message:messages[status]},status);
  }
 });

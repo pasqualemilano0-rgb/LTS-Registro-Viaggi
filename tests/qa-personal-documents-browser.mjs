@@ -211,11 +211,7 @@ try{
  await step('logout + reinstall: a fresh device with empty storage gets everything back',async()=>{
   await a.context.close();await b.context.close();
   const c=await device(browser);
-  // Only the documented Smart Scadenze offline summary (kind + expiry date) may exist.
-  const stored=await c.page.evaluate(()=>({keys:Object.keys(localStorage),session:sessionStorage.length,summary:localStorage.getItem('lts-doc-expiry-summary-v1')}));
-  assert.equal(stored.session,0);
-  assert.deepEqual(stored.keys.filter(k=>k!=='lts-doc-expiry-summary-v1'),[]);
-  if(stored.summary)assert.deepEqual(Object.keys(JSON.parse(stored.summary)).sort(),['items','owner','savedAt','unread','v']);
+  assert.equal(await c.page.evaluate(()=>localStorage.length+sessionStorage.length),0,'nothing in clear-text web storage');
   await c.page.waitForFunction(()=>document.querySelectorAll('#personal-list .personal-row').length===2);
   const cached=await c.page.evaluate(async()=>{const out=[];for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())out.push(r.url);return out;});
   assert.equal(cached.length,0,'no document or API response cached');

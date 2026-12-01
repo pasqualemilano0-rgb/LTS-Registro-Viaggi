@@ -2718,7 +2718,7 @@ async function paintDocumentExpiryCard(card,owner){
    card.setAttribute('aria-label','Scadenze documenti: '+headline+'. '+detail+'. Apri i documenti personali.');
    card.hidden=false;
   };
-  draw(cache.readExpirySummary(owner),navigator.onLine===false);
+  draw(await cache.readExpirySummary(owner),navigator.onLine===false);
   if(navigator.onLine===false)return;
   if(documentExpiryState.owner!==owner)documentExpiryState={owner,checkedAt:0,pending:null};
   if(Date.now()-documentExpiryState.checkedAt<DOCUMENT_EXPIRY_REFRESH_MS&&!documentExpiryState.pending)return;
@@ -2726,7 +2726,7 @@ async function paintDocumentExpiryCard(card,owner){
    const api=await import(new URL('documenti/personal-api.mjs',import.meta.url).href);
    const fresh=await api.expirySummary();
    if(owner!==accountAccess.getAccountId())return null;
-   cache.saveExpirySummary(owner,{items:fresh?.items||[],unread:fresh?.unread||0});
+   await cache.saveExpirySummary(owner,{items:fresh?.items||[],unread:fresh?.unread||0});
    documentExpiryState.checkedAt=Date.now();
    return cache.readExpirySummary(owner);
   })().finally(()=>{documentExpiryState.pending=null;});
