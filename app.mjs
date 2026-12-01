@@ -1170,8 +1170,11 @@ function renderRegister(main){
  const pdf=el('button',{type:'button',class:'pdf-button',disabled:!trips.length,on:{click:async()=>{
   pdf.disabled=true;
   try{
-   const module=await import('/LTS-Registro-Viaggi/shared/pdf.mjs');const logo=await module.loadPdfLogo();
-   pdfReport=module.generateMonthlyPdf({state,month,logoDataUrl:logo});
+   const owner=accountAccess.getAccountId(),selectedMonth=month;
+   const module=await import('/LTS-Registro-Viaggi/shared/pdf.mjs');
+   const [jsPDF,logo]=await Promise.all([module.loadPdfEngine(),module.loadPdfLogo()]);
+   if(owner!==accountAccess.getAccountId()||!accountAccess.isVerified()||selectedMonth!==month||tab!=='register'){pdf.disabled=false;return;}
+   pdfReport=module.generateMonthlyPdf({state,month,logoDataUrl:logo,jsPDF});
    // Every trip stays in the PDF; a very full month is signalled, never shortened.
    render();toast(pdfReport.legibility?.message||'PDF del mese pronto: aprilo o condividilo.');
   }catch(err){toast(err.message||'Impossibile creare il PDF.',true);pdf.disabled=false;}
@@ -2542,6 +2545,10 @@ window.addEventListener('online',()=>{
 });
 
 async function initialize(){
+ // Local User Timing only; no telemetry, account identifiers or remote logging.
+ performance.clearMarks('lts-startup-auth-ready');
+ performance.clearMarks('lts-startup-rendered');
+ performance.clearMeasures('lts-startup-verified-render');
  try{
   if(manualRegisterEntry){
     await renderFirstBootGate('Accesso autista richiesto. Nessun account viene aperto automaticamente dal Control Center.');
@@ -2572,9 +2579,12 @@ async function initialize(){
   if(accountAccess.accountGateRequired()&&(!store.usingAccount()||!accountAccess.isVerified()||accountAccess.getAccountId()!==user?.id)){
    await renderFirstBootGate('Sessione non verificata. Accedi nuovamente.');return;
   }
+  performance.mark('lts-startup-auth-ready');
   const notificationTab=location.hash.slice(1);if(['insert','register'].includes(notificationTab))tab=notificationTab;
   else if(tabs.some(item=>item.id===history.state?.ltsDriverTab))tab=history.state.ltsDriverTab;
   render();
+  performance.mark('lts-startup-rendered');
+  performance.measure('lts-startup-verified-render',{start:0,end:'lts-startup-rendered'});
   if(result?.startupFromCache)store.refreshStartupArchive();
   if(store.usingAccount()&&accountAccess.isVerified()){
    void prefetchPayrollProfileAccess();
