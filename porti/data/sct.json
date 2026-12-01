@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-01T14:00:16.198Z",
+  "acquired_at": "2026-12-01T14:30:16.215Z",
   "rows": [
     {
       "vessel": "GRANDE TOGO",
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-01T14:00:16.198Z",
+  "updated_at": "2026-12-01T14:30:16.215Z",
   "data_changed_at": "2026-12-01T14:00:16.198Z"
 }
