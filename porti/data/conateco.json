@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-01T12:00:16.249Z",
+  "acquired_at": "2026-12-01T12:30:16.452Z",
   "rows": [
     {
       "vessel": "MSC ESTHI",
@@ -169,7 +169,7 @@
       "stop_cargo": "",
       "external_depot": "",
       "opening": "2026-12-01 12:00",
-      "closing": "2026-12-02 17:00",
+      "closing": "2026-12-03 10:00",
       "notes": "ACCETT.RETROPORTO 25/11 07:00",
       "source_conflict": false
     },
