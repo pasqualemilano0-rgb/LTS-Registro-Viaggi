@@ -803,7 +803,7 @@ test('driver boot opens without an intermediate screen or artificial delay',()=>
  assert.match(app,/await recoverEditorScratchpad\(\);[\s\S]*?render\(\)/);
  assert.match(app,/if\(\(startingWithoutSession\|\|accountAccess[.]hasSession\(\)\)&&transientDriverSessionError\(error\)\)\s*await renderFirstBootConnectionGate/);
  assert.match(app,/if\(!result\)\{await renderFirstBootGate\(\);return;\}/);
- assert.match(app,/render\(\);\s*if\(result\?[.]startupFromCache\)store[.]refreshStartupArchive\(\)/);
+ assert.match(app,/render\(\);\s*performance[.]mark\('lts-startup-rendered'\);\s*performance[.]measure\('lts-startup-verified-render',\{start:0,end:'lts-startup-rendered'\}\);\s*if\(result\?[.]startupFromCache\)store[.]refreshStartupArchive\(\)/);
 });
 test('driver loader reports real import failures only, without an automatic reload',async()=>{
  const source=read('origin-loader.mjs');
@@ -915,7 +915,7 @@ test('approved high-resolution login art leaves native secure account entry usab
  const css=read('login-premium.css'),sw=read('sw.js');
  for(const html of [page,shell]){
   assert.match(html,/login-premium[.]css[?]v=20261106-login-hd-v1/);
-  assert.match(html,/href="\/LTS-Registro-Viaggi\/assets\/lts-login-hero-hd[.]webp" as="image"/);
+  assert.doesNotMatch(html,/href="\/LTS-Registro-Viaggi\/assets\/lts-login-hero-hd[.]webp" as="image"/);
  }
  assert.match(app,/class:'boot account-gate account-gate-premium'/);
  assert.match(app,/accountLoginFields\(\{fromGate:true\}\)/);
@@ -1030,4 +1030,17 @@ test('admin login and MFA confirmation reuse the just-verified server response',
  assert.match(access,/saveSession\(result\);\s*const status=await verifySession\(\)/);
  assert.match(html,/admin[.]mjs\?v=20261128-role-navigation-v1/);
  assert.doesNotMatch(admin,/sessionStorage|localStorage|innerHTML/);
+});
+
+test('driver startup defers PDF vendor scripts but retains the offline assets',()=>{
+ for(const path of ['index.html','shell.html','viaggi/index.html']){
+  const doc=read(path);assert.doesNotMatch(doc,/jspdf[.]umd[.]min[.]js|jspdf[.]plugin[.]autotable[.]min[.]js/);
+ }
+ assert.match(sw,/assets\/vendor\/jspdf[.]umd[.]min[.]js/);
+ assert.match(sw,/assets\/vendor\/jspdf[.]plugin[.]autotable[.]min[.]js/);
+ assert.match(app,/await Promise[.]all\(\[module[.]loadPdfEngine\(\),module[.]loadPdfLogo\(\)\]\)/);
+ assert.match(app,/selectedMonth!==month\|\|tab!=='register'/);
+ const loader=read('origin-loader.mjs');
+ assert.ok(loader.indexOf('if(!trusted())')<loader.indexOf("link.rel='preconnect'"));
+ assert.match(loader,/location.origin===OFFICIAL&&modules.some/);
 });
