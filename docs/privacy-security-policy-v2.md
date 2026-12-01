@@ -1,5 +1,5 @@
 # LTS — Politiche interne di privacy e sicurezza (bozza 2.0)
-Data: 28 novembre 2026. Stato: proposta, non approvata. Non descrive controlli come attivi senza evidenza. Nessun dato personale, credenziale o dettaglio operativo riservato deve essere aggiunto a questo repository pubblico.
+Data: 28 novembre 2026, aggiornata il 1 dicembre 2026. Stato: proposta, non approvata. Non descrive controlli come attivi senza evidenza. Nessun dato personale, credenziale o dettaglio operativo riservato deve essere aggiunto a questo repository pubblico.
 
 ## Accessi e minimizzazione
 - Separare registro autista e amministrazione anche lato API; verificare JWT, sessione, ruolo, destinatario e MFA amministrativa. Negare di default. Verificare RLS, bucket privati e assenza di chiavi privilegiate nel client.
@@ -54,6 +54,10 @@ Ogni criterio qui sotto richiede l'approvazione del titolare e, ove necessario, 
 | Ricerche booking | Consultazione richiesta; b/f da verificare | Solo sessione di consultazione secondo il flusso applicativo; verificare eventuali log dei fornitori | Logistica/gestore; non aggiungere al registro o alle copie dei programmi navi |
 | Assistenza e richieste privacy | Risposta e adempimenti; b/c/f da verificare | Finché necessarie alla gestione della richiesta e alla prova degli adempimenti; minimizzare allegati | Referente privacy; risposte e proroghe secondo art. 12 |
 | Esportazioni locali PDF/CSV/JSON/ZIP/XLSX | Consegna, gestione e recupero; base secondo finalità | Secondo documento, destinazione e obblighi; copie non controllabili dalla PWA dopo il download | Destinatario autorizzato; cancellare copie non più necessarie |
+| Archivio personale documenti (patente, CQC, identità, sanitari, formazione) | Funzione richiesta dall'autista; base da verificare, condizione art. 9 per dati sanitari | Finché l'autista li mantiene attivi; definire durata del cestino e cancellazione definitiva, oggi non prevista dal servizio | Autista titolare; nessun accesso amministrativo; procedura di cancellazione definitiva da approvare |
+| Registro download documenti personali | Sicurezza e integrità; f da verificare | Durata distinta e limitata, da definire | Sicurezza/gestore; solo metadati tecnici, nessun contenuto |
+| Contatori limiti di frequenza | Prevenzione abusi; f da verificare | Finestra di 1-15 minuti con identificativo pseudonimizzato; definire pulizia dei contatori scaduti | Gestore; nessun token o identificativo in chiaro |
+| Installazioni ed eventi di sicurezza (protezione dispositivo, non attiva) | Sicurezza e prevenzione cloni; f da verificare | Da definire prima dell'attivazione; revoche e eventi conservati per audit | Sicurezza; attivazione solo dopo aggiornamento dell'informativa |
 | Backup operativi | Ripristino e continuità; f/c da verificare | Rotazione proposta 30 giorni (F52) | Incaricato backup; cifratura, integrità, accesso minimo, prove di ripristino |
 | Backup pre-rilascio | Rollback e verifica; f da verificare | Fino al termine verifica, massimo ordinario proposto 90 giorni (F52) | Incaricato rilascio; eccezioni motivate e riesame |
 
@@ -68,6 +72,7 @@ Ogni criterio qui sotto richiede l'approvazione del titolare e, ove necessario, 
 | IndexedDB registro | Record e metadati, copie e operazioni locali per sincronizzazione e recupero; fino a rimozione prevista dall'app/browser, salvaguardare modifiche non sincronizzate | client-store.mjs |
 | IndexedDB sessione autista | Credenziale di rinnovo e identificativo cifrati localmente AES-GCM; chiave non estraibile; accesso solo autista, rotazione/logout; non protezione assoluta da XSS della stessa origine | driver-session-vault.mjs |
 | Cache Storage | Risorse statiche PWA e sostituzione cache versionate; non documenti PDF riservati | sw.js e test documentali |
+| IndexedDB protezione dispositivo (non attiva) | Chiave privata non esportabile e riferimento all'installazione, creati solo se la protezione viene attivata | security-device-vault.mjs, security-client.mjs |
 | Cookie e servizi esterni | Nessuna scrittura document.cookie trovata nella ricerca del codice; inventario non esaustivo, verificare browser reale, intestazioni Set-Cookie, dipendenze, hosting, push e servizi esterni | controllo statico, non scansione runtime |
 
 Classificazione preliminare: funzioni tecniche per servizio richiesto, da validare con inventario completo. Non è dimostrata l'assenza assoluta di cookie/strumenti esterni; non inserire banner di profilazione in mancanza di strumenti non tecnici, ma rivalutare se introdotti.
@@ -87,4 +92,6 @@ Fonti ufficiali consultate: https://supabase.com/legal/customer-resources/data-p
 - F52: note personali separate da quelle amministrative, durate proposte e audit legacy da verificare; nessun purge, migrazione o cambiamento dati effettuato.
 - GitHub Actions verifica contratti sintetici; non sostituisce il collaudo autentico dei documenti o un controllo nel browser reale.
 - La prova di ripristino dati/Auth/Storage, le evidenze contrattuali, la validazione della matrice, il ruolo del titolare e l'approvazione aziendale rimangono aperti. Non dichiarare conformità GDPR certificata.
+- Moduli documentali: prima dell'uso effettivo verificare che l'informativa pubblicata descriva cedolini, CU e archivio personale (incluse categorie particolari). Se i moduli risultano già abilitati, il titolare decide se sospenderli o pubblicare tempestivamente un'informativa approvata.
+- Backup: nessun backup dati/Auth/Storage di produzione risulta certificato; il piano gratuito non include backup automatici scaricabili e i file Storage non sono compresi nei dump del database. Il titolare approva la procedura di copia cifrata e la prova di ripristino con dati sintetici prima dell'uso dei documenti.
 - Decisione finale: mantenere PR draft, non pubblicare fino ad approvazione e completamento delle informazioni. Nessuna modifica a produzione, nessun nuovo ambiente/costo, nessuna riattivazione CircleCI o LTS Cloud.

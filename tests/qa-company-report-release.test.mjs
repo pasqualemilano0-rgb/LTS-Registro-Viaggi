@@ -65,7 +65,7 @@ test('consultazione aziendale prima della pubblicazione: informativa esplicita',
  assert.match(privacy,/note per l’amministrazione e importi registrati/);
  assert.match(privacy,/non sono consultabili dall'amministratore/);
  assert.match(privacy,/non sostituisce l'informativa e gli adempimenti del datore di lavoro/);
- assert.match(privacy,/Aggiornamento: 28 novembre 2026/);
+ assert.match(privacy,/Aggiornamento: 1 dicembre 2026/);
 });
 
 test('anagrafica dashboard: dati verificati dalla sessione, soli campi pubblici, nessun dato simulato', async()=>{
@@ -442,5 +442,32 @@ test('privacy governance preserves proposed retention, technical inventory and a
  assert.match(policy,/La presenza di DPA pubblici non certifica accettazione/);
  assert.match(policy,/RLS attiva non dimostra la correttezza/);
  assert.match(policy,/Non dichiarare conformità GDPR certificata/);
+ assert.match(policy,/mantenere PR draft/);
+});
+
+
+test('privacy v2 covers the personal document archive, abuse limits and the inactive device protection',()=>{
+ const privacy=read('privacy/index.html');
+ const policy=read('docs/privacy-security-policy-v2.md');
+ assert.ok(privacy.includes('id="documenti-personali"'));
+ assert.ok(privacy.includes('id="protezioni"'));
+ assert.match(privacy,/patente, CQC, tachigrafo, identità, documenti sanitari, formazione e altro/);
+ assert.match(privacy,/gli amministratori non hanno accesso a questo archivio/);
+ assert.match(privacy,/categorie particolari di dati \(art\. 9 GDPR\)/);
+ assert.match(privacy,/non è ancora prevista una cancellazione definitiva automatica/);
+ assert.match(privacy,/identificativo pseudonimizzato tramite funzione di hash/);
+ assert.match(privacy,/È predisposta, ma non attiva, una protezione facoltativa del dispositivo/);
+ assert.match(privacy,/L’attivazione richiede l’aggiornamento preventivo di questa informativa/);
+ assert.match(privacy,/chiave privata non esportabile del dispositivo/);
+ // The existing gates stay in place.
+ assert.match(privacy,/attivazione produttiva per gli autisti resta subordinata al collaudo autenticato/);
+ assert.match(privacy,/da validare prima della pubblicazione/);
+ assert.match(policy,/Archivio personale documenti/);
+ assert.match(policy,/Contatori limiti di frequenza/);
+ assert.match(policy,/Installazioni ed eventi di sicurezza \(protezione dispositivo, non attiva\)/);
+ assert.match(policy,/IndexedDB protezione dispositivo \(non attiva\)/);
+ assert.match(policy,/nessun backup dati\/Auth\/Storage di produzione risulta certificato/);
+ assert.match(policy,/i file Storage non sono compresi nei dump del database/);
+ assert.match(policy,/il titolare decide se sospenderli o pubblicare tempestivamente un'informativa approvata/);
  assert.match(policy,/mantenere PR draft/);
 });
