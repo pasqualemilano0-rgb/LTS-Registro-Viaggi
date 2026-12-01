@@ -5,25 +5,28 @@ import {emptyState,createTrip,ACTIVE_SERVICES} from '../shared/domain.mjs';
 import {generateMonthlyPdf,legibilityFor,reportRows,MIN_PDF_FONT} from '../shared/pdf.mjs';
 
 const services=ACTIVE_SERVICES.map(service=>service.key);
-function month(n,{second=false,notes=0}={}){
+const LONG_CLIENT='CONSORZIO INTERPROVINCIALE TRASPORTI E LOGISTICA DEL MEZZOGIORNO S.C.A.R.L.';
+function month(n,{second=false,notes=0,long=false}={}){
  let state={...emptyState(),profile:{firstName:'Mario',lastName:'Rossi'},
   tariffs:[{id:'t1',client:'ALFA',city:'SALERNO',cents:123456}]};
  const trips=[];
  for(let i=0;i<n;i++)trips.push(createTrip({id:'trip-'+i,date:`2026-11-${String(1+i%28).padStart(2,'0')}`,
-  container:'MSCU'+String(1000000+i*7919).slice(0,7),client:'ALFA',city:'SALERNO',
+  container:i%9===4?'ND':'MSCU'+String(1000000+i*7919).slice(0,7),client:long&&i%2?LONG_CLIENT:'ALFA',city:i%3?'NAPOLI/SALERNO':'SAN GIUSEPPE VESUVIANO',
   services:[services[i%7],services[(i+1)%7]],note:'NOTA PRIVATA',adminNote:i<notes?'NOTA AMMINISTRAZIONE '+i:'',
   ...(second?{secondClient:'BETA SRL',secondCity:'NOLA'}:{})},state));
  return {...state,trips};
 }
-/** Fake jsPDF: real text is not laid out; the page count follows a rule on the body font. */
+/** Fake jsPDF with simple metrics; the page count follows a rule on the body font. */
 function fakePdf(pagesFor){
  const created=[];
  class FakePdf{
-  constructor(){created.push(this);this.calls=[];this.pages=1;this.lastAutoTable=null;this.internal={pageSize:{getWidth:()=>210,getHeight:()=>297}};}
-  setProperties(){} setFont(){} setFontSize(size){this.size=size;} setTextColor(){} setDrawColor(){}
-  setLineWidth(){} line(){} addImage(){} setPage(){} text(){}
+  constructor(){created.push(this);this.calls=[];this.pages=1;this.lastAutoTable=null;this.size=9;
+   this.internal={scaleFactor:72/25.4,pageSize:{getWidth:()=>210,getHeight:()=>297}};}
+  setProperties(){} setFont(){} setFontSize(size){this.size=size;} getFontSize(){return this.size;}
+  setTextColor(){} setDrawColor(){} setLineWidth(){} line(){} addImage(){} setPage(){} text(){}
   splitTextToSize(text){return String(text).split('\n');}
-  getTextWidth(text){return String(text).length*(this.size||9)*0.18;}
+  getStringUnitWidth(text){return String(text).length*0.55;}
+  getTextWidth(text){return this.getStringUnitWidth(text)*this.size/this.internal.scaleFactor;}
   getImageProperties(){return {width:100,height:40};}
   getNumberOfPages(){return this.pages;}
   output(){return new Blob(['pdf']);}
@@ -36,6 +39,8 @@ function fakePdf(pagesFor){
  return {FakePdf,created};
 }
 const logoDataUrl='data:image/png;base64,AA==';
+const tripTables=doc=>doc.calls.filter(call=>call.head[0][0]==='DATA');
+const sourceWords=state=>new Set(reportRows(state,'2026-11').flat().flatMap(cell=>cell.split(/\s+/)).filter(Boolean));
 
 test('legibility levels describe the physical print limit without removing data',()=>{
  assert.equal(legibilityFor(9.1).level,'standard');
@@ -48,6 +53,40 @@ test('legibility levels describe the physical print limit without removing data'
  assert.equal(MIN_PDF_FONT,3);
 });
 
+test('one full-width table only: equal side margins and widths filling the printable width',()=>{
+ for(const n of [8,36,90]){
+  const {FakePdf,created}=fakePdf(()=>1);
+  const report=generateMonthlyPdf({state:month(n,{second:true,notes:3,long:true}),month:'2026-11',logoDataUrl,jsPDF:FakePdf});
+  const tables=tripTables(created.at(-1));
+  assert.equal(tables.length,1,n+' trips: a single trip table');
+  assert.equal(report.columns,1);
+  const [table]=tables;
+  assert.equal(table.margin.left,table.margin.right);
+  const total=Object.values(table.columnStyles).reduce((sum,style)=>sum+style.cellWidth,0);
+  assert.ok(Math.abs(total-(210-2*table.margin.left))<0.01,`${n}: widths fill the page (${total})`);
+  assert.equal(table.body.length,n);
+ }
+});
+
+test('words are never split and pickup markers never end a line',()=>{
+ for(const n of [12,40,90]){
+  const {FakePdf,created}=fakePdf(()=>1);
+  const state=month(n,{second:true,long:true});
+  generateMonthlyPdf({state,month:'2026-11',logoDataUrl,jsPDF:FakePdf});
+  const [table]=tripTables(created.at(-1));
+  const words=sourceWords(state);
+  const lines=table.body.flat().flatMap(cell=>cell.split('\n'));
+  for(const line of lines){
+   assert.doesNotMatch(line,/(^| )[12]\.$/u,'marker at line end: '+line);
+   assert.doesNotMatch(line,/^·/u,'separator at line start: '+line);
+   for(const token of line.split(' ').map(t=>t.replace(/[·,]$/u,'')).filter(t=>t&&t!=='·'))
+    assert.ok(words.has(token),`${n}: fragment "${token}" in "${line}"`);
+  }
+  const drawn=new Set(lines.flatMap(line=>line.split(' ')).map(t=>t.replace(/[·,]$/u,'')));
+  for(const word of words)assert.ok(drawn.has(word),'missing word '+word);
+ }
+});
+
 test('a rendered page that overflows is retried smaller until it is one page',()=>{
  const {FakePdf,created}=fakePdf(size=>size>6?2:1);
  const report=generateMonthlyPdf({state:month(40,{notes:3}),month:'2026-11',logoDataUrl,jsPDF:FakePdf});
@@ -56,54 +95,43 @@ test('a rendered page that overflows is retried smaller until it is one page',()
  assert.ok(report.fontSize<=6&&report.fontSize>=MIN_PDF_FONT,String(report.fontSize));
  assert.ok(created.length>2,'several candidate layouts were rendered and checked');
  const doc=created.at(-1);
- const bodies=doc.calls.filter(call=>call.head[0][0]==='DATA').flatMap(call=>call.body);
- assert.equal(bodies.length,40,'every trip row is in the accepted document');
- assert.deepEqual(bodies.map(row=>row[1]).sort(),reportRows(month(40),'2026-11').map(row=>row[1]).sort());
+ assert.equal(tripTables(doc)[0].body.length,40,'every trip row is in the accepted document');
  assert.equal(doc.calls.filter(call=>/NOTE PER L'AMMINISTRAZIONE/.test(call.head[0][0])).length,1);
 });
 
-test('when no single page is physically possible the original multi-page layout keeps every row',()=>{
+test('when no single page is possible the same full-width table continues on more pages',()=>{
  const {FakePdf,created}=fakePdf(()=>3);
- const report=generateMonthlyPdf({state:month(60),month:'2026-11',logoDataUrl,jsPDF:FakePdf});
+ const report=generateMonthlyPdf({state:month(60,{notes:2}),month:'2026-11',logoDataUrl,jsPDF:FakePdf});
  assert.equal(report.singlePage,false);
  assert.equal(report.pages,3);
  assert.equal(report.fontSize,7.5);
  assert.equal(report.legibility.level,'piu-pagine');
  assert.match(report.legibility.message,/senza omettere/);
- const main=created.at(-1).calls.find(call=>call.head[0][0]==='DATA');
- assert.equal(main.body.length,60);
- assert.equal(main.margin.bottom,15);
-});
-
-test('two-column and inline layouts keep every value, and no tariff ever reaches the PDF',()=>{
- const {FakePdf,created}=fakePdf(size=>size>5?2:1);
- const state=month(30,{second:true});
- generateMonthlyPdf({state,month:'2026-11',logoDataUrl,jsPDF:FakePdf});
  const doc=created.at(-1);
- const tables=doc.calls.filter(call=>call.head[0][0]==='DATA');
- const cells=tables.flatMap(call=>call.body).flat().join(' ');
- for(const row of reportRows(state,'2026-11'))for(const cell of row)
-  for(const word of cell.split(/\s+/))if(!['1.','2.'].includes(word))assert.ok(cells.includes(word),word);
- if(tables.length===2){
-  assert.equal(tables[0].margin.left,11);
-  assert.equal(tables[1].margin.right,11);
-  assert.ok(tables[1].margin.left>tables[0].margin.left+90,'right column starts after the left one');
- }
- const json=JSON.stringify(doc.calls);
- assert.doesNotMatch(json,/123456|1\.234,56|€|NOTA PRIVATA/);
+ const tables=tripTables(doc);
+ assert.equal(tables.length,1);
+ assert.equal(tables[0].body.length,60);
+ assert.equal(tables[0].margin.bottom,15);
+ assert.equal(doc.calls.filter(call=>/NOTE PER L'AMMINISTRAZIONE/.test(call.head[0][0])).length,1,'notes kept');
 });
 
-test('small months keep the original single-column look and readable size',()=>{
+test('no tariff, amount or private note ever reaches the PDF',()=>{
  const {FakePdf,created}=fakePdf(()=>1);
- const report=generateMonthlyPdf({state:month(8),month:'2026-11',logoDataUrl,jsPDF:FakePdf});
+ generateMonthlyPdf({state:month(30,{second:true,notes:4}),month:'2026-11',logoDataUrl,jsPDF:FakePdf});
+ assert.doesNotMatch(JSON.stringify(created.at(-1).calls),/123456|1\.234,56|€|NOTA PRIVATA/);
+});
+
+test('small months keep the original look: full header, stacked cells, 11 mm margins, 9.1 pt',()=>{
+ const {FakePdf,created}=fakePdf(()=>1);
+ const report=generateMonthlyPdf({state:month(8,{second:true}),month:'2026-11',logoDataUrl,jsPDF:FakePdf});
  assert.equal(report.fontSize,9.1);
- assert.equal(report.columns,1);
  assert.equal(report.legibility.level,'standard');
- const main=created.at(-1).calls.find(call=>call.head[0][0]==='DATA');
- assert.deepEqual(Object.values(main.columnStyles).map(style=>style.cellWidth),[20,35,39,49,45]);
- assert.equal(main.headStyles.fillColor,'#e4f4f9');
- assert.equal(main.alternateRowStyles.fillColor,'#f3f6f8');
- assert.equal(main.theme,'plain');
+ assert.deepEqual([report.layout.compactHeader,report.layout.inline,report.layout.margin],[false,false,11]);
+ const [table]=tripTables(created.at(-1));
+ assert.match(table.body[0][2],/^1\. .+\n2\. /u,'second pickup stays on its own line');
+ assert.equal(table.headStyles.fillColor,'#e4f4f9');
+ assert.equal(table.alternateRowStyles.fillColor,'#f3f6f8');
+ assert.equal(table.theme,'plain');
 });
 
 test('the app shows the readability notice and the release versions advance together',()=>{
@@ -112,5 +140,5 @@ test('the app shows the readability notice and the release versions advance toge
  assert.match(app,/report\.legibility\?\.message\?el\('small',\{class:'pdf-legibility'\},report\.legibility\.message\):null/);
  const worker=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
  assert.match(worker,/"\/LTS-Registro-Viaggi\/shared\/pdf\.mjs"/);
- assert.match(worker,/20261201-pdf-a4-v1/);
+ assert.match(worker,/20261201-pdf-autofit-v2/);
 });

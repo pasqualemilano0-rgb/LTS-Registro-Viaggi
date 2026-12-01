@@ -36,18 +36,22 @@ export function reportRows(state, month) {
   ]);
 }
 
+// ---------------------------------------------------------------------------
+// LTS PDF Smart AutoFit V2: one full-width table on one portrait A4 page.
+// Words are never split and nothing overlaps: every column is at least as wide
+// as its longest word, text is wrapped here (only at spaces) with jsPDF font
+// metrics and handed to autoTable already broken into lines.
+// ---------------------------------------------------------------------------
 const PT_MM = 25.4 / 72;
 const LINE_FACTOR = 1.15;
 const BASE_FONT = 9.1;
 /** Smallest body size used to keep a whole month on one A4 page. Text stays vector and zoomable. */
 export const MIN_PDF_FONT = 3;
-const PAGE_BOTTOM = 284;          // mm: table and notes always end above the footer (baseline 289 mm)
-const MARGIN = 11;
-const CONTENT_WIDTH = 188;        // 210 mm A4 width minus the original 11 mm margins
-const SINGLE_WIDTHS = [20, 35, 39, 49, 45];
-const HALF_GAP = 4;
-const HALF_WIDTH = (CONTENT_WIDTH - HALF_GAP) / 2;
+const PAGE_WIDTH = 210;
+const PAGE_BOTTOM = 285;          // mm: table and notes end 2 mm above the footer text (baseline 289 mm)
+const MARGINS = [11, 9, 7];       // side margins, original first
 const HEAD = ['DATA', 'CONTAINER', 'CITTÀ', 'CLIENTE', 'SERVIZI'];
+const FIT_TOLERANCE = 0.45;       // mm kept free in every cell against metric rounding
 const round1 = value => Math.round(value * 10) / 10;
 
 /** Physical readability of the printed A4 sheet; never used to drop data. */
@@ -64,209 +68,321 @@ function inlineRow(row) {
   return [row[0], row[1], row[2].replace(/\n(?=2\. )/u, ' · '), row[3].replace(/\n(?=2\. )/u, ' · '), row[4].split('\n').join(', ')];
 }
 
-function textWidth(doc, text, fontSize, bold) {
-  doc.setFont('helvetica', bold ? 'bold' : 'normal');
-  doc.setFontSize(fontSize);
-  return doc.getTextWidth(String(text));
+/** Cached jsPDF metrics: unit widths (em) per font style and word. */
+function metrics(doc) {
+  const cache = new Map();
+  const k = doc.internal?.scaleFactor ?? 72 / 25.4;
+  const unit = (text, bold) => {
+    const key = (bold ? 'b' : 'n') + text;
+    let value = cache.get(key);
+    if (value === undefined) {
+      doc.setFont('helvetica', bold ? 'bold' : 'normal');
+      value = typeof doc.getStringUnitWidth === 'function' ? doc.getStringUnitWidth(text)
+        : doc.getTextWidth(text) * k / (doc.getFontSize?.() || 9);
+      cache.set(key, value);
+    }
+    return value;
+  };
+  return { unit, mm: (units, fontSize) => units * fontSize / k };
 }
 
-function makeLayout(doc, rows, fontSize, columns, inline) {
-  const s = fontSize / BASE_FONT;
-  const layout = {
-    fontSize, columns, inline,
-    padV: Math.max(0.3, 1.1 * s), padH: Math.max(0.5, 1.3 * s),
-    minCell: 5.5 * s, headFont: Math.min(8, fontSize), headPad: Math.max(0.4, 1.5 * s),
-    noteScale: Math.min(1, fontSize / 7.5),
-    // Dense months only: same logo, palette and rules on fewer header lines,
-    // and three note columns instead of two.
-    compactHeader: fontSize < 6,
-    noteColumns: fontSize < 5.6 ? 3 : 2,
-  };
-  if (columns === 1 && fontSize >= 7.5) layout.widths = SINGLE_WIDTHS;
-  else {
-    // Date and container are measured on the real text, so neither ever wraps.
-    const total = columns === 1 ? CONTENT_WIDTH : HALF_WIDTH;
-    const pad = 2 * layout.padH + 0.8;
-    const date = Math.max(textWidth(doc, '00/00/0000', fontSize, false), textWidth(doc, HEAD[0], layout.headFont, true)) + pad;
-    const container = Math.min(total * 0.3, Math.max(textWidth(doc, HEAD[1], layout.headFont, true),
-      ...rows.map(row => textWidth(doc, row[1], fontSize, true))) + pad);
-    const rest = total - date - container;
-    layout.widths = [date, container, rest * 0.293, rest * 0.368, rest * 0.339];
+/** A cell as paragraphs of words with their unit widths. */
+function cellModel(text, bold, m) {
+  const space = m.unit(' ', bold);
+  // "1."/"2." stay with the value that follows and "·" with the one before it,
+  // so a pickup marker never ends a line on its own.
+  const glue = line => line.split(' ').filter(Boolean).reduce((out, word) => {
+    if (word === '·' && out.length) out[out.length - 1] += ' ·';
+    else if (out.length && /^\d\.$/u.test(out[out.length - 1])) out[out.length - 1] += ' ' + word;
+    else out.push(word);
+    return out;
+  }, []);
+  const paragraphs = String(text).split('\n').map(line => glue(line).map(word => ({ word, unit: m.unit(word, bold) })));
+  const longest = Math.max(0, ...paragraphs.flat().map(item => item.unit));
+  const natural = Math.max(0, ...paragraphs.map(words => words.reduce((sum, item) => sum + item.unit, 0) + Math.max(0, words.length - 1) * space));
+  return { paragraphs, space, longest, natural };
+}
+
+/** Greedy wrap at spaces only. Returns null when a word cannot fit (no fragmentation). */
+function wrapCell(cell, widthUnits) {
+  const lines = [];
+  for (const words of cell.paragraphs) {
+    if (!words.length) { lines.push(''); continue; }
+    let line = [], used = 0;
+    for (const item of words) {
+      if (item.unit > widthUnits + 1e-9) return null;
+      const next = line.length ? used + cell.space + item.unit : item.unit;
+      if (line.length && next > widthUnits + 1e-9) { lines.push(line.join(' ')); line = [item.word]; used = item.unit; }
+      else { line.push(item.word); used = next; }
+    }
+    lines.push(line.join(' '));
   }
+  return lines;
+}
+
+/** Same wrap allowed to cut a single word longer than the whole column (last resort, reported). */
+function wrapCellForced(cell, widthUnits, m) {
+  const pieces = { ...cell, paragraphs: cell.paragraphs.map(words => words.flatMap(item => {
+    if (item.unit <= widthUnits) return [item];
+    const out = []; let chunk = '';
+    for (const char of item.word) {
+      if (chunk && m.unit(chunk + char, false) > widthUnits) { out.push({ word: chunk, unit: m.unit(chunk, false) }); chunk = char; }
+      else chunk += char;
+    }
+    if (chunk) out.push({ word: chunk, unit: m.unit(chunk, false) });
+    return out;
+  })) };
+  return wrapCell(pieces, widthUnits);
+}
+
+function scaleFor(fontSize) {
+  const s = fontSize / BASE_FONT;
+  return {
+    padV: Math.max(0.35, 1.1 * s), padH: Math.max(0.6, 1.3 * s),
+    minCell: 5.5 * s, headFont: Math.min(8, fontSize), headPad: Math.max(0.45, 1.5 * s),
+    noteScale: Math.min(1, fontSize / 7.5),
+  };
+}
+
+/**
+ * Column widths for one font: never below the longest word (no fragmentation),
+ * natural widths when everything fits, otherwise the remaining space is shared
+ * like an automatic HTML table and then refined to minimise the total height.
+ */
+function columnWidths(table, fontSize, available, layout) {
+  const { m, cells, headUnits } = table;
+  const pad = 2 * layout.padH + FIT_TOLERANCE;
+  const min = [], nat = [];
+  for (let c = 0; c < HEAD.length; c++) {
+    let longest = m.mm(headUnits[c], layout.headFont) + 2 * layout.headPad + FIT_TOLERANCE - pad;
+    let natural = longest;
+    const naturals = [];
+    for (const row of cells) {
+      longest = Math.max(longest, m.mm(row[c].longest, fontSize));
+      naturals.push(m.mm(row[c].natural, fontSize));
+    }
+    naturals.sort((a, b) => a - b);
+    // A single exceptionally long value should not starve the other columns.
+    natural = Math.max(longest, naturals[Math.floor((naturals.length - 1) * 0.9)] ?? 0);
+    min.push(longest + pad); nat.push(natural + pad);
+  }
+  const sumMin = min.reduce((a, b) => a + b, 0);
+  if (sumMin > available + 1e-9) return null;
+  const sumNat = nat.reduce((a, b) => a + b, 0);
+  let widths;
+  if (sumNat <= available) widths = nat.map(w => w + (available - sumNat) * w / sumNat);
+  else widths = min.map((w, c) => w + (available - sumMin) * (nat[c] - min[c]) / (sumNat - sumMin));
+  const heightOf = list => tableHeight(table, fontSize, list, layout);
+  let best = heightOf(widths);
+  // Local refinement: move width between columns while the table gets shorter.
+  for (const step of [4, 1.5]) {
+    for (let pass = 0, improved = true; improved && pass < 4; pass++) {
+      improved = false;
+      for (let from = 0; from < widths.length; from++) for (let to = 0; to < widths.length; to++) {
+        if (from === to || widths[from] - step < min[from]) continue;
+        const trial = widths.slice(); trial[from] -= step; trial[to] += step;
+        const height = heightOf(trial);
+        if (height < best - 1e-6) { best = height; widths = trial; improved = true; }
+      }
+    }
+  }
+  return { widths, height: best };
+}
+
+function rowLines(table, fontSize, widths, layout, r) {
+  let lines = 1;
+  for (let c = 0; c < widths.length; c++) {
+    const units = (widths[c] - 2 * layout.padH - FIT_TOLERANCE) * table.m.k / fontSize;
+    const key = c + ':' + Math.round(units * 200);
+    const cache = table.cells[r][c].cache ??= new Map();
+    let count = cache.get(key);
+    if (count === undefined) { count = wrapCell(table.cells[r][c], units)?.length ?? Infinity; cache.set(key, count); }
+    if (count > lines) lines = count;
+  }
+  return lines;
+}
+
+function tableHeight(table, fontSize, widths, layout) {
+  const lineHeight = fontSize * LINE_FACTOR * PT_MM;
+  let height = layout.headFont * LINE_FACTOR * PT_MM + 2 * layout.headPad;
+  for (let r = 0; r < table.cells.length; r++)
+    height += Math.max(layout.minCell, rowLines(table, fontSize, widths, layout, r) * lineHeight + 2 * layout.padV);
+  return height;
+}
+
+/** Administrative note cards in 1-3 columns, also wrapped only at spaces. */
+function noteLayout(ctx, layout, available) {
+  if (!ctx.notes.length) return { height: 0, columns: 0 };
+  const k = layout.noteScale, m = ctx.m;
+  let best = null;
+  for (const columns of [2, 3, 1]) {
+    const width = available / columns, inner = width - 4;
+    const cards = ctx.notes.map(note => {
+      const place = wrapCell(cellModel(`${note.city} · ${note.client}`, false, m), inner * m.k / (6.4 * k));
+      const text = wrapCell(cellModel(`Nota: ${note.note}`, true, m), inner * m.k / (7.2 * k));
+      const title = m.mm(m.unit(`${note.date} · ${note.container}`, true), 7.4 * k) <= inner;
+      return place && text && title ? { ...note, place, text, height: Math.max(11 * k, (4 + 3.1) * k + place.length * 2.8 * k + text.length * 3.2 * k) } : null;
+    });
+    if (cards.includes(null)) continue;
+    const perColumn = Math.ceil(cards.length / columns);
+    const grid = Array.from({ length: perColumn }, (_, row) => Array.from({ length: columns }, (_, column) => cards[row + column * perColumn] ?? null));
+    const height = 9 * k + 7 * k * LINE_FACTOR * PT_MM + 2.8 * k + grid.reduce((sum, row) => sum + Math.max(...row.filter(Boolean).map(card => card.height)), 0);
+    if (!best || height < best.height - 0.5) best = { height, columns, width, grid };
+  }
+  return best ?? { height: Infinity, columns: 0 };
+}
+
+function headerFor(ctx, compact) {
+  return compact ? { compact, tableTop: ctx.tableTopCompact } : { compact, tableTop: ctx.tableTop };
+}
+
+/** Full layout for one combination, or null when it cannot fit without splitting words. */
+function plan(ctx, fontSize, { inline, margin, compact }) {
+  const layout = { fontSize, inline, margin, ...scaleFor(fontSize), ...headerFor(ctx, compact) };
+  const table = inline ? ctx.inlineTable : ctx.stackedTable;
+  const available = PAGE_WIDTH - 2 * margin;
+  const columns = columnWidths(table, fontSize, available, layout);
+  if (!columns) return null;
+  const notes = noteLayout(ctx, layout, available);
+  layout.widths = columns.widths;
+  layout.notes = notes;
+  layout.bottom = layout.tableTop + columns.height + notes.height;
+  layout.fits = layout.bottom <= PAGE_BOTTOM;
   return layout;
 }
 
-function rowHeights(doc, rows, layout) {
-  return rows.map(row => {
-    const lines = Math.max(...row.map((cell, index) => {
-      doc.setFont('helvetica', index === 1 ? 'bold' : 'normal');
-      doc.setFontSize(layout.fontSize);
-      return doc.splitTextToSize(String(cell), layout.widths[index] - 2 * layout.padH).length;
-    }));
-    return Math.max(layout.minCell, lines * layout.fontSize * LINE_FACTOR * PT_MM + 2 * layout.padV);
-  });
-}
-
-/** Balanced chronological split: left column first, then right column. */
-function splitIndex(heights) {
-  const total = heights.reduce((sum, height) => sum + height, 0);
-  let best = Math.ceil(heights.length / 2), bestValue = Infinity, left = 0;
-  for (let index = 1; index < heights.length; index++) {
-    left += heights[index - 1];
-    const value = Math.max(left, total - left);
-    if (value < bestValue) { bestValue = value; best = index; }
+/** Largest font (0.1 pt) that fits for one combination, by binary search. */
+function largestFont(ctx, options) {
+  let low = Math.round(MIN_PDF_FONT * 10), high = Math.round(BASE_FONT * 10), best = null;
+  while (low <= high) {
+    const middle = (low + high) >> 1;
+    const layout = plan(ctx, middle / 10, options);
+    if (layout?.fits) { best = layout; low = middle + 1; } else high = middle - 1;
   }
   return best;
 }
 
-/** Notes fill columns top to bottom, in date order, like the original two-column grid. */
-function cardGrid(notes, columns) {
-  const perColumn = Math.ceil(notes.length / columns);
-  return Array.from({ length: perColumn }, (_, row) => Array.from({ length: columns }, (_, column) => notes[row + column * perColumn] ?? null));
-}
-const cardWidth = layout => CONTENT_WIDTH / layout.noteColumns;
-const tableTopFor = (ctx, layout) => layout.compactHeader ? ctx.tableTopCompact : ctx.tableTop;
-
-// Lines are measured with the same font, size and width used to draw them.
-const notePlaceLines = (doc, card, k, width) => {
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7 * k);
-  return doc.splitTextToSize(`${card.city} · ${card.client}`, width - 4);
-};
-const noteTextLines = (doc, card, k, width) => {
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.2 * k);
-  return doc.splitTextToSize(`Nota: ${card.note}`, width - 4);
-};
-
-function noteCardHeight(doc, card, k, width = 94) {
-  const placeLines = notePlaceLines(doc, card, k, width).length;
-  const noteLines = noteTextLines(doc, card, k, width).length;
-  return Math.max(11 * k, (4 + 3.1) * k + placeLines * 2.8 * k + noteLines * 3.2 * k);
-}
-
-function estimateBottom(doc, ctx, layout) {
-  const rows = layout.inline ? ctx.rows.map(inlineRow) : ctx.rows;
-  const heights = rowHeights(doc, rows, layout);
-  const head = layout.headFont * LINE_FACTOR * PT_MM + 2 * layout.headPad;
-  let tableHeight;
-  if (layout.columns === 1) tableHeight = heights.reduce((sum, h) => sum + h, 0);
-  else {
-    const split = splitIndex(heights);
-    tableHeight = Math.max(heights.slice(0, split).reduce((a, b) => a + b, 0), heights.slice(split).reduce((a, b) => a + b, 0));
+/**
+ * The largest font is searched with the narrowest margin; at that font the
+ * look closest to the original wins (full header, stacked cells, wider margins).
+ */
+function candidateLayouts(ctx) {
+  const searched = [];
+  for (const compact of [false, true]) for (const inline of [false, true]) {
+    const option = { compact, inline, margin: MARGINS[MARGINS.length - 1] };
+    const layout = largestFont(ctx, option);
+    if (layout) searched.push({ option, layout });
   }
-  let bottom = tableTopFor(ctx, layout) + head + tableHeight;
-  if (ctx.notes.length) {
-    const k = layout.noteScale;
-    bottom += 9 * k + 7 * k * LINE_FACTOR * PT_MM + 2.8 * k;
-    for (const cards of cardGrid(ctx.notes, layout.noteColumns))
-      bottom += Math.max(...cards.filter(Boolean).map(card => noteCardHeight(doc, card, k, cardWidth(layout))));
+  if (!searched.length) return [];
+  const font = Math.max(...searched.map(item => item.layout.fontSize));
+  // At most 4% of the size (0.3 pt cap) is traded for the original look
+  // (full header, stacked cells, wider margins): dense months keep legibility.
+  const tolerance = Math.min(0.3, Math.round(font * 0.04 * 10) / 10);
+  const preferred = [];
+  search: for (const compact of [false, true]) for (const inline of [false, true]) for (const margin of MARGINS) {
+    for (let size = font; size >= Math.max(MIN_PDF_FONT, font - tolerance) - 1e-9; size = round1(size - 0.1)) {
+      const option = { compact, inline, margin };
+      const layout = plan(ctx, size, option);
+      if (layout?.fits) { preferred.push({ option, layout }); break search; }
+    }
   }
-  return bottom;
+  return [...preferred, ...searched.sort((a, b) => b.layout.fontSize - a.layout.fontSize)];
 }
 
-function render(jsPDF, ctx, layout) {
+function render(jsPDF, ctx, layout, { allowPages = false } = {}) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
   if (typeof doc.autoTable !== 'function') throw new Error('Generatore tabella PDF non disponibile.');
   doc.setProperties({ title: `Registro viaggi ${formatMonth(ctx.month)}`, subject: 'Resoconto mensile dei viaggi effettuati', author: ctx.driver, creator: 'LTS Registro Viaggi' });
   const { logoDataUrl, image, month, driver } = ctx;
-  const tableTop = tableTopFor(ctx, layout);
-  const bottomMargin = layout.legacy ? 15 : 297 - PAGE_BOTTOM;
+  const { tableTop, margin, compact } = layout;
+  const right = PAGE_WIDTH - margin;
   const headerDrawn = new Set();
   const drawHeader = () => {
     const page = doc.getCurrentPageInfo?.().pageNumber ?? doc.getNumberOfPages();
     if (headerDrawn.has(page)) return;
     headerDrawn.add(page);
-    const logoWidth = layout.compactHeader ? 26 : 39;
-    const logoHeight = Math.min(layout.compactHeader ? 13 : 20, logoWidth * image.height / image.width);
-    doc.addImage(logoDataUrl, 'PNG', 199 - logoWidth, layout.compactHeader ? 7 : 10, logoWidth, logoHeight, 'lts-company-logo', 'FAST');
+    const logoWidth = compact ? 26 : 39;
+    const logoHeight = Math.min(compact ? 13 : 20, logoWidth * image.height / image.width);
+    doc.addImage(logoDataUrl, 'PNG', right - logoWidth, compact ? 7 : 10, logoWidth, logoHeight, 'lts-company-logo', 'FAST');
     doc.setTextColor('#173846');
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(13);
-    if (layout.compactHeader) {
-      doc.text('REGISTRO VIAGGI', 11, 13);
+    if (compact) {
+      doc.text('REGISTRO VIAGGI', margin, 13);
       const titleWidth = doc.getTextWidth('REGISTRO VIAGGI');
       doc.setFontSize(10);
-      doc.text(formatMonth(month), 11 + titleWidth + 3, 13);
+      doc.text(formatMonth(month), margin + titleWidth + 3, 13);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
-      doc.text(ctx.compactDriverLines.map((line, index) => index === ctx.compactDriverLines.length - 1 ? line + '   ·   Viaggi: ' + ctx.rows.length : line), 11, 18.5, { lineHeightFactor: 1.25 });
+      doc.text(ctx.compactDriverLines.map((line, index) => index === ctx.compactDriverLines.length - 1 ? line + '   ·   Viaggi: ' + ctx.rows.length : line), margin, 18.5, { lineHeightFactor: 1.25 });
     } else {
-      doc.text('REGISTRO VIAGGI', 11, 14);
+      doc.text('REGISTRO VIAGGI', margin, 14);
       doc.setFontSize(10);
-      doc.text(formatMonth(month), 11, 20);
+      doc.text(formatMonth(month), margin, 20);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
-      doc.text(['Autista: ' + driver, 'Viaggi: ' + ctx.rows.length], 11, 25, { lineHeightFactor: 1.25 });
+      doc.text(['Autista: ' + driver, 'Viaggi: ' + ctx.rows.length], margin, 25, { lineHeightFactor: 1.25 });
     }
     doc.setLineWidth(0.65);
     doc.setDrawColor('#bb2043');
-    doc.line(11, tableTop - 4, 105, tableTop - 4);
+    doc.line(margin, tableTop - 4, PAGE_WIDTH / 2, tableTop - 4);
     doc.setDrawColor('#16a4c5');
-    doc.line(105, tableTop - 4, 199, tableTop - 4);
+    doc.line(PAGE_WIDTH / 2, tableTop - 4, right, tableTop - 4);
   };
-  const rows = layout.inline ? ctx.rows.map(inlineRow) : ctx.rows;
-  const table = (body, left, width) => doc.autoTable({
+  const table = layout.inline ? ctx.inlineTable : ctx.stackedTable;
+  const fontSize = layout.fontSize;
+  const body = table.cells.map(row => row.map((cell, c) => {
+    const units = (layout.widths[c] - 2 * layout.padH - FIT_TOLERANCE) * ctx.m.k / fontSize;
+    return (wrapCell(cell, units) ?? wrapCellForced(cell, units, ctx.m)).join('\n');
+  }));
+  const bottomMargin = allowPages ? 15 : 297 - PAGE_BOTTOM;
+  doc.autoTable({
     startY: tableTop,
-    margin: { top: tableTop, right: 210 - left - width, bottom: bottomMargin, left },
+    margin: { top: tableTop, right: margin, bottom: bottomMargin, left: margin },
     head: [HEAD],
     body,
     theme: 'plain',
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
-    styles: { font: 'helvetica', fontSize: layout.fontSize, cellPadding: { top: layout.padV, bottom: layout.padV, left: layout.padH, right: layout.padH }, lineWidth: 0, textColor: '#203942', valign: 'top', overflow: 'linebreak', minCellHeight: layout.minCell },
+    styles: { font: 'helvetica', fontSize, cellPadding: { top: layout.padV, bottom: layout.padV, left: layout.padH, right: layout.padH }, lineWidth: 0, textColor: '#203942', valign: 'top', overflow: 'linebreak', minCellHeight: layout.minCell },
     headStyles: { fillColor: '#e4f4f9', textColor: '#086b84', fontStyle: 'bold', fontSize: layout.headFont, cellPadding: layout.headPad },
     alternateRowStyles: { fillColor: '#f3f6f8' },
     columnStyles: Object.fromEntries(layout.widths.map((width, index) => [index, { cellWidth: width, ...(index === 1 ? { fontStyle: 'bold' } : {}) }])),
     willDrawPage: drawHeader,
   });
-  let tableEnd;
-  if (layout.columns === 1) {
-    table(rows, MARGIN, CONTENT_WIDTH);
-    tableEnd = doc.lastAutoTable?.finalY ?? tableTop;
-  } else {
-    const split = splitIndex(rowHeights(doc, rows, layout));
-    table(rows.slice(0, split), MARGIN, HALF_WIDTH);
-    const leftEnd = doc.lastAutoTable?.finalY ?? tableTop;
-    doc.setPage(1);
-    table(rows.slice(split), MARGIN + HALF_WIDTH + HALF_GAP, HALF_WIDTH);
-    tableEnd = Math.max(leftEnd, doc.lastAutoTable?.finalY ?? tableTop);
-  }
+  const tableEnd = doc.lastAutoTable?.finalY ?? tableTop;
   // Only explicitly designated administrative notes appear after the trip table.
   // Existing private trip.note values and all monetary data remain excluded.
-  if (ctx.notes.length) {
-    // Compact note cards preserve the existing LTS PDF palette.
-    // A note is never truncated: in the multi-page fallback autoTable may continue.
-    const cardRows = cardGrid(ctx.notes, layout.noteColumns);
+  const notes = layout.notes;
+  if (notes?.plain) {
+    // Last resort only: one note per row, full width, nothing omitted.
+    doc.autoTable({
+      startY: tableEnd + 6, margin: { top: tableTop + 8, right: margin, bottom: bottomMargin, left: margin },
+      head: [['NOTE PER L\'AMMINISTRAZIONE']], body: notes.plain.map(text => [text]), theme: 'grid',
+      styles: { font: 'helvetica', fontSize: layout.fontSize, overflow: 'linebreak', textColor: '#006c82', lineColor: '#dbe5e9', lineWidth: 0.15 },
+      headStyles: { fillColor: '#007e96', textColor: '#ffffff', fontStyle: 'bold' }, willDrawPage: drawHeader,
+    });
+  } else if (notes?.columns) {
     const k = layout.noteScale;
-    const width = cardWidth(layout);
+    const { grid, width } = notes;
     doc.autoTable({
       startY: tableEnd + 9 * k,
-      margin: { top: tableTop + 8, right: 11, bottom: bottomMargin, left: 11 },
-      head: [['NOTE PER L\'AMMINISTRAZIONE', ...Array(layout.noteColumns - 1).fill('')]],
-      body: cardRows.map(row => row.map(() => '')),
+      margin: { top: tableTop + 8, right: margin, bottom: bottomMargin, left: margin },
+      head: [['NOTE PER L\'AMMINISTRAZIONE', ...Array(notes.columns - 1).fill('')]],
+      body: grid.map(row => row.map(() => '')),
       theme: 'grid', showHead: 'firstPage', rowPageBreak: 'avoid',
-      styles: {
-        font: 'helvetica', fontSize: 6.4 * k,
-        cellPadding: { top: 1 * k, bottom: 1 * k, left: 1.6, right: 1.6 },
-        overflow: 'linebreak', textColor: '#203942',
-        lineColor: '#dbe5e9', lineWidth: 0.15, valign: 'top',
-      },
-      headStyles: {
-        fillColor: '#007e96', textColor: '#ffffff',
-        fontStyle: 'bold', fontSize: 7 * k, cellPadding: 1.4 * k,
-      },
-      columnStyles: Object.fromEntries(Array.from({ length: layout.noteColumns }, (_, index) => [index, { cellWidth: width }])),
+      styles: { font: 'helvetica', fontSize: 6.4 * k, cellPadding: { top: 1 * k, bottom: 1 * k, left: 1.6, right: 1.6 }, overflow: 'linebreak', textColor: '#203942', lineColor: '#dbe5e9', lineWidth: 0.15, valign: 'top' },
+      headStyles: { fillColor: '#007e96', textColor: '#ffffff', fontStyle: 'bold', fontSize: 7 * k, cellPadding: 1.4 * k },
+      columnStyles: Object.fromEntries(Array.from({ length: notes.columns }, (_, index) => [index, { cellWidth: width }])),
       didParseCell: data => {
         if (data.section === 'head' && data.column.index > 0) data.cell.text = [];
         if (data.section !== 'body') return;
-        const card = cardRows[data.row.index]?.[data.column.index];
-        if (!card) return;
-        data.cell.styles.minCellHeight = noteCardHeight(doc, card, k, width);
+        const card = grid[data.row.index]?.[data.column.index];
+        if (card) data.cell.styles.minCellHeight = card.height;
       },
       didDrawCell: data => {
         if (data.section !== 'body') return;
-        const card = cardRows[data.row.index]?.[data.column.index];
+        const card = grid[data.row.index]?.[data.column.index];
         if (!card) return;
         const x = data.cell.x + 1.7;
         let y = data.cell.y + 3.1 * k;
@@ -275,14 +391,15 @@ function render(jsPDF, ctx, layout) {
         doc.setTextColor('#173846');
         doc.text(`${card.date} · ${card.container}`, x, y);
         y += 3.1 * k;
-        const placeLines = notePlaceLines(doc, card, k, width);
+        doc.setFont('helvetica', 'normal');
         doc.setFontSize(6.4 * k);
         doc.setTextColor('#203942');
-        doc.text(placeLines, x, y);
-        y += placeLines.length * 2.8 * k;
-        const noteLines = noteTextLines(doc, card, k, width);
+        doc.text(card.place, x, y);
+        y += card.place.length * 2.8 * k;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.2 * k);
         doc.setTextColor('#006c82');
-        doc.text(noteLines, x, y);
+        doc.text(card.text, x, y);
       },
       willDrawPage: drawHeader,
     });
@@ -293,27 +410,19 @@ function render(jsPDF, ctx, layout) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor('#657983');
-    doc.text('LTS · Registro personale', 11, 289);
-    doc.text(`Pagina ${page} / ${pages}`, 199, 289, { align: 'right' });
+    doc.text('LTS · Registro personale', margin, 289);
+    doc.text(`Pagina ${page} / ${pages}`, right, 289, { align: 'right' });
   }
   return doc;
 }
 
-/** Largest body font (0.1 pt steps) whose estimated layout ends above the footer. */
-function largestFittingFont(doc, ctx, columns, inline) {
-  let low = Math.round(MIN_PDF_FONT * 10), high = Math.round(BASE_FONT * 10), best = null;
-  while (low <= high) {
-    const middle = Math.floor((low + high) / 2);
-    const layout = makeLayout(doc, ctx.rows, middle / 10, columns, inline);
-    if (estimateBottom(doc, ctx, layout) <= PAGE_BOTTOM) { best = middle / 10; low = middle + 1; }
-    else high = middle - 1;
-  }
-  return best;
+function tableModel(rows, m) {
+  return { m, cells: rows.map(row => row.map((cell, c) => cellModel(cell, c === 1, m))), headUnits: HEAD.map(label => m.unit(label, true)) };
 }
 
 /**
- * Adaptive single-page A4 layout: the largest readable type in one or two
- * columns, verified on the rendered document. All rows and notes are kept.
+ * Smart AutoFit: the largest readable type for one full-width table on one A4
+ * page, verified on the rendered document. All rows and notes are kept.
  * No currency or tariff snapshots are sent to jsPDF, including PDF metadata.
  */
 export function generateMonthlyPdf({ state, month, logoDataUrl, jsPDF = globalThis.jspdf?.jsPDF }) {
@@ -326,10 +435,13 @@ export function generateMonthlyPdf({ state, month, logoDataUrl, jsPDF = globalTh
   if (!logoDataUrl) throw new Error('Caricamento del logo in corso. Riprova tra un istante.');
   const probe = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
   if (typeof probe.autoTable !== 'function') throw new Error('Generatore tabella PDF non disponibile.');
+  const m = metrics(probe);
+  m.k = probe.internal?.scaleFactor ?? 72 / 25.4;
   probe.setFont('helvetica', 'normal');
   probe.setFontSize(9);
   const driverLines = probe.splitTextToSize(driver, 132);
-  const adminNotes = monthlyTrips(state, month)
+  const compactDriverLines = probe.splitTextToSize('Autista: ' + driver, 120);
+  const notes = monthlyTrips(state, month)
     .filter(trip => typeof trip.adminNote === 'string' && trip.adminNote.trim())
     .sort((a, b) => a.date.localeCompare(b.date) || String(a.createdAt ?? '').localeCompare(String(b.createdAt ?? '')))
     .map(trip => ({
@@ -338,38 +450,42 @@ export function generateMonthlyPdf({ state, month, logoDataUrl, jsPDF = globalTh
       client: trip.secondClient ? `${trip.client} / ${trip.secondClient}` : trip.client,
       note: trip.adminNote,
     }));
-  const compactDriverLines = probe.splitTextToSize('Autista: ' + driver, 120);
   const ctx = {
-    rows, month, driver, logoDataUrl, image: probe.getImageProperties(logoDataUrl), notes: adminNotes, compactDriverLines,
+    rows, month, driver, logoDataUrl, image: probe.getImageProperties(logoDataUrl), notes, m, compactDriverLines,
+    stackedTable: tableModel(rows, m), inlineTable: tableModel(rows.map(inlineRow), m),
     tableTop: Math.max(37, 29 + (driverLines.length - 1) * 9 * 1.1 / 2.83465 + 8),
     tableTopCompact: 25 + (compactDriverLines.length - 1) * 9 * 1.25 * PT_MM,
   };
-  // Prefer the largest font; on equal size prefer one column and stacked cells.
-  const variants = [[1, false], [1, true], [2, false], [2, true]];
-  const candidates = variants.map(([columns, inline], order) => ({ columns, inline, order, font: largestFittingFont(probe, ctx, columns, inline) }))
-    .filter(candidate => candidate.font !== null)
-    .sort((a, b) => b.font - a.font || a.order - b.order);
-  for (const candidate of candidates) {
-    // The estimate is verified on the rendered document; step down if needed.
-    for (let font = candidate.font; font >= MIN_PDF_FONT - 1e-9; font = round1(font - 0.1)) {
-      const layout = makeLayout(probe, rows, font, candidate.columns, candidate.inline);
-      const doc = render(jsPDF, ctx, layout);
-      if (doc.getNumberOfPages() === 1) return finish(doc, layout, rows.length, month);
-      if (font <= candidate.font - 0.5) break;
+  for (const { option, layout } of candidateLayouts(ctx)) {
+    // The plan is verified on the rendered document; step down if needed.
+    for (let font = layout.fontSize; font >= Math.max(MIN_PDF_FONT, layout.fontSize - 0.5) - 1e-9; font = round1(font - 0.1)) {
+      const attempt = font === layout.fontSize ? layout : plan(ctx, font, option);
+      if (!attempt?.fits) continue;
+      const doc = render(jsPDF, ctx, attempt);
+      if (doc.getNumberOfPages() === 1) return finish(doc, attempt, rows.length, month, false);
     }
   }
-  // Physically impossible on one sheet: keep every row and note, as before, on more pages.
-  const fallback = { ...makeLayout(probe, rows, 7.5, 1, false), legacy: true };
-  return finish(render(jsPDF, ctx, fallback), fallback, rows.length, month);
+  // Physically impossible on one sheet: same full-width table, readable size, more pages.
+  for (let font = 7.5; font >= MIN_PDF_FONT; font = round1(font - 0.5)) {
+    const layout = plan(ctx, font, { compact: false, inline: false, margin: 11 }) ?? plan(ctx, font, { compact: false, inline: true, margin: 7 });
+    if (layout) return finish(render(jsPDF, ctx, layout, { allowPages: true }), layout, rows.length, month, false);
+  }
+  // A single value wider than the whole page: cut only that value, and say so.
+  const layout = { fontSize: MIN_PDF_FONT, inline: true, margin: 7, ...scaleFor(MIN_PDF_FONT), ...headerFor(ctx, false),
+    notes: { columns: 0, height: 0, plain: notes.map(note => `${note.date} · ${note.container} · ${note.city} · ${note.client} — Nota: ${note.note}`) } };
+  layout.widths = HEAD.map(() => (PAGE_WIDTH - 14) / HEAD.length);
+  return finish(render(jsPDF, ctx, layout, { allowPages: true }), layout, rows.length, month, true);
 }
 
-function finish(doc, layout, tripCount, month) {
+function finish(doc, layout, tripCount, month, forcedBreak) {
   const pages = doc.getNumberOfPages();
-  const legibility = pages === 1 ? legibilityFor(layout.fontSize)
+  let legibility = pages === 1 ? legibilityFor(layout.fontSize)
     : { level: 'piu-pagine', message: 'Troppi dati per una sola pagina leggibile: il resoconto continua su più pagine, senza omettere viaggi o note.' };
+  if (forcedBreak) legibility = { level: 'piu-pagine', message: 'Un valore è più largo della pagina ed è stato diviso su più righe; nessun dato è stato omesso.' };
   return {
     blob: doc.output('blob'), fileName: `LTS-Viaggi-${month}.pdf`, pages, tripCount,
-    singlePage: pages === 1, fontSize: layout.fontSize, columns: layout.columns, legibility,
+    singlePage: pages === 1, fontSize: layout.fontSize, columns: 1, legibility,
+    layout: { margin: layout.margin, compactHeader: Boolean(layout.compact), inline: Boolean(layout.inline), noteColumns: layout.notes?.columns ?? 0, widths: layout.widths.map(round1) },
   };
 }
 
