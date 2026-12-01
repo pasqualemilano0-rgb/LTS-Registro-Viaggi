@@ -2549,25 +2549,13 @@ async function initialize(){
   }
   let result;
   if(accountAccess.accountGateRequired()){
-    if(!accountAccess.hasSession()){
-      try{await accountAccess.restoreDriverSession();}
-      catch(error){
-        if(transientDriverSessionError(error)){
-          await renderFirstBootConnectionGate('Connessione temporaneamente non disponibile. Riprenderemo l’accesso con la sessione già salvata.');
-        }else{
-          await renderFirstBootGate(error.message||'Accesso automatico non riuscito.');
-        }
-        return;
-      }
-      if(!accountAccess.hasSession()){
-        await renderFirstBootGate();return;
-      }
-    }
+    const startingWithoutSession=!accountAccess.hasSession();
     try{
-      result=await store.activateAccountFromSession();
+      result=await store.activateAccountFromSession({fastStartup:true});
+      if(!result){await renderFirstBootGate();return;}
     }catch(error){
-      // Never unlock an old local account archive without live verification.
-      if(accountAccess.hasSession()&&transientDriverSessionError(error))
+      // A revoked or unverified account never receives a cached archive.
+      if((startingWithoutSession||accountAccess.hasSession())&&transientDriverSessionError(error))
         await renderFirstBootConnectionGate(
           'La verifica del server non è riuscita. La sessione e i viaggi locali restano conservati.');
       else
@@ -2576,20 +2564,23 @@ async function initialize(){
     }
   }else result=await store.loadState();
   state=D.validateState(result?.state||result);user=result?.user||null;
-  if(store.usingAccount()&&accountAccess.isVerified()){
-   lastDriverVerifiedAt=Date.now();
-   void prefetchPayrollProfileAccess();
-   // Rollout-safe: disabled by default, best-effort in shadow mode and never
-   // blocks the driver's register or offline archive during the transition.
-   void deviceSecurity.heartbeat().catch(()=>{});
-  }
+  if(store.usingAccount()&&accountAccess.isVerified())lastDriverVerifiedAt=Date.now();
   const subscribe=store.subscribeStatus||store.onStatus;if(subscribe)subscribe(setStatus);
   if(!subscribed&&store.subscribeState){store.subscribeState(receiveState);subscribed=true;}
   if(result?.status)setStatus(result.status);
   await recoverEditorScratchpad();
+  if(accountAccess.accountGateRequired()&&(!store.usingAccount()||!accountAccess.isVerified()||accountAccess.getAccountId()!==user?.id)){
+   await renderFirstBootGate('Sessione non verificata. Accedi nuovamente.');return;
+  }
   const notificationTab=location.hash.slice(1);if(['insert','register'].includes(notificationTab))tab=notificationTab;
   else if(tabs.some(item=>item.id===history.state?.ltsDriverTab))tab=history.state.ltsDriverTab;
   render();
+  if(result?.startupFromCache)store.refreshStartupArchive();
+  if(store.usingAccount()&&accountAccess.isVerified()){
+   void prefetchPayrollProfileAccess();
+   // Best-effort security heartbeat never blocks the verified first render.
+   void deviceSecurity.heartbeat().catch(()=>{});
+  }
   beginLtsRealtime();
   void refreshCompanyCustomers();
   void refreshCompanyRates();

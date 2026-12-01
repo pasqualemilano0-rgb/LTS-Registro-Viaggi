@@ -38,8 +38,8 @@ test('ordinary direct entry does not suppress remembered driver sign-in',()=>{
 test('manual entry is gated before reading or restoring the session',()=>{
  const init=app.slice(app.indexOf('async function initialize(){'));
  assert.match(init,/^async function initialize\(\)\{\s*try\{\s*if\(manualRegisterEntry\)\{[\s\S]*?await renderFirstBootGate\([\s\S]*?return;\s*\}/);
- assert.ok(init.indexOf('if(manualRegisterEntry)')<init.indexOf('accountAccess.restoreDriverSession()'));
- assert.ok(init.indexOf('if(manualRegisterEntry)')<init.indexOf('store.activateAccountFromSession()'));
+ assert.ok(init.indexOf('if(manualRegisterEntry)')<init.indexOf('store.activateAccountFromSession({fastStartup:true})'));
+ assert.doesNotMatch(init.slice(0,init.indexOf('store.activateAccountFromSession({fastStartup:true})')), /restoreDriverSession/);
  assert.ok(app.includes('manualRegisterEntry&&hasPreviousSession?null:accountLoginFields'));
  assert.ok(app.includes('if(manualRegisterEntry&&accountAccess.hasSession())'));
  assert.equal(app.split('completeManualRegisterEntry(logged)').length-1,3);
@@ -50,6 +50,6 @@ test('admin startup preserves the previous driver session and requires explicit 
 });
 test('explicit return route and asset versions stay aligned',()=>{
  assert.match(read('amministratore/index.html'),/href="\.\.\/\?accesso=manuale"/);
- for(const path of ['index.html','viaggi/index.html'])assert.ok(read(path).includes('app.mjs?v=20261201-pwa-direct-open-v1'));
- assert.ok(read('sw.js').includes("const CACHE = PREFIX + '20261201-pwa-direct-open-v1';"));
+ for(const path of ['index.html','viaggi/index.html'])assert.ok(read(path).includes('app.mjs?v=20261201-fast-startup-v1'));
+ assert.ok(read('sw.js').includes("const CACHE = PREFIX + '20261201-fast-startup-v1';"));
 });

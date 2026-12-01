@@ -374,7 +374,8 @@ test('driver remembered login uses AES-GCM vault and online authorization on res
  assert.doesNotMatch(module,/localStorage|sessionStorage|access_token|password/);
  assert.match(auth,/restoreDriverSession/);
  assert.match(auth,/if\(restored\)await verifySession\(\)/);
- assert.match(app,/await accountAccess[.]restoreDriverSession\(\)/);
+ assert.match(app,/await store[.]activateAccountFromSession\(\{fastStartup:true\}\)/);
+ assert.match(read('client-store.mjs'),/await account[.]restoreDriverSession\(\)/);
  assert.match(sw,/\/LTS-Registro-Viaggi\/driver-session-vault[.]mjs/);
  assert.match(sw,/BASE \+ 'driver-session-vault[.]mjs'/);
  assert.ok(existsSync(new URL('../driver-session-vault.mjs',import.meta.url)));
@@ -798,10 +799,11 @@ test('driver boot opens without an intermediate screen or artificial delay',()=>
  }
  assert.doesNotMatch(app,/MIN_INITIAL_SPLASH_MS|finishInitialTruckLoading|photo-splash/);
  assert.doesNotMatch(sw,/photo-splash[.]css|lts-full-photo-hd[.]webp/);
- assert.match(app,/await store[.]activateAccountFromSession\(\)/);
+ assert.match(app,/await store[.]activateAccountFromSession\(\{fastStartup:true\}\)/);
  assert.match(app,/await recoverEditorScratchpad\(\);[\s\S]*?render\(\)/);
- assert.match(app,/if\(transientDriverSessionError\(error\)\)\{\s*await renderFirstBootConnectionGate/);
- assert.match(app,/if\(!accountAccess[.]hasSession\(\)\)\{\s*await renderFirstBootGate\(\);return;/);
+ assert.match(app,/if\(\(startingWithoutSession\|\|accountAccess[.]hasSession\(\)\)&&transientDriverSessionError\(error\)\)\s*await renderFirstBootConnectionGate/);
+ assert.match(app,/if\(!result\)\{await renderFirstBootGate\(\);return;\}/);
+ assert.match(app,/render\(\);\s*if\(result\?[.]startupFromCache\)store[.]refreshStartupArchive\(\)/);
 });
 test('driver loader reports real import failures only, without an automatic reload',async()=>{
  const source=read('origin-loader.mjs');
