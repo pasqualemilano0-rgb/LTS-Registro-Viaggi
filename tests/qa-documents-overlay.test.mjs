@@ -18,12 +18,12 @@ test('QA overlay binds PDF endpoint to QA login, keeps production source untouch
  try{
   const result=prepareDocumentsQa(dir);
   assert.equal(result.workerCspRequired,true);
-  assert.equal(result.files.length,16,'payroll overlay + personal archive modules');
+  assert.equal(result.files.length,19,'payroll overlay + personal archive + Smart Scadenze modules');
   assert.match(readFileSync(join(dir,'runtime-config.mjs'),'utf8'),/lts-payroll-secure-qa/);
   // Personal archive bound to the SAME QA Auth origin, never production.
   assert.match(readFileSync(join(dir,'runtime-config.mjs'),'utf8'),/"personalDocumentsEndpoint": "https:\/\/sywxretbfgwxwhvdcknq\.supabase\.co\/functions\/v1\/lts-driver-documents"/);
   assert.equal(result.personalApi,'https://sywxretbfgwxwhvdcknq.supabase.co/functions/v1/lts-driver-documents');
-  for(const f of ['documenti/personal-api.mjs','documenti/personal-documents.mjs'])
+  for(const f of ['documenti/personal-api.mjs','documenti/personal-documents.mjs','documenti/personal-expiry.mjs'])
    assert.doesNotMatch(readFileSync(join(dir,f),'utf8'),/otrqynkscpbeyuvdlgpg|sb_secret_/,f);
   assert.match(readFileSync(join(dir,'app.mjs'),'utf8'),/I MIEI DOCUMENTI/);
   assert.match(readFileSync(join(dir,'documenti/index.html'),'utf8'),/sywxretbfgwxwhvdcknq.supabase.co/);

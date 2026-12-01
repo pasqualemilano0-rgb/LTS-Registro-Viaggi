@@ -1,6 +1,6 @@
 const BASE = "/LTS-Registro-Viaggi/";
 const PREFIX = "lts-iphone-pages-0aa8d087d02b-";
-const CACHE = PREFIX + '20261201-fast-startup-v1';
+const CACHE = PREFIX + '20261201-doc-expiry-v2';
 const CORE = [
   "/LTS-Registro-Viaggi/account-access.mjs",
   "/LTS-Registro-Viaggi/app.css",
@@ -16,6 +16,8 @@ const CORE = [
   "/LTS-Registro-Viaggi/security-device-vault.mjs",
   "/LTS-Registro-Viaggi/security-protocol.mjs",
   "/LTS-Registro-Viaggi/shared/payroll-unread.mjs",
+  "/LTS-Registro-Viaggi/shared/document-expiry.mjs",
+  "/LTS-Registro-Viaggi/shared/expiry-summary-cache.mjs",
   "/LTS-Registro-Viaggi/assets/apple-touch-icon.png",
   "/LTS-Registro-Viaggi/assets/icon-192.png",
   "/LTS-Registro-Viaggi/assets/icon-512.png",
@@ -85,7 +87,7 @@ const PORT_BASE = BASE + 'porti/';
 // not keep serving stale login controls after a secure release. Offline fallback
 // still uses only the current static cache; personal records are never cached.
 const NETWORK_FIRST_CODE = new Set([
-  BASE + 'push-client.mjs', BASE + 'shared/payroll-unread.mjs',
+  BASE + 'push-client.mjs', BASE + 'shared/payroll-unread.mjs', BASE + 'shared/document-expiry.mjs', BASE + 'shared/expiry-summary-cache.mjs',
   BASE + 'app.css', BASE + 'visual-theme.css',
   BASE + 'app.mjs', BASE + 'origin-loader.mjs', BASE + 'security-client.mjs', BASE + 'security-device-vault.mjs', BASE + 'security-protocol.mjs',
   BASE + 'driver-session-guard.mjs', BASE + 'porti-access.mjs', BASE + 'account-access.mjs', BASE + 'driver-session-vault.mjs',

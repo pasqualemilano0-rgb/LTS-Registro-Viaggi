@@ -13,7 +13,8 @@ const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const SOURCE_FILES=[
  'documenti/index.html','documenti/documents.css','documenti/driver-documents.mjs',
  'documenti/document-api.mjs','documenti/admin-documents.mjs',
- 'documenti/personal-api.mjs','documenti/personal-documents.mjs',
+ 'documenti/personal-api.mjs','documenti/personal-documents.mjs','documenti/personal-expiry.mjs',
+ 'shared/document-expiry.mjs','shared/expiry-summary-cache.mjs',
  'amministratore/buste-paga/index.html','amministratore/admin-area-choice.css',
  'amministratore/admin-area-choice.mjs','assets/admin-hero-napoli.svg','assets/admin-card-logistica.svg'
 ];

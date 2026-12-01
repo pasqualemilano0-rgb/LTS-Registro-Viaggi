@@ -735,6 +735,7 @@ function renderInsert(main){
  const updateDateCaption=()=>{dateCaptionText.textContent=/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(date.input.value)?formatDate(date.input.value):'Data';};
  date.input.addEventListener('input',updateDateCaption);date.input.addEventListener('change',updateDateCaption);updateDateCaption();
  form.append(el('div',{class:'section-hero insert-hero'},el('h1',{},editingId?'Modifica viaggio':'Inserisci viaggio'),date.wrap));
+ if(!editingId){const expiryCard=documentExpiryCard();if(expiryCard)form.append(expiryCard);}
  // The most frequent workflow is a return trip: keep the shortcut above the form.
  const latestRoute=D.sortTrips(state.trips)[0]||null;
  if(!editingId&&latestRoute)form.append(el('section',{class:'trip-quick-route','aria-label':'Inserimento rapido'},
@@ -2424,6 +2425,8 @@ const driverSessionShield=createDriverSessionShield({
  document,root,onRetry:()=>{void verifyDriverOnResume();}
 });
 window.addEventListener('lts-account-locked',()=>{
+ documentExpiryState={owner:null,checkedAt:0,pending:null};
+ void import('/LTS-Registro-Viaggi/shared/expiry-summary-cache.mjs').then(m=>m.clearExpirySummary()).catch(()=>{});
  driverSessionShield.close();
  store.lockRevokedAccount();
  renderAccountGate('Sessione non più autorizzata. Accedi nuovamente.');
@@ -2657,6 +2660,63 @@ navigator.serviceWorker?.addEventListener('message',event=>{
  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
  navigate(data.section);
 });
+// LTS Documenti Personali – Smart Scadenze V1.0: dashboard summary card.
+// Offline: rendered from the minimal per-account summary (kind + expiry date),
+// remaining days recomputed on the device. Online: refreshed at most every 5
+// minutes from the owner-only Edge function. No numbers, notes or files here.
+const DOCUMENT_EXPIRY_REFRESH_MS=5*60*1000;
+let documentExpiryState={owner:null,checkedAt:0,pending:null};
+function documentExpiryEligible(){
+ return personalArchiveConfigured()&&accountAccess.isEnabled()&&store.usingAccount()&&
+  accountAccess.isVerified()&&accountAccess.getRole()==='driver';
+}
+function openDocumentExpiries(){
+ const target=new URL('documenti/',import.meta.url);
+ if(location.pathname.startsWith('/LTS-Registro-Viaggi/viaggi/'))target.pathname='/LTS-Registro-Viaggi/viaggi/documenti/';
+ target.searchParams.set('from','profile');target.hash='scadenze';
+ window.location.assign(target.href);
+}
+async function paintDocumentExpiryCard(card,owner){
+ try{
+  const [rules,cache]=await Promise.all([import('/LTS-Registro-Viaggi/shared/document-expiry.mjs'),
+   import('/LTS-Registro-Viaggi/shared/expiry-summary-cache.mjs')]);
+  const draw=(summary,offline)=>{
+   if(!card.isConnected||owner!==accountAccess.getAccountId()||!summary)return;
+   const result=rules.summarize(summary.items,rules.todayIn());
+   if(!result.counts.total){card.hidden=true;return;}
+   const {counts,next,level}=result;
+   const headline=level==='red'?`${counts.red} ${counts.red===1?'documento scaduto o in scadenza':'documenti scaduti o in scadenza'} entro 30 giorni`:
+    level==='orange'?`${counts.orange} ${counts.orange===1?'documento':'documenti'} in scadenza entro 90 giorni`:
+    'Documenti personali in regola';
+   const detail=next?`Prossima: ${rules.kindLabel(next.kind)} · `+(next.days<0?`scaduta da ${-next.days} gg`:next.days===0?'scade oggi':`tra ${next.days} gg`):'Nessuna scadenza impostata';
+   card.className='doc-expiry-card level-'+level;
+   card.replaceChildren(el('span',{class:'doc-expiry-dot','aria-hidden':'true'}),
+    el('span',{class:'doc-expiry-copy'},el('strong',{},headline),el('small',{},detail+(summary.unread?` · ${summary.unread>99?'99+':summary.unread} avvisi da leggere`:'')+(offline?' · dati salvati sul dispositivo':''))),
+    icon('chevron'));
+   card.setAttribute('aria-label','Scadenze documenti: '+headline+'. '+detail+'. Apri i documenti personali.');
+   card.hidden=false;
+  };
+  draw(await cache.readExpirySummary(owner),navigator.onLine===false);
+  if(navigator.onLine===false)return;
+  if(documentExpiryState.owner!==owner)documentExpiryState={owner,checkedAt:0,pending:null};
+  if(Date.now()-documentExpiryState.checkedAt<DOCUMENT_EXPIRY_REFRESH_MS&&!documentExpiryState.pending)return;
+  if(!documentExpiryState.pending)documentExpiryState.pending=(async()=>{
+   const api=await import(new URL('documenti/personal-api.mjs',import.meta.url).href);
+   const fresh=await api.expirySummary();
+   if(owner!==accountAccess.getAccountId())return null;
+   await cache.saveExpirySummary(owner,{items:fresh?.items||[],unread:fresh?.unread||0});
+   documentExpiryState.checkedAt=Date.now();
+   return cache.readExpirySummary(owner);
+  })().finally(()=>{documentExpiryState.pending=null;});
+  draw(await documentExpiryState.pending,false);
+ }catch{ /* Informative card: the register keeps working without it. */ }
+}
+function documentExpiryCard(){
+ if(!documentExpiryEligible())return null;
+ const card=el('button',{type:'button',class:'doc-expiry-card',hidden:true,on:{click:openDocumentExpiries}});
+ void paintDocumentExpiryCard(card,accountAccess.getAccountId());
+ return card;
+}
 /** Embedded credential entry is disabled where host-level frame headers are unavailable. */
 function denyEmbeddedRegister(){
  if(window.top===window.self)return false;

@@ -64,3 +64,18 @@ export function upload(file,{title,folder}){
  form.set('file',file,file.name);
  return request(form,{multipart:true});
 }
+// Smart Scadenze V1.0 — same owner-only endpoint, same JWT and driver checks.
+export const records=(trash=false)=>request({action:'records',trash});
+export const createRecord=record=>request({action:'record_create',record});
+export const updateRecord=(id,version,record)=>request({action:'record_update',id,version,record});
+export const renewRecord=(id,version,record)=>request({action:'record_renew',id,version,record});
+export const trashRecord=(id,version)=>request({action:'record_trash',id,version});
+export const restoreRecord=(id,version)=>request({action:'record_restore',id,version});
+export const notifications=()=>request({action:'notifications'});
+export const markNotificationsRead=ids=>request(ids==='all'?{action:'notifications_read',all:true}:{action:'notifications_read',ids});
+export const expirySummary=()=>request({action:'summary'});
+export const pushConfig=()=>request({action:'push_config'});
+export const pushSubscribe=(subscription,timeZone)=>request({action:'push_subscribe',subscription,timeZone});
+export const pushUnsubscribe=subscription=>request({action:'push_unsubscribe',subscription});
+export const pushStatus=subscription=>request({action:'push_status',subscription});
+export const pushTest=subscription=>request({action:'push_test',subscription});

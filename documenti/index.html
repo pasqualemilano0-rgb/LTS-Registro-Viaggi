@@ -9,8 +9,8 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://otrqynkscpbeyuvdlgpg.supabase.co; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src blob:; frame-ancestors 'none'">
  <meta name="theme-color" content="#006f89">
  <link rel="icon" href="../assets/icon-192.png">
- <link rel="stylesheet" href="./documents.css?v=20261130-personal-v1">
- <script type="module" src="../frame-loader.mjs?v=20261130-security-v2" data-frame-modules="./driver-documents.mjs?v=20261130-personal-v1 ./personal-documents.mjs?v=20261130-personal-v1"></script>
+ <link rel="stylesheet" href="./documents.css?v=20261201-expiry-v1">
+ <script type="module" src="../frame-loader.mjs?v=20261130-security-v2" data-frame-modules="./driver-documents.mjs?v=20261201-expiry-v1 ./personal-documents.mjs?v=20261201-expiry-v1"></script>
  <title>LTS · I miei documenti</title>
 </head>
 <body class="driver-documents-page">
@@ -85,25 +85,59 @@
     <h2 id="personal-title">DOCUMENTI PERSONALI</h2>
     <span class="private-label">Visibili solo a te</span>
    </div>
-   <p class="hint">Patente, CQC, carta tachigrafica, visite mediche e altri tuoi documenti. Li vedi soltanto tu, da qualsiasi dispositivo con il tuo account: l’amministrazione non vi accede. PDF, JPG o PNG fino a 8 MB.</p>
-   <form id="personal-upload" class="personal-upload" novalidate>
-    <label for="personal-file">File</label>
-    <input id="personal-file" type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" required>
-    <label for="personal-title-input">Nome</label>
-    <input id="personal-title-input" type="text" maxlength="120" autocomplete="off" required>
-    <label for="personal-folder">Cartella</label>
-    <select id="personal-folder"></select>
-    <button type="submit" class="primary" id="personal-submit">Carica documento</button>
-    <progress id="personal-progress" hidden aria-label="Caricamento in corso"></progress>
-   </form>
-   <div class="personal-toolbar">
-    <label for="personal-filter">Mostra</label>
-    <select id="personal-filter" aria-label="Filtra per cartella"></select>
-    <button type="button" id="personal-trash-toggle" class="text-button" aria-pressed="false">Cestino</button>
-    <button type="button" id="personal-refresh" class="outline">Aggiorna</button>
+   <p class="hint">Patente e categorie, CQC, carta tachigrafica, ADR e altri tuoi documenti, con scadenze e avvisi. Li vedi soltanto tu, da qualsiasi dispositivo con il tuo account: l’amministrazione non vi accede. Allegati PDF, JPG o PNG fino a 8 MB.</p>
+   <nav class="personal-subnav" aria-label="Sezioni dei documenti personali">
+    <button type="button" class="personal-subtab selected" data-personal-view="scadenze" aria-pressed="true">Scadenze</button>
+    <button type="button" class="personal-subtab" data-personal-view="notifiche" aria-pressed="false">Notifiche <span id="expiry-unread" class="expiry-unread" data-count="0" hidden></span></button>
+    <button type="button" class="personal-subtab" data-personal-view="archivio" aria-pressed="false">Archivio file</button>
+   </nav>
+   <div id="expiry-status" class="notice" role="status" aria-live="polite" hidden></div>
+   <div id="expiry-view" data-personal-pane="scadenze">
+    <div id="expiry-summary" class="expiry-summary" aria-live="polite"></div>
+    <div class="expiry-toolbar">
+     <button type="button" id="expiry-add" class="primary">Aggiungi documento</button>
+     <button type="button" id="expiry-trash-toggle" class="text-button" aria-pressed="false">Cestino</button>
+    </div>
+    <p class="hint expiry-legend"><span class="validity-dot level-green" aria-hidden="true"></span> oltre 90 giorni · <span class="validity-dot level-orange" aria-hidden="true"></span> entro 90 giorni · <span class="validity-dot level-red" aria-hidden="true"></span> entro 30 giorni o scaduto</p>
+    <div id="expiry-list" class="document-list" aria-live="polite"></div>
    </div>
-   <div id="personal-status" class="notice" role="status" aria-live="polite" hidden></div>
-   <div id="personal-list" class="document-list" aria-live="polite"></div>
+   <div id="notifications-view" data-personal-pane="notifiche" hidden>
+    <section class="push-box" aria-labelledby="push-title">
+     <h3 id="push-title">Avvisi sul dispositivo</h3>
+     <p class="hint">Gli avvisi push non contengono mai tipo, numero o date dei documenti: solo un invito ad aprire LTS.</p>
+     <p id="push-state" class="push-state" role="status" aria-live="polite">Apri questa sezione per verificare le notifiche.</p>
+     <div id="push-actions" class="preview-actions" hidden>
+      <button type="button" id="push-enable" class="primary" disabled>Attiva notifiche push</button>
+      <button type="button" id="push-test" class="outline" disabled>Prova</button>
+      <button type="button" id="push-disable" class="text-button" disabled>Disattiva</button>
+     </div>
+    </section>
+    <div class="expiry-toolbar">
+     <h3>Centro notifiche</h3>
+     <button type="button" id="notifications-read-all" class="outline" disabled>Segna tutte come lette</button>
+    </div>
+    <div id="notifications-list" class="document-list" aria-live="polite"></div>
+   </div>
+   <div id="archive-view" data-personal-pane="archivio" hidden>
+     <form id="personal-upload" class="personal-upload" novalidate>
+      <label for="personal-file">File</label>
+      <input id="personal-file" type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" required>
+      <label for="personal-title-input">Nome</label>
+      <input id="personal-title-input" type="text" maxlength="120" autocomplete="off" required>
+      <label for="personal-folder">Cartella</label>
+      <select id="personal-folder"></select>
+      <button type="submit" class="primary" id="personal-submit">Carica documento</button>
+      <progress id="personal-progress" hidden aria-label="Caricamento in corso"></progress>
+     </form>
+     <div class="personal-toolbar">
+      <label for="personal-filter">Mostra</label>
+      <select id="personal-filter" aria-label="Filtra per cartella"></select>
+      <button type="button" id="personal-trash-toggle" class="text-button" aria-pressed="false">Cestino</button>
+      <button type="button" id="personal-refresh" class="outline">Aggiorna</button>
+     </div>
+     <div id="personal-status" class="notice" role="status" aria-live="polite" hidden></div>
+     <div id="personal-list" class="document-list" aria-live="polite"></div>
+   </div>
   </section>
  </section>
 </main>
