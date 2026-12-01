@@ -30,6 +30,12 @@ if(!trusted()){
   return url;
  });
  const modules=local(loader.dataset.originModules);
+ // Warm only the official authentication origin after validating the page.
+ // No account data, cookies or API request is sent by this connection hint.
+ if(location.origin===OFFICIAL&&modules.some(url=>url.pathname===BASE+'app.mjs')){
+  const link=document.createElement('link');link.rel='preconnect';
+  link.href='https://otrqynkscpbeyuvdlgpg.supabase.co';link.crossOrigin='anonymous';document.head.append(link);
+ }
  // Performance Boost: warm the static dependency graph in parallel with the
  // entry module, only after the origin check (never as static HTML preloads).
  for(const url of local(loader.dataset.originPreload)){
