@@ -2545,15 +2545,15 @@ window.addEventListener('online',()=>{
 });
 
 async function initialize(){
- // Local User Timing only; no telemetry, account identifiers or remote logging.
- performance.clearMarks('lts-startup-auth-ready');
- performance.clearMarks('lts-startup-rendered');
- performance.clearMeasures('lts-startup-verified-render');
  try{
   if(manualRegisterEntry){
     await renderFirstBootGate('Accesso autista richiesto. Nessun account viene aperto automaticamente dal Control Center.');
     return;
   }
+  // Local User Timing only; no telemetry, account identifiers or remote logging.
+  performance.clearMarks('lts-startup-auth-ready');
+  performance.clearMarks('lts-startup-rendered');
+  performance.clearMeasures('lts-startup-verified-render');
   let result;
   if(accountAccess.accountGateRequired()){
     const startingWithoutSession=!accountAccess.hasSession();
