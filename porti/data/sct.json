@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-01T16:00:16.193Z",
+  "acquired_at": "2026-12-01T16:30:16.205Z",
   "rows": [
     {
       "vessel": "GRANDE TOGO",
@@ -91,7 +91,7 @@
       "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
+      "status": "DEPARTED"
     },
     {
       "vessel": "XIN LIAN YUN GANG",
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-01T16:00:16.193Z",
-  "data_changed_at": "2026-12-01T16:00:16.193Z"
+  "updated_at": "2026-12-01T16:30:16.205Z",
+  "data_changed_at": "2026-12-01T16:15:16.221Z"
 }
