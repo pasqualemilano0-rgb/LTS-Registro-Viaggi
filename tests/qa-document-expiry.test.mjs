@@ -219,3 +219,17 @@ test('offline PWA: rules and summary cache precached, private document pages sti
  assert.match(app,/readExpirySummary\(owner\)/);
  assert.match(app,/clearExpirySummary\(\)/,'cleared on account lock');
 });
+test('expiry reminders reuse the existing scheduler: hourly, off by default, trip reminders untouched',()=>{
+ const wf=read('.github/workflows/iphone-reminders.yml');
+ const [trip,expiry]=wf.split("      # LTS Smart Scadenze:");
+ assert.ok(expiry,'expiry step present');
+ assert.match(trip,/cron: '2-57\/5 \* \* \* \*'/);
+ assert.match(trip,/LTS_DISPATCH_URL: https:\/\/lts-registro-viaggi-iphone\.steadyzebra1\.chatgpt\.site\/api\/push-dispatch/);
+ assert.equal((wf.match(/cron:/g)||[]).length,1,'one schedule only');
+ assert.match(expiry,/if: vars\.LTS_EXPIRY_DISPATCH_ENABLED == 'true'/);
+ assert.match(expiry,/continue-on-error: true/);
+ assert.match(expiry,/time\.gmtime\(\)\.tm_min >= 5/);
+ assert.match(expiry,/LTS_EXPIRY_DISPATCH_URL: https:\/\/otrqynkscpbeyuvdlgpg\.supabase\.co\/functions\/v1\/lts-document-expiry-dispatch\n/);
+ assert.match(expiry,/'audience': endpoint/);
+ assert.doesNotMatch(wf,/secrets\.|x-lts-dispatch|LTS_EXPIRY_DISPATCH_SECRET/);
+});
