@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-01T09:30:16.231Z",
+  "acquired_at": "2026-12-01T15:00:16.371Z",
   "rows": [
     {
       "vessel": "GRANDE TOGO",
@@ -40,10 +40,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI GRECALE",
-      "voyage": "840",
+      "vessel": "MSC KILIMANJARO IV",
+      "voyage": "CD648A",
       "eta": "01/12/2026 00:00",
-      "closing": "01/12/2026 12:00",
+      "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -67,15 +67,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC KILIMANJARO IV",
-      "voyage": "CD648A",
-      "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "ARICA EXPRESS",
       "voyage": "28W49",
       "eta": "01/12/2026 00:00",
@@ -85,10 +76,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ATRIA",
-      "voyage": "ATI0626E",
+      "vessel": "VENTO DI GRECALE",
+      "voyage": "840",
       "eta": "01/12/2026 00:00",
-      "closing": "01/12/2026 12:00",
+      "closing": "01/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -148,8 +139,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OYKU A",
-      "voyage": "537",
+      "vessel": "KATHERINE BORCHARD",
+      "voyage": "1159",
       "eta": "03/12/2026 00:00",
       "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -157,8 +148,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "KATHERINE BORCHARD",
-      "voyage": "1159",
+      "vessel": "OYKU A",
+      "voyage": "537",
       "eta": "03/12/2026 00:00",
       "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -175,6 +166,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MARGUERITE A",
+      "voyage": "MAS32E26",
+      "eta": "04/12/2026 00:00",
+      "closing": "03/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "MAIKE D",
       "voyage": "1526W",
       "eta": "04/12/2026 00:00",
@@ -184,8 +184,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MARGUERITE A",
-      "voyage": "MAS32E26",
+      "vessel": "ATRIA",
+      "voyage": "ATI0626E",
       "eta": "04/12/2026 00:00",
       "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -211,19 +211,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC MATTINA",
-      "voyage": "CD649A",
+      "vessel": "COSCO ANTWERP",
+      "voyage": "648N",
       "eta": "06/12/2026 00:00",
-      "closing": "08/12/2026 17:00",
+      "closing": "04/12/2026 17:00",
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "COSCO ANTWERP",
-      "voyage": "648N",
+      "vessel": "MSC MATTINA",
+      "voyage": "CD649A",
       "eta": "06/12/2026 00:00",
-      "closing": "04/12/2026 17:00",
+      "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-01T09:30:16.231Z",
-  "data_changed_at": "2026-12-01T09:00:16.272Z"
+  "updated_at": "2026-12-01T15:00:16.371Z",
+  "data_changed_at": "2026-12-01T14:00:16.198Z"
 }

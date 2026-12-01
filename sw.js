@@ -1,16 +1,14 @@
 const BASE = "/LTS-Registro-Viaggi/";
 const PREFIX = "lts-iphone-pages-0aa8d087d02b-";
-const CACHE = PREFIX + '20261201-doc-expiry-v1';
+const CACHE = PREFIX + '20261201-doc-expiry-v2';
 const CORE = [
   "/LTS-Registro-Viaggi/account-access.mjs",
   "/LTS-Registro-Viaggi/app.css",
   "/LTS-Registro-Viaggi/visual-theme.css",
   "/LTS-Registro-Viaggi/activation-feedback.css",
   "/LTS-Registro-Viaggi/truck-loader.css",
-  "/LTS-Registro-Viaggi/photo-splash.css",
   "/LTS-Registro-Viaggi/login-premium.css",
   "/LTS-Registro-Viaggi/assets/lts-login-hero-hd.webp",
-  "/LTS-Registro-Viaggi/assets/lts-full-photo-hd.webp",
   "/LTS-Registro-Viaggi/assets/lts-scania-s-loader.svg",
   "/LTS-Registro-Viaggi/app.mjs",
   "/LTS-Registro-Viaggi/origin-loader.mjs",
@@ -138,7 +136,7 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     // An old browser HTTP cache may hold Porti/index.html and its original import URLs.
     // Always revalidate the Porti document when connected, retaining offline fallback.
-    event.respondWith(fetch(request, { cache: isPort ? 'reload' : 'default' }).catch(async () => {
+    event.respondWith(fetch(request, { cache: 'reload' }).catch(async () => {
       if (isPort) {
         const page = await (await caches.open(CACHE)).match(PORT_BASE + 'index.html', { ignoreVary: true });
         if (!page) return Response.error();
