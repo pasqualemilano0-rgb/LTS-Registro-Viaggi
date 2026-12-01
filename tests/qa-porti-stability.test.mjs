@@ -17,16 +17,16 @@ function fixture(){
  const rstop=app.indexOf('function syncPortiSundayState()',rstart);
  const mstart=app.indexOf("window.addEventListener('message',event=>",rstop);
  const mstop=app.indexOf('function receiveState(',mstart);
- const ustart=app.indexOf('function safeAppUpdateReload()');
+ const ustart=app.indexOf('function announceAppUpdate()');
  const ustop=app.indexOf("navigator.serviceWorker?.addEventListener('controllerchange'",ustart);
  const code=app.slice(start,stop)+app.slice(rstart,rstop)+app.slice(mstart,mstop)+app.slice(ustart,ustop);
  const run=new Function('el','main','store','accountAccess','window','location','setTimeout','clearTimeout','onRender',
   "let tab='porti',portiFrame=null,portiStartupPanel=null,portiStartupTimer=null,portiLoadingTimer=null,portiLastSuspended=null;"+
-  "let appWorkerChangePending=true,resumingVerification=false,busy=false,editingId=null;"+
+  "let appWorkerChangePending=false,resumingVerification=false,busy=false,editingId=null;"+
   "const driverSessionShield={isVisible:()=>false,isQuiet:()=>false},root={querySelector:()=>null},document={hidden:false,querySelector:()=>null};"+
-  "const runtimeConfig={basePath:'/LTS-Registro-Viaggi/'};const isPortiSundayInRome=()=>false;"+
+  "const toast=()=>{};const runtimeConfig={basePath:'/LTS-Registro-Viaggi/'};const isPortiSundayInRome=()=>false;"+
   "const button=(label,style,click)=>({label,click});const navigate=next=>{tab=next;unmountPorti()};const render=()=>{onRender();renderPorti(main)};"+
-  code+"\nreturn {renderPorti:()=>renderPorti(main),frame:()=>portiFrame,panel:()=>portiStartupPanel,unmountPorti,safeAppUpdateReload,setTab:v=>{tab=v}};");
+  code+"\nreturn {renderPorti:()=>renderPorti(main),frame:()=>portiFrame,panel:()=>portiStartupPanel,unmountPorti,announceAppUpdate,setTab:v=>{tab=v}};");
  const h=run(el,main,store,account,{addEventListener:(name,fn)=>{listener=fn}},{origin,reload(){reloads++}},
   (fn,ms)=>{timers.set(++seq,{fn,ms});return seq},id=>timers.delete(id),()=>renders++);
  h.renderPorti();
@@ -99,7 +99,7 @@ test('early startup failure shows error immediately and cancels the delayed indi
  assert.equal(h.timers.size,0);delayed.fn();
  assert.equal(h.panel().attrs['data-state'],'error');
 });
-test('PWA update cannot reload during Porti consultation',()=>{
- const h=fixture();assert.equal(h.safeAppUpdateReload(),false);assert.equal(h.reloads(),0);
- h.setTab('register');assert.equal(h.safeAppUpdateReload(),true);assert.equal(h.reloads(),1);
+test('PWA update notification cannot reload Porti or the register',()=>{
+ const h=fixture();assert.equal(h.announceAppUpdate(),true);assert.equal(h.reloads(),0);
+ h.setTab('register');assert.equal(h.announceAppUpdate(),false);assert.equal(h.reloads(),0);
 });
