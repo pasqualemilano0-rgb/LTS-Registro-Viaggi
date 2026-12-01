@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-01T16:30:16.205Z",
+  "acquired_at": "2026-12-01T17:00:16.250Z",
   "rows": [
     {
       "vessel": "GRANDE TOGO",
@@ -40,10 +40,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC KILIMANJARO IV",
-      "voyage": "CD648A",
+      "vessel": "VENTO DI GRECALE",
+      "voyage": "840",
       "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00 CLOSED",
+      "closing": "01/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -71,15 +71,6 @@
       "voyage": "28W49",
       "eta": "01/12/2026 00:00",
       "closing": "02/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "VENTO DI GRECALE",
-      "voyage": "840",
-      "eta": "01/12/2026 00:00",
-      "closing": "01/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -157,15 +148,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "AMSTERDAM EXPRESS",
-      "voyage": "648W",
-      "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MARGUERITE A",
       "voyage": "MAS32E26",
       "eta": "04/12/2026 00:00",
@@ -193,10 +175,28 @@
       "status": "PENDING"
     },
     {
+      "vessel": "AMSTERDAM EXPRESS",
+      "voyage": "648W",
+      "eta": "04/12/2026 00:00",
+      "closing": "03/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "GSL CHATEAU DIF",
       "voyage": "FMX0D0N19",
       "eta": "04/12/2026 08:00",
       "closing": "03/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MSC KILIMANJARO IV",
+      "voyage": "CD648A",
+      "eta": "04/12/2026 17:00",
+      "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-01T16:30:16.205Z",
-  "data_changed_at": "2026-12-01T16:15:16.221Z"
+  "updated_at": "2026-12-01T17:00:16.250Z",
+  "data_changed_at": "2026-12-01T17:00:16.250Z"
 }
