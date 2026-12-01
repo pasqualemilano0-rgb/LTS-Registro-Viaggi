@@ -396,10 +396,17 @@ export function loadState(options = {}) { return enqueue(() => loadRecord(option
 /** Switch archive only after a fresh verification with Supabase Auth.
  * Never merge the old device archive on first login. Import remains explicit.
  */
-export function activateAccountFromSession() {
+export function activateAccountFromSession({ fastStartup = false } = {}) {
   return enqueue(async () => {
     const epoch = ownerEpoch;
-    const identity = await account.verifySession();
+    // A restoration itself completes a live server verification. Reuse it only
+    // inside this activation, never from a previous page or persisted flag.
+    const restored = fastStartup && !account.hasSession() ? await account.restoreDriverSession() : false;
+    if (fastStartup && !account.hasSession()) return null;
+    const restoredOwner = restored && account.isVerified() && account.getRole() === 'driver'
+      ? account.getAccountId() : null;
+    const identity = restoredOwner ? { user_id: restoredOwner.slice('account:'.length), role: 'driver' }
+      : await account.verifySession();
     if (epoch !== ownerEpoch || !account.isVerified()) throw new Error('La sessione è cambiata. Accedi nuovamente.');
     const nextOwner = 'account:' + identity.user_id;
     // A pending local write may be resumed by the SAME verified account.
@@ -410,6 +417,32 @@ export function activateAccountFromSession() {
     }
     accountOwner = nextOwner; ownerEpoch++;
     active = null; blocked = false; published = '';
+    if (fastStartup && identity.role === 'driver' && account.getRole() === 'driver' && account.getAccountId() === nextOwner) {
+      const ownerLease = lease();
+      const local = await localGet(nextOwner);
+      assertLease(ownerLease);
+      // First login, incomplete profile, unsent outbox or a conflict still take
+      // the normal authoritative online route. Only a clean same-owner
+      // archive with usable records qualifies for the fast path.
+      if (local?.user?.id === nextOwner && Number.isSafeInteger(local.revision) && local.revision >= 0 &&
+          local.pending === false && !local.outbox && !local.conflict && local.state) {
+        let localState = null;
+        try { localState = validateState(local.state); } catch { /* use the remote archive instead */ }
+        if (localState?.profile.firstName && localState.profile.lastName &&
+            (localState.trips.length || localState.customers.length || localState.tariffs.length)) {
+          remember(nextOwner, local);
+          const recovery = await recoveryEntries(ownerLease);
+          assertLease(ownerLease);
+          if (!recovery.length) {
+            active = { ...local, state: localState, unknownNoteIds: [...unknownNoteIds(local)],
+              unknownAdminNoteIds: [...unknownAdminNoteIds(local)] };
+            status({ status: 'syncing', message: 'Registro sul dispositivo · aggiornamento online in corso' });
+            publish('account');
+            return { ...structuredClone(active), startupFromCache: true };
+          }
+        }
+      }
+    }
     return loadRecord({ requireOnline: true }, 'account');
   });
 }
@@ -798,6 +831,8 @@ function pollArchive() {
   if (Date.now() - lastPoll < interval) return;
   lastPoll = Date.now(); refreshSoon();
 }
+// Called by the app only after its first render and subscriptions are ready.
+export function refreshStartupArchive() { lastPoll = Date.now(); refreshSoon(); }
 function refreshSoon() {
   if (!active || blocked || refreshing || document.hidden || navigator.onLine === false) return;
   refreshing = true;
