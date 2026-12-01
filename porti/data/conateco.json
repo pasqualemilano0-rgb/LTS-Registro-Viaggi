@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-01T05:30:16.227Z",
+  "acquired_at": "2026-12-01T06:00:16.244Z",
   "rows": [
     {
       "vessel": "MSC ESTHI",
