@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-01T08:30:16.160Z",
+  "acquired_at": "2026-12-01T09:00:16.272Z",
   "rows": [
     {
       "vessel": "GRANDE TOGO",
@@ -133,7 +133,7 @@
       "vessel": "VENTO DI MAESTRALE",
       "voyage": "536",
       "eta": "02/12/2026 00:00",
-      "closing": "01/11/2026 17:00 CLOSED",
+      "closing": "01/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -202,15 +202,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "COSCO ANTWERP",
-      "voyage": "648N",
-      "eta": "05/12/2026 00:00",
-      "closing": "04/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MEDKON PERLA",
       "voyage": "647E",
       "eta": "05/12/2026 00:00",
@@ -224,6 +215,15 @@
       "voyage": "CD649A",
       "eta": "06/12/2026 00:00",
       "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "COSCO ANTWERP",
+      "voyage": "648N",
+      "eta": "06/12/2026 00:00",
+      "closing": "04/12/2026 17:00",
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
@@ -247,6 +247,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MOMBASA EXPRESS",
+      "voyage": "19W50",
+      "eta": "08/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "JUDITH BORCHARD",
       "voyage": "1078",
       "eta": "08/12/2026 00:00",
@@ -256,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-01T08:30:16.160Z",
-  "data_changed_at": "2026-12-01T08:30:16.160Z"
+  "updated_at": "2026-12-01T09:00:16.272Z",
+  "data_changed_at": "2026-12-01T09:00:16.272Z"
 }
