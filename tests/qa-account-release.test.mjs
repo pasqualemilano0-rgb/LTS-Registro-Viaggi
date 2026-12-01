@@ -819,6 +819,33 @@ test('driver history uses view names only and protects drafts on back navigation
  assert.match(app,/navigate\(next,\{fromHistory:true\}\)/);
 });
 
+test('Android back selects the prior view without reload and keeps protected drafts',()=>{
+ const start=app.indexOf("window.addEventListener('popstate'");
+ const end=app.indexOf('function render(){',start);
+ assert.ok(start>=0&&end>start);
+ let handle,dirty=false,blocked=false,busy=false,dialog=false,visible=true;
+ const calls=[];
+ const tabs=['insert','register','porti'].map(id=>({id}));
+ const root={querySelector:()=>visible?{}:null};
+ const shield={isVisible:()=>blocked,isQuiet:()=>false};
+ const document={querySelector:()=>dialog?{}:null};
+ const run=new Function('window','root','tabs','driverSessionShield','document','rememberDriverTab','navigate','tripDraftHasWork',
+  "let tab='register',resumingVerification=false,busy=false,draft={},editingId=null,draftBaselineDate='';"+app.slice(start,end)+
+  ";return {setTab:value=>tab=value,setBusy:value=>busy=value};");
+ const control=run({addEventListener:(name,fn)=>{assert.equal(name,'popstate');handle=fn}},root,tabs,shield,document,
+  (view,options)=>calls.push(['history',view,options]),(view,options)=>calls.push(['navigate',view,options]),()=>dirty);
+ handle({state:{ltsDriverTab:'porti'}});
+ assert.deepEqual(calls.splice(0),[['navigate','porti',{fromHistory:true}]]);
+ control.setTab('insert');dirty=true;
+ handle({state:{ltsDriverTab:'register'}});
+ assert.deepEqual(calls.splice(0),[['history','insert',{push:true}],['navigate','register',undefined]]);
+ blocked=true;
+ handle({state:{ltsDriverTab:'register'}});
+ assert.deepEqual(calls.splice(0),[['history','insert',{push:true}]]);
+ visible=false;handle({state:{ltsDriverTab:'register'}});
+ assert.deepEqual(calls,[]);
+});
+
 test('activation confirmation is visible and personal register requires verified login',()=>{
  const source=read('app.mjs');
  const activation=source.slice(source.indexOf('function showDriverActivation('),source.indexOf('function showDriverAdmin('));
