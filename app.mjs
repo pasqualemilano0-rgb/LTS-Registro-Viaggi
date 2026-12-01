@@ -2564,21 +2564,23 @@ async function initialize(){
     }
   }else result=await store.loadState();
   state=D.validateState(result?.state||result);user=result?.user||null;
-  if(store.usingAccount()&&accountAccess.isVerified()){
-   lastDriverVerifiedAt=Date.now();
-   void prefetchPayrollProfileAccess();
-   // Rollout-safe: disabled by default, best-effort in shadow mode and never
-   // blocks the driver's register or offline archive during the transition.
-   void deviceSecurity.heartbeat().catch(()=>{});
-  }
+  if(store.usingAccount()&&accountAccess.isVerified())lastDriverVerifiedAt=Date.now();
   const subscribe=store.subscribeStatus||store.onStatus;if(subscribe)subscribe(setStatus);
   if(!subscribed&&store.subscribeState){store.subscribeState(receiveState);subscribed=true;}
   if(result?.status)setStatus(result.status);
   await recoverEditorScratchpad();
+  if(accountAccess.accountGateRequired()&&(!store.usingAccount()||!accountAccess.isVerified()||accountAccess.getAccountId()!==user?.id)){
+   await renderFirstBootGate('Sessione non verificata. Accedi nuovamente.');return;
+  }
   const notificationTab=location.hash.slice(1);if(['insert','register'].includes(notificationTab))tab=notificationTab;
   else if(tabs.some(item=>item.id===history.state?.ltsDriverTab))tab=history.state.ltsDriverTab;
   render();
   if(result?.startupFromCache)store.refreshStartupArchive();
+  if(store.usingAccount()&&accountAccess.isVerified()){
+   void prefetchPayrollProfileAccess();
+   // Best-effort security heartbeat never blocks the verified first render.
+   void deviceSecurity.heartbeat().catch(()=>{});
+  }
   beginLtsRealtime();
   void refreshCompanyCustomers();
   void refreshCompanyRates();
