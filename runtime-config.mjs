@@ -1,7 +1,7 @@
 // Public endpoints only; never include Supabase secret keys, account records or passwords.
 export default Object.freeze({
   "basePath": "/LTS-Registro-Viaggi/",
-  "apiUrl": "https://lts-registro-viaggi-iphone.steadyzebra1.chatgpt.site/api/public-state",
+  "apiUrl": "https://lts-registro-viaggi-iphone.pasqualemilano0.chatgpt.site/api/public-state",
   "deviceToken": true,
   "realtime": {
     "enabled": true,

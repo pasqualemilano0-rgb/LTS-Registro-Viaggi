@@ -224,7 +224,7 @@ test('expiry reminders reuse the existing scheduler on every run, off by default
  const [trip,expiry]=wf.split("      # LTS Smart Scadenze:");
  assert.ok(expiry,'expiry step present');
  assert.match(trip,/cron: '2-57\/5 \* \* \* \*'/);
- assert.match(trip,/LTS_DISPATCH_URL: https:\/\/lts-registro-viaggi-iphone\.steadyzebra1\.chatgpt\.site\/api\/push-dispatch/);
+ assert.match(trip,/LTS_DISPATCH_URL: https:\/\/lts-registro-viaggi-iphone\.pasqualemilano0\.chatgpt\.site\/api\/push-dispatch/);
  assert.equal((wf.match(/cron:/g)||[]).length,1,'one schedule only');
  assert.match(expiry,/if: vars\.LTS_EXPIRY_DISPATCH_ENABLED == 'true'/);
  assert.match(expiry,/continue-on-error: true/);

@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Controlla e invia i promemoria autorizzati
         env:
-          LTS_DISPATCH_URL: https://lts-registro-viaggi-iphone.steadyzebra1.chatgpt.site/api/push-dispatch
+          LTS_DISPATCH_URL: https://lts-registro-viaggi-iphone.pasqualemilano0.chatgpt.site/api/push-dispatch
         run: |
           python3 - <<'PY'
           import json, os, sys, time, urllib.parse, urllib.request, urllib.error

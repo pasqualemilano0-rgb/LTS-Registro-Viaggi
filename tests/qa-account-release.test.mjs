@@ -401,7 +401,7 @@ test('the main register CSP is restrictive, loads before scripts, and preserves 
    'img-src':["'self'","data:","blob:"],
    'connect-src':["'self'","https://otrqynkscpbeyuvdlgpg.supabase.co",
       "wss://otrqynkscpbeyuvdlgpg.supabase.co",
-     "https://lts-registro-viaggi-iphone.steadyzebra1.chatgpt.site"],
+     "https://lts-registro-viaggi-iphone.pasqualemilano0.chatgpt.site"],
    'frame-src':["'self'"],'worker-src':["'self'"],
    'manifest-src':["'self'"],'form-action':["'self'"]
  })){
