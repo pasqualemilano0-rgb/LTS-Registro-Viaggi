@@ -2541,12 +2541,22 @@ window.addEventListener('online',()=>{
   void retrySavedDriverSession();
 });
 
+/** Startup placeholder only: no account data, replaced by the gate or the register. */
+function renderStartupLoader(){
+ root.replaceChildren(el('div',{class:'boot boot-loading',role:'status','aria-live':'polite'},
+  el('img',{src:'/LTS-Registro-Viaggi/assets/lts-logo.png',alt:'LTS'}),
+  el('div',{class:'loader','aria-hidden':'true'}),
+  el('p',{},'Apertura del registro in corso…')));
+}
 async function initialize(){
  try{
   if(manualRegisterEntry){
     await renderFirstBootGate('Accesso autista richiesto. Nessun account viene aperto automaticamente dal Control Center.');
     return;
   }
+  // The saved-session check waits for the server before any data is shown.
+  // Show a neutral loading state meanwhile, never an empty page.
+  renderStartupLoader();
   // Local User Timing only; no telemetry, account identifiers or remote logging.
   performance.clearMarks('lts-startup-auth-ready');
   performance.clearMarks('lts-startup-rendered');
