@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T12:30:16.279Z",
+  "acquired_at": "2026-12-02T13:00:16.506Z",
   "rows": [
     {
       "vessel": "JOLLY BLUE",
@@ -176,7 +176,7 @@
     {
       "vessel": "MSC KILIMANJARO",
       "voyage": "CD648A",
-      "eta": "2026-12-05 00:00",
+      "eta": "2026-12-04 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600426",
