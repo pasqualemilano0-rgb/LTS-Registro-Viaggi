@@ -166,7 +166,7 @@ function init(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();hideExpiry();}else reloadExpiry();});
  window.addEventListener('pagehide',()=>{clear();hideExpiry();});
  // Deep link from a push notice or the dashboard card: open «Personali».
- if(['#scadenze','#notifiche'].includes(location.hash)||
+ if(['#scadenze','#notifiche'].includes(location.hash)||/^#scadenze-[a-z]{2,20}$/.test(location.hash)||
     document.documentElement.dataset.ltsPersonalFallback==='1')show(true);
  window.addEventListener('lts-documents-ready',()=>{if(!$('personal').hidden)reloadExpiry();});
  window.addEventListener('lts-account-locked',()=>{clear();if(!$('personal').hidden)status('Sessione chiusa. Accedi nuovamente.','error');});

@@ -529,3 +529,39 @@ input[type=file]{border-style:dashed}
  box-shadow:0 -8px 20px rgba(17,55,76,.06)}
 .expiry-editor-actions button{min-height:48px;border-radius:12px;font-size:15px}
 .expiry-editor .notice.error{margin:0}
+
+/* Smart Scadenze – lista interattiva V1.3: card apribili, filtri, salto alla prossima scadenza */
+.expiry-card{gap:0;transition:box-shadow .2s,border-color .2s}
+.expiry-card-toggle{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;margin:0;padding:2px 0;
+ border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px}
+.expiry-card-toggle:focus-visible{outline:3px solid #63b9cc;outline-offset:4px}
+.expiry-card-title{display:grid;gap:3px;min-width:0}
+.expiry-chevron{width:28px;height:28px;border-radius:50%;background:#f1f6f8;position:relative;transition:transform .25s,background .2s}
+.expiry-chevron::before{content:"";position:absolute;left:10px;top:8px;width:7px;height:7px;border:solid #3d6273;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.expiry-card.open .expiry-chevron{transform:rotate(180deg)}
+.expiry-card-toggle:hover .expiry-chevron{background:#e4eef2}
+.expiry-card:not(.open):hover{border-color:#c9dbe3;box-shadow:0 4px 16px rgba(17,55,76,.08)}
+.expiry-card .expiry-progress{margin-top:12px}
+.expiry-card-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.expiry-card.open .expiry-card-body{grid-template-rows:1fr}
+.expiry-card-inner{min-height:0;overflow:hidden;display:grid;gap:12px}
+.expiry-card.open .expiry-card-inner{padding-top:12px}
+.expiry-card:not(.open) .expiry-card-inner{visibility:hidden;transition:visibility 0s .28s}
+.expiry-card.flash{animation:expiry-flash 1.4s ease-out}
+@keyframes expiry-flash{0%,30%{box-shadow:0 0 0 4px rgba(11,111,134,.35),0 2px 12px rgba(17,55,76,.05)}100%{box-shadow:0 2px 12px rgba(17,55,76,.05)}}
+/* Filtri */
+.expiry-chips{gap:6px}
+button.expiry-chip{min-height:38px;color:#173a4f;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+button.expiry-chip:hover{border-color:#b9ced8}
+button.expiry-chip.selected{background:#123247;border-color:#123247;color:#fff}
+button.expiry-chip.selected .validity-dot{box-shadow:0 0 0 2px #fff}
+.expiry-summary-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.expiry-next{display:grid;gap:1px;flex:1 1 200px;min-width:0;margin:0;padding:8px 11px;border:1px solid rgba(17,55,76,.1);border-radius:11px;
+ background:rgba(255,255,255,.7);color:#173a4f;font:inherit;text-align:left;cursor:pointer}
+.expiry-next:hover{background:#fff}
+.expiry-next-label{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6a7f8c}
+.expiry-next-text{font-size:13px;font-weight:700}
+.expiry-next-text::after{content:" →";color:var(--accent)}
+.expiry-summary .expiry-expand-all{margin:0;padding:8px 2px;font-size:13px}
+.expiry-filter-empty{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px;border:1px dashed #cfdee5;border-radius:14px}
+@media(prefers-reduced-motion:reduce){.expiry-card-body,.expiry-chevron,.expiry-card{transition:none}.expiry-card.flash{animation:none}}

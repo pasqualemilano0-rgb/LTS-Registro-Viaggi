@@ -19,8 +19,11 @@ const $=id=>document.getElementById(id);
 const fmt=iso=>typeof iso==='string'&&iso.length===10?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'—';
 const LEVEL_TEXT={red:'Rosso: scaduto o in scadenza entro 30 giorni',orange:'Arancione: in scadenza entro 90 giorni',
  green:'Verde: valido',none:'Senza scadenza'};
-let view='scadenze',trash=false,generation=0,records=[],attachments={},today=X.todayIn(),busy=false;
+let view='scadenze',filter='all',trash=false,generation=0,records=[],attachments={},today=X.todayIn(),busy=false;
 let openPreview=()=>{},refreshArchive=()=>{};
+// Card aperte/chiuse scelte dall’utente: sopravvivono al refresh di ogni minuto.
+const expanded=new Map();
+let pendingKind=null;
 const push={env:null,key:null,registration:null,subscription:null,enabled:false,conflict:false,busy:false,ready:false};
 
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=String(text);return n;}
@@ -49,6 +52,8 @@ function indicator(level,label){
  dot.setAttribute('aria-label',LEVEL_TEXT[level]+(label?' · '+label:''));
  return dot;
 }
+/** Inside a button the text already states the status: the dot is decoration. */
+function decorativeDot(level){const dot=el('span','validity-dot level-'+level);dot.setAttribute('aria-hidden','true');return dot;}
 
 /* ---------------------------------------------------------------- views */
 function setView(next){
@@ -63,26 +68,77 @@ function setView(next){
  else refreshArchive();
 }
 function clear(){
- generation++;busy=false;records=[];attachments={};
+ generation++;busy=false;records=[];attachments={};filter='all';expanded.clear();
  $('expiry-list')?.replaceChildren();$('notifications-list')?.replaceChildren();$('expiry-summary')?.replaceChildren();
  for(const d of document.querySelectorAll('dialog.expiry-editor'))d.close();
 }
 
 /* ------------------------------------------------------------- records */
+const expiryOf=r=>r.effective_expires_on??X.effectiveExpiry(r);
+const daysOf=r=>{const e=expiryOf(r);return e?X.daysUntil(e,today):null;};
+const levelOf=r=>X.validityStatus(daysOf(r)).level;
+/** Più urgente prima; i documenti senza scadenza in fondo. */
+function sortedRecords(){
+ return [...records].sort((a,b)=>{const da=daysOf(a),db=daysOf(b);
+  if(da===null||db===null)return da===null&&db===null?0:da===null?1:-1;return da-db;});
+}
+function setFilter(next){filter=next;renderSummary(records);renderList();}
 function renderSummary(list){
  const box=$('expiry-summary');
  const s=X.summarize(list,today);
  box.className='expiry-summary level-'+s.level;
  if(!s.counts.total){box.replaceChildren(el('p','hint','Aggiungi patente, CQC, carta tachigrafica, ADR o altri documenti: LTS calcola i giorni residui e ti avvisa prima della scadenza.'));return;}
- const chips=el('div','expiry-chips');
- const chip=(level,n,text)=>{if(!n)return;const c=el('span','expiry-chip level-'+level);c.append(indicator(level),el('span','',n+' '+text));chips.append(c);};
+ const chips=el('div','expiry-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Filtra per stato');
+ const chip=(level,n,text)=>{
+  if(!n)return;
+  const on=filter===level;
+  const c=el('button','expiry-chip level-'+level+(on?' selected':''));c.type='button';c.setAttribute('aria-pressed',String(on));
+  if(level!=='all')c.append(decorativeDot(level));
+  c.append(el('span','',n+' '+text));
+  c.addEventListener('click',()=>setFilter(on&&level!=='all'?'all':level));
+  chips.append(c);
+ };
+ chip('all',s.counts.total,s.counts.total===1?'documento':'documenti');
  chip('red',s.counts.red,s.counts.red===1?'urgente o scaduto':'urgenti o scaduti');
  chip('orange',s.counts.orange,'in scadenza');
  chip('green',s.counts.green,s.counts.green===1?'valido':'validi');
  chip('none',s.counts.none,'senza scadenza');
- const next=s.next?el('p','expiry-next','Prossima scadenza: '+X.kindLabel(s.next.kind)+' · '+daysText(s.next.days).toLowerCase()+' ('+fmt(s.next.expires_on)+')'):null;
- box.replaceChildren(chips,...(next?[next]:[]));
+ const foot=el('div','expiry-summary-foot');
+ const first=sortedRecords().find(r=>daysOf(r)!==null);
+ if(s.next&&first){
+  const next=el('button','expiry-next');next.type='button';
+  next.append(el('span','expiry-next-label','Prossima scadenza'),
+   el('span','expiry-next-text',titleOf(first)+' · '+daysText(s.next.days).toLowerCase()+' ('+fmt(s.next.expires_on)+')'));
+  next.addEventListener('click',()=>focusCard(first.id));
+  foot.append(next);
+ }
+ const anyClosed=records.some(r=>!isOpen(r));
+ const all=el('button','text-button expiry-expand-all',anyClosed?'Apri tutte':'Chiudi tutte');all.type='button';
+ all.addEventListener('click',()=>{for(const r of records)expanded.set(r.id,anyClosed);renderList();renderSummary(records);});
+ foot.append(all);
+ box.replaceChildren(chips,foot);
 }
+function focusCard(id){
+ if(filter!=='all'&&!records.some(r=>r.id===id&&levelOf(r)===filter))setFilter('all');
+ expanded.set(id,true);renderList();
+ const card=[...$('expiry-list').children].find(c=>c.dataset?.id===id);
+ if(!card)return;
+ card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ card.classList.remove('flash');void card.offsetWidth;card.classList.add('flash');
+ card.querySelector('.expiry-card-toggle')?.focus({preventScroll:true});
+}
+function renderList(){
+ const list=$('expiry-list');
+ const shown=sortedRecords().filter(r=>trash||filter==='all'||levelOf(r)===filter);
+ list.replaceChildren(...shown.map(recordCard));
+ if(!records.length)list.append(el('p','hint empty-personal',trash?'Il cestino è vuoto.':'Nessun documento con scadenza.'));
+ else if(!shown.length){
+  const empty=el('div','hint empty-personal expiry-filter-empty');
+  empty.append(el('span','','Nessun documento in questo stato.'),button('Mostra tutti','outline small',async()=>setFilter('all')));
+  list.append(empty);
+ }
+}
+const isOpen=r=>expanded.has(r.id)?expanded.get(r.id):(trash||levelOf(r)==='red');
 function attachmentButton(id,label){
  const meta=attachments[id];
  if(!meta)return el('span','attachment-missing',label+': non disponibile');
@@ -119,15 +175,27 @@ function recordCard(r){
  const days=expiry?X.daysUntil(expiry,today):null;
  const state=X.validityStatus(days);
  const card=el('article','expiry-card level-'+state.level);card.dataset.id=r.id;
- const head=el('div','expiry-card-head');
- head.append(indicator(state.level,state.label));
- const titles=el('div','expiry-card-title');
- titles.append(el('strong','',titleOf(r)),el('span','expiry-days',r.deleted_at?'Nel cestino':state.label));
+ // Intestazione = pulsante: tocca per aprire/chiudere i dettagli.
+ const head=el('button','expiry-card-head expiry-card-toggle');head.type='button';
+ head.setAttribute('aria-controls','expiry-body-'+r.id);
+ head.append(decorativeDot(state.level));
+ const titles=el('span','expiry-card-title');
+ // The countdown chip already shows the days: the subtitle gives the date.
+ const short={green:'Valido',orange:'In scadenza',red:days!==null&&days<0?'Scaduto':'Urgente',none:'Senza scadenza'}[state.level];
+ titles.append(el('strong','',titleOf(r)),el('span','expiry-days',r.deleted_at?'Nel cestino':short+(expiry?' · '+fmt(expiry):'')));
  head.append(titles);
+ head.setAttribute('aria-label',titleOf(r)+'. '+(r.deleted_at?'Nel cestino':state.label)+(expiry?'. Scadenza '+fmt(expiry):'')+'. Dettagli');
  if(days!==null&&!r.deleted_at)head.append(countdown(days));
+ const chevron=el('span','expiry-chevron');chevron.setAttribute('aria-hidden','true');head.append(chevron);
  card.append(head);
  const bar=r.deleted_at?null:progress(r,expiry,days);
  if(bar)card.append(bar);
+ const body=el('div','expiry-card-body');body.id='expiry-body-'+r.id;
+ const inner=el('div','expiry-card-inner');body.append(inner);card.append(body);
+ const paintOpen=open=>{card.classList.toggle('open',open);head.setAttribute('aria-expanded',String(open));body.toggleAttribute('inert',!open);};
+ paintOpen(isOpen(r));
+ head.addEventListener('click',()=>{const open=!card.classList.contains('open');expanded.set(r.id,open);paintOpen(open);
+  const all=document.querySelector('.expiry-expand-all');if(all)all.textContent=records.some(x=>!isOpen(x))?'Apri tutte':'Chiudi tutte';});
  const facts=el('dl','expiry-facts');
  const fact=(k,v,wide)=>{
   if(v===null||v===undefined||v==='')return;
@@ -138,7 +206,7 @@ function recordCard(r){
  fact('Scadenza',r.expires_on?fmt(r.expires_on):'Nessuna',!r.issued_on);
  if(r.renewal_count)fact('Rinnovi',String(r.renewal_count),true);
  fact('Preavvisi',reminderText(r.reminder_days),true);
- card.append(facts);
+ inner.append(facts);
  if(Array.isArray(r.categories)&&r.categories.length){
   const cats=el('ul','expiry-categories');cats.setAttribute('aria-label','Categorie');
   const names=new Map([...X.CQC_CATEGORIES,...X.ADR_CATEGORIES]);
@@ -154,13 +222,13 @@ function recordCard(r){
    }else li.append(name);
    cats.append(li);
   }
-  card.append(cats);
+  inner.append(cats);
  }
- if(r.notes)card.append(el('p','expiry-notes',r.notes));
+ if(r.notes)inner.append(el('p','expiry-notes',r.notes));
  const files=el('div','actions expiry-files');
  if(r.front_document_id)files.append(attachmentButton(r.front_document_id,r.back_document_id?'Fronte':'Allegato'));
  if(r.back_document_id)files.append(attachmentButton(r.back_document_id,'Retro'));
- if(files.children.length)card.append(files);
+ if(files.children.length)inner.append(files);
  const actions=el('div','actions expiry-actions');
  if(r.deleted_at){
   actions.append(button('Ripristina','outline',async()=>{await api.restoreRecord(r.id,r.version);status('Documento ripristinato.','success');await loadRecords();}));
@@ -172,7 +240,7 @@ function recordCard(r){
     await api.trashRecord(r.id,r.version);status('Documento spostato nel cestino.','success');await loadRecords();
    }));
  }
- card.append(actions);
+ inner.append(actions);
  return card;
 }
 async function loadRecords(){
@@ -186,9 +254,12 @@ async function loadRecords(){
   if(!Array.isArray(result?.records))throw Error('Elenco scadenze non valido.');
   today=X.parseIsoDate(result.today)||X.todayIn();
   records=result.records;attachments=result.attachments&&typeof result.attachments==='object'?result.attachments:{};
-  const cards=records.map(recordCard);
-  $('expiry-list').replaceChildren(...cards);
-  if(!cards.length)$('expiry-list').append(el('p','hint empty-personal',trash?'Il cestino è vuoto.':'Nessun documento con scadenza.'));
+  if(filter!=='all'&&!records.some(r=>levelOf(r)===filter))filter='all';
+  renderList();
+  if(pendingKind&&!trash){
+   const target=sortedRecords().find(r=>r.kind===pendingKind);pendingKind=null;
+   if(target)requestAnimationFrame(()=>focusCard(target.id));
+  }
   if(!trash){
    renderSummary(records);
    void saveExpirySummary(owner,{items:records.map(r=>({kind:r.kind,effective_expires_on:r.effective_expires_on??null})),unread:Number($('expiry-unread').dataset.count||0)});
@@ -539,7 +610,7 @@ export function initExpiry(options={}){
  $('expiry-trash-toggle').addEventListener('click',()=>{
   trash=!trash;$('expiry-trash-toggle').setAttribute('aria-pressed',String(trash));
   $('expiry-trash-toggle').textContent=trash?'Torna alle scadenze':'Cestino';
-  $('expiry-add').hidden=trash;$('expiry-list').replaceChildren();void loadRecords();
+  $('expiry-add').hidden=trash;$('expiry-summary').hidden=trash;$('expiry-list').replaceChildren();void loadRecords();
  });
  $('notifications-read-all').addEventListener('click',async()=>{
   try{await api.markNotificationsRead('all');await loadNotifications();}catch(e){status(e.message,'error');}
@@ -548,6 +619,9 @@ export function initExpiry(options={}){
  $('push-disable').addEventListener('click',()=>void pushDisable());
  $('push-test').addEventListener('click',()=>void pushTest());
  if(location.hash==='#notifiche')view='notifiche';
+ // Dalla dashboard: «#scadenze-cqc» apre e mostra la card di quel tipo.
+ const deep=/^#scadenze-([a-z]{2,20})$/.exec(location.hash);
+ if(deep&&X.KINDS.some(([k])=>k===deep[1]))pendingKind=deep[1];
  window.addEventListener('lts-account-locked',()=>{clear();void clearExpirySummary();});
  setInterval(()=>{if(active()&&!busy&&!document.querySelector('dialog.expiry-editor[open]')){
   today=X.todayIn();if(view==='scadenze')void loadRecords();else if(view==='notifiche')void loadNotifications();
