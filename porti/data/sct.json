@@ -1,13 +1,13 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T10:30:16.237Z",
+  "acquired_at": "2026-12-02T11:00:16.206Z",
   "rows": [
     {
       "vessel": "ARICA EXPRESS",
       "voyage": "28W49",
       "eta": "01/12/2026 00:00",
-      "closing": "02/12/2026 12:00",
+      "closing": "02/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -43,7 +43,7 @@
       "vessel": "XIN LIAN YUN GANG",
       "voyage": "646N",
       "eta": "01/12/2026 20:00",
-      "closing": "02/12/2026 12:00",
+      "closing": "02/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -247,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-02T10:30:16.237Z",
-  "data_changed_at": "2026-12-02T10:15:16.234Z"
+  "updated_at": "2026-12-02T11:00:16.206Z",
+  "data_changed_at": "2026-12-02T11:00:16.206Z"
 }
