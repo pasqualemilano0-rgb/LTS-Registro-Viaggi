@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-02T08:53:48.000Z",
-  "acquired_at": "2026-12-02T11:30:16.232Z",
+  "source_updated_at": "2026-12-02T11:53:22.000Z",
+  "acquired_at": "2026-12-02T12:00:16.303Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -96,7 +96,7 @@
       "arrival_voyage": "AGA0C0S19",
       "departure_voyage": "AGA0C0S19",
       "eta": "09/12/26",
-      "acceptance": "CARICO DAL 03/12/26 08:00:00",
+      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
