@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Controlla e invia i promemoria autorizzati
         env:
-          LTS_DISPATCH_URL: https://lts-registro-viaggi-iphone.steadyzebra1.chatgpt.site/api/push-dispatch
+          LTS_DISPATCH_URL: https://lts-registro-viaggi-iphone.pasqualemilano0.chatgpt.site/api/push-dispatch
         run: |
           python3 - <<'PY'
           import json, os, sys, time, urllib.parse, urllib.request, urllib.error
@@ -70,10 +70,12 @@ jobs:
               print('Controllo promemoria non completato: ' + stage + ', ' + type(error).__name__ + '.', file=sys.stderr)
               sys.exit(1)
           PY
-      # LTS Smart Scadenze: same scheduler, same OIDC identity, once per hour.
+      # LTS Smart Scadenze: same scheduler, same OIDC identity, every run. GitHub may
+      # delay or drop scheduled runs, so no minute gate: the dispatcher is idempotent
+      # (one digest per device per day, claim/lease receipts, quiet hours 21-08).
       # Off until the owner sets the repository variable LTS_EXPIRY_DISPATCH_ENABLED=true
       # (after deploying the dispatcher). Never affects the trip reminders above.
-      - name: Promemoria scadenze documenti (una volta l'ora)
+      - name: Promemoria scadenze documenti
         if: vars.LTS_EXPIRY_DISPATCH_ENABLED == 'true'
         continue-on-error: true
         env:
@@ -81,9 +83,6 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, sys, time, urllib.parse, urllib.request, urllib.error
-          if time.gmtime().tm_min >= 5:
-              print('Scadenze: controllo orario non dovuto in questa esecuzione.')
-              sys.exit(0)
           endpoint = os.environ['LTS_EXPIRY_DISPATCH_URL']
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, request, response, code, message, headers, next_url):
