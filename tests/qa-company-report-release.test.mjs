@@ -65,7 +65,7 @@ test('consultazione aziendale prima della pubblicazione: informativa esplicita',
  assert.match(privacy,/note per l’amministrazione e importi registrati/);
  assert.match(privacy,/non sono consultabili dall'amministratore/);
  assert.match(privacy,/non sostituisce l'informativa e gli adempimenti del datore di lavoro/);
- assert.match(privacy,/Aggiornamento: 1 dicembre 2026/);
+ assert.match(privacy,/Aggiornamento: 2 dicembre 2026/);
 });
 
 test('anagrafica dashboard: dati verificati dalla sessione, soli campi pubblici, nessun dato simulato', async()=>{
@@ -431,7 +431,7 @@ test('privacy draft identifies LTS service without personal technical contact an
 test('privacy governance preserves proposed retention, technical inventory and approval gates',()=>{
  const privacy=read('privacy/index.html');
  const policy=read('docs/privacy-security-policy-v2.md');
- assert.match(privacy,/credenziale di rinnovo salvata separatamente in IndexedDB/);
+ assert.match(privacy,/credenziale di rinnovo della sessione autista, cifrata con chiave locale non esportabile/);
  assert.match(privacy,/non è una garanzia contro codice malevolo/);
  assert.match(privacy,/rotazione di 30 giorni/);
  assert.match(privacy,/massimo ordinario di 90 giorni/);
@@ -470,4 +470,28 @@ test('privacy v2 covers the personal document archive, abuse limits and the inac
  assert.match(policy,/i file Storage non sono compresi nei dump del database/);
  assert.match(policy,/il titolare decide se sospenderli o pubblicare tempestivamente un'informativa approvata/);
  assert.match(policy,/mantenere PR draft/);
+});
+
+test('privacy v2 lists the real browser storage inventory and the Smart Scadenze processing',()=>{
+ const privacy=read('privacy/index.html');
+ for(const key of ['lts-supabase-account-session-v1','lts-admin-pending-totp-v1','lts-admin-position-v1',
+   'lts-supabase-account-mode-v1','lts-registro-record-changed-v1','lts-legacy-imported-v1:','lts-control-center-actions-v1:',
+   'lts-registro-iphone-v1','lts-driver-login-v1','lts-doc-expiry-v1','lts-security-device-v1'])
+  assert.ok(privacy.includes(key),'storage key missing from privacy page: '+key);
+ assert.match(privacy,/Il codice di LTS non imposta cookie/);
+ assert.ok(privacy.includes('id="scadenze"'));
+ assert.match(privacy,/Un tuo documento personale è in scadenza\. Apri LTS per verificare\./);
+ assert.match(privacy,/L’invio automatico delle notifiche è predisposto ma non ancora attivo/);
+});
+
+test('every browser storage key used by the app is declared in the privacy page',()=>{
+ const privacy=read('privacy/index.html');
+ const sources=['account-access.mjs','client-store.mjs','driver-session-vault.mjs','security-device-vault.mjs',
+  'shared/expiry-summary-cache.mjs','amministratore/admin-position.mjs','amministratore/control-center-home.mjs'];
+ for(const file of sources){
+  for(const [,key] of read(file).matchAll(/['"](lts-[a-z0-9-]+-v1:?)['"]/g)){
+   if(key==='lts-doc-expiry-summary-v1')continue; // legacy key, only removed
+   assert.ok(privacy.includes(key),`${file}: ${key} not declared in privacy/index.html`);
+  }
+ }
 });

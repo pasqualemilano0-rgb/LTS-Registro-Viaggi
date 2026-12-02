@@ -73,9 +73,10 @@ Ogni criterio qui sotto richiede l'approvazione del titolare e, ove necessario, 
 | IndexedDB sessione autista | Credenziale di rinnovo e identificativo cifrati localmente AES-GCM; chiave non estraibile; accesso solo autista, rotazione/logout; non protezione assoluta da XSS della stessa origine | driver-session-vault.mjs |
 | Cache Storage | Risorse statiche PWA e sostituzione cache versionate; non documenti PDF riservati | sw.js e test documentali |
 | IndexedDB protezione dispositivo (non attiva) | Chiave privata non esportabile e riferimento all'installazione, creati solo se la protezione viene attivata | security-device-vault.mjs, security-client.mjs |
-| Cookie e servizi esterni | Nessuna scrittura document.cookie trovata nella ricerca del codice; inventario non esaustivo, verificare browser reale, intestazioni Set-Cookie, dipendenze, hosting, push e servizi esterni | controllo statico, non scansione runtime |
+| IndexedDB scadenze documenti | Riepilogo cifrato AES-GCM per account: solo tipo, data di scadenza e numero di avvisi; scadenza 45 giorni, cancellazione a logout/cambio account | shared/expiry-summary-cache.mjs |
+| Cookie e servizi esterni | Nessuna scrittura document.cookie nel codice. Scansione runtime del 2 dicembre 2026 (browser mobile emulato, sito ufficiale, pagine registro, viaggi, privacy, porti, amministratore, documenti, senza accesso): 0 cookie, 0 intestazioni Set-Cookie, nessuna richiesta a host terzi; inventario non esaustivo: non coperti sessioni autenticate, ricerca booking, lettura Maps e push | controllo statico + scansione runtime non autenticata |
 
-Classificazione preliminare: funzioni tecniche per servizio richiesto, da validare con inventario completo. Non è dimostrata l'assenza assoluta di cookie/strumenti esterni; non inserire banner di profilazione in mancanza di strumenti non tecnici, ma rivalutare se introdotti.
+Classificazione: funzioni tecniche necessarie al servizio richiesto; inventario dal codice e scansione runtime non autenticata completati, da ripetere a ogni rilascio che introduca nuove memorie. Non è dimostrata l'assenza assoluta di cookie/strumenti esterni; non inserire banner di profilazione in mancanza di strumenti non tecnici, ma rivalutare se introdotti.
 
 ## Fornitori e trasferimenti — istruttoria del 28 novembre 2026
 | Fornitore / funzione | Evidenza disponibile | Da confermare nel canale aziendale |
