@@ -11,6 +11,7 @@
 import * as account from '../account-access.mjs';
 import * as api from './personal-api.mjs';
 import * as X from '../shared/document-expiry.mjs';
+import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
 import {detectPushEnvironment,applicationServerKey} from '../push-client.mjs';
 
@@ -144,11 +145,12 @@ function recordCard(r){
   for(const c of r.categories){
    const li=el('li','expiry-category');
    const name=el('b','',names.get(c.code)||c.code);
-   if(c.expires_on){
-    const d=X.daysUntil(c.expires_on,today),st=X.validityStatus(d);
-    li.classList.add('level-'+st.level);li.append(indicator(st.level,st.label+' · '+fmt(c.expires_on)),name);
+   const exp=R.categoryExpiry(r.kind,c,r.expires_on);
+   if(exp){
+    const d=X.daysUntil(exp,today),st=X.validityStatus(d);
+    li.classList.add('level-'+st.level);li.append(indicator(st.level,st.label+' · '+fmt(exp)),name);
     // Same date as the document: the dot is enough, the date is in the facts.
-    if(c.expires_on!==r.expires_on)li.append(el('small','',fmt(c.expires_on)));
+    if(exp!==r.expires_on)li.append(el('small','',fmt(exp)));
    }else li.append(name);
    cats.append(li);
   }
@@ -227,7 +229,7 @@ async function openEditor(record,mode){
  const dialog=el('dialog','document-preview expiry-editor');
  const form=el('form');form.noValidate=true;
  form.append(el('h2','',create?'Nuovo documento':renew?'Rinnova documento':'Modifica documento'));
- if(renew)form.append(el('p','hint','Inserisci le nuove date: il ciclo di avvisi riparte dalla nuova scadenza e gli avvisi precedenti vengono archiviati.'));
+ if(renew)form.append(el('p','hint','Inserisci le nuove date: il ciclo di avvisi riparte dalla nuova scadenza e gli avvisi precedenti vengono archiviati.'+(record?.kind==='patente'?' Tutte le categorie seguono la nuova scadenza, salvo date diverse indicate sotto.':'')));
  const kind=el('select');for(const [v,l] of X.KINDS)kind.append(new Option(l,v));
  kind.value=record?.kind||'patente';kind.disabled=!create;
  const label=el('input');label.maxLength=80;label.value=record?.label||'';label.autocomplete='off';
@@ -235,28 +237,82 @@ async function openEditor(record,mode){
  const issued=dateInput(renew?today:record?.issued_on),expires=dateInput(renew?'':record?.expires_on);
  const notes=el('textarea');notes.maxLength=1000;notes.rows=3;notes.value=record?.notes||'';
  const cats=el('fieldset','expiry-category-picker');
- const catState=new Map((record?.categories||[]).map(c=>[c.code,renew?null:(c.expires_on||null)]));
+ // One date per group at most: categories follow the document expiry unless
+ // a whole group (or, rarely, a single category) expires on another day.
+ const selected=new Set((record?.categories||[]).map(c=>c.code));
+ const loaded=R.licenseDatesFromRecord(record?.categories,record?.expires_on);
+ const groupDates=renew?{}:{...loaded.groups};
+ const overrides=renew?new Map():new Map(loaded.overrides);
+ const checkRow=(code,name,onChange)=>{
+  const row=el('div','expiry-category-row');
+  const check=el('input');check.type='checkbox';check.checked=selected.has(code);check.id='cat-'+code;
+  const lab=el('label','',name);lab.htmlFor=check.id;
+  check.addEventListener('change',()=>{if(check.checked)selected.add(code);else{selected.delete(code);overrides.delete(code);}onChange();});
+  row.append(check,lab);return row;
+ };
+ const groupBox=group=>{
+  const box=el('div','expiry-group');
+  const head=el('div','expiry-group-head');head.append(el('strong','',group.label),el('small','',group.rule));
+  const grid=el('div','expiry-category-grid');
+  const dates=el('div','expiry-group-date');
+  const drawDates=()=>{
+   const chosenCodes=group.codes.filter(c=>selected.has(c));
+   dates.hidden=!chosenCodes.length;
+   if(!chosenCodes.length){dates.replaceChildren();return;}
+   const mode=el('select');mode.setAttribute('aria-label','Scadenza categorie '+group.label);
+   mode.append(new Option('Stessa scadenza della patente','same'),new Option('Data diversa per '+group.label.toLowerCase(),'own'));
+   mode.value=groupDates[group.id]?'own':'same';
+   const own=dateInput(groupDates[group.id]||'');own.hidden=own.disabled=mode.value!=='own';
+   own.setAttribute('aria-label','Scadenza '+group.label+' (colonna 11)');
+   own.addEventListener('change',()=>{groupDates[group.id]=own.value||'';});
+   mode.addEventListener('change',()=>{
+    own.hidden=own.disabled=mode.value!=='own';
+    groupDates[group.id]=mode.value==='own'?(own.value||''):null;
+    if(mode.value==='own')own.focus();
+   });
+   const exceptions=el('details','expiry-exceptions');
+   exceptions.append(el('summary','','Una categoria scade in un giorno diverso?'));
+   for(const code of chosenCodes){
+    const d=dateInput(overrides.get(code)||'');d.setAttribute('aria-label','Scadenza categoria '+code);
+    d.addEventListener('change',()=>{if(d.value)overrides.set(code,d.value);else overrides.delete(code);});
+    exceptions.append(field(code+' (vuoto = come il gruppo)',d));
+   }
+   exceptions.open=chosenCodes.some(c=>overrides.has(c));
+   dates.replaceChildren(field('Scadenza',mode),own,exceptions);
+  };
+  for(const code of group.codes)grid.append(checkRow(code,code,drawDates));
+  drawDates();
+  box.append(head,grid,dates);return box;
+ };
  const drawCategories=()=>{
-  cats.replaceChildren(el('legend','',kind.value==='patente'?'Categorie (scadenza per categoria facoltativa, campo 11)':'Categorie'));
   const options=categoryOptions(kind.value);
   cats.hidden=!options.length;
-  for(const [code,name] of options){
-   const row=el('div','expiry-category-row');
-   const check=el('input');check.type='checkbox';check.checked=catState.has(code);check.id='cat-'+code;
-   const lab=el('label','',name);lab.htmlFor=check.id;
-   row.append(check,lab);
-   if(kind.value==='patente'){
-    const d=dateInput(catState.get(code)||'');d.disabled=d.hidden=!check.checked;d.setAttribute('aria-label','Scadenza categoria '+code);
-    d.addEventListener('change',()=>catState.set(code,d.value||null));
-    check.addEventListener('change',()=>{d.disabled=d.hidden=!check.checked;if(check.checked)catState.set(code,d.value||null);else catState.delete(code);});
-    row.append(d);
-   }else check.addEventListener('change',()=>{if(check.checked)catState.set(code,null);else catState.delete(code);});
-   cats.append(row);
-  }
+  cats.replaceChildren(el('legend','','Categorie'));
+  if(kind.value==='patente'){for(const group of R.LICENSE_GROUPS)cats.append(groupBox(group));return;}
+  const grid=el('div','expiry-category-grid');
+  for(const [code,name] of options)grid.append(checkRow(code,name,()=>{}));
+  if(options.length)cats.append(grid,el('small','hint','Una sola scadenza per tutte le categorie selezionate.'));
  };
- kind.addEventListener('change',()=>{catState.clear();drawCategories();labelWrap.firstChild.textContent=kind.value==='personalizzato'?'Nome del documento *':'Descrizione (facoltativa)';});
- drawCategories();
+ const rule=el('p','hint expiry-rule');
+ const expiryLabel=()=>kind.value==='personalizzato'?'Data di scadenza (facoltativa)':kind.value==='patente'?'Data di scadenza (fronte, campo 4b) *':'Data di scadenza *';
+ const paintRule=()=>{rule.textContent=R.KIND_RULES[kind.value]||'';rule.hidden=!rule.textContent;};
+ let autoExtra=[];
+ kind.addEventListener('change',()=>{
+  selected.clear();overrides.clear();for(const k of Object.keys(groupDates))delete groupDates[k];
+  drawCategories();paintRule();
+  labelWrap.firstChild.textContent=kind.value==='personalizzato'?'Nome del documento *':'Descrizione (facoltativa)';
+  expiresWrap.firstChild.textContent=expiryLabel();
+  if(create){
+   // Renewal lead time (CQC course, ADR refresher): suggested, still editable.
+   for(const d of autoExtra)chosen.delete(d);
+   autoExtra=[...(R.KIND_EXTRA_REMINDERS[kind.value]||[])].filter(d=>!chosen.has(d));
+   for(const d of autoExtra)chosen.add(d);
+   drawReminders();
+  }
+ });
+ drawCategories();paintRule();
  const labelWrap=field(kind.value==='personalizzato'?'Nome del documento *':'Descrizione (facoltativa)',label);
+ const expiresWrap=field(expiryLabel(),expires);
  const front=fileSlot('Fronte o PDF unico',record?.front_document_id,files),back=fileSlot('Retro (facoltativo)',record?.back_document_id,files);
  const reminders=el('fieldset','expiry-reminders');reminders.append(el('legend','','Preavvisi'));
  const chosen=new Set(record?.reminder_days||X.DEFAULT_REMINDER_DAYS);
@@ -286,9 +342,13 @@ async function openEditor(record,mode){
  const cancel=button('Annulla','text-button',async()=>dialog.close());
  const buttons=el('div','preview-actions');buttons.append(cancel,save);
  form.append(field('Tipo di documento',kind),labelWrap,field('Numero documento',number,'Visibile solo a te; non compare mai nelle notifiche.'),
-  cats,field('Data di rilascio',issued),field(kind.value==='personalizzato'?'Data di scadenza (facoltativa)':'Data di scadenza *',expires),
+  rule,field('Data di rilascio',issued),expiresWrap,cats,
   front.box,back.box,reminders,field('Note',notes),error,buttons);
  dialog.append(form);
+ const categoriesToSave=()=>{
+  const order=categoryOptions(kind.value).map(([code])=>code).filter(code=>selected.has(code));
+  return kind.value==='patente'?R.licenseCategoriesToSave(order,groupDates,overrides,expires.value||null):order.map(code=>({code,expires_on:null}));
+ };
  form.addEventListener('submit',async event=>{
   event.preventDefault();error.hidden=true;save.disabled=true;
   try{
@@ -302,9 +362,11 @@ async function openEditor(record,mode){
    };
    const input={kind:kind.value,label:label.value,document_number:number.value,issued_on:issued.value,
     expires_on:expires.value,notes:notes.value,reminder_days:[...chosen],
-    categories:[...catState].map(([code,expires_on])=>({code,expires_on})),
+    categories:categoriesToSave(),
     front_document_id:front.select.value||null,back_document_id:back.select.value||null};
    // Validate locally before any upload, then again on the server.
+   const missing=kind.value==='patente'&&R.LICENSE_GROUPS.find(g=>groupDates[g.id]===''&&g.codes.some(c=>selected.has(c)));
+   if(missing)throw Error('Indica la scadenza per «'+missing.label+'» oppure scegli «Stessa scadenza della patente».');
    X.validateRecordInput({...input,front_document_id:null,back_document_id:null},today);
    if(renew)X.validateRenewal(record,X.validateRecordInput({...input,front_document_id:null,back_document_id:null},today));
    input.front_document_id=await upload(front,'fronte');

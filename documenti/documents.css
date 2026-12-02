@@ -466,3 +466,17 @@ input[type=file]{border-style:dashed}
 .expiry-legend .validity-dot{width:9px;height:9px;box-shadow:none}
 .expiry-chip{font-size:12.5px;padding:5px 11px}
 @media(max-width:340px){.expiry-card{padding:14px 12px 12px 16px}.expiry-countdown{min-width:50px}.expiry-card .expiry-actions button{font-size:12px}}
+
+/* Smart Scadenze – categorie per gruppo (una data per gruppo, eccezioni rare) */
+.expiry-editor .expiry-category-picker{grid-template-columns:1fr;gap:10px}
+.expiry-rule{margin:-4px 0 0;padding:10px 12px;border-radius:11px;background:#eef6f8;color:#30596a;font-size:12.5px}
+.expiry-group{display:grid;gap:8px;padding:10px 11px;border-radius:12px;background:#f6f9fb;border:1px solid #e3ecf0}
+.expiry-group-head{display:grid;gap:2px}.expiry-group-head strong{font-size:13.5px;color:#173a4f}
+.expiry-group-head small{font-size:11.5px;color:#64798a;line-height:1.4}
+.expiry-category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px 10px}
+.expiry-category-picker>.expiry-category-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.expiry-group-date{display:grid;gap:8px;padding-top:8px;border-top:1px dashed #d5e2e8}
+.expiry-group-date input[type=date]{width:100%}
+.expiry-exceptions summary{font-size:12.5px;font-weight:700;color:var(--accent);cursor:pointer}
+.expiry-exceptions[open]{display:grid;gap:8px}
+.expiry-exceptions .expiry-field span{font-size:12.5px}
