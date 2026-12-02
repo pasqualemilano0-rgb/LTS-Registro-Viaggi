@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T14:00:16.216Z",
+  "acquired_at": "2026-12-02T14:30:16.319Z",
   "rows": [
     {
       "vessel": "JOLLY BLUE",
@@ -497,13 +497,13 @@
       "source_conflict": false
     },
     {
-      "vessel": "JOLLY BLUE",
-      "voyage": "414",
-      "eta": "2026-12-24 00:00",
+      "vessel": "MSC NINA F",
+      "voyage": "AC652A",
+      "eta": "2026-12-23 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600418",
-      "carrier": "LINEA I.MESSINA",
+      "voyage_id": "202600427",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
@@ -514,13 +514,13 @@
       "source_conflict": false
     },
     {
-      "vessel": "MED AYDIN",
-      "voyage": "AC652A",
+      "vessel": "JOLLY BLUE",
+      "voyage": "414",
       "eta": "2026-12-24 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600427",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "voyage_id": "202600418",
+      "carrier": "LINEA I.MESSINA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
@@ -548,12 +548,12 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC SARA ELENA",
-      "voyage": "NL648R",
-      "eta": "2026-12-24 00:00",
+      "vessel": "MSC EDITH II",
+      "voyage": "AG651A",
+      "eta": "2026-12-26 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600425",
+      "voyage_id": "202600420",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
@@ -565,12 +565,12 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC EDITH II",
-      "voyage": "AG651A",
-      "eta": "2026-12-26 00:00",
+      "vessel": "MSC SARA ELENA",
+      "voyage": "NL648R",
+      "eta": "2026-12-27 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600420",
+      "voyage_id": "202600425",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
