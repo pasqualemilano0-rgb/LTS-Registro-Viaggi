@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T15:30:16.282Z",
+  "acquired_at": "2026-12-02T16:00:16.268Z",
   "rows": [
     {
       "vessel": "VENTO DI GRECALE",
@@ -52,7 +52,7 @@
       "vessel": "VENTO DI MAESTRALE",
       "voyage": "536",
       "eta": "02/12/2026 00:00",
-      "closing": "01/12/2026 17:00 CLOSED",
+      "closing": "02/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -61,7 +61,7 @@
       "vessel": "GREEN OCEAN",
       "voyage": "649W",
       "eta": "02/12/2026 00:00",
-      "closing": "02/12/2026 17:00",
+      "closing": "03/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -79,7 +79,7 @@
       "vessel": "STENA SHIPPER",
       "voyage": "011226E",
       "eta": "03/12/2026 00:00",
-      "closing": "02/12/2026 17:00",
+      "closing": "02/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -88,7 +88,7 @@
       "vessel": "OYKU A",
       "voyage": "537",
       "eta": "03/12/2026 00:00",
-      "closing": "02/12/2026 17:00",
+      "closing": "05/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -97,7 +97,7 @@
       "vessel": "KATHERINE BORCHARD",
       "voyage": "1159",
       "eta": "03/12/2026 00:00",
-      "closing": "02/12/2026 17:00",
+      "closing": "02/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -106,7 +106,7 @@
       "vessel": "XIN LIAN YUN GANG",
       "voyage": "646N",
       "eta": "03/12/2026 20:00",
-      "closing": "02/12/2026 12:00 CLOSED",
+      "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -196,7 +196,7 @@
       "vessel": "ARGENTINIAN",
       "voyage": "0HWLGE1MA",
       "eta": "06/12/2026 00:00",
-      "closing": "02/12/2026 17:00",
+      "closing": "02/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-02T15:30:16.282Z",
-  "data_changed_at": "2026-12-02T14:00:16.216Z"
+  "updated_at": "2026-12-02T16:00:16.268Z",
+  "data_changed_at": "2026-12-02T16:00:16.268Z"
 }
