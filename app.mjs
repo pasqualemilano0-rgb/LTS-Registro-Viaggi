@@ -2695,8 +2695,10 @@ async function paintDocumentExpiryCard(card,owner){
   const draw=(summary,offline)=>{
    if(!card.isConnected||owner!==accountAccess.getAccountId()||!summary)return;
    const result=rules.summarize(summary.items,rules.todayIn());
-   if(!result.counts.total){card.hidden=true;return;}
    const {counts,next,level}=result;
+   // Sulla schermata viaggi la card compare solo dalla fase arancione (entro 90
+   // giorni) in poi: con tutti i documenti in regola non disturba.
+   if(!counts.total||(level!=='orange'&&level!=='red')){card.hidden=true;return;}
    const headline=level==='red'?`${counts.red} ${counts.red===1?'documento scaduto o in scadenza':'documenti scaduti o in scadenza'} entro 30 giorni`:
     level==='orange'?`${counts.orange} ${counts.orange===1?'documento':'documenti'} in scadenza entro 90 giorni`:
     'Documenti personali in regola';

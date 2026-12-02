@@ -38,3 +38,8 @@ test('dashboard: card apribile con elenco e accessi diretti, senza dati sensibil
  const card=app.slice(app.indexOf('async function paintDocumentExpiryCard'),app.indexOf('function documentExpiryCard()'));
  assert.doesNotMatch(card,/document_number|item\.label|notes/,'la cache della dashboard resta tipo + data');
 });
+test('schermata viaggi: card scadenze solo in fase arancione o rossa',()=>{
+ const card=app.slice(app.indexOf('async function paintDocumentExpiryCard'),app.indexOf('function documentExpiryCard()'));
+ assert.match(card,/if\(!counts\.total\|\|\(level!=='orange'&&level!=='red'\)\)\{card\.hidden=true;return;\}/);
+ assert.ok(card.indexOf("level!=='orange'")<card.indexOf('card.hidden=false'),'nascosta prima di essere mostrata');
+});
