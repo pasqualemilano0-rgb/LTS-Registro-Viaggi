@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T09:30:16.216Z",
+  "acquired_at": "2026-12-02T10:00:16.279Z",
   "rows": [
     {
       "vessel": "ARICA EXPRESS",
@@ -187,9 +187,9 @@
       "vessel": "COSCO ANTWERP",
       "voyage": "648N",
       "eta": "07/12/2026 00:00",
-      "closing": "04/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
+      "closing": "05/12/2026 12:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -247,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-02T09:30:16.216Z",
-  "data_changed_at": "2026-12-02T09:30:16.216Z"
+  "updated_at": "2026-12-02T10:00:16.279Z",
+  "data_changed_at": "2026-12-02T10:00:16.279Z"
 }
