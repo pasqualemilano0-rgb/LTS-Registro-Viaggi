@@ -736,12 +736,6 @@ function renderInsert(main){
  date.input.addEventListener('input',updateDateCaption);date.input.addEventListener('change',updateDateCaption);updateDateCaption();
  form.append(el('div',{class:'section-hero insert-hero'},el('h1',{},editingId?'Modifica viaggio':'Inserisci viaggio'),date.wrap));
  if(!editingId){const expiryCard=documentExpiryCard();if(expiryCard)form.append(expiryCard);}
- // The most frequent workflow is a return trip: keep the shortcut above the form.
- const latestRoute=D.sortTrips(state.trips)[0]||null;
- if(!editingId&&latestRoute)form.append(el('section',{class:'trip-quick-route','aria-label':'Inserimento rapido'},
-  el('div',{},el('strong',{},'Percorso abituale'),el('p',{},latestRoute.client+' · '+latestRoute.city)),
-  button('Ripeti ultimo percorso','secondary',()=>repeatRoute(latestRoute),'refresh',
-   {class:'secondary-button trip-quick-route-action'})));
  // Dashboard shortcut: reuse the same Google Maps import and confirmation path
  // as Clienti. Preserve the current unsaved journey before opening the dialog.
  if(!editingId)form.append(el('section',{class:'dashboard-maps-shortcut',
@@ -2547,12 +2541,22 @@ window.addEventListener('online',()=>{
   void retrySavedDriverSession();
 });
 
+/** Startup placeholder only: no account data, replaced by the gate or the register. */
+function renderStartupLoader(){
+ root.replaceChildren(el('div',{class:'boot boot-loading',role:'status','aria-live':'polite'},
+  el('img',{src:'/LTS-Registro-Viaggi/assets/lts-logo.png',alt:'LTS'}),
+  el('div',{class:'loader','aria-hidden':'true'}),
+  el('p',{},'Apertura del registro in corso…')));
+}
 async function initialize(){
  try{
   if(manualRegisterEntry){
     await renderFirstBootGate('Accesso autista richiesto. Nessun account viene aperto automaticamente dal Control Center.');
     return;
   }
+  // The saved-session check waits for the server before any data is shown.
+  // Show a neutral loading state meanwhile, never an empty page.
+  renderStartupLoader();
   // Local User Timing only; no telemetry, account identifiers or remote logging.
   performance.clearMarks('lts-startup-auth-ready');
   performance.clearMarks('lts-startup-rendered');
