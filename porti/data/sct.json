@@ -1,17 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T08:30:16.180Z",
+  "acquired_at": "2026-12-02T09:00:16.278Z",
   "rows": [
-    {
-      "vessel": "GRANDE SVEZIA",
-      "voyage": "GSV0826S",
-      "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "ARICA EXPRESS",
       "voyage": "28W49",
@@ -22,8 +13,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "STENA SHIPPER",
-      "voyage": "011226E",
+      "vessel": "GRANDE SVEZIA",
+      "voyage": "GSV0826S",
       "eta": "01/12/2026 00:00",
       "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -67,8 +58,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GREEN OCEAN",
-      "voyage": "649W",
+      "vessel": "ARGENTINIAN",
+      "voyage": "0HWLGE1MA",
       "eta": "02/12/2026 00:00",
       "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -76,8 +67,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ARGENTINIAN",
-      "voyage": "0HWLGE1MA",
+      "vessel": "GREEN OCEAN",
+      "voyage": "649W",
       "eta": "02/12/2026 00:00",
       "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -94,8 +85,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "KATHERINE BORCHARD",
-      "voyage": "1159",
+      "vessel": "OYKU A",
+      "voyage": "537",
       "eta": "03/12/2026 00:00",
       "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -103,8 +94,17 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OYKU A",
-      "voyage": "537",
+      "vessel": "STENA SHIPPER",
+      "voyage": "011226E",
+      "eta": "03/12/2026 00:00",
+      "closing": "02/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "KATHERINE BORCHARD",
+      "voyage": "1159",
       "eta": "03/12/2026 00:00",
       "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -247,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-02T08:30:16.180Z",
-  "data_changed_at": "2026-12-02T08:15:16.285Z"
+  "updated_at": "2026-12-02T09:00:16.278Z",
+  "data_changed_at": "2026-12-02T08:45:16.151Z"
 }
