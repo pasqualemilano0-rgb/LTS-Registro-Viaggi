@@ -1,6 +1,6 @@
 /* Only fixed LTS reminder content is displayed. Push data never supplies URLs. */
 (() => {
-  const TYPES = new Set(['trip_14', 'trip_18', 'monthly', 'test']);
+  const TYPES = new Set(['trip_14', 'trip_18', 'monthly', 'test', 'doc_expiry']);
   function date(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return null;
     const parsed = new Date(value + 'T00:00:00Z');
@@ -13,6 +13,12 @@
     const kind = valid ? payload.kind : 'notice';
     const day = valid ? payload.date : new Date().toISOString().slice(0, 10);
     const monthly = kind === 'monthly';
+    // Smart Scadenze: fixed generic text. Never document type, number or date.
+    if (kind === 'doc_expiry') return {
+      kind, day, section: 'documents',
+      title: 'LTS Registro Viaggi',
+      body: 'Un tuo documento personale è in scadenza. Apri LTS per verificare.',
+    };
     return {
       kind, day, section: monthly ? 'register' : 'insert',
       title: kind === 'test' ? 'Prova notifiche LTS' : monthly ? 'Resoconto di fine mese' : 'LTS Registro Viaggi',
@@ -41,6 +47,19 @@
     event.waitUntil((async () => {
       const message = info(event.notification.data);
       const scope = new URL(self.registration.scope);
+      if (message.section === 'documents') {
+        // Private documents always reopen through their own guarded page.
+        const documents = new URL('viaggi/documenti/', scope);
+        documents.hash = 'scadenze';
+        const pages = new Set([documents.pathname, documents.pathname + 'index.html']);
+        for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
+          let address;
+          try { address = new URL(client.url); } catch { continue; }
+          if (address.origin === scope.origin && pages.has(address.pathname)) { await client.focus(); return; }
+        }
+        await self.clients.openWindow(documents.href);
+        return;
+      }
       const target = new URL('viaggi/', scope);
       target.hash = message.section;
       const allowed = new Set([scope.pathname, scope.pathname + 'index.html',

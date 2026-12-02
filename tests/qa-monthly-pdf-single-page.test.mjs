@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {emptyState,createTrip,ACTIVE_SERVICES} from '../shared/domain.mjs';
-import {generateMonthlyPdf,legibilityFor,reportRows,MIN_PDF_FONT} from '../shared/pdf.mjs';
+import {generateMonthlyPdf,legibilityFor,reportRows,MIN_PDF_FONT,monthlyPdfFileName} from '../shared/pdf.mjs';
 
 const services=ACTIVE_SERVICES.map(service=>service.key);
 const LONG_CLIENT='CONSORZIO INTERPROVINCIALE TRASPORTI E LOGISTICA DEL MEZZOGIORNO S.C.A.R.L.';
@@ -140,5 +140,17 @@ test('the app shows the readability notice and the release versions advance toge
  assert.match(app,/report\.legibility\?\.message\?el\('small',\{class:'pdf-legibility'\},report\.legibility\.message\):null/);
  const worker=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
  assert.match(worker,/"\/LTS-Registro-Viaggi\/shared\/pdf\.mjs"/);
- assert.match(worker,/20261201-pdf-autofit-v2/);
+ assert.match(worker,/20261201-fast-startup-v3/);
+});
+
+
+test('monthly PDF filename uses driver name and selected Italian month',()=>{
+ assert.equal(monthlyPdfFileName('Mario Rossi','2026-11'),'MARIO_ROSSI_NOVEMBRE_2026.pdf');
+ assert.equal(monthlyPdfFileName("  Anna  D’Angelo / De Luca  ",'2027-01'),'ANNA_D_ANGELO_DE_LUCA_GENNAIO_2027.pdf');
+ assert.equal(monthlyPdfFileName('André Rossi','2026-12'),'ANDRÉ_ROSSI_DICEMBRE_2026.pdf');
+ assert.equal(monthlyPdfFileName('---','2026-02'),'AUTISTA_FEBBRAIO_2026.pdf');
+ assert.throws(()=>monthlyPdfFileName('Mario Rossi','2026-13'),/Mese non valido/);
+ const {FakePdf}=fakePdf(()=>1);
+ const report=generateMonthlyPdf({state:month(3),month:'2026-11',logoDataUrl,jsPDF:FakePdf});
+ assert.equal(report.fileName,'MARIO_ROSSI_NOVEMBRE_2026.pdf');
 });

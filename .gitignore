@@ -20,3 +20,10 @@ node_modules/
 # Python bytecode from local test runs
 __pycache__/
 *.py[cod]
+
+# LTS Backup & DR: encrypted copies, keys and restore folders never belong in Git.
+*.ltsdr
+lts-dr-register.jsonl
+.partial-*/
+.restore-*/
+.drill-*/

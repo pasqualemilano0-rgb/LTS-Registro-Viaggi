@@ -1,4 +1,5 @@
 # F52 — Preparazione backup produzione senza nuovi costi
+Procedura operativa corrente: [LTS Backup & Disaster Recovery V1.0](security/backup-disaster-recovery.md). I vincoli seguenti restano validi.
 Non eseguire ripristini o migrazioni in produzione. Il connettore non espone dump integrale o lista backup. Non estrarre record reali tramite chat/Drive senza un canale cifrato e autorizzato.
 1. Verificare Dashboard Database > Backups: https://supabase.com/dashboard/project/otrqynkscpbeyuvdlgpg/database/backups/scheduled . Se già disponibile, verificare data, perimetro e download; non attivare PITR o upgrade.
 2. In alternativa su dispositivo autorizzato con CLI Supabase e PostgreSQL installati, verificare `supabase db dump --help` e https://supabase.com/docs/reference/cli/supabase-db-dump . Usare connessione DB già autorizzata (non condividere password). Generare schema, dati e ruoli con i flag documentati; verificare esclusioni di schemi gestiti, Auth, Storage, estensioni, configurazioni e secret. Copiare oggetti Storage separatamente in canale privato se necessario.

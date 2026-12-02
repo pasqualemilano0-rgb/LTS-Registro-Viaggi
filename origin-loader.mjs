@@ -30,10 +30,29 @@ if(!trusted()){
   return url;
  });
  const modules=local(loader.dataset.originModules);
+ // Warm only the official authentication origin after validating the page.
+ // No account data, cookies or API request is sent by this connection hint.
+ if(location.origin===OFFICIAL&&modules.some(url=>url.pathname===BASE+'app.mjs')){
+  const link=document.createElement('link');link.rel='preconnect';
+  link.href='https://otrqynkscpbeyuvdlgpg.supabase.co';link.crossOrigin='anonymous';document.head.append(link);
+ }
  // Performance Boost: warm the static dependency graph in parallel with the
  // entry module, only after the origin check (never as static HTML preloads).
  for(const url of local(loader.dataset.originPreload)){
   const link=document.createElement('link');link.rel='modulepreload';link.href=url.href;document.head.append(link);
  }
- await Promise.all(modules.map(url=>import(url.href)));
+ try{
+  await Promise.all(modules.map(url=>import(url.href)));
+ }catch(error){
+  // The driver starts with an empty root; report a real module failure only.
+  // Never expose account data or replace an existing security/login message.
+  const root=document.querySelector('#app');
+  if(!modules.some(url=>url.pathname===BASE+'app.mjs')||!root||root.hasChildNodes())throw error;
+  const panel=document.createElement('section');panel.className='boot boot-error';panel.setAttribute('role','alert');
+  const title=document.createElement('h2');title.textContent='Il registro non è disponibile';
+  const note=document.createElement('p');note.textContent='Controlla la connessione e riprova.';
+  const retry=document.createElement('button');retry.type='button';retry.className='primary-button';retry.textContent='Riprova';
+  retry.addEventListener('click',()=>location.reload());
+  panel.append(title,note,retry);root.replaceChildren(panel);
+ }
 }

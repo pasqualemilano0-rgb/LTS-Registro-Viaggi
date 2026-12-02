@@ -60,8 +60,8 @@ test('installed PWA refreshes current data and update assets without dropping un
  for(const source of [mainApp]){
   assert.match(source,/controllerchange/);
   assert.match(source,/registration[.]update\(\)/);
-  assert.match(source,/safeAppUpdateReload\(\)/);
-  assert.match(source,/store[.]getSyncInfo[?][.]\(\)[.]pending/);
+  assert.match(source,/announceAppUpdate\(\)/);
+  assert.doesNotMatch(source,/location[.]reload\(/);
   assert.match(source,/tab==='insert'/);
   assert.match(source,/document[.]querySelector\('dialog\[open\]'\)/);
  }
@@ -70,7 +70,11 @@ test('installed PWA refreshes current data and update assets without dropping un
   assert.match(source,/NETWORK_FIRST_CODE/);
   assert.match(source,/app[.]mjs'/);
   assert.match(source,/app[.]css'/);
-  assert.match(source,/cache: 'reload'/);
+  assert.match(source,/cache: 'reload'/); // install: fresh release bytes
+  // Online starts revalidate every page and app module with the server (ETag/304),
+  // never answering from Cache Storage while the network responds.
+  assert.match(source,/fetch\(request, \{ cache: isPort \? 'reload' : 'no-cache' \}\)/);
+  assert.match(source,/fetch\(request, \{ cache: isPortCode \? 'reload' : 'no-cache' \}\)/);
   assert.match(source,/url[.]origin !== self[.]location[.]origin/);
  }
  assert.equal(read('index.html'),read('shell.html'));
@@ -178,7 +182,8 @@ test('network-first account modules show latest UI while keeping offline fallbac
   };
   assert.equal(await readPath(appPath),'NEW_APP_JS');
   assert.equal(calls.length,1);
-  assert.equal(calls[0].options.cache,'reload');
+  // Revalidated with the server on every online start (ETag/304), never stale.
+  assert.equal(calls[0].options.cache,'no-cache');
   online=false;
   assert.equal(await readPath(appPath),'NEW_APP_JS');
   assert.equal(calls.length,2);
@@ -374,7 +379,8 @@ test('driver remembered login uses AES-GCM vault and online authorization on res
  assert.doesNotMatch(module,/localStorage|sessionStorage|access_token|password/);
  assert.match(auth,/restoreDriverSession/);
  assert.match(auth,/if\(restored\)await verifySession\(\)/);
- assert.match(app,/await accountAccess[.]restoreDriverSession\(\)/);
+ assert.match(app,/await store[.]activateAccountFromSession\(\{fastStartup:true\}\)/);
+ assert.match(read('client-store.mjs'),/await account[.]restoreDriverSession\(\)/);
  assert.match(sw,/\/LTS-Registro-Viaggi\/driver-session-vault[.]mjs/);
  assert.match(sw,/BASE \+ 'driver-session-vault[.]mjs'/);
  assert.ok(existsSync(new URL('../driver-session-vault.mjs',import.meta.url)));
@@ -395,7 +401,7 @@ test('the main register CSP is restrictive, loads before scripts, and preserves 
    'img-src':["'self'","data:","blob:"],
    'connect-src':["'self'","https://otrqynkscpbeyuvdlgpg.supabase.co",
       "wss://otrqynkscpbeyuvdlgpg.supabase.co",
-     "https://lts-registro-viaggi-iphone.steadyzebra1.chatgpt.site"],
+     "https://lts-registro-viaggi-iphone.pasqualemilano0.chatgpt.site"],
    'frame-src':["'self'"],'worker-src':["'self'"],
    'manifest-src':["'self'"],'form-action':["'self'"]
  })){
@@ -789,62 +795,90 @@ test('embedded access cannot display register or admin credential inputs',()=>{
  assert.doesNotMatch(app,/frame-ancestors.*<meta/i);
 });
 
-test('complete LTS Scania photo stays still while only the progress bar moves',()=>{
- const photoCss=read('photo-splash.css'),fallbackCss=read('truck-loader.css');
- for(const page of ['index.html','shell.html']){
+test('driver boot opens without an intermediate screen or artificial delay',()=>{
+ for(const page of ['index.html','shell.html','viaggi/index.html']){
   const doc=read(page);
-  assert.match(doc,/class="boot boot-photo-intro"/);
-  assert.match(doc,/class="photo-splash"/);
-  assert.match(doc,/class="photo-loading-bar"/);
-  assert.match(doc,/width="941" height="1672"/);
-  assert.match(doc,/assets\/lts-full-photo-hd[.]webp/);
-  assert.match(doc,/photo-splash[.]css[?]v=20261106-scania-photo-hd-v2/);
-  assert.match(doc,/aria-label="Caricamento LTS in corso"/);
-  assert.doesNotMatch(doc,/class="truck-loader-vehicle"/);
+  assert.match(doc,/<div id="app"><\/div>/);
+  assert.doesNotMatch(doc,/Accesso a LTS|boot-photo-intro/);
+  assert.doesNotMatch(doc,/photo-splash|photo-loading-bar|lts-full-photo-hd/);
  }
- assert.match(photoCss,/object-fit:contain/);
- assert.match(photoCss,/aspect-ratio:941\/1672/);
- assert.match(photoCss,/@keyframes lts-photo-bar-sweep/);
- assert.match(photoCss,/animation:lts-photo-bar-sweep 1[.]65s ease-in-out infinite/);
- assert.match(photoCss,/@keyframes lts-photo-bar-lanes/);
- assert.doesNotMatch(photoCss,/truck.*animation|truck.*transform/i);
- assert.doesNotMatch(fallbackCss,/@keyframes lts-truck-approach/);
- assert.doesNotMatch(fallbackCss,/@keyframes lts-truck-arrive/);
- assert.match(photoCss,/prefers-reduced-motion:reduce/);
- assert.match(sw,/assets\/lts-full-photo-hd[.]webp/);
- assert.match(sw,/photo-splash[.]css/);
- const image=readFileSync(new URL('../assets/lts-full-photo-hd.webp',import.meta.url));
- assert.ok(image.length>180000 && image.length<550000, 'the HD photo must retain crisp details while staying mobile-friendly');
- assert.equal(image.toString('ascii',0,4),'RIFF');
- assert.equal(image.toString('ascii',8,12),'WEBP');
+ assert.doesNotMatch(app,/MIN_INITIAL_SPLASH_MS|finishInitialTruckLoading|photo-splash/);
+ assert.doesNotMatch(sw,/photo-splash[.]css|lts-full-photo-hd[.]webp/);
+ assert.match(app,/await store[.]activateAccountFromSession\(\{fastStartup:true\}\)/);
+ assert.match(app,/await recoverEditorScratchpad\(\);[\s\S]*?render\(\)/);
+ assert.match(app,/if\(\(startingWithoutSession\|\|accountAccess[.]hasSession\(\)\)&&transientDriverSessionError\(error\)\)\s*await renderFirstBootConnectionGate/);
+ assert.match(app,/if\(!result\)\{await renderFirstBootGate\(\);return;\}/);
+ assert.match(app,/render\(\);\s*performance[.]mark\('lts-startup-rendered'\);\s*performance[.]measure\('lts-startup-verified-render',\{start:0,end:'lts-startup-rendered'\}\);\s*if\(result\?[.]startupFromCache\)store[.]refreshStartupArchive\(\)/);
 });
-test('Scania photo waits 2.5 seconds before showing login or personal register',async()=>{
- const start=app.indexOf('const MIN_INITIAL_SPLASH_MS=2500;');
- const end=app.indexOf('\nfunction renderSavedSessionConnectionGate(',start);
- assert.ok(start>=0&&end>start,'boot duration logic must be present');
- const code=app.slice(start,end)+'\nreturn {finishInitialTruckLoading,renderFirstBootGate};';
- const trial=async({now=0,connected=true,withLoader=true}={})=>{
-  const timers=[],shown=[],loader={isConnected:connected};
-  const root={querySelector:()=>withLoader?loader:null};
-  const renderAccountGate=message=>shown.push(message||'login');
-  const clock={value:0}; // The splash timer starts when the module executes.
-  const {finishInitialTruckLoading,renderFirstBootGate}=new Function(
-   'root','performance','setTimeout','renderAccountGate',code)(
-   root,{now:()=>clock.value},(resolve,ms)=>{timers.push(ms);resolve();},renderAccountGate);
-  clock.value=now; // Simulate elapsed time before authentication finishes.
-  const first=await finishInitialTruckLoading();
-  const second=await finishInitialTruckLoading();
-  await renderFirstBootGate('Accesso autisti');
-  return {first,second,timers,shown};
- };
- assert.deepEqual(await trial(),{first:true,second:true,timers:[2500],shown:['Accesso autisti']});
- assert.deepEqual(await trial({now:6900}),{first:true,second:true,timers:[],shown:['Accesso autisti']});
- assert.deepEqual(await trial({connected:false}),{first:false,second:false,timers:[2500],shown:[]});
- assert.deepEqual(await trial({withLoader:false}),{first:true,second:true,timers:[],shown:['Accesso autisti']});
- assert.match(app,/if\(transientDriverSessionError\(error\)\)\{\s*await renderFirstBootConnectionGate/);
- assert.match(app,/if\(!accountAccess[.]hasSession\(\)\)\{\s*await renderFirstBootGate\(\);return;/);
- assert.match(app,/if\(!\(await finishInitialTruckLoading\(\)\)\)return;\s*render\(\)/);
- assert.match(sw,/const CACHE = PREFIX \+ '20\d{6}-[a-z0-9-]+-v\d+'/);
+test('driver loader reports real import failures only, without an automatic reload',async()=>{
+ const source=read('origin-loader.mjs');
+ const start=source.indexOf(' try{\n  await Promise.all(modules.map');
+ const end=source.lastIndexOf('\n}');
+ assert.ok(start>=0&&end>start);
+ const nodes=[];
+ const root={hasChildNodes:()=>nodes.length>0,replaceChildren(...items){nodes.splice(0,nodes.length,...items)}};
+ const node=()=>({children:[],setAttribute(){},append(...items){this.children.push(...items)},addEventListener(name,fn){this[name]=fn}});
+ const document={querySelector:()=>root,createElement:node};
+ let reloads=0;
+ const location={reload(){reloads++}};
+ const body=source.slice(start,end).replace('await Promise.all(modules.map(url=>import(url.href)));','await load();');
+ const run=new Function('modules','document','location','BASE','load','return (async()=>{'+body+'})();');
+ const modules=[{pathname:'/LTS-Registro-Viaggi/app.mjs'}],base='/LTS-Registro-Viaggi/';
+ await run(modules,document,location,base,async()=>{});
+ assert.equal(nodes.length,0);
+ await run(modules,document,location,base,async()=>{throw Error('offline')});
+ assert.equal(nodes.length,1);assert.equal(reloads,0);
+ assert.equal(nodes[0].children[0].textContent,'Il registro non è disponibile');
+ nodes[0].children[2].click();assert.equal(reloads,1);
+ await assert.rejects(run(modules,document,location,base,async()=>{throw Error('offline')}));
+ assert.equal(nodes.length,1);
+ nodes.length=0;
+ await assert.rejects(run([{pathname:base+'amministratore/admin.mjs'}],document,location,base,async()=>{throw Error('offline')}));
+ assert.equal(nodes.length,0);
+});
+
+test('controller changes announce once and never restart an active PWA',()=>{
+ const start=app.indexOf('function announceAppUpdate()');
+ const end=app.indexOf("navigator.serviceWorker?.addEventListener('controllerchange'",start);
+ const messages=[];
+ const notify=new Function('toast','let appWorkerChangePending=false;'+app.slice(start,end)+';return announceAppUpdate;')(value=>messages.push(value));
+ assert.equal(notify(),true);assert.equal(notify(),false);
+ assert.equal(messages.length,1);
+ assert.doesNotMatch(app,/location[.]reload\(/);
+});
+test('driver history uses view names only and protects drafts on back navigation',()=>{
+ assert.match(app,/history\[push\?'pushState':'replaceState'\]/);
+ assert.match(app,/window[.]addEventListener\('popstate'/);
+ assert.match(app,/event[.]state\?\.ltsDriverTab/);
+ assert.match(app,/if\(tab==='insert'&&tripDraftHasWork\(draft,editingId,draftBaselineDate\)\)\{/);
+ assert.match(app,/navigate\(next,\{fromHistory:true\}\)/);
+});
+
+test('Android back selects the prior view without reload and keeps protected drafts',()=>{
+ const start=app.indexOf("window.addEventListener('popstate'");
+ const end=app.indexOf('function render(){',start);
+ assert.ok(start>=0&&end>start);
+ let handle,dirty=false,blocked=false,busy=false,dialog=false,visible=true;
+ const calls=[];
+ const tabs=['insert','register','porti'].map(id=>({id}));
+ const root={querySelector:()=>visible?{}:null};
+ const shield={isVisible:()=>blocked,isQuiet:()=>false};
+ const document={querySelector:()=>dialog?{}:null};
+ const run=new Function('window','root','tabs','driverSessionShield','document','rememberDriverTab','navigate','tripDraftHasWork',
+  "let tab='register',resumingVerification=false,busy=false,draft={},editingId=null,draftBaselineDate='';"+app.slice(start,end)+
+  ";return {setTab:value=>tab=value,setBusy:value=>busy=value};");
+ const control=run({addEventListener:(name,fn)=>{assert.equal(name,'popstate');handle=fn}},root,tabs,shield,document,
+  (view,options)=>calls.push(['history',view,options]),(view,options)=>calls.push(['navigate',view,options]),()=>dirty);
+ handle({state:{ltsDriverTab:'porti'}});
+ assert.deepEqual(calls.splice(0),[['navigate','porti',{fromHistory:true}]]);
+ control.setTab('insert');dirty=true;
+ handle({state:{ltsDriverTab:'register'}});
+ assert.deepEqual(calls.splice(0),[['history','insert',{push:true}],['navigate','register',undefined]]);
+ blocked=true;
+ handle({state:{ltsDriverTab:'register'}});
+ assert.deepEqual(calls.splice(0),[['history','insert',{push:true}]]);
+ visible=false;handle({state:{ltsDriverTab:'register'}});
+ assert.deepEqual(calls,[]);
 });
 
 test('activation confirmation is visible and personal register requires verified login',()=>{
@@ -874,31 +908,19 @@ test('activation confirmation is visible and personal register requires verified
  assert.match(read('sw.js'),/activation-feedback[.]css/);
 });
 
-test('photo splash is paired with immutable offline image and safe accessible loading state',()=>{
- const photo=read('photo-splash.css');
- for(const p of ['index.html','shell.html']){
-  const doc=read(p);
-  assert.match(doc,/class="photo-splash-art"/);
-  assert.match(doc,/src="\/LTS-Registro-Viaggi\/assets\/lts-full-photo-hd[.]webp"/);
-  assert.match(doc,/role="status" aria-label="Caricamento LTS in corso"/);
-  assert.match(doc,/fetchpriority="high"/);
-  assert.match(doc,/class="photo-loading-bar" aria-hidden="true"/);
- }
- assert.match(photo,/top:72[.]2%/);
- assert.match(photo,/left:7[.]5%/);
- assert.match(photo,/background:linear-gradient/);
- assert.match(photo,/prefers-reduced-motion:reduce/);
- assert.match(app,/root[.]querySelector\('\.photo-splash'\)/);
- assert.doesNotMatch(photo,/url\(["']?https?:/);
+test('native PWA manifest keeps its standalone launch and icon',()=>{
+ const manifest=JSON.parse(read('manifest.webmanifest'));
+ assert.equal(manifest.display,'standalone');
+ assert.equal(manifest.start_url,'/LTS-Registro-Viaggi/viaggi/');
+ assert.ok(manifest.icons.some(icon=>icon.sizes==='512x512'));
 });
-
 
 test('approved high-resolution login art leaves native secure account entry usable',()=>{
  const page=read('index.html'),shell=read('shell.html'),app=read('app.mjs');
  const css=read('login-premium.css'),sw=read('sw.js');
  for(const html of [page,shell]){
   assert.match(html,/login-premium[.]css[?]v=20261106-login-hd-v1/);
-  assert.match(html,/href="\/LTS-Registro-Viaggi\/assets\/lts-login-hero-hd[.]webp" as="image"/);
+  assert.doesNotMatch(html,/href="\/LTS-Registro-Viaggi\/assets\/lts-login-hero-hd[.]webp" as="image"/);
  }
  assert.match(app,/class:'boot account-gate account-gate-premium'/);
  assert.match(app,/accountLoginFields\(\{fromGate:true\}\)/);
@@ -1013,4 +1035,17 @@ test('admin login and MFA confirmation reuse the just-verified server response',
  assert.match(access,/saveSession\(result\);\s*const status=await verifySession\(\)/);
  assert.match(html,/admin[.]mjs\?v=20261128-role-navigation-v1/);
  assert.doesNotMatch(admin,/sessionStorage|localStorage|innerHTML/);
+});
+
+test('driver startup defers PDF vendor scripts but retains the offline assets',()=>{
+ for(const path of ['index.html','shell.html','viaggi/index.html']){
+  const doc=read(path);assert.doesNotMatch(doc,/jspdf[.]umd[.]min[.]js|jspdf[.]plugin[.]autotable[.]min[.]js/);
+ }
+ assert.match(sw,/assets\/vendor\/jspdf[.]umd[.]min[.]js/);
+ assert.match(sw,/assets\/vendor\/jspdf[.]plugin[.]autotable[.]min[.]js/);
+ assert.match(app,/await Promise[.]all\(\[module[.]loadPdfEngine\(\),module[.]loadPdfLogo\(\)\]\)/);
+ assert.match(app,/selectedMonth!==month\|\|tab!=='register'/);
+ const loader=read('origin-loader.mjs');
+ assert.ok(loader.indexOf('if(!trusted())')<loader.indexOf("link.rel='preconnect'"));
+ assert.match(loader,/location.origin===OFFICIAL&&modules.some/);
 });

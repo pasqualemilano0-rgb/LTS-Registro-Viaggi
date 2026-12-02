@@ -369,7 +369,16 @@ function failPortiStartup(frame){
   },'refresh'),
   button('Torna al registro','secondary',()=>navigate('register'),'calendar'));
 }
-function navigate(next,{keepDraft=false}={}){
+// History carries only the name of the view, never account or trip data.
+function rememberDriverTab(next,{push=false}={}){
+ if(!tabs.some(item=>item.id===next))return;
+ try{
+  if(history.state?.ltsDriverTab===next)return;
+  history[push?'pushState':'replaceState']({...history.state,ltsDriverTab:next},'');
+ }catch{}
+}
+function navigate(next,{keepDraft=false,fromHistory=false}={}){
+ if(!tabs.some(item=>item.id===next))return;
  if(next!==tab&&tab==='insert'&&!keepDraft&&tripDraftHasWork(draft,editingId,draftBaselineDate)){
   if(busy){toast('Attendi la fine del salvataggio prima di uscire.',true);return;}
   confirmAction('Uscire dal viaggio?',
@@ -377,8 +386,25 @@ function navigate(next,{keepDraft=false}={}){
    async()=>{await saveEditorScratchpad();navigate(next,{keepDraft:true});},'Conserva e apri');
   return;
  }
- if(next==='customers'&&tab!=='customers'){companyCustomerSearch='';customerDirectoryScope='all';customerDirectoryLimit=24;}if(next!=='register')activationWelcome=false;if(tab==='porti'&&next!==tab)unmountPorti();tab=next;searchValue='';render();if(next==='insert'||next==='customers')void refreshCompanyCustomers();if(['insert','tariffs','customers'].includes(next)&&store.usingAccount()&&navigator.onLine!==false){void store.syncPending().catch(()=>{});void refreshCompanyRates();}const scroll=document.querySelector('.app-scroll');if(scroll)scroll.scrollTop=0;window.scrollTo({top:0,behavior:'auto'});}
+ if(next==='customers'&&tab!=='customers'){companyCustomerSearch='';customerDirectoryScope='all';customerDirectoryLimit=24;}if(next!=='register')activationWelcome=false;if(tab==='porti'&&next!==tab)unmountPorti();if(next!==tab)rememberDriverTab(next,{push:!fromHistory});tab=next;searchValue='';render();if(next==='insert'||next==='customers')void refreshCompanyCustomers();if(['insert','tariffs','customers'].includes(next)&&store.usingAccount()&&navigator.onLine!==false){void store.syncPending().catch(()=>{});void refreshCompanyRates();}const scroll=document.querySelector('.app-scroll');if(scroll)scroll.scrollTop=0;window.scrollTo({top:0,behavior:'auto'});}
+window.addEventListener('popstate',event=>{
+ const next=event.state?.ltsDriverTab;
+ if(!tabs.some(item=>item.id===next)||!root.querySelector('.app-frame'))return;
+ if(next===tab)return;
+ // Do not change views while authorization is blocked or a dialog is open.
+ if(resumingVerification||driverSessionShield.isVisible()||driverSessionShield.isQuiet()||
+    busy||document.querySelector('dialog[open]')){
+  rememberDriverTab(tab,{push:true});return;
+ }
+ if(tab==='insert'&&tripDraftHasWork(draft,editingId,draftBaselineDate)){
+  rememberDriverTab(tab,{push:true});
+  navigate(next); // Existing confirmation saves the draft before leaving.
+  return;
+ }
+ navigate(next,{fromHistory:true});
+});
 function render(){
+ rememberDriverTab(tab);
  const scrollTop=document.querySelector('.app-scroll')?.scrollTop||0;
  refreshView=null;
  refreshTripCustomerSuggestions=null;
@@ -709,6 +735,7 @@ function renderInsert(main){
  const updateDateCaption=()=>{dateCaptionText.textContent=/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(date.input.value)?formatDate(date.input.value):'Data';};
  date.input.addEventListener('input',updateDateCaption);date.input.addEventListener('change',updateDateCaption);updateDateCaption();
  form.append(el('div',{class:'section-hero insert-hero'},el('h1',{},editingId?'Modifica viaggio':'Inserisci viaggio'),date.wrap));
+ if(!editingId){const expiryCard=documentExpiryCard();if(expiryCard)form.append(expiryCard);}
  // The most frequent workflow is a return trip: keep the shortcut above the form.
  const latestRoute=D.sortTrips(state.trips)[0]||null;
  if(!editingId&&latestRoute)form.append(el('section',{class:'trip-quick-route','aria-label':'Inserimento rapido'},
@@ -1144,8 +1171,11 @@ function renderRegister(main){
  const pdf=el('button',{type:'button',class:'pdf-button',disabled:!trips.length,on:{click:async()=>{
   pdf.disabled=true;
   try{
-   const module=await import('/LTS-Registro-Viaggi/shared/pdf.mjs');const logo=await module.loadPdfLogo();
-   pdfReport=module.generateMonthlyPdf({state,month,logoDataUrl:logo});
+   const owner=accountAccess.getAccountId(),selectedMonth=month;
+   const module=await import('/LTS-Registro-Viaggi/shared/pdf.mjs');
+   const [jsPDF,logo]=await Promise.all([module.loadPdfEngine(),module.loadPdfLogo()]);
+   if(owner!==accountAccess.getAccountId()||!accountAccess.isVerified()||selectedMonth!==month||tab!=='register'){pdf.disabled=false;return;}
+   pdfReport=module.generateMonthlyPdf({state,month,logoDataUrl:logo,jsPDF});
    // Every trip stays in the PDF; a very full month is signalled, never shortened.
    render();toast(pdfReport.legibility?.message||'PDF del mese pronto: aprilo o condividilo.');
   }catch(err){toast(err.message||'Impossibile creare il PDF.',true);pdf.disabled=false;}
@@ -2398,6 +2428,8 @@ const driverSessionShield=createDriverSessionShield({
  document,root,onRetry:()=>{void verifyDriverOnResume();}
 });
 window.addEventListener('lts-account-locked',()=>{
+ documentExpiryState={owner:null,checkedAt:0,pending:null};
+ void import('/LTS-Registro-Viaggi/shared/expiry-summary-cache.mjs').then(m=>m.clearExpirySummary()).catch(()=>{});
  driverSessionShield.close();
  store.lockRevokedAccount();
  renderAccountGate('Sessione non più autorizzata. Accedi nuovamente.');
@@ -2482,35 +2514,7 @@ window.addEventListener('offline',()=>{
 });
 
 
-/** Show the full Scania photograph during first boot. Keep the still truck visible,
- * with the progress bar moving, for a minimum interval after the app starts.
- * This is visual feedback only: account verification still gates all private data. */
-/** Hold the full Scania photograph for at least 2.5 seconds on first boot.
- * The truck stays still and the CSS loading bar continues its animation.
- * Never turn this timer into an authentication shortcut: the archive must
- * finish verification first, and slow loads remain visible until ready. */
-const MIN_INITIAL_SPLASH_MS=2500;
-const initialSplashStartedAt=performance.now();
-let initialLoaderClosed=false;
-let initialLoaderWait=null;
-async function finishInitialTruckLoading(){
- const loader=root.querySelector('.photo-splash');
- if(initialLoaderClosed||!loader)return true;
- if(!initialLoaderWait){
-  const remaining=Math.max(0,MIN_INITIAL_SPLASH_MS-(performance.now()-initialSplashStartedAt));
-  initialLoaderWait=remaining>0
-   ?new Promise(resolve=>setTimeout(resolve,remaining))
-   :Promise.resolve();
- }
- await initialLoaderWait;
- if(!loader.isConnected)return false;
- initialLoaderClosed=true;
- return true;
-}
-/** Every initial destination, including the login gate, respects the splash
- * duration. Later account lockouts stay immediate, because the splash is gone. */
 async function renderFirstBootGate(message=''){
- if(root.querySelector('.photo-splash') && !(await finishInitialTruckLoading()))return;
  renderAccountGate(message);
 }
 // A saved refresh credential remains usable after a temporary network outage.
@@ -2530,7 +2534,6 @@ function renderSavedSessionConnectionGate(message){
  root.replaceChildren(box);
 }
 async function renderFirstBootConnectionGate(message){
- if(root.querySelector('.photo-splash')&&!(await finishInitialTruckLoading()))return;
  renderSavedSessionConnectionGate(message);
 }
 let savedSessionRetryRunning=false;
@@ -2544,33 +2547,35 @@ window.addEventListener('online',()=>{
   void retrySavedDriverSession();
 });
 
+/** Startup placeholder only: no account data, replaced by the gate or the register. */
+function renderStartupLoader(){
+ root.replaceChildren(el('div',{class:'boot boot-loading',role:'status','aria-live':'polite'},
+  el('img',{src:'/LTS-Registro-Viaggi/assets/lts-logo.png',alt:'LTS'}),
+  el('div',{class:'loader','aria-hidden':'true'}),
+  el('p',{},'Apertura del registro in corso…')));
+}
 async function initialize(){
  try{
   if(manualRegisterEntry){
     await renderFirstBootGate('Accesso autista richiesto. Nessun account viene aperto automaticamente dal Control Center.');
     return;
   }
+  // The saved-session check waits for the server before any data is shown.
+  // Show a neutral loading state meanwhile, never an empty page.
+  renderStartupLoader();
+  // Local User Timing only; no telemetry, account identifiers or remote logging.
+  performance.clearMarks('lts-startup-auth-ready');
+  performance.clearMarks('lts-startup-rendered');
+  performance.clearMeasures('lts-startup-verified-render');
   let result;
   if(accountAccess.accountGateRequired()){
-    if(!accountAccess.hasSession()){
-      try{await accountAccess.restoreDriverSession();}
-      catch(error){
-        if(transientDriverSessionError(error)){
-          await renderFirstBootConnectionGate('Connessione temporaneamente non disponibile. Riprenderemo l’accesso con la sessione già salvata.');
-        }else{
-          await renderFirstBootGate(error.message||'Accesso automatico non riuscito.');
-        }
-        return;
-      }
-      if(!accountAccess.hasSession()){
-        await renderFirstBootGate();return;
-      }
-    }
+    const startingWithoutSession=!accountAccess.hasSession();
     try{
-      result=await store.activateAccountFromSession();
+      result=await store.activateAccountFromSession({fastStartup:true});
+      if(!result){await renderFirstBootGate();return;}
     }catch(error){
-      // Never unlock an old local account archive without live verification.
-      if(accountAccess.hasSession()&&transientDriverSessionError(error))
+      // A revoked or unverified account never receives a cached archive.
+      if((startingWithoutSession||accountAccess.hasSession())&&transientDriverSessionError(error))
         await renderFirstBootConnectionGate(
           'La verifica del server non è riuscita. La sessione e i viaggi locali restano conservati.');
       else
@@ -2579,20 +2584,26 @@ async function initialize(){
     }
   }else result=await store.loadState();
   state=D.validateState(result?.state||result);user=result?.user||null;
-  if(store.usingAccount()&&accountAccess.isVerified()){
-   lastDriverVerifiedAt=Date.now();
-   void prefetchPayrollProfileAccess();
-   // Rollout-safe: disabled by default, best-effort in shadow mode and never
-   // blocks the driver's register or offline archive during the transition.
-   void deviceSecurity.heartbeat().catch(()=>{});
-  }
+  if(store.usingAccount()&&accountAccess.isVerified())lastDriverVerifiedAt=Date.now();
   const subscribe=store.subscribeStatus||store.onStatus;if(subscribe)subscribe(setStatus);
   if(!subscribed&&store.subscribeState){store.subscribeState(receiveState);subscribed=true;}
   if(result?.status)setStatus(result.status);
   await recoverEditorScratchpad();
+  if(accountAccess.accountGateRequired()&&(!store.usingAccount()||!accountAccess.isVerified()||accountAccess.getAccountId()!==user?.id)){
+   await renderFirstBootGate('Sessione non verificata. Accedi nuovamente.');return;
+  }
+  performance.mark('lts-startup-auth-ready');
   const notificationTab=location.hash.slice(1);if(['insert','register'].includes(notificationTab))tab=notificationTab;
-  if(!(await finishInitialTruckLoading()))return;
+  else if(tabs.some(item=>item.id===history.state?.ltsDriverTab))tab=history.state.ltsDriverTab;
   render();
+  performance.mark('lts-startup-rendered');
+  performance.measure('lts-startup-verified-render',{start:0,end:'lts-startup-rendered'});
+  if(result?.startupFromCache)store.refreshStartupArchive();
+  if(store.usingAccount()&&accountAccess.isVerified()){
+   void prefetchPayrollProfileAccess();
+   // Best-effort security heartbeat never blocks the verified first render.
+   void deviceSecurity.heartbeat().catch(()=>{});
+  }
   beginLtsRealtime();
   void refreshCompanyCustomers();
   void refreshCompanyRates();
@@ -2606,7 +2617,6 @@ async function initialize(){
   if(!activationFirstOpen&&(!state.profile.firstName||!state.profile.lastName))openProfile(true);
   if(new URL(location.href).searchParams.get('installa')==='1'&&!isInstalled())installDialog();
  }catch(err){
-  if(root.querySelector('.photo-splash') && !(await finishInitialTruckLoading()))return;
   root.replaceChildren(el('div',{class:'boot'},el('img',{src:'/LTS-Registro-Viaggi/assets/lts-logo.png',alt:'LTS'}),el('div',{class:'boot-error'},el('h2',{},'Il registro non è disponibile'),el('p',{class:'subtitle'},err.message||'Controlla la connessione e riprova.'),button('Riprova','primary',()=>initialize(),'refresh'))));
  }
 }
@@ -2626,31 +2636,22 @@ setInterval(()=>{
 window.addEventListener('online',()=>{
  if(['insert','customers'].includes(tab)&&store.usingAccount()&&accountAccess.isVerified())void refreshCompanyCustomers();
 });
-// Pick up new installed-PWA code without overwriting unsaved journeys.
-// A fresh service worker controls future requests but existing tabs retain old JS
-// until a safe reload. Never force it during a trip edit or pending sync.
+// Check for new code without restarting a live app or losing unsaved trips.
+// The activated worker serves the new release on the next genuine opening.
 const hadAppWorkerAtStartup=Boolean(navigator.serviceWorker?.controller);
 let appWorkerChangePending=false,lastAppWorkerCheck=0;
-function safeAppUpdateReload(){
- if(resumingVerification||driverSessionShield.isVisible()||driverSessionShield.isQuiet()||
-    root.querySelector('.account-connection-gate'))return false;
- if(!appWorkerChangePending||document.hidden||busy||tab==='insert'||tab==='porti'||editingId||
-    store.getSyncInfo?.().pending||store.getSyncInfo?.().conflict||
-    document.querySelector('dialog[open]')||
-    document.activeElement?.matches?.('input,textarea,select,[contenteditable="true"]'))return false;
- appWorkerChangePending=false;
- location.reload();
+function announceAppUpdate(){
+ if(appWorkerChangePending)return false;
+ appWorkerChangePending=true;
+ toast('Aggiornamento disponibile. Salva il lavoro e riapri LTS quando vuoi.');
  return true;
 }
 navigator.serviceWorker?.addEventListener('controllerchange',()=>{
- if(!hadAppWorkerAtStartup)return; // First-time service-worker claim is not an update.
- appWorkerChangePending=true;
- if(!safeAppUpdateReload())
-  toast(tab==='porti'?'Aggiornamento disponibile: termina la consultazione Porti, poi torna al registro.':'Aggiornamento disponibile: dopo aver salvato, torna al registro e riapri LTS.');
+ if(!hadAppWorkerAtStartup)return;
+ announceAppUpdate();
 });
 async function checkInstalledAppVersion(){
  if(document.hidden||navigator.onLine===false||!navigator.serviceWorker)return;
- if(appWorkerChangePending&&safeAppUpdateReload())return;
  if(Date.now()-lastAppWorkerCheck<60000)return;
  lastAppWorkerCheck=Date.now();
  try{const registration=await navigator.serviceWorker.ready;await registration.update();}
@@ -2679,6 +2680,63 @@ navigator.serviceWorker?.addEventListener('message',event=>{
  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
  navigate(data.section);
 });
+// LTS Documenti Personali – Smart Scadenze V1.0: dashboard summary card.
+// Offline: rendered from the minimal per-account summary (kind + expiry date),
+// remaining days recomputed on the device. Online: refreshed at most every 5
+// minutes from the owner-only Edge function. No numbers, notes or files here.
+const DOCUMENT_EXPIRY_REFRESH_MS=5*60*1000;
+let documentExpiryState={owner:null,checkedAt:0,pending:null};
+function documentExpiryEligible(){
+ return personalArchiveConfigured()&&accountAccess.isEnabled()&&store.usingAccount()&&
+  accountAccess.isVerified()&&accountAccess.getRole()==='driver';
+}
+function openDocumentExpiries(){
+ const target=new URL('documenti/',import.meta.url);
+ if(location.pathname.startsWith('/LTS-Registro-Viaggi/viaggi/'))target.pathname='/LTS-Registro-Viaggi/viaggi/documenti/';
+ target.searchParams.set('from','profile');target.hash='scadenze';
+ window.location.assign(target.href);
+}
+async function paintDocumentExpiryCard(card,owner){
+ try{
+  const [rules,cache]=await Promise.all([import('/LTS-Registro-Viaggi/shared/document-expiry.mjs'),
+   import('/LTS-Registro-Viaggi/shared/expiry-summary-cache.mjs')]);
+  const draw=(summary,offline)=>{
+   if(!card.isConnected||owner!==accountAccess.getAccountId()||!summary)return;
+   const result=rules.summarize(summary.items,rules.todayIn());
+   if(!result.counts.total){card.hidden=true;return;}
+   const {counts,next,level}=result;
+   const headline=level==='red'?`${counts.red} ${counts.red===1?'documento scaduto o in scadenza':'documenti scaduti o in scadenza'} entro 30 giorni`:
+    level==='orange'?`${counts.orange} ${counts.orange===1?'documento':'documenti'} in scadenza entro 90 giorni`:
+    'Documenti personali in regola';
+   const detail=next?`Prossima: ${rules.kindLabel(next.kind)} · `+(next.days<0?`scaduta da ${-next.days} gg`:next.days===0?'scade oggi':`tra ${next.days} gg`):'Nessuna scadenza impostata';
+   card.className='doc-expiry-card level-'+level;
+   card.replaceChildren(el('span',{class:'doc-expiry-dot','aria-hidden':'true'}),
+    el('span',{class:'doc-expiry-copy'},el('strong',{},headline),el('small',{},detail+(summary.unread?` · ${summary.unread>99?'99+':summary.unread} avvisi da leggere`:'')+(offline?' · dati salvati sul dispositivo':''))),
+    icon('chevron'));
+   card.setAttribute('aria-label','Scadenze documenti: '+headline+'. '+detail+'. Apri i documenti personali.');
+   card.hidden=false;
+  };
+  draw(await cache.readExpirySummary(owner),navigator.onLine===false);
+  if(navigator.onLine===false)return;
+  if(documentExpiryState.owner!==owner)documentExpiryState={owner,checkedAt:0,pending:null};
+  if(Date.now()-documentExpiryState.checkedAt<DOCUMENT_EXPIRY_REFRESH_MS&&!documentExpiryState.pending)return;
+  if(!documentExpiryState.pending)documentExpiryState.pending=(async()=>{
+   const api=await import(new URL('documenti/personal-api.mjs',import.meta.url).href);
+   const fresh=await api.expirySummary();
+   if(owner!==accountAccess.getAccountId())return null;
+   await cache.saveExpirySummary(owner,{items:fresh?.items||[],unread:fresh?.unread||0});
+   documentExpiryState.checkedAt=Date.now();
+   return cache.readExpirySummary(owner);
+  })().finally(()=>{documentExpiryState.pending=null;});
+  draw(await documentExpiryState.pending,false);
+ }catch{ /* Informative card: the register keeps working without it. */ }
+}
+function documentExpiryCard(){
+ if(!documentExpiryEligible())return null;
+ const card=el('button',{type:'button',class:'doc-expiry-card',hidden:true,on:{click:openDocumentExpiries}});
+ void paintDocumentExpiryCard(card,accountAccess.getAccountId());
+ return card;
+}
 /** Embedded credential entry is disabled where host-level frame headers are unavailable. */
 function denyEmbeddedRegister(){
  if(window.top===window.self)return false;

@@ -366,3 +366,62 @@ input[type=file]{border-style:dashed}
 .personal-edit form{display:grid;gap:8px;min-width:min(86vw,420px)}
 .empty-personal{margin:14px 0}
 @media (max-width:420px){.personal-row{flex-direction:column;align-items:stretch}.personal-row .actions{justify-content:flex-start}}
+
+/* LTS Documenti Personali – Smart Scadenze V1.0 (scoped to the personal panel) */
+.personal-subnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0;padding:4px;border-radius:12px;background:#eaf2f5}
+.personal-subtab{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:750;font-size:13px;padding:8px 4px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.personal-subtab.selected{background:#fff;color:#034c61;box-shadow:0 1px 4px rgba(17,55,76,.12)}
+.expiry-unread{min-width:20px;height:20px;border-radius:99px;background:#b3261e;color:#fff;font-size:11px;line-height:20px;padding:0 6px}
+.expiry-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0}
+.expiry-toolbar h3{margin:0;font-size:15px}.expiry-toolbar button{min-height:44px}
+.expiry-toolbar .text-button{margin-top:0}
+.validity-dot{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;background:#9aa9b2;vertical-align:-1px;box-shadow:0 0 0 3px rgba(154,169,178,.18)}
+.validity-dot.level-green{background:#1e8a4c;box-shadow:0 0 0 3px rgba(30,138,76,.16)}
+.validity-dot.level-orange{background:#e07b00;box-shadow:0 0 0 3px rgba(224,123,0,.18)}
+.validity-dot.level-red{background:#c62828;box-shadow:0 0 0 3px rgba(198,40,40,.18)}
+.expiry-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}
+.expiry-summary{border-radius:14px;padding:14px;margin:8px 0;background:#f5f9fb;border:1px solid var(--line)}
+.expiry-summary.level-red{border-color:#f1b9b5;background:#fff5f4}.expiry-summary.level-orange{border-color:#f5cf9a;background:#fff8ee}
+.expiry-summary.level-green{border-color:#b9e0c8;background:#f2fbf5}
+.expiry-chips{display:flex;flex-wrap:wrap;gap:8px}.expiry-chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+.expiry-next{margin:10px 0 0;font-size:13px;color:var(--ink)}
+.expiry-card{border:1px solid var(--line);border-left:6px solid #9aa9b2;border-radius:12px;padding:14px;background:#fbfdff;display:grid;gap:10px}
+.expiry-card.level-green{border-left-color:#1e8a4c}.expiry-card.level-orange{border-left-color:#e07b00}.expiry-card.level-red{border-left-color:#c62828}
+.expiry-card-head{display:flex;align-items:center;gap:12px}.expiry-card-title{display:grid;gap:3px;min-width:0}
+.expiry-card-title strong{font-size:15px;word-break:break-word}.expiry-days{font-size:13px;font-weight:700;color:var(--muted)}
+.expiry-card.level-red .expiry-days{color:#a51d1d}.expiry-card.level-orange .expiry-days{color:#9a5500}.expiry-card.level-green .expiry-days{color:#176a42}
+.expiry-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
+.expiry-facts dt{color:var(--muted)}.expiry-facts dd{margin:0;word-break:break-word}
+.expiry-categories{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.expiry-category{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:5px 10px;background:#fff}
+.expiry-notes{margin:0;font-size:13px;white-space:pre-wrap;color:var(--ink);background:#f3f7f9;border-radius:8px;padding:8px 10px}
+.attachment-missing{font-size:12px;color:var(--muted)}
+.expiry-card .actions button,.notice-row button{min-height:40px}
+.actions .small,.outline.small,.primary.small{font-size:12px;padding:8px 12px}
+.text-button.danger{color:#a51d1d}
+.push-box{border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 16px;background:#f7fbfc}
+.push-box h3{margin:0 0 6px;font-size:15px}.push-state{font-size:13px;margin:8px 0}.push-state.error{color:#8e2020}
+.notice-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.notice-row.read{opacity:.72;background:#fbfdff}.notice-row .notice-text{display:grid;gap:4px;flex:1;min-width:0}
+.notice-row strong{font-size:14px;word-break:break-word}.notice-row.read strong{font-weight:600}.notice-row small{color:var(--muted);font-size:12px}
+.notice-row .text-button{margin-top:0;white-space:nowrap}
+.expiry-editor{max-height:92vh;overflow:auto}
+.expiry-editor form{display:grid;gap:12px;min-width:min(86vw,460px)}
+.expiry-editor textarea{width:100%;min-width:0;padding:12px 13px;border-radius:10px;border:1px solid #bdcfd9;font:inherit;color:var(--ink)}
+.expiry-field{display:grid;gap:6px}.expiry-field small{font-weight:500}
+.expiry-editor fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;min-width:0}
+.expiry-editor legend{font-size:13px;font-weight:750;padding:0 4px}
+.expiry-category-picker{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.expiry-category-picker legend{grid-column:1/-1}
+.expiry-category-row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 8px}
+.expiry-category-row input[type=checkbox],.expiry-reminder input{width:22px;height:22px;margin:0}
+.expiry-category-row input[type=date]{grid-column:1/-1;padding:8px}
+.expiry-category-row label{display:block;font-size:13px}
+.expiry-reminder-list{display:flex;flex-wrap:wrap;gap:8px 14px}
+.expiry-reminder{display:inline-flex;align-items:center;gap:6px;font-size:13px}.expiry-reminder label{display:inline;font-weight:600}
+.expiry-reminder-extra{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+@media(max-width:420px){.personal-subtab{font-size:12px}.expiry-facts{grid-template-columns:1fr}.expiry-facts dd{margin-bottom:4px}.notice-row{flex-wrap:wrap}}
+.expiry-card .actions .text-button,.expiry-toolbar .text-button{margin-top:0}
+.expiry-category-row input[type=date][hidden]{display:none!important}
+.notice-row .text-button{font-size:13px;padding:8px 4px}
+.push-box .preview-actions .text-button{margin-top:0}

@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-01T06:28:15.000Z",
-  "acquired_at": "2026-12-01T06:30:16.245Z",
+  "source_updated_at": "2026-12-02T11:53:22.000Z",
+  "acquired_at": "2026-12-02T15:30:16.282Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -52,8 +52,8 @@
       "arrival_voyage": "AGA0A0S19",
       "departure_voyage": "AGA0A0S19",
       "eta": "02/12/26 06:00",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "acceptance": "NAVE CHIUSA",
+      "custom_close_time": "01/12/26 15:00:00",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
@@ -65,7 +65,7 @@
       "eta": "02/12/26 08:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
+      "fast_corridor_cut_off": "01/12/2612:00:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
@@ -73,7 +73,7 @@
       "vessel": "ARGENTINIAN",
       "arrival_voyage": "0HWLGE1MA",
       "departure_voyage": "0HWLGE1MA",
-      "eta": "03/12/26 06:00",
+      "eta": "03/12/26 20:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -92,22 +92,11 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "ASTRAIOS",
-      "arrival_voyage": "0HWLKE1MA",
-      "departure_voyage": "0HWLKE1MA",
-      "eta": "08/12/26",
-      "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
       "vessel": "HANNA",
       "arrival_voyage": "AGA0C0S19",
       "departure_voyage": "AGA0C0S19",
       "eta": "09/12/26",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
@@ -118,7 +107,7 @@
       "arrival_voyage": "649E",
       "departure_voyage": "650W",
       "eta": "10/12/26",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "CARICO DAL 04/12/26 08:00:00",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
@@ -151,7 +140,7 @@
       "arrival_voyage": "0HWLME1MA",
       "departure_voyage": "0HWLME1MA",
       "eta": "15/12/26",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "CARICO DAL 05/12/26 08:00:00",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
