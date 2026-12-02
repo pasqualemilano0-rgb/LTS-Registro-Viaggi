@@ -1,31 +1,22 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T11:00:16.206Z",
+  "acquired_at": "2026-12-02T11:30:16.232Z",
   "rows": [
-    {
-      "vessel": "ARICA EXPRESS",
-      "voyage": "28W49",
-      "eta": "01/12/2026 00:00",
-      "closing": "02/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "GRANDE SVEZIA",
-      "voyage": "GSV0826S",
-      "eta": "01/12/2026 00:00",
-      "closing": "30/11/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "VENTO DI GRECALE",
       "voyage": "840",
       "eta": "01/12/2026 00:00",
       "closing": "01/12/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ARICA EXPRESS",
+      "voyage": "28W49",
+      "eta": "01/12/2026 00:00",
+      "closing": "02/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -40,6 +31,15 @@
       "status": "DEPARTED"
     },
     {
+      "vessel": "RMS ROSE",
+      "voyage": "ROS1026E",
+      "eta": "01/12/2026 08:00",
+      "closing": "28/11/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "XIN LIAN YUN GANG",
       "voyage": "646N",
       "eta": "01/12/2026 20:00",
@@ -47,6 +47,15 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "GRANDE SVEZIA",
+      "voyage": "GSV0826S",
+      "eta": "01/12/2026 20:00",
+      "closing": "01/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "DEPARTED"
     },
     {
       "vessel": "VENTO DI MAESTRALE",
@@ -247,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-02T11:00:16.206Z",
-  "data_changed_at": "2026-12-02T11:00:16.206Z"
+  "updated_at": "2026-12-02T11:30:16.232Z",
+  "data_changed_at": "2026-12-02T11:30:16.232Z"
 }
