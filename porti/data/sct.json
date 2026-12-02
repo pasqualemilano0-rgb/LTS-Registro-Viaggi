@@ -1,53 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T22:30:16.156Z",
+  "acquired_at": "2026-12-02T23:00:16.228Z",
   "rows": [
-    {
-      "vessel": "VENTO DI GRECALE",
-      "voyage": "840",
-      "eta": "01/12/2026 00:00",
-      "closing": "01/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "ARICA EXPRESS",
-      "voyage": "28W49",
-      "eta": "01/12/2026 00:00",
-      "closing": "02/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "RMS ROSE",
-      "voyage": "ROS1026E",
-      "eta": "01/12/2026 08:00",
-      "closing": "28/11/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "JOANNA BORCHARD",
-      "voyage": "1196",
-      "eta": "01/12/2026 08:00",
-      "closing": "30/11/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "DEPARTED"
-    },
-    {
-      "vessel": "GRANDE SVEZIA",
-      "voyage": "GSV0826S",
-      "eta": "01/12/2026 20:00",
-      "closing": "01/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "DEPARTED"
-    },
     {
       "vessel": "VENTO DI MAESTRALE",
       "voyage": "536",
@@ -76,19 +31,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "STENA SHIPPER",
-      "voyage": "011226E",
+      "vessel": "OYKU A",
+      "voyage": "537",
       "eta": "03/12/2026 00:00",
-      "closing": "02/12/2026 17:00 CLOSED",
+      "closing": "05/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "OYKU A",
-      "voyage": "537",
+      "vessel": "STENA SHIPPER",
+      "voyage": "011226E",
       "eta": "03/12/2026 00:00",
-      "closing": "05/12/2026 12:00",
+      "closing": "02/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -121,19 +76,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
+      "vessel": "MARGUERITE A",
+      "voyage": "MAS32E26",
       "eta": "04/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
+      "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "MARGUERITE A",
-      "voyage": "MAS32E26",
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
       "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -184,15 +139,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MIRA",
-      "voyage": "MIR0226E",
-      "eta": "06/12/2026 00:00",
-      "closing": "05/12/2026 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "ARGENTINIAN",
       "voyage": "0HWLGE1MA",
       "eta": "06/12/2026 00:00",
@@ -202,19 +148,19 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MIRA",
+      "voyage": "MIR0226E",
+      "eta": "06/12/2026 00:00",
+      "closing": "05/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "COSCO ANTWERP",
       "voyage": "648N",
       "eta": "07/12/2026 00:00",
       "closing": "05/12/2026 12:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "JUDITH BORCHARD",
-      "voyage": "1078",
-      "eta": "08/12/2026 00:00",
-      "closing": "07/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -224,8 +170,17 @@
       "voyage": "19W50",
       "eta": "08/12/2026 00:00",
       "closing": "08/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "JUDITH BORCHARD",
+      "voyage": "1078",
+      "eta": "08/12/2026 00:00",
+      "closing": "07/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -251,8 +206,8 @@
       "voyage": "650W",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -263,8 +218,35 @@
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "MEDKON NLS",
+      "voyage": "326",
+      "eta": "10/12/2026 00:00",
+      "closing": "09/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "JEAN PIERRE A",
+      "voyage": "MPS0N0W19",
+      "eta": "10/12/2026 00:00",
+      "closing": "09/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "SARA BORCHARD",
+      "voyage": "0477",
+      "eta": "10/12/2026 08:00",
+      "closing": "09/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-02T22:30:16.156Z",
-  "data_changed_at": "2026-12-02T16:00:16.268Z"
+  "updated_at": "2026-12-02T23:00:16.228Z",
+  "data_changed_at": "2026-12-02T23:00:16.228Z"
 }

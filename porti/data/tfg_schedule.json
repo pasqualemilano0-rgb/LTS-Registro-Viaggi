@@ -1,19 +1,8 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
   "source_updated_at": "2026-12-02T11:53:22.000Z",
-  "acquired_at": "2026-12-02T22:30:16.156Z",
+  "acquired_at": "2026-12-02T23:00:16.228Z",
   "rows": [
-    {
-      "vessel": "HANNA",
-      "arrival_voyage": "AGA080S19",
-      "departure_voyage": "AGA080S19",
-      "eta": "22/11/26 14:00",
-      "acceptance": "NAVE CHIUSA",
-      "custom_close_time": "23/11/26 10:00:00",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
     {
       "vessel": "GABRIEL A",
       "arrival_voyage": "0HWLEE1MA",
