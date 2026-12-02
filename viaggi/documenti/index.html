@@ -9,8 +9,8 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://otrqynkscpbeyuvdlgpg.supabase.co; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src blob:; frame-ancestors 'none'">
  <meta name="theme-color" content="#006f89">
  <link rel="icon" href="../../assets/icon-192.png">
- <link rel="stylesheet" href="../../documenti/documents.css?v=20261201-expiry-v1">
- <script type="module" src="../../frame-loader.mjs?v=20261130-security-v2" data-frame-modules="../../documenti/driver-documents.mjs?v=20261201-expiry-v1 ../../documenti/personal-documents.mjs?v=20261201-expiry-v1"></script>
+ <link rel="stylesheet" href="../../documenti/documents.css?v=20261202-expiry-style-v1">
+ <script type="module" src="../../frame-loader.mjs?v=20261130-security-v2" data-frame-modules="../../documenti/driver-documents.mjs?v=20261202-expiry-style-v1 ../../documenti/personal-documents.mjs?v=20261202-expiry-style-v1"></script>
  <title>LTS · I miei documenti</title>
 </head>
 <body class="driver-documents-page">
@@ -98,7 +98,11 @@
      <button type="button" id="expiry-add" class="primary">Aggiungi documento</button>
      <button type="button" id="expiry-trash-toggle" class="text-button" aria-pressed="false">Cestino</button>
     </div>
-    <p class="hint expiry-legend"><span class="validity-dot level-green" aria-hidden="true"></span> oltre 90 giorni · <span class="validity-dot level-orange" aria-hidden="true"></span> entro 90 giorni · <span class="validity-dot level-red" aria-hidden="true"></span> entro 30 giorni o scaduto</p>
+    <ul class="expiry-legend" aria-label="Legenda dei colori">
+     <li><span class="validity-dot level-green" aria-hidden="true"></span> Oltre 90 gg</li>
+     <li><span class="validity-dot level-orange" aria-hidden="true"></span> Entro 90 gg</li>
+     <li><span class="validity-dot level-red" aria-hidden="true"></span> Entro 30 gg o scaduto</li>
+    </ul>
     <div id="expiry-list" class="document-list" aria-live="polite"></div>
    </div>
    <div id="notifications-view" data-personal-pane="notifiche" hidden>

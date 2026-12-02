@@ -91,6 +91,28 @@ function attachmentButton(id,label){
   if(g===generation&&active())openPreview(blob,{title:label,original_filename:meta.title||'documento'});
  });
 }
+function reminderText(list){
+ const days=(list||[]).filter(d=>d>0).sort((a,b)=>b-a);
+ const at=(list||[]).includes(0);
+ if(!days.length)return at?'Alla scadenza':'';
+ const unit=days.length===1?(days[0]===1?' giorno':' giorni'):' gg';
+ return days.join(' · ')+unit+' prima'+(at?' e alla scadenza':'');
+}
+function countdown(days){
+ const box=el('span','expiry-countdown');box.setAttribute('aria-hidden','true');
+ if(days===0)box.append(el('b','','Oggi'));
+ else box.append(el('b','',String(Math.abs(days))),el('small','',days<0?'gg fa':days===1?'giorno':'giorni'));
+ return box;
+}
+function progress(r,expiry,days){
+ const total=r.issued_on&&expiry?X.daysUntil(expiry,r.issued_on):null;
+ if(!total||total<=0||days===null||days<0)return null;
+ const pct=Math.max(0,Math.min(100,Math.round(days/total*100)));
+ const bar=el('div','expiry-progress');bar.setAttribute('role','img');
+ bar.setAttribute('aria-label','Validità residua: '+pct+'%');
+ const fill=el('span');fill.style.setProperty('--pct',String(Math.max(pct,3)));
+ bar.append(fill);return bar;
+}
 function recordCard(r){
  const expiry=r.effective_expires_on??X.effectiveExpiry(r);
  const days=expiry?X.daysUntil(expiry,today):null;
@@ -101,23 +123,33 @@ function recordCard(r){
  const titles=el('div','expiry-card-title');
  titles.append(el('strong','',titleOf(r)),el('span','expiry-days',r.deleted_at?'Nel cestino':state.label));
  head.append(titles);
+ if(days!==null&&!r.deleted_at)head.append(countdown(days));
+ card.append(head);
+ const bar=r.deleted_at?null:progress(r,expiry,days);
+ if(bar)card.append(bar);
  const facts=el('dl','expiry-facts');
- const fact=(k,v)=>{if(v===null||v===undefined||v==='')return;facts.append(el('dt','',k),el('dd','',v));};
- fact('Numero',r.document_number);
+ const fact=(k,v,wide)=>{
+  if(v===null||v===undefined||v==='')return;
+  const item=el('div','expiry-fact'+(wide?' wide':''));item.append(el('dt','',k),el('dd','',v));facts.append(item);
+ };
+ fact('Numero',r.document_number,true);
  fact('Rilascio',r.issued_on?fmt(r.issued_on):null);
- fact('Scadenza',r.expires_on?fmt(r.expires_on):'Nessuna');
- if(r.renewal_count)fact('Rinnovi',String(r.renewal_count));
- fact('Preavvisi',(r.reminder_days||[]).map(d=>d===0?'alla scadenza':d+' gg').join(', '));
- card.append(head,facts);
+ fact('Scadenza',r.expires_on?fmt(r.expires_on):'Nessuna',!r.issued_on);
+ if(r.renewal_count)fact('Rinnovi',String(r.renewal_count),true);
+ fact('Preavvisi',reminderText(r.reminder_days),true);
+ card.append(facts);
  if(Array.isArray(r.categories)&&r.categories.length){
   const cats=el('ul','expiry-categories');cats.setAttribute('aria-label','Categorie');
   const names=new Map([...X.CQC_CATEGORIES,...X.ADR_CATEGORIES]);
   for(const c of r.categories){
    const li=el('li','expiry-category');
+   const name=el('b','',names.get(c.code)||c.code);
    if(c.expires_on){
     const d=X.daysUntil(c.expires_on,today),st=X.validityStatus(d);
-    li.classList.add('level-'+st.level);li.append(indicator(st.level,st.label),el('span','',(names.get(c.code)||c.code)+' · '+fmt(c.expires_on)));
-   }else li.append(el('span','',names.get(c.code)||c.code));
+    li.classList.add('level-'+st.level);li.append(indicator(st.level,st.label+' · '+fmt(c.expires_on)),name);
+    // Same date as the document: the dot is enough, the date is in the facts.
+    if(c.expires_on!==r.expires_on)li.append(el('small','',fmt(c.expires_on)));
+   }else li.append(name);
    cats.append(li);
   }
   card.append(cats);
@@ -127,13 +159,13 @@ function recordCard(r){
  if(r.front_document_id)files.append(attachmentButton(r.front_document_id,r.back_document_id?'Fronte':'Allegato'));
  if(r.back_document_id)files.append(attachmentButton(r.back_document_id,'Retro'));
  if(files.children.length)card.append(files);
- const actions=el('div','actions');
+ const actions=el('div','actions expiry-actions');
  if(r.deleted_at){
   actions.append(button('Ripristina','outline',async()=>{await api.restoreRecord(r.id,r.version);status('Documento ripristinato.','success');await loadRecords();}));
  }else{
   actions.append(button('Rinnova','primary small',async()=>openEditor(r,'renew')),
    button('Modifica','outline small',async()=>openEditor(r,'edit')),
-   button('Elimina','text-button danger',async()=>{
+   button('Elimina','outline small danger',async()=>{
     if(!window.confirm('Spostare «'+titleOf(r)+'» nel cestino? Gli allegati restano nell’archivio file. Potrai ripristinarlo.'))return;
     await api.trashRecord(r.id,r.version);status('Documento spostato nel cestino.','success');await loadRecords();
    }));
