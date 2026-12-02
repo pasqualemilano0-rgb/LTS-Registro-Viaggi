@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T06:30:16.207Z",
+  "acquired_at": "2026-12-02T07:00:16.228Z",
   "rows": [
     {
       "vessel": "JOLLY BLUE",
@@ -176,7 +176,7 @@
     {
       "vessel": "MSC KILIMANJARO",
       "voyage": "CD648A",
-      "eta": "2026-12-04 00:00",
+      "eta": "2026-12-05 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600426",
@@ -193,7 +193,7 @@
     {
       "vessel": "MSC MOMBASA",
       "voyage": "MZ646A",
-      "eta": "2026-12-05 00:00",
+      "eta": "2026-12-06 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600395",
@@ -203,7 +203,7 @@
       "stop_cargo": "",
       "external_depot": "",
       "opening": "2026-11-24 10:00",
-      "closing": "2026-12-04 12:00",
+      "closing": "2026-12-04 17:00",
       "notes": "ACCETT.RETROPORTO 20/11 14:00 LOAD DRAGON SERVICE",
       "source_conflict": false
     },
@@ -329,7 +329,7 @@
     {
       "vessel": "RIJNBORG",
       "voyage": "038S",
-      "eta": "2026-12-13 00:00",
+      "eta": "2026-12-14 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600404",
@@ -412,9 +412,26 @@
       "source_conflict": false
     },
     {
+      "vessel": "TBN",
+      "voyage": "AG651A",
+      "eta": "2026-12-20 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600414",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "",
+      "closing": "",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
       "vessel": "JOLLY ARGENTO",
       "voyage": "375",
-      "eta": "2026-12-20 00:00",
+      "eta": "2026-12-21 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600407",
@@ -429,13 +446,13 @@
       "source_conflict": false
     },
     {
-      "vessel": "TBN",
-      "voyage": "AG651A",
-      "eta": "2026-12-20 00:00",
+      "vessel": "RIJNBORG",
+      "voyage": "039S",
+      "eta": "2026-12-21 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600414",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "voyage_id": "202600428",
+      "carrier": "X-PRESS CONTAINER LINE",
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
