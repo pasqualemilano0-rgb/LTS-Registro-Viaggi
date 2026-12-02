@@ -736,12 +736,6 @@ function renderInsert(main){
  date.input.addEventListener('input',updateDateCaption);date.input.addEventListener('change',updateDateCaption);updateDateCaption();
  form.append(el('div',{class:'section-hero insert-hero'},el('h1',{},editingId?'Modifica viaggio':'Inserisci viaggio'),date.wrap));
  if(!editingId){const expiryCard=documentExpiryCard();if(expiryCard)form.append(expiryCard);}
- // The most frequent workflow is a return trip: keep the shortcut above the form.
- const latestRoute=D.sortTrips(state.trips)[0]||null;
- if(!editingId&&latestRoute)form.append(el('section',{class:'trip-quick-route','aria-label':'Inserimento rapido'},
-  el('div',{},el('strong',{},'Percorso abituale'),el('p',{},latestRoute.client+' · '+latestRoute.city)),
-  button('Ripeti ultimo percorso','secondary',()=>repeatRoute(latestRoute),'refresh',
-   {class:'secondary-button trip-quick-route-action'})));
  // Dashboard shortcut: reuse the same Google Maps import and confirmation path
  // as Clienti. Preserve the current unsaved journey before opening the dialog.
  if(!editingId)form.append(el('section',{class:'dashboard-maps-shortcut',
