@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T13:30:16.275Z",
+  "acquired_at": "2026-12-02T14:00:16.216Z",
   "rows": [
     {
       "vessel": "VENTO DI GRECALE",
@@ -22,15 +22,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "JOANNA BORCHARD",
-      "voyage": "1196",
-      "eta": "01/12/2026 08:00",
-      "closing": "30/11/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "DEPARTED"
-    },
-    {
       "vessel": "RMS ROSE",
       "voyage": "ROS1026E",
       "eta": "01/12/2026 08:00",
@@ -40,13 +31,13 @@
       "status": "PENDING"
     },
     {
-      "vessel": "XIN LIAN YUN GANG",
-      "voyage": "646N",
-      "eta": "01/12/2026 20:00",
-      "closing": "02/12/2026 12:00 CLOSED",
+      "vessel": "JOANNA BORCHARD",
+      "voyage": "1196",
+      "eta": "01/12/2026 08:00",
+      "closing": "30/11/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
+      "status": "DEPARTED"
     },
     {
       "vessel": "GRANDE SVEZIA",
@@ -85,8 +76,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OYKU A",
-      "voyage": "537",
+      "vessel": "STENA SHIPPER",
+      "voyage": "011226E",
       "eta": "03/12/2026 00:00",
       "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -94,8 +85,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "STENA SHIPPER",
-      "voyage": "011226E",
+      "vessel": "OYKU A",
+      "voyage": "537",
       "eta": "03/12/2026 00:00",
       "closing": "02/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -112,10 +103,28 @@
       "status": "PENDING"
     },
     {
+      "vessel": "XIN LIAN YUN GANG",
+      "voyage": "646N",
+      "eta": "03/12/2026 20:00",
+      "closing": "02/12/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "AMSTERDAM EXPRESS",
       "voyage": "648W",
       "eta": "04/12/2026 00:00",
       "closing": "03/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
+      "eta": "04/12/2026 00:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -202,21 +211,21 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MOMBASA EXPRESS",
-      "voyage": "19W50",
-      "eta": "08/12/2026 00:00",
-      "closing": "08/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "JUDITH BORCHARD",
       "voyage": "1078",
       "eta": "08/12/2026 00:00",
       "closing": "07/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MOMBASA EXPRESS",
+      "voyage": "19W50",
+      "eta": "08/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -256,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-02T13:30:16.275Z",
-  "data_changed_at": "2026-12-02T11:30:16.232Z"
+  "updated_at": "2026-12-02T14:00:16.216Z",
+  "data_changed_at": "2026-12-02T14:00:16.216Z"
 }

@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-02T13:30:16.275Z",
+  "acquired_at": "2026-12-02T14:00:16.216Z",
   "rows": [
     {
       "vessel": "JOLLY BLUE",
@@ -176,7 +176,7 @@
     {
       "vessel": "MSC KILIMANJARO",
       "voyage": "CD648A",
-      "eta": "2026-12-04 00:00",
+      "eta": "2026-12-06 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600426",
@@ -208,12 +208,12 @@
       "source_conflict": false
     },
     {
-      "vessel": "CONTSHIP JOY",
-      "voyage": "AG650A",
+      "vessel": "BILBAO TRADER",
+      "voyage": "XF649A",
       "eta": "2026-12-07 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600408",
+      "voyage_id": "202600412",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
@@ -222,23 +222,6 @@
       "opening": "",
       "closing": "",
       "notes": "",
-      "source_conflict": false
-    },
-    {
-      "vessel": "MSC LUANDA VIII",
-      "voyage": "MZ648A",
-      "eta": "2026-12-07 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600410",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "2026-12-02 12:00",
-      "closing": "",
-      "notes": "ACCETT.RETROPORTO 26/11 14:00 LOAD DRAGON SERVICE",
       "source_conflict": false
     },
     {
@@ -259,6 +242,40 @@
       "source_conflict": false
     },
     {
+      "vessel": "MSC HELENA III",
+      "voyage": "AC650A",
+      "eta": "2026-12-09 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600417",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "2026-11-30 12:00",
+      "closing": "2026-12-07 17:00",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
+      "vessel": "CONTSHIP JOY",
+      "voyage": "AG650A",
+      "eta": "2026-12-10 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600408",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "2026-12-05 06:30",
+      "closing": "2026-12-09 17:00",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
       "vessel": "JOLLY BLUE",
       "voyage": "412",
       "eta": "2026-12-10 00:00",
@@ -276,9 +293,26 @@
       "source_conflict": false
     },
     {
+      "vessel": "MSC LUANDA VIII",
+      "voyage": "MZ648A",
+      "eta": "2026-12-10 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600410",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "2026-12-02 12:00",
+      "closing": "2026-12-09 17:00",
+      "notes": "ACCETT.RETROPORTO 26/11 14:00 LOAD DRAGON SERVICE",
+      "source_conflict": false
+    },
+    {
       "vessel": "MSC CHARLESTON",
       "voyage": "FD649E",
-      "eta": "2026-12-10 00:00",
+      "eta": "2026-12-13 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600415",
@@ -293,26 +327,9 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC GRETA III",
-      "voyage": "AC650A",
-      "eta": "2026-12-10 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600417",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "2026-11-30 12:00",
-      "closing": "2026-12-09 12:00",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
       "vessel": "MSC LAGOS X",
       "voyage": "NL646R",
-      "eta": "2026-12-10 00:00",
+      "eta": "2026-12-13 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600416",
@@ -378,12 +395,12 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC VITA",
-      "voyage": "NL647R",
-      "eta": "2026-12-17 00:00",
+      "vessel": "ANTHEA Y",
+      "voyage": "MZ651A",
+      "eta": "2026-12-18 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600423",
+      "voyage_id": "202600411",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
@@ -397,7 +414,7 @@
     {
       "vessel": "MSC ROSSELLA II",
       "voyage": "AC651A",
-      "eta": "2026-12-18 00:00",
+      "eta": "2026-12-19 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600421",
@@ -412,12 +429,29 @@
       "source_conflict": false
     },
     {
-      "vessel": "TBN",
-      "voyage": "AG651A",
+      "vessel": "MSC LEA II",
+      "voyage": "AG652A",
       "eta": "2026-12-20 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600414",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "",
+      "closing": "",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
+      "vessel": "MSC VITA",
+      "voyage": "NL647R",
+      "eta": "2026-12-20 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600423",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
@@ -531,8 +565,8 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC LEA II",
-      "voyage": "AG652A",
+      "vessel": "MSC EDITH II",
+      "voyage": "AG651A",
       "eta": "2026-12-26 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
