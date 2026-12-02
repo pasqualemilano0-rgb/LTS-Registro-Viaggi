@@ -228,7 +228,9 @@ async function openEditor(record,mode){
  try{const list=await api.list({});files=Array.isArray(list?.documents)?list.documents:[];}catch{files=[];}
  const dialog=el('dialog','document-preview expiry-editor');
  const form=el('form');form.noValidate=true;
- form.append(el('h2','',create?'Nuovo documento':renew?'Rinnova documento':'Modifica documento'));
+ const heading=el('div','expiry-editor-head');heading.append(el('h2','',create?'Nuovo documento':renew?'Rinnova documento':'Modifica documento'));
+ if(record?.label)heading.append(el('span','expiry-editor-kind',titleOf(record)));
+ form.append(heading);
  if(renew)form.append(el('p','hint','Inserisci le nuove date: il ciclo di avvisi riparte dalla nuova scadenza e gli avvisi precedenti vengono archiviati.'+(record?.kind==='patente'?' Tutte le categorie seguono la nuova scadenza, salvo date diverse indicate sotto.':'')));
  const kind=el('select');for(const [v,l] of X.KINDS)kind.append(new Option(l,v));
  kind.value=record?.kind||'patente';kind.disabled=!create;
@@ -294,7 +296,7 @@ async function openEditor(record,mode){
   if(options.length)cats.append(grid,el('small','hint','Una sola scadenza per tutte le categorie selezionate.'));
  };
  const rule=el('p','hint expiry-rule');
- const expiryLabel=()=>kind.value==='personalizzato'?'Data di scadenza (facoltativa)':kind.value==='patente'?'Data di scadenza (fronte, campo 4b) *':'Data di scadenza *';
+ const expiryLabel=()=>kind.value==='personalizzato'?'Scadenza (facoltativa)':kind.value==='patente'?'Scadenza (campo 4b) *':'Scadenza *';
  const paintRule=()=>{rule.textContent=R.KIND_RULES[kind.value]||'';rule.hidden=!rule.textContent;};
  let autoExtra=[];
  kind.addEventListener('change',()=>{
@@ -313,8 +315,9 @@ async function openEditor(record,mode){
  drawCategories();paintRule();
  const labelWrap=field(kind.value==='personalizzato'?'Nome del documento *':'Descrizione (facoltativa)',label);
  const expiresWrap=field(expiryLabel(),expires);
+ const datePair=el('div','expiry-date-pair');datePair.append(field('Rilascio',issued),expiresWrap);
  const front=fileSlot('Fronte o PDF unico',record?.front_document_id,files),back=fileSlot('Retro (facoltativo)',record?.back_document_id,files);
- const reminders=el('fieldset','expiry-reminders');reminders.append(el('legend','','Preavvisi'));
+ const reminders=el('fieldset','expiry-reminders');reminders.append(el('legend','','Preavvisi · giorni prima della scadenza'));
  const chosen=new Set(record?.reminder_days||X.DEFAULT_REMINDER_DAYS);
  const reminderList=el('div','expiry-reminder-list');
  const drawReminders=()=>{
@@ -323,7 +326,7 @@ async function openEditor(record,mode){
    const id='rem-'+d+'-'+Math.random().toString(36).slice(2,7);
    const c=el('input');c.type='checkbox';c.id=id;c.checked=chosen.has(d)||d===0;c.disabled=d===0;
    c.addEventListener('change',()=>{if(c.checked)chosen.add(d);else chosen.delete(d);});
-   const l=el('label','',d===0?'Alla scadenza':d===1?'1 giorno prima':d+' giorni prima');l.htmlFor=id;
+   const l=el('label','',d===0?'Alla scadenza':d+' gg');l.title=d===0?'Il giorno della scadenza':d===1?'1 giorno prima':d+' giorni prima';l.htmlFor=id;
    const row=el('span','expiry-reminder');row.append(c,l);reminderList.append(row);
   }
  };
@@ -339,10 +342,10 @@ async function openEditor(record,mode){
  reminders.append(reminderList,extraRow);
  const error=el('p','notice error');error.hidden=true;error.setAttribute('role','alert');
  const save=el('button','primary',renew?'Conferma rinnovo':'Salva');save.type='submit';
- const cancel=button('Annulla','text-button',async()=>dialog.close());
- const buttons=el('div','preview-actions');buttons.append(cancel,save);
+ const cancel=button('Annulla','outline',async()=>dialog.close());
+ const buttons=el('div','preview-actions expiry-editor-actions');buttons.append(cancel,save);
  form.append(field('Tipo di documento',kind),labelWrap,field('Numero documento',number,'Visibile solo a te; non compare mai nelle notifiche.'),
-  rule,field('Data di rilascio',issued),expiresWrap,cats,
+  rule,datePair,cats,
   front.box,back.box,reminders,field('Note',notes),error,buttons);
  dialog.append(form);
  const categoriesToSave=()=>{
