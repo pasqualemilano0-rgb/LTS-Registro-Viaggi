@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-03T15:30:16.208Z",
+  "acquired_at": "2026-12-03T16:00:16.438Z",
   "rows": [
     {
       "vessel": "VENTO DI MAESTRALE",
@@ -43,7 +43,7 @@
       "vessel": "XIN LIAN YUN GANG",
       "voyage": "646N",
       "eta": "03/12/2026 20:00",
-      "closing": "03/12/2026 17:00",
+      "closing": "03/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -52,7 +52,7 @@
       "vessel": "MARGUERITE A",
       "voyage": "MAS32E26",
       "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
+      "closing": "03/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -61,7 +61,7 @@
       "vessel": "AMSTERDAM EXPRESS",
       "voyage": "648W",
       "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
+      "closing": "03/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -70,7 +70,7 @@
       "vessel": "ATRIA",
       "voyage": "ATI0626E",
       "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
+      "closing": "03/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -256,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-03T15:30:16.208Z",
-  "data_changed_at": "2026-12-03T12:15:16.236Z"
+  "updated_at": "2026-12-03T16:00:16.438Z",
+  "data_changed_at": "2026-12-03T16:00:16.438Z"
 }
