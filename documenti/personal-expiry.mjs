@@ -67,10 +67,49 @@ function setView(next){
  else if(next==='notifiche'){void loadNotifications();void pushInit();}
  else refreshArchive();
 }
-function clear(){
+// A native file picker may background the PWA. Keep only the live editor in
+// memory, concealed until the same driver has passed foreground authentication.
+const PICKER_TIMEOUT=5*60*1000;
+let picker=null;
+function resetPicker(){
+ if(picker)clearTimeout(picker.timer);
+ picker=null;
+}
+function armPicker(dialog){
+ if(!active()||!dialog.open||dialog.hidden)return;
+ resetPicker();
+ const attempt={dialog,owner:account.getAccountId(),deadline:Date.now()+PICKER_TIMEOUT,suspended:false};
+ if(!attempt.owner)return;
+ picker=attempt;
+ attempt.timer=setTimeout(()=>{
+  if(picker!==attempt)return;
+  resetPicker();
+  if(attempt.suspended&&attempt.dialog.open)attempt.dialog.close();
+ },PICKER_TIMEOUT);
+}
+function resumePicker(){
+ if(!picker?.suspended)return;
+ const {dialog,owner,deadline}=picker;
+ if(document.hidden)return;
+ resetPicker();
+ if(!dialog.open)return;
+ if(!active()||account.getAccountId()!==owner||Date.now()>deadline){
+  dialog.close();return;
+ }
+ dialog.hidden=false;
+ dialog.inert=false;
+}
+function clear({preservePicker=false}={}){
  generation++;busy=false;records=[];attachments={};filter='all';expanded.clear();
  $('expiry-list')?.replaceChildren();$('notifications-list')?.replaceChildren();$('expiry-summary')?.replaceChildren();
- for(const d of document.querySelectorAll('dialog.expiry-editor'))d.close();
+ const candidate=preservePicker&&picker&&picker.dialog.open&&
+  picker.owner===account.getAccountId()&&Date.now()<=picker.deadline?picker:null;
+ if(candidate){
+  candidate.suspended=true;
+  candidate.dialog.hidden=true;
+  candidate.dialog.inert=true;
+ }else resetPicker();
+ for(const d of document.querySelectorAll('dialog.expiry-editor'))if(d!==candidate?.dialog)d.close();
 }
 
 /* ------------------------------------------------------------- records */
@@ -294,9 +333,11 @@ function fileSlot(label,currentId,files){
  return {box,select,upload};
 }
 async function openEditor(record,mode){
+ const owner=account.getAccountId();
  const renew=mode==='renew',create=mode==='create';
  let files=[];
  try{const list=await api.list({});files=Array.isArray(list?.documents)?list.documents:[];}catch{files=[];}
+ if(!active()||!owner||account.getAccountId()!==owner)return;
  const dialog=el('dialog','document-preview expiry-editor');
  const form=el('form');form.noValidate=true;
  const heading=el('div','expiry-editor-head');heading.append(el('h2','',create?'Nuovo documento':renew?'Rinnova documento':'Modifica documento'));
@@ -423,8 +464,18 @@ async function openEditor(record,mode){
   const order=categoryOptions(kind.value).map(([code])=>code).filter(code=>selected.has(code));
   return kind.value==='patente'?R.licenseCategoriesToSave(order,groupDates,overrides,expires.value||null):order.map(code=>({code,expires_on:null}));
  };
+ for(const input of [front.upload,back.upload]){
+  input.addEventListener('click',event=>{if(event.isTrusted)armPicker(dialog);});
+  const settled=()=>{if(picker?.dialog===dialog&&!picker.suspended&&!document.hidden)resetPicker();};
+  input.addEventListener('change',settled);input.addEventListener('cancel',settled);
+ }
+ form.addEventListener('pointerdown',event=>{
+  if(picker?.dialog===dialog&&!picker.suspended&&event.target!==front.upload&&event.target!==back.upload)resetPicker();
+ });
  form.addEventListener('submit',async event=>{
-  event.preventDefault();error.hidden=true;save.disabled=true;
+  event.preventDefault();
+  if(dialog.hidden||!active()||account.getAccountId()!==owner||save.disabled)return;
+  resetPicker();error.hidden=true;save.disabled=true;
   try{
    const upload=async(slot,side)=>{
     const file=slot.upload.files?.[0];
@@ -457,7 +508,7 @@ async function openEditor(record,mode){
    if(e?.status===409&&/altro dispositivo/.test(e.message||''))dialog.close();
   }finally{save.disabled=false;void loadRecords();}
  });
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.addEventListener('close',()=>{if(picker?.dialog===dialog)resetPicker();dialog.remove();},{once:true});
  document.body.append(dialog);dialog.showModal();
 }
 
@@ -601,7 +652,7 @@ async function pushRebind(){
 
 /* ------------------------------------------------------------------ init */
 export function reloadExpiry(){if(!$('personal')?.hidden)setView(view);}
-export function hideExpiry(){clear();}
+export function hideExpiry(options){clear(options);}
 export function initExpiry(options={}){
  if(typeof options.openPreview==='function')openPreview=options.openPreview;
  if(typeof options.refreshArchive==='function')refreshArchive=options.refreshArchive;
@@ -622,6 +673,8 @@ export function initExpiry(options={}){
  // Dalla dashboard: «#scadenze-cqc» apre e mostra la card di quel tipo.
  const deep=/^#scadenze-([a-z]{2,20})$/.exec(location.hash);
  if(deep&&X.KINDS.some(([k])=>k===deep[1]))pendingKind=deep[1];
+ window.addEventListener('lts-documents-ready',resumePicker);
+ window.addEventListener('lts-documents-unavailable',()=>clear());
  window.addEventListener('lts-account-locked',()=>{clear();void clearExpirySummary();});
  setInterval(()=>{if(active()&&!busy&&!document.querySelector('dialog.expiry-editor[open]')){
   today=X.todayIn();if(view==='scadenze')void loadRecords();else if(view==='notifiche')void loadNotifications();
