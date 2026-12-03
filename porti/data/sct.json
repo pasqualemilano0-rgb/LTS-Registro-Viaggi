@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-03T06:30:16.223Z",
+  "acquired_at": "2026-12-03T07:00:16.278Z",
   "rows": [
     {
       "vessel": "VENTO DI MAESTRALE",
@@ -26,15 +26,6 @@
       "voyage": "0140",
       "eta": "02/12/2026 08:00",
       "closing": "01/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "OYKU A",
-      "voyage": "537",
-      "eta": "03/12/2026 00:00",
-      "closing": "05/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -76,8 +67,17 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MARGUERITE A",
-      "voyage": "MAS32E26",
+      "vessel": "ATRIA",
+      "voyage": "ATI0626E",
+      "eta": "04/12/2026 00:00",
+      "closing": "03/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MAIKE D",
+      "voyage": "1526W",
       "eta": "04/12/2026 00:00",
       "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -94,17 +94,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1526W",
-      "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "ATRIA",
-      "voyage": "ATI0626E",
+      "vessel": "MARGUERITE A",
+      "voyage": "MAS32E26",
       "eta": "04/12/2026 00:00",
       "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -139,6 +130,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MIRA",
+      "voyage": "MIR0226E",
+      "eta": "06/12/2026 00:00",
+      "closing": "05/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "ARGENTINIAN",
       "voyage": "0HWLGE1MA",
       "eta": "06/12/2026 00:00",
@@ -148,10 +148,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MIRA",
-      "voyage": "MIR0226E",
+      "vessel": "OYKU A",
+      "voyage": "537",
       "eta": "06/12/2026 00:00",
-      "closing": "05/12/2026 10:00",
+      "closing": "05/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -247,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-03T06:30:16.223Z",
-  "data_changed_at": "2026-12-02T23:00:16.228Z"
+  "updated_at": "2026-12-03T07:00:16.278Z",
+  "data_changed_at": "2026-12-03T07:00:16.278Z"
 }
