@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-03T08:30:16.267Z",
+  "acquired_at": "2026-12-03T09:00:16.239Z",
   "rows": [
     {
       "vessel": "VENTO DI MAESTRALE",
@@ -26,15 +26,6 @@
       "voyage": "0140",
       "eta": "02/12/2026 08:00",
       "closing": "01/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "STENA SHIPPER",
-      "voyage": "011226E",
-      "eta": "03/12/2026 00:00",
-      "closing": "02/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -85,19 +76,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
+      "vessel": "MARGUERITE A",
+      "voyage": "MAS32E26",
       "eta": "04/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
+      "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "MARGUERITE A",
-      "voyage": "MAS32E26",
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
       "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -125,6 +116,15 @@
       "voyage": "647E",
       "eta": "05/12/2026 00:00",
       "closing": "04/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "STENA SHIPPER",
+      "voyage": "011226E",
+      "eta": "06/12/2026 00:00",
+      "closing": "05/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -247,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-03T08:30:16.267Z",
-  "data_changed_at": "2026-12-03T07:00:16.278Z"
+  "updated_at": "2026-12-03T09:00:16.239Z",
+  "data_changed_at": "2026-12-03T09:00:16.239Z"
 }
