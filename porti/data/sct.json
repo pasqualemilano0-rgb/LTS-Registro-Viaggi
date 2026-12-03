@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-03T17:30:16.211Z",
+  "acquired_at": "2026-12-03T18:00:16.286Z",
   "rows": [
     {
       "vessel": "VENTO DI MAESTRALE",
@@ -256,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-03T17:30:16.211Z",
+  "updated_at": "2026-12-03T18:00:16.286Z",
   "data_changed_at": "2026-12-03T16:00:16.438Z"
 }
