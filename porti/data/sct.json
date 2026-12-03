@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-03T10:00:16.240Z",
+  "acquired_at": "2026-12-03T10:30:16.224Z",
   "rows": [
     {
       "vessel": "VENTO DI MAESTRALE",
@@ -206,8 +206,8 @@
       "voyage": "650W",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -247,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-03T10:00:16.240Z",
-  "data_changed_at": "2026-12-03T10:00:16.240Z"
+  "updated_at": "2026-12-03T10:30:16.224Z",
+  "data_changed_at": "2026-12-03T10:30:16.224Z"
 }
