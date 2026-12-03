@@ -7,7 +7,7 @@
 import * as account from '../account-access.mjs';
 import * as api from './personal-api.mjs';
 import {denyFramedPage} from '../frame-guard.mjs';
-import {initExpiry,reloadExpiry,hideExpiry} from './personal-expiry.mjs';
+import {initExpiry,reloadExpiry,hideExpiry} from './personal-expiry.mjs?v=20261203-camera-resume-v1';
 if(denyFramedPage())throw new Error('Pagina non disponibile in un frame.');
 const $=id=>document.getElementById(id);
 const folderName=new Map(api.FOLDERS);
@@ -163,7 +163,7 @@ function init(){
   $('personal-list').replaceChildren();void load();
  });
  // Cross-device sync: refetch on return to foreground and every minute while visible.
- document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();hideExpiry();}else reloadExpiry();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();hideExpiry({preservePicker:true});}else reloadExpiry();});
  window.addEventListener('pagehide',()=>{clear();hideExpiry();});
  // Deep link from a push notice or the dashboard card: open «Personali».
  if(['#scadenze','#notifiche'].includes(location.hash)||/^#scadenze-[a-z]{2,20}$/.test(location.hash)||
