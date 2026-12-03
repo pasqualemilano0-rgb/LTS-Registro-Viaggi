@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-03T12:00:16.181Z",
+  "acquired_at": "2026-12-03T12:30:16.325Z",
   "rows": [
     {
       "vessel": "VENTO DI MAESTRALE",
@@ -149,7 +149,7 @@
     },
     {
       "vessel": "ULYSSE",
-      "voyage": "061226",
+      "voyage": "061226E",
       "eta": "06/12/2026 08:00",
       "closing": "05/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -256,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-03T12:00:16.181Z",
-  "data_changed_at": "2026-12-03T11:15:16.280Z"
+  "updated_at": "2026-12-03T12:30:16.325Z",
+  "data_changed_at": "2026-12-03T12:15:16.236Z"
 }

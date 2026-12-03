@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-02T11:53:22.000Z",
-  "acquired_at": "2026-12-03T12:00:16.181Z",
+  "source_updated_at": "2026-12-03T12:29:57.000Z",
+  "acquired_at": "2026-12-03T12:30:16.325Z",
   "rows": [
     {
       "vessel": "GABRIEL A",
@@ -51,7 +51,7 @@
       "vessel": "X PRESS SAGARMALA",
       "arrival_voyage": "648E",
       "departure_voyage": "649W",
-      "eta": "02/12/26 08:00",
+      "eta": "02/12/26 15:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "01/12/2612:00:00",

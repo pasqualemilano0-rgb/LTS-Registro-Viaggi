@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-03T12:00:16.181Z",
+  "acquired_at": "2026-12-03T12:30:16.325Z",
   "rows": [
     {
       "vessel": "JOLLY BLUE",
@@ -143,13 +143,13 @@
       "vessel": "MSC GISELLE",
       "voyage": "NL645R",
       "eta": "2026-12-03 00:00",
-      "vessel_status": "PRE",
-      "category": "PRESENTI",
+      "vessel_status": "ARR",
+      "category": "ORMEGGIATE",
       "voyage_id": "202600409",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
+      "acceptance_flag": "0",
+      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "stop_cargo": "S",
       "external_depot": "",
       "opening": "2026-12-01 12:00",
       "closing": "2026-12-03 12:00",
