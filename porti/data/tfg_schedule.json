@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
   "source_updated_at": "2026-12-03T12:35:11.000Z",
-  "acquired_at": "2026-12-03T13:30:16.178Z",
+  "acquired_at": "2026-12-03T14:30:16.222Z",
   "rows": [
     {
       "vessel": "GABRIEL A",
@@ -52,7 +52,7 @@
       "arrival_voyage": "648E",
       "departure_voyage": "649W",
       "eta": "02/12/26 15:00",
-      "acceptance": "ACCETTA CARICO",
+      "acceptance": "NAVE CHIUSA",
       "custom_close_time": "03/12/26 15:00:00",
       "fast_corridor_cut_off": "01/12/2612:00:00",
       "gate_cut_off": "",
