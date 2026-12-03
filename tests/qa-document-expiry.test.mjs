@@ -162,6 +162,21 @@ test('push worker shows fixed generic text and opens Documenti personali → Sca
  assert.equal(w.shown.at(-1).t,'LTS Registro Viaggi');
 });
 
+test('push test and unreadable payload always display a visible generic notification',async()=>{
+ const w=pushWorker();
+ await w.fire('push',{data:{json:()=>({kind:'test',date:'2026-12-02'})}});
+ assert.equal(w.shown.length,1);
+ assert.equal(w.shown[0].t,'Prova notifiche LTS');
+ assert.equal(w.shown[0].o.body,'Le notifiche LTS sono attive su questo dispositivo.');
+ await w.fire('push',{});
+ await w.fire('push',{data:{json:()=>{throw new Error('unreadable');}}});
+ assert.equal(w.shown.length,3,'each delivered push displays a notification');
+ for(const notice of w.shown.slice(1)){
+  assert.equal(notice.t,'LTS Registro Viaggi');
+  assert.equal(notice.o.data.kind,'notice');
+ }
+});
+
 /* ------------------------------------------------------- offline cache */
 function memoryVault(){const m=new Map();return {get:async k=>m.get(k),put:async(k,v)=>{m.set(k,v);},del:async k=>{m.delete(k);},m};}
 test('offline summary: encrypted at rest, account-bound, minimal, expiring, self-healing',async()=>{
