@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-03T11:00:16.170Z",
+  "acquired_at": "2026-12-03T11:30:16.261Z",
   "rows": [
     {
       "vessel": "VENTO DI MAESTRALE",
@@ -49,8 +49,17 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1526W",
+      "vessel": "MARGUERITE A",
+      "voyage": "MAS32E26",
+      "eta": "04/12/2026 00:00",
+      "closing": "03/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "AMSTERDAM EXPRESS",
+      "voyage": "648W",
       "eta": "04/12/2026 00:00",
       "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -67,37 +76,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MARGUERITE A",
-      "voyage": "MAS32E26",
-      "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "LIDER TRABZON",
       "voyage": "1126",
       "eta": "04/12/2026 00:00",
       "closing": "30/11/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "AMSTERDAM EXPRESS",
-      "voyage": "648W",
-      "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "GSL CHATEAU DIF",
-      "voyage": "FMX0D0N19",
-      "eta": "04/12/2026 08:00",
-      "closing": "03/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -115,6 +97,15 @@
       "vessel": "MEDKON PERLA",
       "voyage": "647E",
       "eta": "05/12/2026 00:00",
+      "closing": "04/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "GSL CHATEAU DIF",
+      "voyage": "FMX0D0N19",
+      "eta": "05/12/2026 08:00",
       "closing": "04/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -157,19 +148,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "COSCO ANTWERP",
-      "voyage": "648N",
-      "eta": "07/12/2026 00:00",
-      "closing": "05/12/2026 12:00",
+      "vessel": "ULYSSE",
+      "voyage": "061226",
+      "eta": "06/12/2026 08:00",
+      "closing": "05/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "MOMBASA EXPRESS",
-      "voyage": "19W50",
-      "eta": "08/12/2026 00:00",
-      "closing": "08/12/2026 17:00",
+      "vessel": "COSCO ANTWERP",
+      "voyage": "648N",
+      "eta": "07/12/2026 00:00",
+      "closing": "05/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -184,8 +175,26 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ECO OSTRO",
-      "voyage": "650W",
+      "vessel": "MOMBASA EXPRESS",
+      "voyage": "19W50",
+      "eta": "08/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MAIKE D",
+      "voyage": "1526W",
+      "eta": "09/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ASTRAIOS",
+      "voyage": "0HWLKE1MA",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO NOT ACCEPTED",
@@ -202,8 +211,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ASTRAIOS",
-      "voyage": "0HWLKE1MA",
+      "vessel": "ECO OSTRO",
+      "voyage": "650W",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO NOT ACCEPTED",
@@ -247,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-03T11:00:16.170Z",
-  "data_changed_at": "2026-12-03T11:00:16.170Z"
+  "updated_at": "2026-12-03T11:30:16.261Z",
+  "data_changed_at": "2026-12-03T11:15:16.280Z"
 }
