@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-03T12:29:57.000Z",
-  "acquired_at": "2026-12-03T12:30:16.325Z",
+  "source_updated_at": "2026-12-03T12:35:11.000Z",
+  "acquired_at": "2026-12-03T13:00:16.215Z",
   "rows": [
     {
       "vessel": "GABRIEL A",
@@ -53,7 +53,7 @@
       "departure_voyage": "649W",
       "eta": "02/12/26 15:00",
       "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "custom_close_time": "03/12/26 15:00:00",
       "fast_corridor_cut_off": "01/12/2612:00:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
@@ -62,9 +62,9 @@
       "vessel": "ARGENTINIAN",
       "arrival_voyage": "0HWLGE1MA",
       "departure_voyage": "0HWLGE1MA",
-      "eta": "03/12/26 20:00",
+      "eta": "04/12/26 09:00",
       "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "custom_close_time": "04/12/26 15:00:00",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
