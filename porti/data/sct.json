@@ -1,35 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-03T22:30:16.172Z",
+  "acquired_at": "2026-12-03T23:00:16.172Z",
   "rows": [
-    {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "536",
-      "eta": "02/12/2026 00:00",
-      "closing": "02/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "GREEN OCEAN",
-      "voyage": "649W",
-      "eta": "02/12/2026 00:00",
-      "closing": "03/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "NAAMA BORCHARD",
-      "voyage": "0140",
-      "eta": "02/12/2026 08:00",
-      "closing": "01/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "KATHERINE BORCHARD",
       "voyage": "1159",
@@ -193,21 +166,21 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ASTRAIOS",
-      "voyage": "0HWLKE1MA",
-      "eta": "09/12/2026 00:00",
-      "closing": "08/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MSC ATHOS",
       "voyage": "MG649W",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ASTRAIOS",
+      "voyage": "0HWLKE1MA",
+      "eta": "09/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -215,8 +188,8 @@
       "voyage": "650W",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -224,8 +197,8 @@
       "voyage": "0210",
       "eta": "09/12/2026 08:00",
       "closing": "08/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -242,8 +215,8 @@
       "voyage": "MPS0N0W19",
       "eta": "10/12/2026 00:00",
       "closing": "09/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -256,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-03T22:30:16.172Z",
-  "data_changed_at": "2026-12-03T16:00:16.438Z"
+  "updated_at": "2026-12-03T23:00:16.172Z",
+  "data_changed_at": "2026-12-03T23:00:16.172Z"
 }
