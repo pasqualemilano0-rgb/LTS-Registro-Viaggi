@@ -309,7 +309,8 @@ function datalist(id,values){return el('datalist',{id},unique(values).map(value=
 function syncNode(compact=false){
   return el('div',{class:`sync-status${compact?' sync-status-top':''}${syncWarning?' warning':''}`,
     id:compact?'sync-status-top':'sync-status',hidden:syncSavedOnline,role:compact?'status':null,
-    'aria-live':compact?'polite':null},el('span',{class:'status-dot'}),syncMessage);
+    'aria-live':compact?'polite':null},el('span',{class:'status-dot'}),syncMessage,
+    syncWarning&&!/conflict|controllare/i.test(syncMessage)?el('button',{type:'button',class:'sync-retry-button',on:{click:async event=>{const target=event.currentTarget;target.disabled=true;try{await store.syncPending();}catch{}finally{target.disabled=false;}}}},'Riprova ora'):null);
 }
 function setStatus(status){
  const value=typeof status==='string'?status:status?.message||status?.status||'';
