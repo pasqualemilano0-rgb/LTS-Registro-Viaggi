@@ -220,7 +220,7 @@ test('UI extends «Documenti personali» without duplicating it, on both driver 
  assert.doesNotMatch(ui,/\.unsubscribe\(\)/,'disabling never removes the shared browser registration');
  assert.match(ui,/requestPermission\(\)/);
  assert.ok(ui.indexOf("Notification.permission==='granted'?'granted':await Notification.requestPermission()")<ui.indexOf('pushManager.subscribe'),'permission requested from the click first');
- assert.match(read('documenti/personal-documents.mjs'),/import \{initExpiry,reloadExpiry,hideExpiry\} from '\.\/personal-expiry\.mjs\?v=20261204-camera-live-v10'/);
+ assert.match(read('documenti/personal-documents.mjs'),/import \{initExpiry,reloadExpiry,hideExpiry\} from '\.\/personal-expiry\.mjs\?v=20261204-camera-live-v11'/);
 });
 test('offline PWA: rules and summary cache precached, private document pages still online-only',()=>{
  const sw=read('sw.js');

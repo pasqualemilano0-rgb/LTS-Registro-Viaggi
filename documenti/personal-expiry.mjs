@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-live-v10';
+import * as api from './personal-api.mjs?v=20261204-camera-live-v11';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
@@ -382,7 +382,7 @@ async function openEditor(record,mode){
  if(!active()||!owner||account.getAccountId()!==owner)return;
  const dialog=el('dialog','document-preview expiry-editor');
  const form=el('form');form.noValidate=true;
- const heading=el('div','expiry-editor-head');heading.append(el('h2','',create?'Nuovo documento':renew?'Rinnova documento':'Modifica documento'));
+ const heading=el('div','expiry-editor-head');heading.append(el('h2','',create?'Nuovo documento':renew?'Rinnova documento':'Modifica documento'),el('small','hint','Editor foto v11'));
  if(record?.label)heading.append(el('span','expiry-editor-kind',titleOf(record)));
  form.append(heading);
  if(renew)form.append(el('p','hint','Inserisci le nuove date: il ciclo di avvisi riparte dalla nuova scadenza e gli avvisi precedenti vengono archiviati.'+(record?.kind==='patente'?' Tutte le categorie seguono la nuova scadenza, salvo date diverse indicate sotto.':'')));
@@ -557,7 +557,7 @@ async function openEditor(record,mode){
    if(!rec||(rec.front_document_id||null)!==(valid.front_document_id||null)||(rec.back_document_id||null)!==(valid.back_document_id||null))
     throw Error('Documento salvato, ma gli allegati non risultano collegati'+(sent.length?' (il file è già nell’Archivio file)':'')+'. Riapri «Modifica» e riprova.');
    dialog.close();
-   status((create?'Documento aggiunto: riceverai gli avvisi prima della scadenza.':renew?'Rinnovo registrato: nuova scadenza attiva su tutti i dispositivi.':'Documento aggiornato.')+(sent.length?' Allegati caricati: '+sent.join(' e ')+'.':''),'success');
+   status((create?'Documento aggiunto: riceverai gli avvisi prima della scadenza.':renew?'Rinnovo registrato: nuova scadenza attiva su tutti i dispositivi.':'Documento aggiornato.')+(sent.length?' Allegati caricati: '+sent.join(' e ')+'.':valid.front_document_id?' Allegato già presente.':' Nessun allegato: nessuna foto è stata aggiunta.'),'success');
    refreshArchive();
   }catch(e){
    error.textContent=e?.message||'Salvataggio non riuscito.';error.hidden=false;status('');
