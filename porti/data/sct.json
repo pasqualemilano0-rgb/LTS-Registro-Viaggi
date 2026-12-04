@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-04T16:00:16.530Z",
+  "acquired_at": "2026-12-04T16:30:16.207Z",
   "rows": [
     {
       "vessel": "KATHERINE BORCHARD",
@@ -142,7 +142,7 @@
       "vessel": "MAIKE D",
       "voyage": "1526W",
       "eta": "09/12/2026 00:00",
-      "closing": "08/12/2026 17:00",
+      "closing": "11/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -211,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-04T16:00:16.530Z",
-  "data_changed_at": "2026-12-04T16:00:16.530Z"
+  "updated_at": "2026-12-04T16:30:16.207Z",
+  "data_changed_at": "2026-12-04T16:30:16.207Z"
 }
