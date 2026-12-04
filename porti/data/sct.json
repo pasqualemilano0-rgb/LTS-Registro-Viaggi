@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-04T15:00:16.204Z",
+  "acquired_at": "2026-12-04T15:30:16.276Z",
   "rows": [
     {
       "vessel": "KATHERINE BORCHARD",
@@ -43,7 +43,7 @@
       "vessel": "MSC KILIMANJARO IV",
       "voyage": "CD648A",
       "eta": "04/12/2026 17:00",
-      "closing": "04/12/2026 17:00",
+      "closing": "05/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -148,6 +148,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "POL STELLA",
+      "voyage": "091226E",
+      "eta": "09/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "AMELIE BORCHARD",
       "voyage": "0210",
       "eta": "09/12/2026 08:00",
@@ -202,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-04T15:00:16.204Z",
-  "data_changed_at": "2026-12-04T13:15:16.169Z"
+  "updated_at": "2026-12-04T15:30:16.276Z",
+  "data_changed_at": "2026-12-04T15:30:16.276Z"
 }
