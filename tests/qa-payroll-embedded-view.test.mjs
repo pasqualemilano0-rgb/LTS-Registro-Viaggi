@@ -13,6 +13,7 @@ test('embedded payroll panel has no duplicate element ids in the dashboard',()=>
  assert.match(html,/id="admin-payroll-panel" class="payroll-embed"[^>]*hidden/);
  assert.match(html,/id="payroll-tab"/);
  assert.doesNotMatch(html,/<a href="\.\/buste-paga\/" class="admin-switch-button"/);
+ assert.match(html,/id="payroll-classic-link"/);
 });
 
 test('payroll module is mounted lazily, only for a verified admin, and always unmounted',()=>{
