@@ -62,7 +62,7 @@ async function prepare(file){
  if((/^image\//.test(type)&&!(type==='image/png'&&file.size<=MAX_BYTES))||(!type&&!/\.pdf$/i.test(file.name))){
   {
    let bmp;
-   try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}catch{throw Error('Immagine non leggibile: riprova a scattare la foto.');}
+   try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(file));}catch{throw Error('Immagine non leggibile: riprova a scattare la foto.');}
    const k=Math.min(1,2560/Math.max(bmp.width,bmp.height));
    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();

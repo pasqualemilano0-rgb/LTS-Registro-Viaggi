@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-live-v4';
+import * as api from './personal-api.mjs?v=20261204-camera-live-v5';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
@@ -357,9 +357,10 @@ function fileSlot(label,currentId,files){
   live.replaceChildren(video,el('div','preview-actions'));live.lastChild.append(take,cancel);live.hidden=false;
   video.play().catch(()=>{});
  });
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ const onHide=()=>{if(document.hidden)stop();};
+ document.addEventListener('visibilitychange',onHide);
  box.append(field('Scegli dall’archivio',select),shoot,live,field('Oppure scegli un file (foto o PDF, max 8 MB)',upload),ready);
- return {box,select,upload,stop};
+ return {box,select,upload,stop,dispose:()=>{stop();document.removeEventListener('visibilitychange',onHide);}};
 }
 async function openEditor(record,mode){
  const owner=account.getAccountId();
@@ -537,7 +538,7 @@ async function openEditor(record,mode){
    if(e?.status===409&&/altro dispositivo/.test(e.message||''))dialog.close();
   }finally{save.disabled=false;void loadRecords();}
  });
- dialog.addEventListener('close',()=>{front.stop();back.stop();if(picker?.dialog===dialog)resetPicker();dialog.remove();},{once:true});
+ dialog.addEventListener('close',()=>{front.dispose();back.dispose();if(picker?.dialog===dialog)resetPicker();dialog.remove();},{once:true});
  document.body.append(dialog);dialog.showModal();
 }
 

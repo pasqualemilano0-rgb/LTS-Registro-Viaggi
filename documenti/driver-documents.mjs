@@ -58,9 +58,9 @@ function hideDocuments(){
  $('content').hidden=true;
  $('documents').replaceChildren();offset=0;
 }
-function locked(message=''){
+function locked(message='',{transient=false}={}){
  hideDocuments();
- window.dispatchEvent(new Event('lts-documents-unavailable'));
+ if(!transient)window.dispatchEvent(new Event('lts-documents-unavailable'));
  $('locked').hidden=false;
  if(message)note(message,true);
 }
@@ -106,7 +106,7 @@ async function authenticate(){
   if(!payrollConfigured()){payrollUnavailable();return;}
   await load();
  }catch(error){
-  if(generation===viewGeneration)locked(error.message||'Verifica account non disponibile.');
+  if(generation===viewGeneration)locked(error.message||'Verifica account non disponibile.',{transient:error.offline===true||error.serviceUnavailable===true});
  }
 }
 function closePdfPreview(){
