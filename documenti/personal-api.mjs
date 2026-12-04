@@ -55,10 +55,31 @@ export const rename=(id,version,title,folder)=>request({action:'rename',id,versi
 export const trash=(id,version)=>request({action:'trash',id,version});
 export const restore=(id,version)=>request({action:'restore',id,version});
 export const download=id=>request({action:'download',id},{binary:true});
-export function upload(file,{title,folder}){
- if(!(file instanceof File))throw Error('Seleziona un file.');
+const EXT={'image/jpeg':'jpg','image/png':'png','application/pdf':'pdf'};
+/** Camera photos: always re-encode (bakes EXIF rotation, fixes >8 MB, HEIC, nameless) to JPEG (max 2560 px) and name by real type. */
+async function prepare(file){
+ let type=file.type,blob=file;
+ if((/^image\//.test(type)&&!(type==='image/png'&&file.size<=MAX_BYTES))||(!type&&!/\.pdf$/i.test(file.name))){
+  {
+   let bmp;
+   try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}catch{throw Error('Immagine non leggibile: riprova a scattare la foto.');}
+   const k=Math.min(1,2560/Math.max(bmp.width,bmp.height));
+   const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+   blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+   if(!blob)throw Error('Immagine non convertibile: riprova.');
+   type='image/jpeg';
+  }
+ }
+ const ext=EXT[type]||(/\.(pdf|jpe?g|png)$/i.exec(file.name)||[])[1]?.toLowerCase().replace('jpeg','jpg');
+ if(!ext)throw Error('Formato non ammesso: usa PDF, JPG o PNG.');
+ const base=(file.name||'documento').replace(/\.[^.]*$/,'').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,60)||'documento';
+ return new File([blob],base+'.'+ext,{type:EXT[type]?type:ext==='pdf'?'application/pdf':ext==='png'?'image/png':'image/jpeg'});
+}
+export async function upload(input,{title,folder}){
+ if(!(input instanceof File))throw Error('Seleziona un file.');
+ const file=await prepare(input);
  if(file.size>MAX_BYTES)throw Error('File troppo grande: massimo 8 MB.');
- if(!/\.(pdf|jpe?g|png)$/i.test(file.name))throw Error('Formato non ammesso: usa PDF, JPG o PNG.');
  const form=new FormData();
  form.set('title',String(title||'').trim());form.set('folder',String(folder||'altro'));
  form.set('file',file,file.name);

@@ -60,6 +60,7 @@ function hideDocuments(){
 }
 function locked(message=''){
  hideDocuments();
+ window.dispatchEvent(new Event('lts-documents-unavailable'));
  $('locked').hidden=false;
  if(message)note(message,true);
 }
@@ -79,6 +80,7 @@ function payrollUnavailable(){
 }
 function showNotConfigured(){
  hideDocuments();
+ window.dispatchEvent(new Event('lts-documents-unavailable'));
  $('locked').hidden=false;
  $('locked').querySelector('h1').textContent='I MIEI DOCUMENTI — In preparazione';
  $('locked').querySelector('p').textContent='Il servizio paghe non è ancora attivo. Nessun PDF personale è disponibile da questa pagina.';
