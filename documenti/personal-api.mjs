@@ -59,7 +59,7 @@ const EXT={'image/jpeg':'jpg','image/png':'png','application/pdf':'pdf'};
 /** Camera photos: always re-encode (bakes EXIF rotation, fixes >8 MB, HEIC, nameless) to JPEG (max 2560 px) and name by real type. */
 async function prepare(file){
  let type=file.type,blob=file;
- if(/^image\//.test(type)||(!type&&!/\.pdf$/i.test(file.name))){
+ if((/^image\//.test(type)&&!(type==='image/png'&&file.size<=MAX_BYTES))||(!type&&!/\.pdf$/i.test(file.name))){
   {
    let bmp;
    try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}catch{throw Error('Immagine non leggibile: riprova a scattare la foto.');}
