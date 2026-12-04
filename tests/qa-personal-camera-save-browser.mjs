@@ -210,6 +210,9 @@ try{
  const shoot=async()=>{
   await page.click('dialog.expiry-editor button:has-text("Scatta foto") >> nth=0');
   await page.waitForFunction(()=>document.querySelector('.expiry-camera video')?.videoWidth>0);
+  const box=await page.locator('dialog.expiry-editor .expiry-camera button.primary').boundingBox();
+  const vh=page.viewportSize().height;
+  assert.ok(box&&box.y>=0&&box.y+box.height<=vh-100,'shutter visible without scrolling: '+JSON.stringify(box));
   await page.locator('dialog.expiry-editor .expiry-camera button.primary').scrollIntoViewIfNeeded();
   await page.click('dialog.expiry-editor .expiry-camera button.primary');
   await page.waitForSelector('dialog.expiry-editor img.expiry-photo-preview:not([hidden])');
