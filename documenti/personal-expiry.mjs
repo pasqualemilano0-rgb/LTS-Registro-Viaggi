@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-live-v6';
+import * as api from './personal-api.mjs?v=20261204-camera-live-v7';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
@@ -321,7 +321,7 @@ function categoryOptions(kind){
  if(kind==='adr')return X.ADR_CATEGORIES;
  return [];
 }
-function fileSlot(label,currentId,files){
+function fileSlot(label,currentId,files,hooks={}){
  const box=el('fieldset','expiry-attachment');box.append(el('legend','',label));
  const select=el('select');select.append(new Option('Nessun allegato',''));
  for(const f of files)select.append(new Option(f.title+' ('+(f.mime_type==='application/pdf'?'PDF':f.mime_type==='image/png'?'PNG':'JPG')+')',f.id));
@@ -335,12 +335,16 @@ function fileSlot(label,currentId,files){
  const live=el('div','expiry-camera');live.hidden=true;
  let stream=null;
  const stop=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;live.replaceChildren();live.hidden=true;shoot.disabled=false;};
- shoot.addEventListener('click',async()=>{
+ shoot.addEventListener('click',async event=>{
+  // The Android permission prompt / camera start can background the PWA: treat it like a picker attempt.
+  if(event.isTrusted)hooks.arm?.();
   if(!navigator.mediaDevices?.getUserMedia){upload.setAttribute('capture','environment');upload.click();return;}
   shoot.disabled=true;
   try{
    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560}},audio:false});
-  }catch{shoot.disabled=false;ready.textContent='Fotocamera non disponibile: scegli un file o abilita il permesso.';return;}
+  }catch{shoot.disabled=false;hooks.settle?.();ready.textContent='Fotocamera non disponibile: scegli un file o abilita il permesso.';return;}
+  hooks.settle?.();
+  if(document.hidden){stream.getTracks().forEach(t=>t.stop());stream=null;shoot.disabled=false;return;}
   const video=el('video');video.muted=true;video.setAttribute('playsinline','');video.srcObject=stream;video.style.width='100%';
   const take=el('button','primary','Scatta');take.type='button';
   const cancel=el('button','text-button','Annulla');cancel.type='button';
@@ -458,7 +462,8 @@ async function openEditor(record,mode){
  const labelWrap=field(kind.value==='personalizzato'?'Nome del documento *':'Descrizione (facoltativa)',label);
  const expiresWrap=field(expiryLabel(),expires);
  const datePair=el('div','expiry-date-pair');datePair.append(field('Rilascio',issued),expiresWrap);
- const front=fileSlot('Fronte o PDF unico',record?.front_document_id,files),back=fileSlot('Retro (facoltativo)',record?.back_document_id,files);
+ const hooks={arm:()=>armPicker(dialog),settle:()=>{if(picker?.dialog===dialog&&!picker.suspended&&!document.hidden)resetPicker();}};
+ const front=fileSlot('Fronte o PDF unico',record?.front_document_id,files,hooks),back=fileSlot('Retro (facoltativo)',record?.back_document_id,files,hooks);
  const reminders=el('fieldset','expiry-reminders');reminders.append(el('legend','','Preavvisi · giorni prima della scadenza'));
  const chosen=new Set(record?.reminder_days||X.DEFAULT_REMINDER_DAYS);
  const reminderList=el('div','expiry-reminder-list');

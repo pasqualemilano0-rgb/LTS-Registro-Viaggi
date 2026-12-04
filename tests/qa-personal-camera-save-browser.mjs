@@ -159,5 +159,22 @@ try{
   console.log('errors',JSON.stringify(err));
   assert.equal(store.calls.filter(c=>c==='upload').length,before+1,'upload sent');
  });
+
+ await step('Android camera permission prompt backgrounds the PWA: editor survives and camera still works',async()=>{
+  await page.click('#expiry-add');
+  await page.waitForSelector('dialog.expiry-editor[open]');
+  await page.evaluate(()=>{
+   const real=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+   window.__release=null;
+   navigator.mediaDevices.getUserMedia=c=>new Promise(res=>{window.__release=()=>res(real(c));});
+  });
+  await page.click('dialog.expiry-editor button:has-text("Scatta foto") >> nth=0');
+  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
+  assert.equal(await page.locator('dialog.expiry-editor[open]').count(),1,'editor still open while backgrounded');
+  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));window.__release();});
+  await page.waitForFunction(()=>document.querySelector('dialog.expiry-editor')&&!document.querySelector('dialog.expiry-editor').hidden);
+  await page.waitForSelector('dialog.expiry-editor .expiry-camera video');
+  assert.equal(await page.locator('dialog.expiry-editor[open]').count(),1);
+ });
  assert.deepEqual(errors,[]);
 }finally{await browser?.close();server.close();}
