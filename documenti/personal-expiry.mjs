@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-live-v11';
+import * as api from './personal-api.mjs?v=20261204-camera-live-v12';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
@@ -352,7 +352,7 @@ function fileSlot(label,currentId,files,hooks={}){
   }catch{shoot.disabled=false;hooks.settle?.();ready.textContent='Fotocamera non disponibile: scegli un file o abilita il permesso.';return;}
   hooks.settle?.();
   if(document.hidden){stream.getTracks().forEach(t=>t.stop());stream=null;shoot.disabled=false;return;}
-  const video=el('video');video.muted=true;video.setAttribute('playsinline','');video.srcObject=stream;video.style.cssText='width:100%;max-height:55vh;object-fit:cover;border-radius:12px;background:#000;display:block';
+  const video=el('video');video.muted=true;video.setAttribute('playsinline','');video.srcObject=stream;video.style.cssText='width:100%;max-height:50vh;object-fit:cover;border-radius:12px;background:#000;display:block';
   const take=el('button','primary','Scatta');take.type='button';
   const cancel=el('button','text-button','Annulla');cancel.type='button';
   cancel.addEventListener('click',stop);
@@ -365,7 +365,12 @@ function fileSlot(label,currentId,files,hooks={}){
     upload.files=dt.files;upload.dispatchEvent(new Event('change'));stop();
    },'image/jpeg',0.88);
   });
-  live.replaceChildren(video,el('div','preview-actions'));live.lastChild.append(take,cancel);live.hidden=false;
+  const bar=el('div','preview-actions');
+  // Shutter overlaid on the video: always visible together with the preview, never below the fold.
+  live.style.position='relative';
+  bar.style.cssText='position:absolute;left:0;right:0;bottom:10px;margin:0;justify-content:center;align-items:center';
+  cancel.style.cssText='color:#fff;background:rgba(0,0,0,.45);border-radius:10px';
+  live.replaceChildren(video,bar);bar.append(take,cancel);live.hidden=false;
   live.scrollIntoView?.({block:'center'});
   video.play().catch(()=>{});
  });
@@ -382,7 +387,7 @@ async function openEditor(record,mode){
  if(!active()||!owner||account.getAccountId()!==owner)return;
  const dialog=el('dialog','document-preview expiry-editor');
  const form=el('form');form.noValidate=true;
- const heading=el('div','expiry-editor-head');heading.append(el('h2','',create?'Nuovo documento':renew?'Rinnova documento':'Modifica documento'),el('small','hint','Editor foto v11'));
+ const heading=el('div','expiry-editor-head');heading.append(el('h2','',create?'Nuovo documento':renew?'Rinnova documento':'Modifica documento'),el('small','hint','Editor foto v12'));
  if(record?.label)heading.append(el('span','expiry-editor-kind',titleOf(record)));
  form.append(heading);
  if(renew)form.append(el('p','hint','Inserisci le nuove date: il ciclo di avvisi riparte dalla nuova scadenza e gli avvisi precedenti vengono archiviati.'+(record?.kind==='patente'?' Tutte le categorie seguono la nuova scadenza, salvo date diverse indicate sotto.':'')));
