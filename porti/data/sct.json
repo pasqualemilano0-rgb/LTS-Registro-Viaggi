@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-04T02:30:16.245Z",
+  "acquired_at": "2026-12-04T03:00:16.142Z",
   "rows": [
     {
       "vessel": "KATHERINE BORCHARD",
@@ -229,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-04T02:30:16.245Z",
+  "updated_at": "2026-12-04T03:00:16.142Z",
   "data_changed_at": "2026-12-03T23:00:16.172Z"
 }
