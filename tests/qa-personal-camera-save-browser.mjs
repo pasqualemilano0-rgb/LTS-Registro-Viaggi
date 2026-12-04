@@ -134,6 +134,7 @@ try{
   console.log('calls',JSON.stringify(store.calls),'errors',JSON.stringify(err),'dialogOpen',await page.locator('dialog.expiry-editor[open]').count());
   assert.ok(store.calls.includes('upload'),'upload request must be sent');
   assert.ok(store.calls.includes('record_create'),'record must be created');
+  assert.ok(store.records[0].front_document_id,'record is linked to the uploaded photo');
  });
 
  await step('large native-camera JPEG (4000x3000, noisy, EXIF-less) is prepared and uploaded',async()=>{
@@ -166,7 +167,7 @@ try{
   await page.evaluate(()=>{
    const real=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
    window.__release=null;
-   navigator.mediaDevices.getUserMedia=c=>new Promise(res=>{window.__release=()=>res(real(c));});
+   navigator.mediaDevices.getUserMedia=c=>{navigator.mediaDevices.getUserMedia=real;return new Promise(res=>{window.__release=()=>res(real(c));});};
   });
   await page.click('dialog.expiry-editor button:has-text("Scatta foto") >> nth=0');
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
@@ -175,6 +176,28 @@ try{
   await page.waitForFunction(()=>document.querySelector('dialog.expiry-editor')&&!document.querySelector('dialog.expiry-editor').hidden);
   await page.waitForSelector('dialog.expiry-editor .expiry-camera video');
   assert.equal(await page.locator('dialog.expiry-editor[open]').count(),1);
+  await page.evaluate(()=>document.querySelector('dialog.expiry-editor').close());
+ });
+
+ await step('Save with the camera still open (no shot taken) is blocked with a visible message',async()=>{
+  const before=store.calls.filter(c=>c==='upload').length;
+  await page.click('#expiry-add');
+  await page.waitForSelector('dialog.expiry-editor[open]');
+  await page.selectOption('dialog.expiry-editor select >> nth=0','personalizzato');
+  await page.fill('dialog.expiry-editor input[maxlength="80"]','Senza scatto');
+  await page.locator('dialog.expiry-editor input[type=date]').last().fill('2030-01-01');
+  await page.click('dialog.expiry-editor button:has-text("Scatta foto") >> nth=0');
+  await page.waitForSelector('dialog.expiry-editor .expiry-camera video');
+  await page.click('dialog.expiry-editor button[type=submit]');
+  await page.waitForFunction(()=>document.querySelector('.expiry-camera video')?.videoWidth>0);
+  await page.waitForFunction(()=>/ancora aperta/.test(document.querySelector('dialog.expiry-editor [role=alert]')?.textContent||''));
+  assert.equal(store.calls.filter(c=>c==='upload').length,before);
+  await page.locator('dialog.expiry-editor .expiry-camera button.primary').scrollIntoViewIfNeeded();
+  await page.click('dialog.expiry-editor .expiry-camera button.primary');
+  await page.waitForSelector('dialog.expiry-editor img.expiry-photo-preview:not([hidden])');
+  await page.click('dialog.expiry-editor button[type=submit]');
+  await page.waitForFunction(()=>!document.querySelector('dialog.expiry-editor[open]'));
+  assert.equal(store.calls.filter(c=>c==='upload').length,before+1);
  });
  assert.deepEqual(errors,[]);
 }finally{await browser?.close();server.close();}
