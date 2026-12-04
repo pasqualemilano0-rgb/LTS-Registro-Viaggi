@@ -1,22 +1,13 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-04T22:30:16.438Z",
+  "acquired_at": "2026-12-04T23:00:16.146Z",
   "rows": [
     {
-      "vessel": "KATHERINE BORCHARD",
-      "voyage": "1159",
-      "eta": "03/12/2026 00:00",
-      "closing": "02/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "XIN LIAN YUN GANG",
-      "voyage": "646N",
-      "eta": "03/12/2026 20:00",
-      "closing": "03/12/2026 17:00 CLOSED",
+      "vessel": "AMSTERDAM EXPRESS",
+      "voyage": "648W",
+      "eta": "04/12/2026 00:00",
+      "closing": "04/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -26,15 +17,6 @@
       "voyage": "ATI0626E",
       "eta": "04/12/2026 00:00",
       "closing": "03/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "AMSTERDAM EXPRESS",
-      "voyage": "648W",
-      "eta": "04/12/2026 00:00",
-      "closing": "04/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -157,8 +139,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC ATHOS",
-      "voyage": "MG649W",
+      "vessel": "MEDKON NLS",
+      "voyage": "326",
       "eta": "10/12/2026 00:00",
       "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -166,8 +148,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "326",
+      "vessel": "MSC ATHOS",
+      "voyage": "MG649W",
       "eta": "10/12/2026 00:00",
       "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -209,8 +191,26 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "MASTERY D",
+      "voyage": "1026E",
+      "eta": "12/12/2026 00:00",
+      "closing": "11/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "CONTSHIP ERA",
+      "voyage": "95E",
+      "eta": "12/12/2026 00:00",
+      "closing": "11/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-04T22:30:16.438Z",
-  "data_changed_at": "2026-12-04T16:45:16.250Z"
+  "updated_at": "2026-12-04T23:00:16.146Z",
+  "data_changed_at": "2026-12-04T23:00:16.146Z"
 }

@@ -1,19 +1,8 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
   "source_updated_at": "2026-12-04T15:11:17.000Z",
-  "acquired_at": "2026-12-04T22:30:16.438Z",
+  "acquired_at": "2026-12-04T23:00:16.146Z",
   "rows": [
-    {
-      "vessel": "GABRIEL A",
-      "arrival_voyage": "0HWLEE1MA",
-      "departure_voyage": "0HWLEE1MA",
-      "eta": "24/11/26",
-      "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "ANNULLATA",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
     {
       "vessel": "X PRESS SALWEEN",
       "arrival_voyage": "647E",
