@@ -27,7 +27,7 @@ test('mobile layout has one page title, compact navigation and original controls
  assert.match(css,/grid-template-columns:44px minmax\(0,1fr\)/);
  assert.match(css,/padding:10px 40px 10px 13px/);
  assert.match(css,/\.driver-documents-page \.filters select\{\s*display:block;width:100%;min-width:0;max-width:none/);
- assert.match(html,/driver-documents\.mjs\?v=20261204-camera-upload-v2/);
+ assert.match(html,/driver-documents\.mjs\?v=20261204-camera-upload-v3/);
 });
 
 test('the cedolino disclosure is preserved and only visible in its own category',()=>{

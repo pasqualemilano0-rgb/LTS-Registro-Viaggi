@@ -56,12 +56,11 @@ export const trash=(id,version)=>request({action:'trash',id,version});
 export const restore=(id,version)=>request({action:'restore',id,version});
 export const download=id=>request({action:'download',id},{binary:true});
 const EXT={'image/jpeg':'jpg','image/png':'png','application/pdf':'pdf'};
-/** Camera photos are often > 8 MB, HEIC, or nameless: re-encode to JPEG (max 2560 px) and name by real type. */
+/** Camera photos: always re-encode (bakes EXIF rotation, fixes >8 MB, HEIC, nameless) to JPEG (max 2560 px) and name by real type. */
 async function prepare(file){
  let type=file.type,blob=file;
  if(/^image\//.test(type)||(!type&&!/\.pdf$/i.test(file.name))){
-  const small=file.size<=MAX_BYTES&&(type==='image/jpeg'||type==='image/png');
-  if(!small){
+  {
    let bmp;
    try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}catch{throw Error('Immagine non leggibile: riprova a scattare la foto.');}
    const k=Math.min(1,2560/Math.max(bmp.width,bmp.height));

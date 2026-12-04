@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-upload-v2';
+import * as api from './personal-api.mjs?v=20261204-camera-upload-v3';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
@@ -329,7 +329,9 @@ function fileSlot(label,currentId,files){
  select.value=currentId||'';
  const upload=el('input');upload.type='file';upload.accept='application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png';
  upload.setAttribute('capture','environment');
- box.append(field('Scegli dall’archivio',select),field('Oppure carica (foto o PDF, max 8 MB)',upload));
+ const ready=el('small','hint');ready.setAttribute('role','status');
+ upload.addEventListener('change',()=>{const f=upload.files?.[0];ready.textContent=f?'Allegato pronto: '+(f.name||'foto')+' ('+Math.max(1,Math.round(f.size/1024))+' KB). Salva per caricarlo.':'';});
+ box.append(field('Scegli dall’archivio',select),field('Oppure carica (foto o PDF, max 8 MB)',upload),ready);
  return {box,select,upload};
 }
 async function openEditor(record,mode){
