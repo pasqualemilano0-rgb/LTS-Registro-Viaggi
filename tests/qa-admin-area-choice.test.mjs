@@ -70,7 +70,7 @@ test('area selection only asks for a server recheck, not another credential',()=
 test('documents verify the existing shared admin session, not a second login',()=>{
  assert.match(payroll,/id="login-form"[^>]*hidden/);
  assert.match(payroll,/Vai all’accesso unico LTS/);
- assert.match(payroll,/Torna alle aree/);
+ assert.match(payroll,/Torna alla dashboard/);
  assert.match(payroll,/admin-documents\.mjs\?v=20261123-unified-login-v1/);
  assert.match(payrollClient,/function restoreUnifiedAdminSession\(\)/);
  assert.match(payrollClient,/if\(!account\.hasSession\(\)\|\|account\.getRole\(\)!=='admin'\)/);

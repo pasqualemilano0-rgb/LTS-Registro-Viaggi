@@ -63,7 +63,7 @@ test('switching areas verifies the same server session and does not request cred
 test('documents auto-use the same-tab account session and never have an active second login',()=>{
  assert.match(payrollHtml,/id="login-form"[^>]*hidden/);
  assert.match(payrollHtml,/Vai all’accesso unico LTS/);
- assert.match(payrollHtml,/Torna alle aree/);
+ assert.match(payrollHtml,/Torna alla dashboard/);
  assert.match(payroll,/function restoreUnifiedAdminSession\(\)/);
  assert.match(payroll,/if\(!account\.hasSession\(\)\|\|account\.getRole\(\)!=='admin'\)/);
  assert.match(payroll,/void check\(\)/);
