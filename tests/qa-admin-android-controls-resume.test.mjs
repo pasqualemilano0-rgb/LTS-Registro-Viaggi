@@ -26,8 +26,8 @@ function fixture(){
  const check=async()=>{verified++};
  const notice=()=>{notices++};
  const view=new Function('$','document',viewSource+'\nreturn view;')($,doc);
- const controller=new Function('$','document','window','account','protect','notice','check',
-  resumeSource+'\nreturn restoreWorkspaceInteraction;')($,doc,win,account,protect,notice,check);
+ const controller=new Function('$','document','window','account','protect','notice','check','listen',
+  resumeSource+'\nreturn restoreWorkspaceInteraction;')($,doc,win,account,protect,notice,check,{});
  return {els,doc,win,accountState,view,controller,
   trigger:(where,name)=>listeners[where].get(name)(),
   checked:()=>verified,protected:()=>protectedCount,notices:()=>notices};

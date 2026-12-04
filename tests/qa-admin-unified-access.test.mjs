@@ -90,7 +90,7 @@ test('logout and revoked sessions cannot open either private area',()=>{
 test('delayed server responses cannot revive the private documents view after logout',async()=>{
  const {runInNewContext}=await import('node:vm');
  const source=read('documenti/admin-documents.mjs');
- const start=source.indexOf('const $=id=>document.getElementById(id);');
+ const start=source.indexOf('const $=id=>root.querySelector(');
  const end=source.indexOf('// Password and MFA are entered ONLY',start);
  assert.ok(start>=0&&end>start);
  const logic=source.slice(start,end);
@@ -116,7 +116,8 @@ test('delayed server responses cannot revive the private documents view after lo
    getElementById:id=>(els[id]??=elem()),
    createElement:()=>elem(),querySelectorAll:()=>[]
   };
-  const env={document:doc,account:{
+  const root={querySelector:selector=>doc.getElementById(/id="([^"]+)"/.exec(selector)[1]),querySelectorAll:()=>[]};
+  const env={document:doc,root,account:{
    hasSession:()=>session.active,isVerified:()=>session.verified,
    getRole:()=>session.role,getAccountId:()=>session.owner,
    verifySession:()=>verify.promise
