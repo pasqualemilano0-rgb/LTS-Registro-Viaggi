@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-04T16:30:16.207Z",
+  "acquired_at": "2026-12-04T17:00:16.251Z",
   "rows": [
     {
       "vessel": "KATHERINE BORCHARD",
@@ -22,19 +22,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "AMSTERDAM EXPRESS",
-      "voyage": "648W",
+      "vessel": "ATRIA",
+      "voyage": "ATI0626E",
       "eta": "04/12/2026 00:00",
-      "closing": "04/12/2026 17:00 CLOSED",
+      "closing": "03/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "ATRIA",
-      "voyage": "ATI0626E",
+      "vessel": "AMSTERDAM EXPRESS",
+      "voyage": "648W",
       "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00 CLOSED",
+      "closing": "04/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -103,6 +103,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MOMBASA EXPRESS",
+      "voyage": "19W50",
+      "eta": "08/12/2026 00:00",
+      "closing": "09/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "JUDITH BORCHARD",
       "voyage": "1078",
       "eta": "08/12/2026 00:00",
@@ -112,10 +121,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MOMBASA EXPRESS",
-      "voyage": "19W50",
-      "eta": "08/12/2026 00:00",
-      "closing": "09/12/2026 17:00",
+      "vessel": "POL STELLA",
+      "voyage": "091226E",
+      "eta": "09/12/2026 00:00",
+      "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -132,24 +141,6 @@
     {
       "vessel": "ASTRAIOS",
       "voyage": "0HWLKE1MA",
-      "eta": "09/12/2026 00:00",
-      "closing": "08/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MAIKE D",
-      "voyage": "1526W",
-      "eta": "09/12/2026 00:00",
-      "closing": "11/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "POL STELLA",
-      "voyage": "091226E",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -202,6 +193,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MAIKE D",
+      "voyage": "1526W",
+      "eta": "11/12/2026 00:00",
+      "closing": "11/12/2026 12:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "LIDER TRABZON",
       "voyage": "1126",
       "eta": "11/12/2026 00:00",
@@ -211,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-04T16:30:16.207Z",
-  "data_changed_at": "2026-12-04T16:30:16.207Z"
+  "updated_at": "2026-12-04T17:00:16.251Z",
+  "data_changed_at": "2026-12-04T16:45:16.250Z"
 }
