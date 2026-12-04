@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-live-v7';
+import * as api from './personal-api.mjs?v=20261204-camera-live-v10';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
@@ -329,7 +329,14 @@ function fileSlot(label,currentId,files,hooks={}){
  select.value=currentId||'';
  const upload=el('input');upload.type='file';upload.accept='application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png';
  const ready=el('small','hint');ready.setAttribute('role','status');
- upload.addEventListener('change',()=>{const f=upload.files?.[0];ready.textContent=f?'Allegato pronto: '+(f.name||'foto')+' ('+Math.max(1,Math.round(f.size/1024))+' KB). Salva per caricarlo.':'';});
+ const thumb=el('img','expiry-photo-preview');thumb.alt='Anteprima della foto allegata';thumb.hidden=true;thumb.style.cssText='max-width:100%;max-height:160px;border-radius:10px;object-fit:contain';
+ let picked=null,thumbUrl=null;
+ const dropThumb=()=>{if(thumbUrl)URL.revokeObjectURL(thumbUrl);thumbUrl=null;thumb.hidden=true;thumb.removeAttribute('src');};
+ upload.addEventListener('change',()=>{
+  const f=upload.files?.[0]||null;picked=f;dropThumb();
+  ready.textContent=f?'Allegato pronto: '+(f.name||'foto')+' ('+Math.max(1,Math.round(f.size/1024))+' KB). Salva per caricarlo.':'';
+  if(f&&/^image\//.test(f.type)){thumbUrl=URL.createObjectURL(f);thumb.src=thumbUrl;thumb.hidden=false;}
+ });
  // In-page camera: the PWA never leaves the foreground, so Android cannot discard it (native capture did).
  const shoot=el('button','outline','Scatta foto');shoot.type='button';
  const live=el('div','expiry-camera');live.hidden=true;
@@ -345,7 +352,7 @@ function fileSlot(label,currentId,files,hooks={}){
   }catch{shoot.disabled=false;hooks.settle?.();ready.textContent='Fotocamera non disponibile: scegli un file o abilita il permesso.';return;}
   hooks.settle?.();
   if(document.hidden){stream.getTracks().forEach(t=>t.stop());stream=null;shoot.disabled=false;return;}
-  const video=el('video');video.muted=true;video.setAttribute('playsinline','');video.srcObject=stream;video.style.width='100%';
+  const video=el('video');video.muted=true;video.setAttribute('playsinline','');video.srcObject=stream;video.style.cssText='width:100%;max-height:55vh;object-fit:cover;border-radius:12px;background:#000;display:block';
   const take=el('button','primary','Scatta');take.type='button';
   const cancel=el('button','text-button','Annulla');cancel.type='button';
   cancel.addEventListener('click',stop);
@@ -359,12 +366,13 @@ function fileSlot(label,currentId,files,hooks={}){
    },'image/jpeg',0.88);
   });
   live.replaceChildren(video,el('div','preview-actions'));live.lastChild.append(take,cancel);live.hidden=false;
+  live.scrollIntoView?.({block:'center'});
   video.play().catch(()=>{});
  });
  const onHide=()=>{if(document.hidden)stop();};
  document.addEventListener('visibilitychange',onHide);
- box.append(field('Scegli dall’archivio',select),shoot,live,field('Oppure scegli un file (foto o PDF, max 8 MB)',upload),ready);
- return {box,select,upload,stop,dispose:()=>{stop();document.removeEventListener('visibilitychange',onHide);}};
+ box.append(field('Scegli dall’archivio',select),shoot,live,field('Oppure scegli un file (foto o PDF, max 8 MB)',upload),ready,thumb);
+ return {box,select,upload,stop,picked:()=>picked,cameraOpen:()=>!live.hidden,dispose:()=>{stop();dropThumb();document.removeEventListener('visibilitychange',onHide);}};
 }
 async function openEditor(record,mode){
  const owner=account.getAccountId();
@@ -521,14 +529,19 @@ async function openEditor(record,mode){
     progress.textContent='Caricamento '+side+' in corso… non chiudere l’app.';progress.hidden=false;
     const base=kind.value==='personalizzato'?(label.value.trim()||'Documento'):X.kindLabel(kind.value);
     const result=await api.upload(file,{title:(base+' – '+side).slice(0,120),folder:X.KIND_FOLDER[kind.value]});
-    const id=result?.document?.id||null;
-    if(id)slot.sent={file,id};
+    const id=result?.document?.id;
+    if(typeof id!=='string'||!id)throw Error('Caricamento '+side+' non confermato dal server: riprova.');
+    slot.sent={file,id};
     return id;
    };
    const input={kind:kind.value,label:label.value,document_number:number.value,issued_on:issued.value,
     expires_on:expires.value,notes:notes.value,reminder_days:[...chosen],
     categories:categoriesToSave(),
     front_document_id:front.select.value||null,back_document_id:back.select.value||null};
+   for(const [slot,side] of [[front,'fronte'],[back,'retro']]){
+    if(slot.cameraOpen())throw Error('La fotocamera ('+side+') è ancora aperta: premi «Scatta» per fare la foto oppure «Annulla».');
+    if(slot.picked()&&!slot.upload.files?.[0])throw Error('La foto ('+side+') non è più disponibile: scattala o sceglila di nuovo.');
+   }
    // Validate locally before any upload, then again on the server.
    const missing=kind.value==='patente'&&R.LICENSE_GROUPS.find(g=>groupDates[g.id]===''&&g.codes.some(c=>selected.has(c)));
    if(missing)throw Error('Indica la scadenza per «'+missing.label+'» oppure scegli «Stessa scadenza della patente».');
@@ -537,15 +550,21 @@ async function openEditor(record,mode){
    input.front_document_id=await upload(front,'fronte');
    input.back_document_id=await upload(back,'retro');
    const valid=X.validateRecordInput(input,today);
-   if(create)await api.createRecord(valid);
-   else if(renew)await api.renewRecord(record.id,record.version,valid);
-   else await api.updateRecord(record.id,record.version,valid);
+   const saved=create?await api.createRecord(valid):renew?await api.renewRecord(record.id,record.version,valid):await api.updateRecord(record.id,record.version,valid);
+   const sent=[front.sent&&'fronte',back.sent&&'retro'].filter(Boolean);
+   // The editor closes only when the server confirms the exact attachment links.
+   const rec=saved?.record;
+   if(!rec||(rec.front_document_id||null)!==(valid.front_document_id||null)||(rec.back_document_id||null)!==(valid.back_document_id||null))
+    throw Error('Documento salvato, ma gli allegati non risultano collegati'+(sent.length?' (il file è già nell’Archivio file)':'')+'. Riapri «Modifica» e riprova.');
    dialog.close();
-   status(create?'Documento aggiunto: riceverai gli avvisi prima della scadenza.':renew?'Rinnovo registrato: nuova scadenza attiva su tutti i dispositivi.':'Documento aggiornato.','success');
+   status((create?'Documento aggiunto: riceverai gli avvisi prima della scadenza.':renew?'Rinnovo registrato: nuova scadenza attiva su tutti i dispositivi.':'Documento aggiornato.')+(sent.length?' Allegati caricati: '+sent.join(' e ')+'.':''),'success');
    refreshArchive();
   }catch(e){
    error.textContent=e?.message||'Salvataggio non riuscito.';error.hidden=false;status('');
-   if(e?.status===409&&/altro dispositivo/.test(e.message||''))dialog.close();
+   if(e?.status===409&&/altro dispositivo/.test(e.message||'')){
+    if(front.sent||back.sent)status('Le foto sono già nell’Archivio file: riaprile da «Modifica» dopo l’aggiornamento.','error');
+    dialog.close();
+   }
   }finally{save.disabled=false;progress.hidden=true;void loadRecords();}
  });
  dialog.addEventListener('close',()=>{front.dispose();back.dispose();if(picker?.dialog===dialog)resetPicker();dialog.remove();},{once:true});
