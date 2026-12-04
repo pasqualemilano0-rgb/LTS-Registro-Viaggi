@@ -34,12 +34,13 @@ function button(label,cls,fn,type='button'){
  });
  return b;
 }
-function status(message='',kind='info'){
- const box=$('expiry-status');if(!box)return;
+function status(message='',kind='info',id='expiry-status'){
+ const box=$(id);if(!box)return;
  box.textContent=message;box.hidden=!message;
  box.classList.toggle('error',kind==='error');box.classList.toggle('success',kind==='success');
 }
-const active=()=>!$('personal').hidden&&!document.hidden&&account.isVerified()&&account.getRole()==='driver';
+const panelOpen=()=>!$('notif-panel').hidden;
+const active=()=>(!$('personal').hidden||panelOpen())&&!document.hidden&&account.isVerified()&&account.getRole()==='driver';
 const titleOf=r=>r.kind==='personalizzato'?(r.label||'Documento personale'):X.kindLabel(r.kind)+(r.label?' · '+r.label:'');
 function daysText(days){
  if(days===null)return 'Nessuna scadenza';
@@ -55,8 +56,41 @@ function indicator(level,label){
 /** Inside a button the text already states the status: the dot is decoration. */
 function decorativeDot(level){const dot=el('span','validity-dot level-'+level);dot.setAttribute('aria-hidden','true');return dot;}
 
+/* ------------------------------------------------- pannello notifiche */
+let opener=null,wantPanel=false;
+function openPanel(){
+ if(panelOpen())return;
+ opener=document.activeElement instanceof HTMLElement?document.activeElement:$('notif-settings');
+ $('notif-panel').hidden=false;$('notif-settings').setAttribute('aria-expanded','true');
+ document.documentElement.classList.add('notif-open');
+ try{history.pushState({ltsNotif:1},'');}catch{/* history is optional */}
+ status('','info','notif-status');
+ void loadNotifications();void pushInit();
+ $('notif-close').focus({preventScroll:true});
+}
+function closePanel({fromPop=false}={}){
+ if(!panelOpen())return;
+ $('notif-panel').hidden=true;$('notif-settings').setAttribute('aria-expanded','false');
+ document.documentElement.classList.remove('notif-open');
+ if(!fromPop&&history.state?.ltsNotif){try{history.back();}catch{/* ignore */}}
+ const back=opener&&opener.isConnected&&!opener.hidden?opener:$('notif-settings');opener=null;
+ if(!back.hidden)back.focus({preventScroll:true});
+}
+function trapFocus(event){
+ if(!panelOpen())return;
+ if(event.key==='Escape'){event.preventDefault();closePanel();return;}
+ if(event.key!=='Tab')return;
+ const items=[...$('notif-panel').querySelectorAll('button:not([disabled]),a[href],input,select,textarea')].filter(n=>!n.hidden&&n.offsetParent!==null);
+ if(!items.length)return;
+ const first=items[0],last=items[items.length-1],cur=document.activeElement;
+ if(!$('notif-panel').contains(cur)){event.preventDefault();first.focus();}
+ else if(event.shiftKey&&cur===first){event.preventDefault();last.focus();}
+ else if(!event.shiftKey&&cur===last){event.preventDefault();first.focus();}
+}
+
 /* ---------------------------------------------------------------- views */
 function setView(next){
+ if(next!=='scadenze'&&next!=='archivio')next='scadenze';
  view=next;
  for(const b of document.querySelectorAll('[data-personal-view]')){
   const on=b.dataset.personalView===next;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));
@@ -64,7 +98,6 @@ function setView(next){
  for(const pane of document.querySelectorAll('[data-personal-pane]'))pane.hidden=pane.dataset.personalPane!==next;
  status('');
  if(next==='scadenze')void loadRecords();
- else if(next==='notifiche'){void loadNotifications();void pushInit();}
  else refreshArchive();
 }
 // A native file picker may background the PWA. Keep only the live editor in
@@ -589,6 +622,7 @@ function paintUnread(count){
  const badge=$('expiry-unread');badge.dataset.count=String(count);
  badge.textContent=count>99?'99+':String(count);badge.hidden=!count;
  badge.setAttribute('aria-label',count+' notifiche non lette');
+ $('notif-settings').setAttribute('aria-label',count?'Impostazioni notifiche, '+count+' non lette':'Impostazioni notifiche');
 }
 function noticeText(n){
  const days=X.daysUntil(n.expires_on,today);
@@ -621,7 +655,7 @@ async function loadNotifications(){
   list.replaceChildren(...items);
   if(!items.length)list.append(el('p','hint empty-personal','Nessuna notifica. Gli avvisi compaiono qui a 90, 60, 30, 15, 7 e 1 giorno e alla scadenza (o secondo i preavvisi scelti).'));
   $('notifications-read-all').disabled=!result.unread;
- }catch(error){if(g===generation)status(error.message||'Impossibile aggiornare le notifiche.','error');}
+ }catch(error){if(g===generation)status(error.message||'Impossibile aggiornare le notifiche.','error','notif-status');}
 }
 
 /* ------------------------------------------------------------------ push */
@@ -715,12 +749,21 @@ async function pushRebind(){
 }
 
 /* ------------------------------------------------------------------ init */
-export function reloadExpiry(){if(!$('personal')?.hidden)setView(view);}
+export function reloadExpiry(){
+ if(!$('personal')?.hidden)setView(view);
+ if(wantPanel){wantPanel=false;openPanel();}else if(panelOpen()){void loadNotifications();void pushInit();}
+}
 export function hideExpiry(options){clear(options);}
 export function initExpiry(options={}){
  if(typeof options.openPreview==='function')openPreview=options.openPreview;
  if(typeof options.refreshArchive==='function')refreshArchive=options.refreshArchive;
  for(const b of document.querySelectorAll('[data-personal-view]'))b.addEventListener('click',()=>setView(b.dataset.personalView));
+ $('notif-settings').hidden=false;
+ $('notif-settings').addEventListener('click',()=>(panelOpen()?closePanel():openPanel()));
+ $('notif-close').addEventListener('click',()=>closePanel());
+ $('notif-panel').querySelector('[data-notif-close]').addEventListener('click',()=>closePanel());
+ document.addEventListener('keydown',trapFocus);
+ window.addEventListener('popstate',()=>closePanel({fromPop:true}));
  $('expiry-add').addEventListener('click',()=>void openEditor(null,'create').catch(e=>status(e.message,'error')));
  $('expiry-trash-toggle').addEventListener('click',()=>{
   trash=!trash;$('expiry-trash-toggle').setAttribute('aria-pressed',String(trash));
@@ -728,19 +771,20 @@ export function initExpiry(options={}){
   $('expiry-add').hidden=trash;$('expiry-summary').hidden=trash;$('expiry-list').replaceChildren();void loadRecords();
  });
  $('notifications-read-all').addEventListener('click',async()=>{
-  try{await api.markNotificationsRead('all');await loadNotifications();}catch(e){status(e.message,'error');}
+  try{await api.markNotificationsRead('all');await loadNotifications();}catch(e){status(e.message,'error','notif-status');}
  });
  $('push-enable').addEventListener('click',()=>void pushEnable());
  $('push-disable').addEventListener('click',()=>void pushDisable());
  $('push-test').addEventListener('click',()=>void pushTest());
- if(location.hash==='#notifiche')view='notifiche';
+ if(location.hash==='#notifiche')wantPanel=true;
  // Dalla dashboard: «#scadenze-cqc» apre e mostra la card di quel tipo.
  const deep=/^#scadenze-([a-z]{2,20})$/.exec(location.hash);
  if(deep&&X.KINDS.some(([k])=>k===deep[1]))pendingKind=deep[1];
  window.addEventListener('lts-documents-ready',resumePicker);
  window.addEventListener('lts-documents-unavailable',()=>clear());
+ for(const name of ['lts-documents-unavailable','lts-account-locked'])window.addEventListener(name,()=>closePanel());
  window.addEventListener('lts-account-locked',()=>{clear();void clearExpirySummary();});
  setInterval(()=>{if(active()&&!busy&&!document.querySelector('dialog.expiry-editor[open]')){
-  today=X.todayIn();if(view==='scadenze')void loadRecords();else if(view==='notifiche')void loadNotifications();
+  today=X.todayIn();if(!$('personal').hidden&&view==='scadenze')void loadRecords();if(panelOpen())void loadNotifications();
  }},60000);
 }

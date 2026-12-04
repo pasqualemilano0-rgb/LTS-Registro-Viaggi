@@ -9,8 +9,8 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://otrqynkscpbeyuvdlgpg.supabase.co; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src blob:; frame-ancestors 'none'">
  <meta name="theme-color" content="#006f89">
  <link rel="icon" href="../assets/icon-192.png">
- <link rel="stylesheet" href="./documents.css?v=20261202-expiry-interactive-v1">
- <script type="module" src="../frame-loader.mjs?v=20261130-security-v2" data-frame-modules="./driver-documents.mjs?v=20261204-camera-live-v12 ./personal-documents.mjs?v=20261204-camera-live-v12"></script>
+ <link rel="stylesheet" href="./documents.css?v=20261204-notif-gear-v1">
+ <script type="module" src="../frame-loader.mjs?v=20261130-security-v2" data-frame-modules="./driver-documents.mjs?v=20261204-camera-live-v12 ./personal-documents.mjs?v=20261204-notif-gear-v1"></script>
  <title>LTS · I miei documenti</title>
 </head>
 <body class="driver-documents-page">
@@ -38,10 +38,16 @@
     <h1>I miei documenti</h1>
     <p>Consulta i documenti pubblicati per il tuo account LTS.</p>
    </div>
-   <button type="button" id="refresh" class="outline" aria-label="Aggiorna elenco documenti">
+   <div class="heading-actions">
+    <button type="button" id="notif-settings" class="outline" aria-label="Impostazioni notifiche" aria-haspopup="dialog" aria-expanded="false" aria-controls="notif-panel" hidden>
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+     <span id="expiry-unread" class="expiry-unread" data-count="0" hidden></span>
+    </button>
+    <button type="button" id="refresh" class="outline" aria-label="Aggiorna elenco documenti">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14 5l2-2"/><path d="M20 21v-5h-5"/></svg>
     <span>Aggiorna</span>
    </button>
+   </div>
   </div>
   <nav class="category-nav" aria-label="Categorie documenti">
    <button type="button" class="category selected" data-category="cedolino" aria-pressed="true">Cedolini</button>
@@ -88,7 +94,6 @@
    <p class="hint">Patente e categorie, CQC, carta tachigrafica, ADR e altri tuoi documenti, con scadenze e avvisi. Li vedi soltanto tu, da qualsiasi dispositivo con il tuo account: l’amministrazione non vi accede. Allegati PDF, JPG o PNG fino a 8 MB.</p>
    <nav class="personal-subnav" aria-label="Sezioni dei documenti personali">
     <button type="button" class="personal-subtab selected" data-personal-view="scadenze" aria-pressed="true">Scadenze</button>
-    <button type="button" class="personal-subtab" data-personal-view="notifiche" aria-pressed="false">Notifiche <span id="expiry-unread" class="expiry-unread" data-count="0" hidden></span></button>
     <button type="button" class="personal-subtab" data-personal-view="archivio" aria-pressed="false">Archivio file</button>
    </nav>
    <div id="expiry-status" class="notice" role="status" aria-live="polite" hidden></div>
@@ -104,23 +109,6 @@
      <li><span class="validity-dot level-red" aria-hidden="true"></span> Entro 30 gg o scaduto</li>
     </ul>
     <div id="expiry-list" class="document-list" aria-live="polite"></div>
-   </div>
-   <div id="notifications-view" data-personal-pane="notifiche" hidden>
-    <section class="push-box" aria-labelledby="push-title">
-     <h3 id="push-title">Avvisi sul dispositivo</h3>
-     <p class="hint">Gli avvisi push non contengono mai tipo, numero o date dei documenti: solo un invito ad aprire LTS.</p>
-     <p id="push-state" class="push-state" role="status" aria-live="polite">Apri questa sezione per verificare le notifiche.</p>
-     <div id="push-actions" class="preview-actions" hidden>
-      <button type="button" id="push-enable" class="primary" disabled>Attiva notifiche push</button>
-      <button type="button" id="push-test" class="outline" disabled>Prova</button>
-      <button type="button" id="push-disable" class="text-button" disabled>Disattiva</button>
-     </div>
-    </section>
-    <div class="expiry-toolbar">
-     <h3>Centro notifiche</h3>
-     <button type="button" id="notifications-read-all" class="outline" disabled>Segna tutte come lette</button>
-    </div>
-    <div id="notifications-list" class="document-list" aria-live="polite"></div>
    </div>
    <div id="archive-view" data-personal-pane="archivio" hidden>
      <form id="personal-upload" class="personal-upload" novalidate>
@@ -143,6 +131,30 @@
      <div id="personal-list" class="document-list" aria-live="polite"></div>
    </div>
   </section>
+ <div id="notif-panel" class="notif-panel" hidden>
+  <div class="notif-backdrop" data-notif-close></div>
+  <section class="notif-sheet" role="dialog" aria-modal="true" aria-labelledby="notif-title" tabindex="-1">
+   <div class="notif-head"><h2 id="notif-title">Impostazioni notifiche</h2><button type="button" id="notif-close" class="outline" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+     <div id="notifications-view">
+      <div id="notif-status" class="notice" role="status" aria-live="polite" hidden></div>
+      <section class="push-box" aria-labelledby="push-title">
+       <h3 id="push-title">Avvisi sul dispositivo</h3>
+       <p class="hint">Gli avvisi push non contengono mai tipo, numero o date dei documenti: solo un invito ad aprire LTS.</p>
+       <p id="push-state" class="push-state" role="status" aria-live="polite">Apri questa sezione per verificare le notifiche.</p>
+       <div id="push-actions" class="preview-actions" hidden>
+        <button type="button" id="push-enable" class="primary" disabled>Attiva notifiche push</button>
+        <button type="button" id="push-test" class="outline" disabled>Prova</button>
+        <button type="button" id="push-disable" class="text-button" disabled>Disattiva</button>
+       </div>
+      </section>
+      <div class="expiry-toolbar">
+       <h3>Centro notifiche</h3>
+       <button type="button" id="notifications-read-all" class="outline" disabled>Segna tutte come lette</button>
+      </div>
+      <div id="notifications-list" class="document-list" aria-live="polite"></div>
+     </div>
+  </section>
+ </div>
  </section>
 </main>
 </body>

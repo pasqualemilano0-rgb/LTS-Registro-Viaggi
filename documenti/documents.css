@@ -240,7 +240,7 @@ input[type=file]{border-style:dashed}
  .driver-documents-page .heading h1{font-size:26px}
  .driver-documents-page .heading-copy>p:last-child{font-size:12px;line-height:1.45}
  .driver-documents-page #refresh{
-  margin-top:11px;width:41px;min-width:41px;height:41px;padding:0;
+  margin-top:0;width:44px;min-width:44px;height:44px;padding:0;
   border-radius:12px;
  }
  .driver-documents-page #refresh span{display:none}
@@ -368,7 +368,7 @@ input[type=file]{border-style:dashed}
 @media (max-width:420px){.personal-row{flex-direction:column;align-items:stretch}.personal-row .actions{justify-content:flex-start}}
 
 /* LTS Documenti Personali – Smart Scadenze V1.0 (scoped to the personal panel) */
-.personal-subnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0;padding:4px;border-radius:12px;background:#eaf2f5}
+.personal-subnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0;padding:4px;border-radius:12px;background:#eaf2f5}
 .personal-subtab{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:750;font-size:13px;padding:8px 4px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .personal-subtab.selected{background:#fff;color:#034c61;box-shadow:0 1px 4px rgba(17,55,76,.12)}
 .expiry-unread{min-width:20px;height:20px;border-radius:99px;background:#b3261e;color:#fff;font-size:11px;line-height:20px;padding:0 6px}
@@ -565,3 +565,26 @@ button.expiry-chip.selected .validity-dot{box-shadow:0 0 0 2px #fff}
 .expiry-summary .expiry-expand-all{margin:0;padding:8px 2px;font-size:13px}
 .expiry-filter-empty{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px;border:1px dashed #cfdee5;border-radius:14px}
 @media(prefers-reduced-motion:reduce){.expiry-card-body,.expiry-chevron,.expiry-card{transition:none}.expiry-card.flash{animation:none}}
+
+/* Pannello Impostazioni notifiche (ingranaggio accanto ad Aggiorna) */
+.heading-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.heading-actions button{margin:0}
+#notif-settings{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0;border-radius:12px;-webkit-tap-highlight-color:transparent}
+#notif-settings[hidden]{display:none}
+#notif-settings svg{width:19px;height:19px}
+#notif-settings .expiry-unread{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;line-height:18px;font-size:10px;padding:0 5px;box-shadow:0 0 0 2px #fff}
+.driver-documents-page .heading-actions{margin-top:11px}
+.driver-documents-page .heading-actions #refresh{margin-top:0}
+html.notif-open,html.notif-open body{overflow:hidden}
+.notif-panel{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.notif-panel[hidden]{display:none}
+.notif-backdrop{position:absolute;inset:0;background:rgba(10,30,42,.5)}
+.notif-sheet{position:relative;width:100%;max-width:560px;max-height:min(88vh,88dvh);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(10,30,42,.25);outline:0}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.notif-head h2{margin:0;font-size:18px}
+#notif-close{width:44px;min-width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px}
+#notif-close svg{width:18px;height:18px}
+.notif-sheet .preview-actions button{min-height:44px}
+.notif-sheet .notice-row{min-width:0;overflow-wrap:anywhere}
+@media(min-width:700px){.notif-panel{align-items:center}.notif-sheet{border-radius:18px;padding-bottom:20px}}
+@media(max-width:360px){.heading-actions{gap:6px}}

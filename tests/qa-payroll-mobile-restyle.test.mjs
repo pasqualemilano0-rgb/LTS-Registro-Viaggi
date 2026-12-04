@@ -20,7 +20,7 @@ test('mobile layout has one page title, compact navigation and original controls
  assert.match(html,/class="category selected" data-category="cedolino" aria-pressed="true"/);
  assert.match(html,/class="category" data-category="cu" aria-pressed="false"/);
  assert.match(html,/class="category" data-category="altri" aria-pressed="false"/);
- assert.match(html,/documents\.css\?v=20261202-expiry-interactive-v1/);
+ assert.match(html,/documents\.css\?v=20261204-notif-gear-v1/);
  assert.match(css,/\.driver-documents-page \.archive-toolbar\{\s*display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(180px,190px\)/);
  assert.match(css,/@media\(max-width:330px\)/);
  assert.match(css,/Mobile fix v3/);
