@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-04T09:30:16.224Z",
+  "acquired_at": "2026-12-04T10:00:16.226Z",
   "rows": [
     {
       "vessel": "JOLLY BLUE",
