@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-04T13:00:16.238Z",
+  "acquired_at": "2026-12-04T13:30:16.179Z",
   "rows": [
     {
       "vessel": "KATHERINE BORCHARD",
@@ -25,7 +25,7 @@
       "vessel": "AMSTERDAM EXPRESS",
       "voyage": "648W",
       "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00 CLOSED",
+      "closing": "04/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -60,7 +60,7 @@
     {
       "vessel": "ARGENTINIAN",
       "voyage": "0HWLGE1MA",
-      "eta": "06/12/2026 00:00",
+      "eta": "05/12/2026 18:00",
       "closing": "05/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -71,15 +71,6 @@
       "voyage": "MIR0226E",
       "eta": "06/12/2026 00:00",
       "closing": "05/12/2026 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "OYKU A",
-      "voyage": "537",
-      "eta": "06/12/2026 00:00",
-      "closing": "07/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -103,10 +94,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MOMBASA EXPRESS",
-      "voyage": "19W50",
-      "eta": "08/12/2026 00:00",
-      "closing": "09/12/2026 17:00",
+      "vessel": "OYKU A",
+      "voyage": "537",
+      "eta": "07/12/2026 12:00",
+      "closing": "07/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -121,17 +112,17 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC ATHOS",
-      "voyage": "MG649W",
-      "eta": "09/12/2026 00:00",
+      "vessel": "MOMBASA EXPRESS",
+      "voyage": "19W50",
+      "eta": "08/12/2026 00:00",
       "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1526W",
+      "vessel": "ECO OSTRO",
+      "voyage": "650W",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -148,8 +139,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ECO OSTRO",
-      "voyage": "650W",
+      "vessel": "MAIKE D",
+      "voyage": "1526W",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -161,6 +152,15 @@
       "voyage": "0210",
       "eta": "09/12/2026 08:00",
       "closing": "08/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MSC ATHOS",
+      "voyage": "MG649W",
+      "eta": "10/12/2026 00:00",
+      "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -202,6 +202,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-04T13:00:16.238Z",
-  "data_changed_at": "2026-12-04T13:00:16.238Z"
+  "updated_at": "2026-12-04T13:30:16.179Z",
+  "data_changed_at": "2026-12-04T13:15:16.169Z"
 }
