@@ -87,6 +87,7 @@ function showNotConfigured(){
  $('locked').querySelector('a').textContent='Torna al Registro Viaggi';
  note('');
 }
+let retries=0;
 async function authenticate(){
  // Required even on visibilitychange/pageshow; don't open the document list.
  if(!payrollConfigured()&&!personalConfigured()){showNotConfigured();return;}
@@ -102,11 +103,13 @@ async function authenticate(){
   }
   $('locked').hidden=true;$('content').hidden=false;
   note('');
+  retries=0;
   window.dispatchEvent(new Event('lts-documents-ready'));
   if(!payrollConfigured()){payrollUnavailable();return;}
   await load();
  }catch(error){
   if(generation===viewGeneration)locked(error.message||'Verifica account non disponibile.',{transient:error.offline===true||error.serviceUnavailable===true});
+  if((error.offline===true||error.serviceUnavailable===true)&&retries<5){retries++;setTimeout(()=>{if(!document.hidden)void authenticate();},3000);}
  }
 }
 function closePdfPreview(){
