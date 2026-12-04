@@ -5,9 +5,9 @@
  * the list is cleared whenever the app goes to the background.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-live-v9';
+import * as api from './personal-api.mjs?v=20261204-camera-live-v10';
 import {denyFramedPage} from '../frame-guard.mjs';
-import {initExpiry,reloadExpiry,hideExpiry} from './personal-expiry.mjs?v=20261204-camera-live-v9';
+import {initExpiry,reloadExpiry,hideExpiry} from './personal-expiry.mjs?v=20261204-camera-live-v10';
 if(denyFramedPage())throw new Error('Pagina non disponibile in un frame.');
 const $=id=>document.getElementById(id);
 const folderName=new Map(api.FOLDERS);

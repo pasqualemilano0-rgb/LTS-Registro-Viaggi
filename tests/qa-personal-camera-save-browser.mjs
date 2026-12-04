@@ -66,12 +66,12 @@ async function route(context){
    const kind=/\.png$/i.test(fileName)?'image/png':'application/pdf';
    const doc={id:'d0000000-0000-4000-8000-'+String(store.docs.length+1).padStart(12,'0'),title:field('title'),folder:field('folder')||'altro',
     original_filename:fileName,mime_type:kind,file_size:kind==='image/png'?png.length:pdf.length,version:1,created_at:ts(),updated_at:ts(),deleted_at:null};
-   store.docs.push(doc);return reply(201,{document:doc});
+   store.docs.push(doc);return reply(201,{document:store.quirk==='noid'?{}:doc});
   }
   const input=JSON.parse(req.postData()||'{}');store.calls.push(input.action);
   // Smart Scadenze views (covered by qa-document-expiry-browser.mjs): empty state.
-  if(input.action==='records')return reply(200,{records:store.records,attachments:{},today:'2026-11-30'});
-  if(input.action==='record_create'){const rec={id:'e0000000-0000-4000-8000-000000000001',version:1,...input.record,created_at:ts(),updated_at:ts()};store.records.push(rec);return reply(201,{record:rec});}
+  if(input.action==='records')return reply(200,{records:store.records,attachments:Object.fromEntries(store.docs.map(d=>[d.id,{id:d.id,title:d.title,mime_type:d.mime_type,file_size:d.file_size,trashed:false}])),today:'2026-11-30'});
+  if(input.action==='record_create'){const rec={id:'e0000000-0000-4000-8000-00000000000'+(store.records.length+1),version:1,...input.record,created_at:ts(),updated_at:ts()};store.records.push(rec);return reply(201,{record:store.quirk==='nolink'?{...rec,front_document_id:null}:rec});}
   if(input.action==='notifications')return reply(200,{notifications:[],unread:0,today:'2026-11-30'});
   if(input.action==='summary')return reply(200,{items:[],unread:0,today:'2026-11-30'});
   const doc=store.docs.find(d=>d.id===input.id);
@@ -198,6 +198,55 @@ try{
   await page.click('dialog.expiry-editor button[type=submit]');
   await page.waitForFunction(()=>!document.querySelector('dialog.expiry-editor[open]'));
   assert.equal(store.calls.filter(c=>c==='upload').length,before+1);
+ });
+
+ const openEditor=async name=>{
+  await page.click('#expiry-add');
+  await page.waitForSelector('dialog.expiry-editor[open]');
+  await page.selectOption('dialog.expiry-editor select >> nth=0','personalizzato');
+  await page.fill('dialog.expiry-editor input[maxlength="80"]',name);
+  await page.locator('dialog.expiry-editor input[type=date]').last().fill('2030-01-01');
+ };
+ const shoot=async()=>{
+  await page.click('dialog.expiry-editor button:has-text("Scatta foto") >> nth=0');
+  await page.waitForFunction(()=>document.querySelector('.expiry-camera video')?.videoWidth>0);
+  await page.locator('dialog.expiry-editor .expiry-camera button.primary').scrollIntoViewIfNeeded();
+  await page.click('dialog.expiry-editor .expiry-camera button.primary');
+  await page.waitForSelector('dialog.expiry-editor img.expiry-photo-preview:not([hidden])');
+ };
+ const alertText=()=>page.locator('dialog.expiry-editor [role=alert]').textContent();
+ await step('server reply without attachment id keeps the editor open with a clear error',async()=>{
+  store.quirk='noid';const rec=store.records.length;
+  await openEditor('Senza id');await shoot();
+  await page.click('dialog.expiry-editor button[type=submit]');
+  await page.waitForFunction(()=>/non confermato/.test(document.querySelector('dialog.expiry-editor [role=alert]')?.textContent||''));
+  assert.equal(store.records.length,rec,'no record saved without a confirmed attachment');
+  assert.equal(await page.locator('dialog.expiry-editor[open]').count(),1);
+  store.quirk=null;
+  await page.click('dialog.expiry-editor button[type=submit]');
+  await page.waitForFunction(()=>!document.querySelector('dialog.expiry-editor[open]'));
+ });
+ await step('record reply with a missing link is reported, never shown as success',async()=>{
+  store.quirk='nolink';
+  await openEditor('Senza link');await shoot();
+  await page.click('dialog.expiry-editor button[type=submit]');
+  await page.waitForFunction(()=>/non risultano collegati/.test(document.querySelector('dialog.expiry-editor [role=alert]')?.textContent||''));
+  assert.equal(await page.locator('dialog.expiry-editor[open]').count(),1);
+  store.quirk=null;
+  await page.evaluate(()=>document.querySelector('dialog.expiry-editor').close());
+ });
+ await step('front (camera) + back (file) are linked and both buttons appear on the card',async()=>{
+  const uploads=store.calls.filter(c=>c==='upload').length;
+  await openEditor('Fronte retro');await shoot();
+  await page.setInputFiles('dialog.expiry-editor input[type=file] >> nth=1',{name:'retro.png',mimeType:'image/png',buffer:png});
+  await page.click('dialog.expiry-editor button[type=submit]');
+  await page.waitForFunction(()=>!document.querySelector('dialog.expiry-editor[open]'));
+  assert.equal(store.calls.filter(c=>c==='upload').length-uploads,2);
+  const rec=store.records.find(r=>r.label==='Fronte retro');
+  assert.ok(rec.front_document_id&&rec.back_document_id&&rec.front_document_id!==rec.back_document_id);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#expiry-list button')].some(b=>/^Retro/.test(b.textContent)));
+  const labels=await page.locator('#expiry-list button').allTextContents();
+  assert.ok(labels.some(l=>/^Fronte/.test(l))&&labels.some(l=>/^Retro/.test(l)),labels.join('|'));
  });
  assert.deepEqual(errors,[]);
 }finally{await browser?.close();server.close();}

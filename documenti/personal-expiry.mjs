@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-live-v9';
+import * as api from './personal-api.mjs?v=20261204-camera-live-v10';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
@@ -529,8 +529,9 @@ async function openEditor(record,mode){
     progress.textContent='Caricamento '+side+' in corso… non chiudere l’app.';progress.hidden=false;
     const base=kind.value==='personalizzato'?(label.value.trim()||'Documento'):X.kindLabel(kind.value);
     const result=await api.upload(file,{title:(base+' – '+side).slice(0,120),folder:X.KIND_FOLDER[kind.value]});
-    const id=result?.document?.id||null;
-    if(id)slot.sent={file,id};
+    const id=result?.document?.id;
+    if(typeof id!=='string'||!id)throw Error('Caricamento '+side+' non confermato dal server: riprova.');
+    slot.sent={file,id};
     return id;
    };
    const input={kind:kind.value,label:label.value,document_number:number.value,issued_on:issued.value,
@@ -551,14 +552,19 @@ async function openEditor(record,mode){
    const valid=X.validateRecordInput(input,today);
    const saved=create?await api.createRecord(valid):renew?await api.renewRecord(record.id,record.version,valid):await api.updateRecord(record.id,record.version,valid);
    const sent=[front.sent&&'fronte',back.sent&&'retro'].filter(Boolean);
-   if(front.sent&&saved?.record&&saved.record.front_document_id!==front.sent.id||back.sent&&saved?.record&&saved.record.back_document_id!==back.sent.id)
-    throw Error('Il documento è stato salvato ma l’allegato non risulta collegato. Riapri «Modifica» e riprova.');
+   // The editor closes only when the server confirms the exact attachment links.
+   const rec=saved?.record;
+   if(!rec||(rec.front_document_id||null)!==(valid.front_document_id||null)||(rec.back_document_id||null)!==(valid.back_document_id||null))
+    throw Error('Documento salvato, ma gli allegati non risultano collegati'+(sent.length?' (il file è già nell’Archivio file)':'')+'. Riapri «Modifica» e riprova.');
    dialog.close();
    status((create?'Documento aggiunto: riceverai gli avvisi prima della scadenza.':renew?'Rinnovo registrato: nuova scadenza attiva su tutti i dispositivi.':'Documento aggiornato.')+(sent.length?' Allegati caricati: '+sent.join(' e ')+'.':''),'success');
    refreshArchive();
   }catch(e){
    error.textContent=e?.message||'Salvataggio non riuscito.';error.hidden=false;status('');
-   if(e?.status===409&&/altro dispositivo/.test(e.message||''))dialog.close();
+   if(e?.status===409&&/altro dispositivo/.test(e.message||'')){
+    if(front.sent||back.sent)status('Le foto sono già nell’Archivio file: riaprile da «Modifica» dopo l’aggiornamento.','error');
+    dialog.close();
+   }
   }finally{save.disabled=false;progress.hidden=true;void loadRecords();}
  });
  dialog.addEventListener('close',()=>{front.dispose();back.dispose();if(picker?.dialog===dialog)resetPicker();dialog.remove();},{once:true});
