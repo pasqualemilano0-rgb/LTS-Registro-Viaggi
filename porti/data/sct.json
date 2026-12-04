@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-04T06:30:16.216Z",
+  "acquired_at": "2026-12-04T07:00:16.187Z",
   "rows": [
     {
       "vessel": "KATHERINE BORCHARD",
@@ -16,15 +16,6 @@
       "vessel": "XIN LIAN YUN GANG",
       "voyage": "646N",
       "eta": "03/12/2026 20:00",
-      "closing": "03/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MARGUERITE A",
-      "voyage": "MAS32E26",
-      "eta": "04/12/2026 00:00",
       "closing": "03/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -85,15 +76,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "STENA SHIPPER",
-      "voyage": "011226E",
-      "eta": "06/12/2026 00:00",
-      "closing": "05/12/2026 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MIRA",
       "voyage": "MIR0226E",
       "eta": "06/12/2026 00:00",
@@ -107,6 +89,24 @@
       "voyage": "537",
       "eta": "06/12/2026 00:00",
       "closing": "05/12/2026 12:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MARGUERITE A",
+      "voyage": "MAS32E26",
+      "eta": "06/12/2026 00:00",
+      "closing": "05/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "STENA SHIPPER",
+      "voyage": "011226E",
+      "eta": "06/12/2026 00:00",
+      "closing": "05/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -229,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-04T06:30:16.216Z",
-  "data_changed_at": "2026-12-03T23:00:16.172Z"
+  "updated_at": "2026-12-04T07:00:16.187Z",
+  "data_changed_at": "2026-12-04T07:00:16.187Z"
 }

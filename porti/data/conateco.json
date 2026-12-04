@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-04T06:30:16.216Z",
+  "acquired_at": "2026-12-04T07:00:16.187Z",
   "rows": [
     {
       "vessel": "JOLLY BLUE",
@@ -123,23 +123,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "JOLLY BLUE",
-      "voyage": "400",
-      "eta": "2026-12-03 00:00",
-      "vessel_status": "ARR",
-      "category": "ORMEGGIATE",
-      "voyage_id": "202600405",
-      "carrier": "LINEA I.MESSINA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "NO_ACCETTA_CARICO",
-      "stop_cargo": "S",
-      "external_depot": "",
-      "opening": "2026-11-27 12:00",
-      "closing": "2026-12-03 16:00",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
       "vessel": "MSC GISELLE",
       "voyage": "NL645R",
       "eta": "2026-12-03 14:00",
@@ -157,11 +140,28 @@
       "source_conflict": false
     },
     {
+      "vessel": "JOLLY BLUE",
+      "voyage": "400",
+      "eta": "2026-12-03 21:00",
+      "vessel_status": "ARR",
+      "category": "ORMEGGIATE",
+      "voyage_id": "202600405",
+      "carrier": "LINEA I.MESSINA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "stop_cargo": "S",
+      "external_depot": "",
+      "opening": "2026-11-27 12:00",
+      "closing": "2026-12-03 16:00",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
       "vessel": "MSC EDITH II",
       "voyage": "AG648A",
-      "eta": "2026-12-04 00:00",
-      "vessel_status": "PRE",
-      "category": "PRESENTI",
+      "eta": "2026-12-04 07:30",
+      "vessel_status": "ARR",
+      "category": "ORMEGGIATE",
       "voyage_id": "202600392",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "1",
