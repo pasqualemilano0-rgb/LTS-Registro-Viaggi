@@ -62,4 +62,5 @@ test('real wiring requires trusted picker and verified-ready event',()=>{
  assert.match(driver,/\{transient:error\.offline===true\|\|error\.serviceUnavailable===true\}/);
  assert.match(driver,/if\(!transient\)window\.dispatchEvent\(new Event\('lts-documents-unavailable'\)\)/);
  assert.match(ui,/removeEventListener\('visibilitychange',onHide\)/);
+ assert.match(driver,/retries<5/);
 });

@@ -59,15 +59,22 @@ const EXT={'image/jpeg':'jpg','image/png':'png','application/pdf':'pdf'};
 /** Camera photos: always re-encode (bakes EXIF rotation, fixes >8 MB, HEIC, nameless) to JPEG (max 2560 px) and name by real type. */
 async function prepare(file){
  let type=file.type,blob=file;
+ const acceptable=(type==='image/jpeg'||type==='image/png')&&file.size<=MAX_BYTES;
  if((/^image\//.test(type)&&!(type==='image/png'&&file.size<=MAX_BYTES))||(!type&&!/\.pdf$/i.test(file.name))){
   {
    let bmp;
-   try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(file));}catch{throw Error('Immagine non leggibile: riprova a scattare la foto.');}
+   try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(file));}catch{
+    if(acceptable)return new File([file],'documento.'+EXT[type],{type});
+    throw Error('Immagine non leggibile: riprova a scattare la foto.');
+   }
    const k=Math.min(1,2560/Math.max(bmp.width,bmp.height));
    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
    blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
-   if(!blob)throw Error('Immagine non convertibile: riprova.');
+   if(!blob){
+    if(acceptable)return new File([file],'documento.'+EXT[type],{type});
+    throw Error('Immagine non convertibile: riprova.');
+   }
    type='image/jpeg';
   }
  }

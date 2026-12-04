@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-live-v5';
+import * as api from './personal-api.mjs?v=20261204-camera-live-v6';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
@@ -483,12 +483,13 @@ async function openEditor(record,mode){
  const extraRow=el('div','expiry-reminder-extra');extraRow.append(field('Preavviso personalizzato (giorni)',extra),addExtra);
  reminders.append(reminderList,extraRow);
  const error=el('p','notice error');error.hidden=true;error.setAttribute('role','alert');
+ const progress=el('p','hint');progress.hidden=true;progress.setAttribute('role','status');
  const save=el('button','primary',renew?'Conferma rinnovo':'Salva');save.type='submit';
  const cancel=button('Annulla','outline',async()=>dialog.close());
  const buttons=el('div','preview-actions expiry-editor-actions');buttons.append(cancel,save);
  form.append(field('Tipo di documento',kind),labelWrap,field('Numero documento',number,'Visibile solo a te; non compare mai nelle notifiche.'),
   rule,datePair,cats,
-  front.box,back.box,reminders,field('Note',notes),error,buttons);
+  front.box,back.box,reminders,field('Note',notes),progress,error,buttons);
  dialog.append(form);
  const categoriesToSave=()=>{
   const order=categoryOptions(kind.value).map(([code])=>code).filter(code=>selected.has(code));
@@ -510,10 +511,14 @@ async function openEditor(record,mode){
    const upload=async(slot,side)=>{
     const file=slot.upload.files?.[0];
     if(!file)return slot.select.value||null;
+    if(slot.sent?.file===file)return slot.sent.id;
     status('Caricamento '+side+' in corso… non chiudere l’app.');
+    progress.textContent='Caricamento '+side+' in corso… non chiudere l’app.';progress.hidden=false;
     const base=kind.value==='personalizzato'?(label.value.trim()||'Documento'):X.kindLabel(kind.value);
     const result=await api.upload(file,{title:(base+' – '+side).slice(0,120),folder:X.KIND_FOLDER[kind.value]});
-    return result?.document?.id||null;
+    const id=result?.document?.id||null;
+    if(id)slot.sent={file,id};
+    return id;
    };
    const input={kind:kind.value,label:label.value,document_number:number.value,issued_on:issued.value,
     expires_on:expires.value,notes:notes.value,reminder_days:[...chosen],
@@ -536,7 +541,7 @@ async function openEditor(record,mode){
   }catch(e){
    error.textContent=e?.message||'Salvataggio non riuscito.';error.hidden=false;status('');
    if(e?.status===409&&/altro dispositivo/.test(e.message||''))dialog.close();
-  }finally{save.disabled=false;void loadRecords();}
+  }finally{save.disabled=false;progress.hidden=true;void loadRecords();}
  });
  dialog.addEventListener('close',()=>{front.dispose();back.dispose();if(picker?.dialog===dialog)resetPicker();dialog.remove();},{once:true});
  document.body.append(dialog);dialog.showModal();
