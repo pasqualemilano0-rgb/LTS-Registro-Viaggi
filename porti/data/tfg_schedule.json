@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-03T12:35:11.000Z",
-  "acquired_at": "2026-12-04T11:30:16.196Z",
+  "source_updated_at": "2026-12-04T11:42:33.000Z",
+  "acquired_at": "2026-12-04T12:00:16.229Z",
   "rows": [
     {
       "vessel": "GABRIEL A",
@@ -73,9 +73,9 @@
       "vessel": "SUNAID X",
       "arrival_voyage": "019",
       "departure_voyage": "019",
-      "eta": "07/12/26",
+      "eta": "06/12/26 15:00",
       "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "custom_close_time": "07/12/26 09:00:00",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
@@ -96,7 +96,7 @@
       "arrival_voyage": "649E",
       "departure_voyage": "650W",
       "eta": "10/12/26",
-      "acceptance": "CARICO DAL 04/12/26 08:00:00",
+      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
