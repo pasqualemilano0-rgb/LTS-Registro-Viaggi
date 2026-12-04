@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs';
+import * as api from './personal-api.mjs?v=20261204-camera-upload-v2';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
