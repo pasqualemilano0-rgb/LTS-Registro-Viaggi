@@ -9,7 +9,7 @@
  * All text is inserted with textContent: no HTML from data is ever parsed.
  */
 import * as account from '../account-access.mjs';
-import * as api from './personal-api.mjs?v=20261204-camera-upload-v3';
+import * as api from './personal-api.mjs?v=20261204-camera-live-v4';
 import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
@@ -328,11 +328,38 @@ function fileSlot(label,currentId,files){
  if(currentId&&!files.some(f=>f.id===currentId))select.append(new Option('Allegato attuale',currentId));
  select.value=currentId||'';
  const upload=el('input');upload.type='file';upload.accept='application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png';
- upload.setAttribute('capture','environment');
  const ready=el('small','hint');ready.setAttribute('role','status');
  upload.addEventListener('change',()=>{const f=upload.files?.[0];ready.textContent=f?'Allegato pronto: '+(f.name||'foto')+' ('+Math.max(1,Math.round(f.size/1024))+' KB). Salva per caricarlo.':'';});
- box.append(field('Scegli dall’archivio',select),field('Oppure carica (foto o PDF, max 8 MB)',upload),ready);
- return {box,select,upload};
+ // In-page camera: the PWA never leaves the foreground, so Android cannot discard it (native capture did).
+ const shoot=el('button','outline','Scatta foto');shoot.type='button';
+ const live=el('div','expiry-camera');live.hidden=true;
+ let stream=null;
+ const stop=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;live.replaceChildren();live.hidden=true;shoot.disabled=false;};
+ shoot.addEventListener('click',async()=>{
+  if(!navigator.mediaDevices?.getUserMedia){upload.setAttribute('capture','environment');upload.click();return;}
+  shoot.disabled=true;
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560}},audio:false});
+  }catch{shoot.disabled=false;ready.textContent='Fotocamera non disponibile: scegli un file o abilita il permesso.';return;}
+  const video=el('video');video.muted=true;video.setAttribute('playsinline','');video.srcObject=stream;video.style.width='100%';
+  const take=el('button','primary','Scatta');take.type='button';
+  const cancel=el('button','text-button','Annulla');cancel.type='button';
+  cancel.addEventListener('click',stop);
+  take.addEventListener('click',()=>{
+   if(!video.videoWidth)return;
+   const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0);
+   c.toBlob(b=>{
+    if(!b){ready.textContent='Scatto non riuscito: riprova.';return;}
+    const dt=new DataTransfer();dt.items.add(new File([b],'foto.jpg',{type:'image/jpeg'}));
+    upload.files=dt.files;upload.dispatchEvent(new Event('change'));stop();
+   },'image/jpeg',0.88);
+  });
+  live.replaceChildren(video,el('div','preview-actions'));live.lastChild.append(take,cancel);live.hidden=false;
+  video.play().catch(()=>{});
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ box.append(field('Scegli dall’archivio',select),shoot,live,field('Oppure scegli un file (foto o PDF, max 8 MB)',upload),ready);
+ return {box,select,upload,stop};
 }
 async function openEditor(record,mode){
  const owner=account.getAccountId();
@@ -510,7 +537,7 @@ async function openEditor(record,mode){
    if(e?.status===409&&/altro dispositivo/.test(e.message||''))dialog.close();
   }finally{save.disabled=false;void loadRecords();}
  });
- dialog.addEventListener('close',()=>{if(picker?.dialog===dialog)resetPicker();dialog.remove();},{once:true});
+ dialog.addEventListener('close',()=>{front.stop();back.stop();if(picker?.dialog===dialog)resetPicker();dialog.remove();},{once:true});
  document.body.append(dialog);dialog.showModal();
 }
 
