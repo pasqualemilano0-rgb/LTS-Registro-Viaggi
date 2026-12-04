@@ -54,9 +54,12 @@ test('real wiring requires trusted picker and verified-ready event',()=>{
  assert.match(ui,/lts-account-locked',\(\)=>\{clear\(\)/);
  const docs=read('documenti/personal-documents.mjs');
  assert.match(docs,/if\(document\.hidden\)\{clear\(\);hideExpiry\(\{preservePicker:true\}\)/);
- assert.match(docs,/window\.addEventListener\('pagehide',\(\)=>\{clear\(\);hideExpiry\(\);\}/);
+ assert.match(docs,/window\.addEventListener\('pagehide',event=>\{clear\(\);hideExpiry\(\{preservePicker:event\.persisted===true\}\);\}/);
  const driver=read('documenti/driver-documents.mjs');
  assert.ok(driver.indexOf('await account.verifySession()')<driver.indexOf("window.dispatchEvent(new Event('lts-documents-ready'))"));
  assert.match(driver,/function locked[\s\S]*?lts-documents-unavailable/);
  assert.doesNotMatch(lifecycle,/localStorage|sessionStorage|indexedDB/);
+ assert.match(driver,/\{transient:error\.offline===true\|\|error\.serviceUnavailable===true\}/);
+ assert.match(driver,/if\(!transient\)window\.dispatchEvent\(new Event\('lts-documents-unavailable'\)\)/);
+ assert.match(ui,/removeEventListener\('visibilitychange',onHide\)/);
 });
