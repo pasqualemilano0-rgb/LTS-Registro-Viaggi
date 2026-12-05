@@ -25,3 +25,10 @@ test('expiry is checked before input and foreground actions; new login resets th
  assert.match(docs,/function protect\(\)\{\s*accessGeneration\+\+;checkSequence\+\+;clearUploadDraft\(\)/);
  assert.match(docs,/uploadGeneration!==accessGeneration/);
 });
+
+test('clearing the upload draft re-applies the form defaults that reset() would blank',()=>{
+ const docs=readFileSync(new URL('../documenti/admin-documents.mjs',import.meta.url),'utf8');
+ const body=docs.slice(docs.indexOf('function clearUploadDraft(){'),docs.indexOf('function protect(){'));
+ assert.match(body,/reset\?\.\(\);[\s\S]*\$\('year'\)\.value=String\(new Date\(\)\.getFullYear\(\)\)/);
+ assert.match(body,/\$\('month-wrap'\)\.hidden=false;\s*\$\('month'\)\.required=true/);
+});

@@ -1189,6 +1189,9 @@ try{
  assert.deepEqual(await page.evaluate(()=>globalThis.__mockPayrollCalls),
   ['drivers','documents'],'Documents fetches private data only after verified session');
  assert.equal(await page.locator('#admin-payroll-panel #payroll-classic-link').getAttribute('href'),'./buste-paga/');
+ assert.equal(await page.locator('#admin-payroll-panel [id=year]').inputValue(),String(FIXTURE_NOW.getFullYear()),
+  'The upload form keeps its default year after mount');
+ assert.equal(await page.locator('#admin-payroll-panel [id=month-wrap]').isVisible(),true);
  await openAdminTab('overview-tab');
  await page.waitForFunction(()=>document.querySelector('#admin-payroll-panel').hidden===true);
  assert.equal(await page.locator('#admin-payroll-panel [id=documents]').evaluate(e=>e.children.length),0,
