@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-05T09:30:16.156Z",
+  "acquired_at": "2026-12-05T10:00:16.282Z",
   "rows": [
     {
       "vessel": "AMSTERDAM EXPRESS",
@@ -31,15 +31,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GSL CHATEAU DIF",
-      "voyage": "FMX0D0N19",
-      "eta": "05/12/2026 08:00",
-      "closing": "04/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "ARGENTINIAN",
       "voyage": "0HWLGE1MA",
       "eta": "05/12/2026 18:00",
@@ -60,6 +51,15 @@
     {
       "vessel": "ULYSSE",
       "voyage": "061226E",
+      "eta": "06/12/2026 08:00",
+      "closing": "05/12/2026 10:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "GSL CHATEAU DIF",
+      "voyage": "FMX0D0N19",
       "eta": "06/12/2026 08:00",
       "closing": "05/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -211,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-05T09:30:16.156Z",
-  "data_changed_at": "2026-12-05T09:00:16.187Z"
+  "updated_at": "2026-12-05T10:00:16.282Z",
+  "data_changed_at": "2026-12-05T09:45:16.195Z"
 }
