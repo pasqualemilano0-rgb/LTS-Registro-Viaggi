@@ -10,6 +10,12 @@ Documento pubblico: nessun dato di account, risorse o credenziali.
 - Chiusura automatica della sessione amministratore dopo 15 minuti senza input (`shared/admin-idle.mjs`); il server continua a verificare ogni richiesta.
 - `.github/dependabot.yml`: aggiornamenti mensili delle sole GitHub Actions, massimo 2 PR aperte.
 
+## Esito controllo dicembre 2026 (advisor Supabase, sola lettura)
+Solo conteggi: nessun nome di tabella o identificativo di progetto in questo documento pubblico.
+- INFO: 26 tabelle con RLS attivo e senza policy. Non è un difetto: è la scelta deny-by-default, con accesso solo tramite Edge Functions. Nessuna azione.
+- WARN: protezione contro le password compromesse (Auth) disattivata. **Sospeso**: la funzione dipende dal piano Supabase e il vincolo del progetto è spesa aggiuntiva zero. Mitigazione già attiva: password amministratore di almeno 12 caratteri e MFA obbligatorio. Da riconsiderare solo se il piano cambia.
+- Codice: nessun uso di `innerHTML`/`eval`, controllo dell'origine sui messaggi tra finestre, Actions fissate per hash, permessi dei workflow in sola lettura.
+
 ## Esplicitamente NON abilitato
 - Passkey per gli amministratori: resta disattivata finché il titolare non la richiede.
 
