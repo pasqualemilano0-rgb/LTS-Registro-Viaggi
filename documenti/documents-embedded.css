@@ -623,3 +623,14 @@
 @media(max-width:360px){
 .payroll-embed .heading-actions{gap:6px}
 }
+
+/* Dashboard alignment: colours, buttons and spacing follow the Control Center theme. */
+.payroll-embed{--accent:var(--teal,#086d7e);--deep:var(--teal-dark,#075766);--line:var(--border,#d5e3e8);--bg:transparent;--card:var(--surface,#fff)}
+.payroll-embed .payroll-embed-title,.payroll-embed [data-pid="logout"]{display:none}
+.payroll-embed .heading{margin-bottom:14px}
+.payroll-embed .heading p{margin:0 0 6px;font-size:14px}
+.payroll-embed .primary,.payroll-embed .outline{min-height:44px;border-radius:12px;font-weight:800}
+.payroll-embed .outline{background:#eaf7f5;color:#11655f;border-color:#b5dcda}
+.payroll-embed #upload-submit{margin-bottom:6px}
+.payroll-embed .panel .hint{line-height:1.5}
+.payroll-embed #payroll-classic-link{font-size:13px;font-weight:650;color:var(--teal,#086d7e)}
