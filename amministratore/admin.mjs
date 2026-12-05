@@ -4,6 +4,7 @@ import {createLtsRealtime} from '../realtime-client.mjs?v=20261107-roster-realti
 import {STATUS_LABELS,driverSummary,filterDrivers,driverInitial} from './model.mjs?v=20261109-alpha-v1';
 import {setupReport} from './report.mjs?v=20261127-partial-v1';
 import {mustRevalidateOnReturn} from '../shared/foreground-resume.mjs';
+import {adminIdleExpired} from '../shared/admin-idle.mjs';
 import {setupSmartConsole} from './smart-console.mjs?v=20261111-control-center-v1';
 import {setupAdminStatus} from './admin-status.mjs';
 import {setupControlCenter} from './control-center-home.mjs?v=20261124-dashboard-flow-v1';
@@ -792,6 +793,15 @@ byId('admin-resume-exit').addEventListener('click',()=>{
  void account.logout().catch(()=>{});
  lock('Hai chiuso la sessione amministratore.');
 });
+let lastAdminActivityAt=Date.now();
+for(const name of ['pointerdown','keydown','touchstart','wheel'])
+ window.addEventListener(name,()=>{lastAdminActivityAt=Date.now();},{passive:true,capture:true});
+setInterval(()=>{
+ if(dashboard.hidden||!account.hasSession())return;
+ if(!adminIdleExpired({lastActivityAt:lastAdminActivityAt}))return;
+ void account.logout().catch(()=>{});
+ lock('Sessione chiusa per inattività. Accedi di nuovo.');
+},30000);
 window.addEventListener('pagehide',()=>{rememberAdminPosition();if(!dashboard.hidden)adminBackgroundAt=Date.now();});
 window.addEventListener('pageshow',event=>{if(event.persisted)resumeWhenSafe();});
 window.addEventListener('online',()=>{if(byId('admin-resume-guard').hidden&&!adminInlineResumeActive)adminRealtime?.start();});
