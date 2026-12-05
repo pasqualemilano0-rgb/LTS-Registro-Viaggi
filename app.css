@@ -963,3 +963,5 @@ body.lts-driver-session-blocked dialog[open]{visibility:hidden!important;pointer
 .doc-expiry-card .doc-expiry-link .icon{width:16px;height:16px;color:currentColor}
 .doc-expiry-badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#b3261e;color:#fff;font-size:11px;line-height:20px;text-align:center}
 @media(prefers-reduced-motion:reduce){.doc-expiry-panel,.doc-expiry-toggle,.doc-expiry-row{transition:none}}
+.sync-retry-button{margin-left:auto;min-height:36px;padding:0 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:600}
+.sync-retry-button:disabled{opacity:.5}

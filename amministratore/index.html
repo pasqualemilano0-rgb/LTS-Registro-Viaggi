@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="./dashboard-unified-v11.css?v=20261110-rates-visibility-v2">
   <link rel="stylesheet" href="./control-center-home.css?v=20261111-control-center-v1">
   <link rel="stylesheet" href="./control-center-integration.css?v=20261124-dashboard-flow-v1">
+  <link rel="stylesheet" href="../documenti/documents-embedded.css?v=20261204-embed-v1">
   <link rel="stylesheet" href="./admin-area-choice.css?v=20261127-unified-login-v1">
   <link rel="stylesheet" href="./dashboard-refresh.css?v=20261124-admin-refresh-v1">
   <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261128-role-navigation-v1 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261124-dashboard-flow-v1"></script>
@@ -170,7 +171,7 @@
         <details class="admin-nav-more" id="admin-nav-more" open>
           <summary class="admin-nav-more-toggle" aria-label="Altre sezioni" aria-controls="admin-nav-more-items"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span><span>Altro</span></summary>
           <div class="admin-nav-more-items" id="admin-nav-more-items" role="group" aria-label="Altre sezioni">
-            <a href="./buste-paga/" class="admin-switch-button" aria-label="Gestione documenti paghe, stessa sessione amministratore"><span class="admin-nav-icon" aria-hidden="true">▣</span><span class="admin-nav-label-full">Documenti paghe</span></a>
+            <button type="button" id="payroll-tab" class="admin-switch-button" aria-label="Documenti paghe, stessa sessione amministratore" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">▣</span><span class="admin-nav-label-full">Documenti paghe</span></button>
 <button type="button" id="analysis-tab" class="admin-switch-button" aria-label="Analisi e grafici" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg></span><span class="admin-nav-label-full">Analisi e grafici</span><span class="admin-nav-label-short" aria-hidden="true">Analisi</span></button>
             <button type="button" id="records-tab" class="admin-switch-button" aria-label="Archivi autisti e modifiche" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">▤</span><span class="admin-nav-label-full">Archivi autisti</span></button>
             <button type="button" id="rates-tab" class="admin-switch-button" aria-label="Tariffe aziendali" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v11H4z"/><path d="M4 11h16M15 15h3"/><circle cx="8" cy="15" r="1"/></svg></span><span class="admin-nav-label-full">Tariffe aziendali</span></button>
@@ -325,6 +326,61 @@
       </section>
       </div>
 
+      <section id="admin-payroll-panel" class="payroll-embed" aria-label="Documenti paghe" hidden>
+<div data-pid="notice" class="notice" role="status" aria-live="polite" hidden></div>
+<section id="login" class="login-card">
+ <p class="eyebrow">AREA AMMINISTRATIVA RISERVATA</p><h2>Accesso dal Control Center</h2>
+ <p>Accedi una sola volta dal Control Center con account amministratore e MFA. Qui verrà riutilizzata la stessa sessione verificata.</p>
+ <p class="hint"><a href="./buste-paga/anteprima/">Visualizza soltanto l’anteprima grafica senza credenziali</a></p>
+ <a class="primary link-button" href="./">Vai all’accesso unico LTS</a>
+  <form data-pid="login-form" class="fields" hidden aria-hidden="true">
+  <label>Numero di cellulare<input name="phone" type="tel" autocomplete="username" inputmode="tel" placeholder="3XXXXXXXXX" required maxlength="40"></label>
+  <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></label>
+  <button type="submit" class="primary">Accedi</button>
+ </form>
+ <button type="button" id="clear-session" class="text-button" hidden>Esci e cambia account</button>
+</section>
+<section id="mfa" class="login-card" hidden>
+ <p class="eyebrow">SECONDO FATTORE</p><h2>Verifica amministratore</h2>
+ <p>Se la verifica MFA non è valida, torna al Control Center per completare l’accesso.</p>
+ <form id="mfa-form" class="fields"><label>Authenticator<select id="mfa-factor"></select></label>
+ <label>Codice temporaneo<input data-pid="mfa-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+ <button type="submit" class="primary">Conferma verifica</button></form>
+ <button id="mfa-back" type="button" class="text-button">Torna all'accesso</button>
+</section>
+<section id="setup" class="login-card" hidden>
+ <h2>Protezione MFA necessaria</h2><p>Attiva prima l'Authenticator nella dashboard amministratore LTS; nessun documento può essere gestito senza MFA.</p>
+ <a href="./" class="primary link-button">Apri impostazioni amministratore</a>
+ <button id="setup-exit" type="button" class="text-button">Esci</button>
+</section>
+<section id="workspace" hidden>
+ <div class="heading"><div><p class="eyebrow">LTS · CONTROL CENTER</p><h2 class="payroll-embed-title">CEDOLINI E DOCUMENTI</h2>
+ <p>Stessi autisti della dashboard LTS, archivio PDF privato e pubblicazione controllata.</p>
+ <p class="hint"><a href="./buste-paga/" id="payroll-classic-link">Problemi? Apri la versione classica</a></p></div>
+ <button data-pid="logout" type="button" class="outline">Esci</button></div>
+ <section class="panel"><p class="hint" role="status">Gestione operativa attiva con MFA. Puoi caricare e pubblicare PDF soltanto per gli autisti abilitati dal server.</p><div class="panel-head"><h2>Carica nuovi documenti</h2><span class="chip">Bozze private</span></div>
+ <form id="upload-form" class="form-grid" novalidate>
+  <label>Autista destinatario<select id="driver" required><option value="">Seleziona autista</option></select></label>
+  <label>Categoria<select id="category" required><option value="cedolino">CEDOLINO</option><option value="cu">CU</option><option value="altri">ALTRI DOCUMENTI</option></select></label>
+  <label>Anno<input id="year" type="number" min="2000" max="2100" required></label>
+  <label id="month-wrap">Mese <span class="admin-field-help">Obbligatorio per il cedolino</span><select id="month" required><option value="">Seleziona mese</option></select></label>
+  <label class="wide">Descrizione<input id="label" maxlength="160" required placeholder="Es. Cedolino novembre, CU 2026"></label>
+  <label class="wide">Documenti PDF (max 8 MB ciascuno)<input id="files" type="file" accept="application/pdf,.pdf" multiple required aria-describedby="file-selection"></label>
+  <p id="file-selection" class="admin-file-selection wide" role="status" aria-live="polite">Nessun PDF selezionato.</p>
+  <button type="submit" id="upload-submit" class="primary wide">Carica in bozza, senza pubblicare</button>
+  <p id="upload-feedback" class="admin-upload-feedback wide" role="status" aria-live="polite" hidden></p>
+ </form>
+ <p class="hint">Destinatari: soltanto gli autisti abilitati dal server. L’autorizzazione è verificata dal server a ogni caricamento e pubblicazione.</p><p class="hint">La pubblicazione, la conferma obbligatoria prima del PDF per ogni cedolino e il primo accesso al documento sono eventi distinti. Non costituiscono prova del pagamento o di accettazione degli importi.</p>
+ </section>
+ <section class="panel">
+ <div class="panel-head"><h2>Archivio di tutti gli autisti</h2><button type="button" data-pid="refresh" class="outline">Aggiorna</button></div>
+ <div class="filters"><label>Autista<select id="filter-driver"><option value="">Tutti gli autisti</option></select></label>
+ <label>Categoria<select id="filter-category"><option value="">Tutte</option><option value="cedolino">CEDOLINO</option><option value="cu">CU</option><option value="altri">ALTRI DOCUMENTI</option></select></label></div>
+ <div id="summary" class="hint"></div><div id="documents" class="document-list" aria-live="polite"></div>
+ <button type="button" id="more" class="outline" hidden>Carica altri</button>
+ </section>
+</section>
+      </section>
       <section id="admin-records-panel" class="records-page" aria-labelledby="records-title" hidden>
         <header class="records-hero">
           <div>

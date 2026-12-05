@@ -276,7 +276,7 @@ function showDashboard(status={}){
  byId('mfa-warning').hidden=status.mfa_enrolled===true;
  byId('mfa-backup-card').hidden=!(status.mfa_enrolled&&status.mfa_verified);
  loginPanel.hidden=true;dashboard.hidden=false;byId('logout').hidden=false;
- byId('admin-return-areas').hidden=!adminMfaGatePassed;
+ byId('admin-return-areas').hidden=true;
  byId('smart-command-open').hidden=false;
  setError(loginError,'');inform('');
  companyView.open(previousPosition?.view||
@@ -375,7 +375,8 @@ async function authenticate(freshStatus=null){
    if(pending)account.forgetPendingAdminMfa();
    if(status.mfa_enrolled&&status.mfa_verified){
     adminMfaGatePassed=true;
-    showAuthenticatedAreaChoice();
+    const unifiedPosition=showDashboard(status);
+    void Promise.allSettled([loadDrivers(),loadBackupFactors()]).then(()=>restoreAdminPosition(unifiedPosition));
     return;
    }
    // First-time MFA setup remains in the protected security pane only.

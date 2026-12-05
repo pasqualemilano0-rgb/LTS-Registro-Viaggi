@@ -349,12 +349,11 @@ try{
   await page.locator('#'+id).click();
  }
  await page.goto(origin+'/amministratore/',{waitUntil:'networkidle',timeout:20000});
- await page.locator('#admin-area-choice').waitFor({state:'visible'});
- assert.equal(await page.locator('#dashboard').isVisible(),false);
+ await page.locator('#dashboard').waitFor({state:'visible'});
+ assert.equal(await page.locator('#admin-area-choice').isVisible(),false,
+  'A verified session opens the unified dashboard directly');
  assert.equal(await page.locator('#admin-logistica-login').isVisible(),false,
   'A verified session must not show a second login form');
- await page.locator('#select-area-logistica').click();
- await page.locator('#dashboard').waitFor({state:'visible'});
  assert.equal(await page.locator('#dashboard').getAttribute('data-view'),'overview','Protected overview should open after verified admin MFA');
  assert.equal(await page.locator('#control-center-home').isVisible(),true);
  assert.equal(await page.locator('#company-rates').isVisible(),false,
@@ -1175,29 +1174,26 @@ try{
  // Background clicks must remain blocked while the dialog is open.
  await page.locator('#smart-close').click();
  assert.equal(await page.locator('#smart-overlay').isVisible(),false);
- // Cross-area navigation remains within one verified admin MFA session.
- await page.locator('#admin-return-areas').click();
- assert.equal(await page.locator('#admin-area-choice').isVisible(),true);
- assert.equal(await page.locator('#admin-logistica-login').isVisible(),false);
- // The real payroll page MUST reuse the existing admin MFA session in this tab.
+ // Documents is a view of the unified dashboard and reuses the verified session.
  // All responses below come from the local mock API above (zero credentials).
- await page.locator('#select-area-amministrativa').click();
- await page.waitForURL('**/amministratore/buste-paga/');
- await page.locator('#workspace').waitFor({state:'visible'});
- assert.equal(await page.locator('#login-form').isVisible(),false,
+ if(!(await mobileMore.evaluate(details=>details.open)))await mobileMore.locator('summary').click();
+ assert.equal(await page.locator('#admin-payroll-panel').isVisible(),false);
+ await page.locator('#payroll-tab').click();
+ await page.locator('#admin-payroll-panel [id=workspace]').waitFor({state:'visible'});
+ assert.equal(await page.locator('#dashboard').getAttribute('data-view'),'payroll');
+ assert.equal(await page.locator('#admin-payroll-panel [id=login]').isVisible(),false,
   'Entering Documents must never ask for another password');
- assert.equal(await page.locator('#mfa').isVisible(),false,
+ assert.equal(await page.locator('#admin-payroll-panel [id=mfa]').isVisible(),false,
   'Entering Documents must not request another TOTP');
  await page.waitForFunction(()=>globalThis.__mockPayrollCalls?.join(',')==='drivers,documents');
  assert.deepEqual(await page.evaluate(()=>globalThis.__mockPayrollCalls),
   ['drivers','documents'],'Documents fetches private data only after verified session');
- await page.locator('.lts-header a.back').click();
- await page.waitForURL('**/amministratore/');
- await page.locator('#admin-area-choice').waitFor({state:'visible'});
- assert.equal(await page.locator('#admin-logistica-login').isVisible(),false,
-  'Returning to area selection must reuse the same verified admin session');
- await page.locator('#select-area-logistica').click();
- await page.locator('#dashboard').waitFor({state:'visible'});
+ assert.equal(await page.locator('#admin-payroll-panel #payroll-classic-link').getAttribute('href'),'./buste-paga/');
+ await openAdminTab('overview-tab');
+ await page.waitForFunction(()=>document.querySelector('#admin-payroll-panel').hidden===true);
+ assert.equal(await page.locator('#admin-payroll-panel [id=documents]').evaluate(e=>e.children.length),0,
+  'Leaving Documents clears the private document list');
+ await openAdminTab('overview-tab');
  // Reopen an authorized preview so logout still verifies protected-state cleanup.
  await page.keyboard.press('Control+k');
  await page.locator('#smart-search').fill('ROSSI');
@@ -1260,8 +1256,6 @@ try{
  const desktop=await newFixturePage({viewport:{width:1440,height:900}});
  const desktopErrors=[];desktop.on('pageerror',e=>desktopErrors.push(String(e)));
  await desktop.goto(origin+'/amministratore/',{waitUntil:'networkidle',timeout:20000});
- await desktop.locator('#admin-area-choice').waitFor({state:'visible'});
- await desktop.locator('#select-area-logistica').click();
  await desktop.locator('#dashboard').waitFor({state:'visible'});
  const nav=desktop.locator('#dashboard>.admin-switch');
  const navBox=await nav.boundingBox(),contentBox=await desktop.locator('#report-panel').boundingBox();
@@ -1272,7 +1266,7 @@ try{
  assert(workspaceBox&&workspaceBox.x>navBox.x+navBox.width&&workspaceBox.y>=contentBox.y,
   'The new Home welcome sits in the authorized content beside the desktop sidebar');
  assert.equal(await desktop.locator('.admin-nav-brand').isVisible(),true);
- assert.equal(await nav.locator('button').count(),10);
+ assert.equal(await nav.locator('button').count(),11);
  assert.equal(await desktop.locator('#dashboard').getAttribute('data-view'),'overview');
  if(process.env.LTS_BROWSER_SCREENSHOT_DIR){await desktop.setViewportSize({width:1280,height:900});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280.png')});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280-full.png'),fullPage:true});}
  await desktop.locator('#report-tab').click();
