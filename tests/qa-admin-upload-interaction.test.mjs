@@ -10,7 +10,8 @@ assert.ok(start>0&&end>start,'upload handlers must be located in the real module
 const interactions=source.slice(start,end);
 const months=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 
-function fixture({driverEnabled=true,failAt=0,allowConfirm=true}={}){
+function fixture({driverEnabled=true,failAt=0,allowConfirm=true,logoutAt=0}={}){
+ let ctl=null;
  const els={},calls=[],checks=[],busyEvents=[],snapshot={refreshes:0};
  function element(id){
   if(!els[id])els[id]={
@@ -30,20 +31,22 @@ function fixture({driverEnabled=true,failAt=0,allowConfirm=true}={}){
  const roster=[{id:'driver-A',name:'Milano Pasquale',documents_enabled:driverEnabled}];
  const api={upload:async(file,options)=>{
   calls.push({file,options});
+  if(logoutAt&&calls.length===logoutAt)ctl.logout();
   if(failAt&&calls.length===failAt)throw Error('Server error');
   return {id:'draft-'+calls.length,state:'draft'};
  }};
  const compiler=new Function('$','roster','months','api','window','snapshot','busyEvents',[
-  'let loading=false;',
+  'let loading=false,descriptionEdited=false,accessGeneration=0;',
   'function busy(value){loading=value;busyEvents.push(value);}',
   'function notice(){}',
   'async function refreshDocs(){snapshot.refreshes++;}',
   helpers,interactions,
-  'return {get loading(){return loading;}};'
+  'return {get loading(){return loading;},logout(){accessGeneration++;}};'
  ].join('\n'));
  const controller=compiler(element,roster,months,api,{confirm:message=>{
   checks.push(message);return allowConfirm;
  }},snapshot,busyEvents);
+ ctl=controller;
  const sample=(name='cedolino.pdf')=>({name,size:1280,type:'application/pdf'});
  const trigger=(id,event,...args)=>{
   const fn=element(id).listeners[event];
@@ -130,4 +133,14 @@ test('manual descriptions survive month and year changes',()=>{
  f.el('month').value='11';f.trigger('month','change');
  f.el('year').value='2025';f.trigger('year','change');
  assert.equal(f.el('label').value,'Descrizione personalizzata');
+});
+
+test('logout during a multi-file upload stops remaining files and publishes no success message',async()=>{
+ const f=fixture({logoutAt:1});
+ f.el('category').value='cu';f.el('label').value='CU 2026';
+ f.el('files').files=[f.sample('a.pdf'),f.sample('b.pdf'),f.sample('c.pdf')];
+ await f.submit();
+ assert.equal(f.calls.length,1,'no further PDF is sent after logout');
+ assert.equal(f.snapshot.refreshes,0,'archive is not refreshed after logout');
+ assert.doesNotMatch(f.el('upload-feedback').textContent,/caricat/i);
 });

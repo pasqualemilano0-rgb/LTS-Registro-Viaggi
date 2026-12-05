@@ -88,7 +88,7 @@ test('Android page submits to custom validation and shows feedback next to the b
 });
 
 test('description suggestions respect manual input and upload never auto-publishes',()=>{
- assert.match(admin,/let descriptionEdited=false/);
+ assert.match(admin,/loading=false,descriptionEdited=false/);
  assert.match(admin,/if\(descriptionEdited\)return/);
  assert.match(admin,/category==='cedolino'/);
  assert.match(admin,/\$\('label'\)\.addEventListener\('input',\(\)=>\{descriptionEdited=true;\}\)/);
