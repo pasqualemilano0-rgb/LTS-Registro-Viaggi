@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-05T07:00:16.466Z",
+  "acquired_at": "2026-12-05T07:30:16.178Z",
   "rows": [
     {
       "vessel": "AMSTERDAM EXPRESS",
@@ -19,7 +19,7 @@
       "closing": "03/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
+      "status": "ARRIVED"
     },
     {
       "vessel": "MSC KILIMANJARO IV",
@@ -211,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-05T07:00:16.466Z",
-  "data_changed_at": "2026-12-04T23:00:16.146Z"
+  "updated_at": "2026-12-05T07:30:16.178Z",
+  "data_changed_at": "2026-12-05T07:30:16.178Z"
 }
