@@ -1275,6 +1275,26 @@ try{
  assert.equal(await desktop.locator('#management-panel').isVisible(),false);
  assert.equal(desktopErrors.length,0,desktopErrors.join(';'));
  await desktop.close();
+ // Idle expiry is enforced before any interaction after a long pause (mobile background).
+ for(const mode of ['return','tap','active']){
+  const idle=await newFixturePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const idleErrors=[];idle.on('pageerror',e=>idleErrors.push(String(e)));
+  await idle.goto(origin+'/amministratore/',{waitUntil:'networkidle',timeout:20000});
+  await idle.locator('#dashboard').waitFor({state:'visible'});
+  if(mode==='active'){
+   await idle.clock.setFixedTime(new Date(FIXTURE_NOW.getTime()+10*60*1000));
+   await idle.locator('#overview-tab').dispatchEvent('pointerdown');
+   await idle.clock.setFixedTime(new Date(FIXTURE_NOW.getTime()+20*60*1000));
+  }else await idle.clock.setFixedTime(new Date(FIXTURE_NOW.getTime()+16*60*1000));
+  if(mode==='tap')await idle.locator('#report-tab').dispatchEvent('pointerdown');
+  else await idle.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await idle.waitForTimeout(300);
+  const locked=await idle.locator('#dashboard').isHidden();
+  assert.equal(locked,mode!=='active',mode==='active'?'Recent activity keeps the session':'Idle session must lock before any interaction ('+mode+')');
+  if(locked)assert.equal(await idle.locator('#login-panel').isVisible(),true);
+  assert.equal(idleErrors.length,0,idleErrors.join(';'));
+  await idle.close();
+ }
  // Shared driver theme visual regression with fixed DOM; avoid reading real
  // trips or depending on network authentication for a CSS-only change.
  const driver=await newFixturePage({viewport:{width:1440,height:900}});
