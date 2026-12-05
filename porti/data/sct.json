@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-05T08:30:16.187Z",
+  "acquired_at": "2026-12-05T09:00:16.187Z",
   "rows": [
     {
       "vessel": "AMSTERDAM EXPRESS",
@@ -52,7 +52,7 @@
       "vessel": "MIRA",
       "voyage": "MIR0226E",
       "eta": "06/12/2026 00:00",
-      "closing": "05/12/2026 10:00",
+      "closing": "05/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -61,7 +61,7 @@
       "vessel": "ULYSSE",
       "voyage": "061226E",
       "eta": "06/12/2026 08:00",
-      "closing": "05/12/2026 10:00",
+      "closing": "05/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -211,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-05T08:30:16.187Z",
-  "data_changed_at": "2026-12-05T07:30:16.178Z"
+  "updated_at": "2026-12-05T09:00:16.187Z",
+  "data_changed_at": "2026-12-05T09:00:16.187Z"
 }
