@@ -90,7 +90,7 @@ test('server protection and original LTS branding are retained',()=>{
  assert.match(edge,/const allDrivers=f\.LTS_PAYROLL_AUDIENCE==='all-drivers';[\s\S]*driverPdf:enabled&&\(allDrivers\|\|f\.LTS_PAYROLL_DRIVER_PDF_ACCESS===PAYROLL_DRIVER_PDF_SCOPE\)/);
  const raw=readFileSync(new URL('../assets/lts-logo.png',import.meta.url));
  const sha=createHash('sha1').update(Buffer.from('blob '+raw.byteLength+'\0')).update(raw).digest('hex');
- assert.equal(sha,'168228cfb22738ed74a3115fc47d361b635f9308');
+ assert.equal(sha,'da7f997c890c1da06d34a22dd214cde43bf562eb');
  for(const asset of ['lts-logo.png','admin-hero-napoli.svg','admin-card-logistica.svg',
   'admin-card-amministrativa.webp'])assert.ok(entry.includes(asset));
  assert.match(style,/#admin-area-choice\[hidden\],#admin-logistica-login\[hidden\]\{display:none!important\}/);

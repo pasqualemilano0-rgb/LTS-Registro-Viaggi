@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 const source=readFileSync(new URL('../documenti/admin-documents.mjs',import.meta.url),'utf8');
 const helpers=source.slice(source.indexOf('const MAX_PDF_SIZE=8388608;'),source.indexOf('function view(name){'));
-const start=source.indexOf("$('month').required=true;");
+const start=source.lastIndexOf("$('month').required=true;");
 const end=source.indexOf("$('filter-driver').addEventListener('change'",start);
 assert.ok(start>0&&end>start,'upload handlers must be located in the real module');
 const interactions=source.slice(start,end);
