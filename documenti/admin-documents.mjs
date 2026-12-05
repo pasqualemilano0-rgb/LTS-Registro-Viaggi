@@ -77,6 +77,10 @@ function busy(value){
 // Selected files, typed text and feedback never survive a logout or lock.
 function clearUploadDraft(){
  $('upload-form')?.reset?.();
+ // reset() restores the empty HTML defaults: re-apply the form's real defaults.
+ $('year').value=String(new Date().getFullYear());
+ $('month-wrap').hidden=false;
+ $('month').required=true;
  descriptionEdited=false;
  $('file-selection').textContent=uploadedFilesLabel([]);
  uploadFeedback('');
