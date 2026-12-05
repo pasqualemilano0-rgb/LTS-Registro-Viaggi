@@ -1,35 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-05T22:30:16.158Z",
+  "acquired_at": "2026-12-05T23:00:16.212Z",
   "rows": [
-    {
-      "vessel": "AMSTERDAM EXPRESS",
-      "voyage": "648W",
-      "eta": "04/12/2026 00:00",
-      "closing": "04/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "ATRIA",
-      "voyage": "ATI0626E",
-      "eta": "04/12/2026 00:00",
-      "closing": "03/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "ARRIVED"
-    },
-    {
-      "vessel": "MSC KILIMANJARO IV",
-      "voyage": "CD648A",
-      "eta": "04/12/2026 17:00",
-      "closing": "05/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "ARGENTINIAN",
       "voyage": "0HWLGE1MA",
@@ -103,8 +76,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "POL STELLA",
-      "voyage": "091226E",
+      "vessel": "ASTRAIOS",
+      "voyage": "0HWLKE1MA",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -121,8 +94,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ASTRAIOS",
-      "voyage": "0HWLKE1MA",
+      "vessel": "POL STELLA",
+      "voyage": "091226E",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -139,8 +112,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "326",
+      "vessel": "MSC ATHOS",
+      "voyage": "MG649W",
       "eta": "10/12/2026 00:00",
       "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -148,8 +121,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC ATHOS",
-      "voyage": "MG649W",
+      "vessel": "MEDKON NLS",
+      "voyage": "326",
       "eta": "10/12/2026 00:00",
       "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -175,15 +148,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1526W",
-      "eta": "11/12/2026 00:00",
-      "closing": "11/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "LIDER TRABZON",
       "voyage": "1126",
       "eta": "11/12/2026 00:00",
@@ -193,10 +157,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MASTERY D",
-      "voyage": "1026E",
-      "eta": "12/12/2026 00:00",
-      "closing": "11/12/2026 17:00",
+      "vessel": "MAIKE D",
+      "voyage": "1526W",
+      "eta": "11/12/2026 00:00",
+      "closing": "11/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -209,8 +173,26 @@
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "MASTERY D",
+      "voyage": "1026E",
+      "eta": "12/12/2026 00:00",
+      "closing": "11/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MSC BHAVYA",
+      "voyage": "CD650A",
+      "eta": "13/12/2026 00:00",
+      "closing": "14/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-05T22:30:16.158Z",
-  "data_changed_at": "2026-12-05T11:00:16.233Z"
+  "updated_at": "2026-12-05T23:00:16.212Z",
+  "data_changed_at": "2026-12-05T23:00:16.212Z"
 }
