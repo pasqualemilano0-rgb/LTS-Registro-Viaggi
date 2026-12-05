@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-05T10:30:16.322Z",
+  "acquired_at": "2026-12-05T11:00:16.233Z",
   "rows": [
     {
       "vessel": "AMSTERDAM EXPRESS",
@@ -25,7 +25,7 @@
       "vessel": "MSC KILIMANJARO IV",
       "voyage": "CD648A",
       "eta": "04/12/2026 17:00",
-      "closing": "05/12/2026 12:00",
+      "closing": "05/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -34,7 +34,7 @@
       "vessel": "ARGENTINIAN",
       "voyage": "0HWLGE1MA",
       "eta": "05/12/2026 18:00",
-      "closing": "05/12/2026 12:00",
+      "closing": "05/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -70,7 +70,7 @@
       "vessel": "COSCO ANTWERP",
       "voyage": "648N",
       "eta": "07/12/2026 00:00",
-      "closing": "05/12/2026 12:00",
+      "closing": "05/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -211,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-05T10:30:16.322Z",
-  "data_changed_at": "2026-12-05T09:45:16.195Z"
+  "updated_at": "2026-12-05T11:00:16.233Z",
+  "data_changed_at": "2026-12-05T11:00:16.233Z"
 }
