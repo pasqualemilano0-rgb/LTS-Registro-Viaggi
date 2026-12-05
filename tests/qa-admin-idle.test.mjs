@@ -15,3 +15,13 @@ test('dashboard logs out and locks on idle, tracking real input only',()=>{
  assert.match(admin,/adminIdleExpired\(\{lastActivityAt:lastAdminActivityAt\}\)[\s\S]{0,120}account\.logout\(\)[\s\S]{0,80}lock\('Sessione chiusa per inattività/);
  for(const e of ['pointerdown','keydown','touchstart','wheel'])assert.match(admin,new RegExp("'"+e+"'"));
 });
+
+test('expiry is checked before input and foreground actions; new login resets the timer',()=>{
+ const admin=readFileSync(new URL('../amministratore/admin.mjs',import.meta.url),'utf8');
+ const docs=readFileSync(new URL('../documenti/admin-documents.mjs',import.meta.url),'utf8');
+ assert.match(admin,/if\(enforceAdminIdle\(\)\)\{event\.stopImmediatePropagation\(\);return;\}\s*lastAdminActivityAt=Date\.now\(\)/);
+ assert.match(admin,/function resumeWhenSafe\(\)\{\s*if\(!document\.hidden&&enforceAdminIdle\(\)\)return;/);
+ assert.match(admin,/function showDashboard\(status=\{\}\)\{[\s\S]{0,260}lastAdminActivityAt=Date\.now\(\)/);
+ assert.match(docs,/function protect\(\)\{\s*accessGeneration\+\+;checkSequence\+\+;clearUploadDraft\(\)/);
+ assert.match(docs,/uploadGeneration!==accessGeneration/);
+});

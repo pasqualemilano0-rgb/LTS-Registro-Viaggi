@@ -20,6 +20,7 @@ let rosterLoaded=false;
 let drivers=[],busy=false,mfaFactorId=null,mfaMode='login';
 let resumingDashboard=false;
 let lastAdminVerifiedAt=0;
+let lastAdminActivityAt=Date.now();
 let adminBackgroundAt=null;
 let adminInlineResumeActive=false;
 let adminMfaGatePassed=false;
@@ -269,6 +270,7 @@ function lock(message='Accedi come amministratore per continuare.'){
 function showDashboard(status={}){
  adminMfaGatePassed=status.mfa_enrolled===true&&status.mfa_verified===true;
  lastAdminVerifiedAt=Date.now();
+ lastAdminActivityAt=Date.now();
  adminBackgroundAt=null;
  hideResumeGuard();
  byId('switch-account').hidden=true;
@@ -743,6 +745,7 @@ async function verifyDashboardOnResume(){
  }finally{resumingDashboard=false;}
 }
 function resumeWhenSafe(){
+ if(!document.hidden&&enforceAdminIdle())return;
  if(document.hidden){
   rememberAdminPosition();
   if(!dashboard.hidden&&adminBackgroundAt===null)adminBackgroundAt=Date.now();
@@ -793,17 +796,24 @@ byId('admin-resume-exit').addEventListener('click',()=>{
  void account.logout().catch(()=>{});
  lock('Hai chiuso la sessione amministratore.');
 });
-let lastAdminActivityAt=Date.now();
-for(const name of ['pointerdown','keydown','touchstart','wheel'])
- window.addEventListener(name,()=>{lastAdminActivityAt=Date.now();},{passive:true,capture:true});
-setInterval(()=>{
- if(dashboard.hidden||!account.hasSession())return;
- if(!adminIdleExpired({lastActivityAt:lastAdminActivityAt}))return;
+// Expiry is checked BEFORE any input or foreground action, so a tap after a long
+// background pause locks the dashboard instead of renewing the session.
+function enforceAdminIdle(){
+ if(dashboard.hidden||!account.hasSession())return false;
+ if(!adminIdleExpired({lastActivityAt:lastAdminActivityAt}))return false;
  void account.logout().catch(()=>{});
  lock('Sessione chiusa per inattività. Accedi di nuovo.');
-},30000);
+ return true;
+}
+for(const name of ['pointerdown','keydown','touchstart','wheel'])
+ window.addEventListener(name,event=>{
+  if(enforceAdminIdle()){event.stopImmediatePropagation();return;}
+  lastAdminActivityAt=Date.now();
+ },{passive:true,capture:true});
+setInterval(enforceAdminIdle,30000);
 window.addEventListener('pagehide',()=>{rememberAdminPosition();if(!dashboard.hidden)adminBackgroundAt=Date.now();});
 window.addEventListener('pageshow',event=>{if(event.persisted)resumeWhenSafe();});
+window.addEventListener('focus',()=>{enforceAdminIdle();},true);
 window.addEventListener('online',()=>{if(byId('admin-resume-guard').hidden&&!adminInlineResumeActive)adminRealtime?.start();});
 window.addEventListener('focus',()=>{if(byId('admin-resume-guard').hidden&&!adminInlineResumeActive)adminRealtime?.resume();});
 window.addEventListener('offline',()=>adminRealtime?.stop());
