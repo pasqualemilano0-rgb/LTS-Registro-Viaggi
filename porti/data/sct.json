@@ -1,17 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-06T22:30:16.226Z",
+  "acquired_at": "2026-12-06T23:00:16.196Z",
   "rows": [
-    {
-      "vessel": "ARGENTINIAN",
-      "voyage": "0HWLGE1MA",
-      "eta": "05/12/2026 18:00",
-      "closing": "05/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "MIRA",
       "voyage": "MIR0226E",
@@ -76,8 +67,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ASTRAIOS",
-      "voyage": "0HWLKE1MA",
+      "vessel": "ECO OSTRO",
+      "voyage": "650W",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -85,8 +76,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ECO OSTRO",
-      "voyage": "650W",
+      "vessel": "ASTRAIOS",
+      "voyage": "0HWLKE1MA",
       "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -112,6 +103,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "JEAN PIERRE A",
+      "voyage": "MPS0N0W19",
+      "eta": "10/12/2026 00:00",
+      "closing": "09/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "MSC ATHOS",
       "voyage": "MG649W",
       "eta": "10/12/2026 00:00",
@@ -130,28 +130,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "JEAN PIERRE A",
-      "voyage": "MPS0N0W19",
-      "eta": "10/12/2026 00:00",
-      "closing": "09/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "SARA BORCHARD",
       "voyage": "0477",
       "eta": "10/12/2026 08:00",
       "closing": "09/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
-      "eta": "11/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -166,12 +148,12 @@
       "status": "PENDING"
     },
     {
-      "vessel": "CONTSHIP ERA",
-      "voyage": "95E",
-      "eta": "12/12/2026 00:00",
-      "closing": "11/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
+      "eta": "11/12/2026 00:00",
+      "closing": "30/11/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -184,6 +166,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "CONTSHIP ERA",
+      "voyage": "95E",
+      "eta": "12/12/2026 00:00",
+      "closing": "11/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "MSC BHAVYA",
       "voyage": "CD650A",
       "eta": "13/12/2026 00:00",
@@ -191,8 +182,26 @@
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "GRANDE SVEZIA",
+      "voyage": "GSV0926",
+      "eta": "14/12/2026 00:00",
+      "closing": "12/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "OOCL GUANGZHOU",
+      "voyage": "180W",
+      "eta": "14/12/2026 00:00",
+      "closing": "12/12/2026 10:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-06T22:30:16.226Z",
-  "data_changed_at": "2026-12-06T19:15:16.234Z"
+  "updated_at": "2026-12-06T23:00:16.196Z",
+  "data_changed_at": "2026-12-06T23:00:16.196Z"
 }

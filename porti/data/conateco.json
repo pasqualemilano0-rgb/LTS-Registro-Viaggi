@@ -1,25 +1,8 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-06T22:30:16.226Z",
+  "acquired_at": "2026-12-06T23:00:16.196Z",
   "rows": [
-    {
-      "vessel": "VALUE",
-      "voyage": "MG648W",
-      "eta": "2026-11-28 00:00",
-      "vessel_status": "ANN",
-      "category": "PARTITE",
-      "voyage_id": "202600397",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "",
-      "closing": "",
-      "notes": "",
-      "source_conflict": false
-    },
     {
       "vessel": "TBN",
       "voyage": "AC648A",
@@ -120,40 +103,6 @@
       "opening": "2026-11-16 16:00",
       "closing": "2026-12-04 10:00",
       "notes": "",
-      "source_conflict": false
-    },
-    {
-      "vessel": "MSC KILIMANJARO",
-      "voyage": "CD648A",
-      "eta": "2026-12-06 00:00",
-      "vessel_status": "PRE",
-      "category": "PRESENTI",
-      "voyage_id": "202600426",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "NO_ACCETTA_CARICO",
-      "stop_cargo": "S",
-      "external_depot": "",
-      "opening": "2026-12-04 12:00",
-      "closing": "2026-12-05 10:00",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
-      "vessel": "MSC MOMBASA",
-      "voyage": "MZ646A",
-      "eta": "2026-12-06 00:00",
-      "vessel_status": "PRE",
-      "category": "PRESENTI",
-      "voyage_id": "202600395",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "NO_ACCETTA_CARICO",
-      "stop_cargo": "S",
-      "external_depot": "",
-      "opening": "2026-11-24 10:00",
-      "closing": "2026-12-05 10:00",
-      "notes": "ACCETT.RETROPORTO 20/11 14:00 LOAD DRAGON SERVICE",
       "source_conflict": false
     },
     {
