@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-06T07:00:16.148Z",
+  "acquired_at": "2026-12-06T07:30:16.172Z",
   "rows": [
     {
       "vessel": "ARGENTINIAN",
@@ -193,6 +193,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-06T07:00:16.148Z",
+  "updated_at": "2026-12-06T07:30:16.172Z",
   "data_changed_at": "2026-12-05T23:00:16.212Z"
 }
