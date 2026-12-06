@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-04T15:11:17.000Z",
-  "acquired_at": "2026-12-06T17:00:16.254Z",
+  "source_updated_at": "2026-12-06T17:26:03.000Z",
+  "acquired_at": "2026-12-06T17:30:16.252Z",
   "rows": [
     {
       "vessel": "ASTRAIOS",
@@ -63,8 +63,8 @@
       "arrival_voyage": "AGA0C0S19",
       "departure_voyage": "AGA0C0S19",
       "eta": "09/12/26",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "ANNULLATA",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
@@ -96,7 +96,7 @@
       "arrival_voyage": "AGA0E0S19",
       "departure_voyage": "AGA0E0S19",
       "eta": "14/12/26",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
@@ -107,7 +107,7 @@
       "arrival_voyage": "0HWLME1MA",
       "departure_voyage": "0HWLME1MA",
       "eta": "15/12/26",
-      "acceptance": "CARICO DAL 05/12/26 08:00:00",
+      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
@@ -140,7 +140,7 @@
       "arrival_voyage": "021",
       "departure_voyage": "021",
       "eta": "21/12/26",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "CARICO DAL 09/12/26",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
