@@ -663,6 +663,7 @@ export function setupDriverRecords(account){
   const amountContext=category==='trip'?(cachedAmountContext??=buildTripAmountContext(state.trips)):null;
   for(const item of matched.slice(0,visibleLimit)){
    const card=make('article',category==='trip'?'records-card records-trip-card':'records-card');
+   card.dataset.recordId=String(item.id);
    const body=category==='trip'?tripCardBody(item,amountContext):make('div','records-card-text');
    if(category==='customer'){
     card.classList.add('records-customer-card');
@@ -1010,6 +1011,10 @@ export function setupDriverRecords(account){
    if(token!==epoch||owner!==selectedId||!authorized())return false;
    revision=r.revision;state=r.state;audit=r.audit;invalidateDerived();
    render();
+   if(operation==='update'&&kind===category)for(const card of list.children)if(card.dataset?.recordId===String(recordId)){
+    card.classList.add('is-just-saved');card.scrollIntoView({block:'center',behavior:'smooth'});
+    setTimeout(()=>card.classList.remove('is-just-saved'),2500);break;
+   }
    if(kind==='customer'&&category==='customer')void refreshShared();
    const updatedTrips=Number.isSafeInteger(r.affectedTrips)?r.affectedTrips:0;
    const historic=Number.isSafeInteger(r.preservedLegacyTariffs)?r.preservedLegacyTariffs:0;
