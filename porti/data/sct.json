@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-06T09:00:16.272Z",
+  "acquired_at": "2026-12-06T09:30:16.141Z",
   "rows": [
     {
       "vessel": "ARGENTINIAN",
@@ -61,7 +61,7 @@
       "vessel": "MOMBASA EXPRESS",
       "voyage": "19W50",
       "eta": "08/12/2026 00:00",
-      "closing": "09/12/2026 17:00",
+      "closing": "07/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -193,6 +193,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-06T09:00:16.272Z",
-  "data_changed_at": "2026-12-05T23:00:16.212Z"
+  "updated_at": "2026-12-06T09:30:16.141Z",
+  "data_changed_at": "2026-12-06T09:15:16.181Z"
 }
