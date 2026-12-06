@@ -965,3 +965,6 @@ body.lts-driver-session-blocked dialog[open]{visibility:hidden!important;pointer
 @media(prefers-reduced-motion:reduce){.doc-expiry-panel,.doc-expiry-toggle,.doc-expiry-row{transition:none}}
 .sync-retry-button{margin-left:auto;min-height:36px;padding:0 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:600}
 .sync-retry-button:disabled{opacity:.5}
+.last-saved-trip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line,#d5e3e8);border-radius:14px;background:#f1faf8}
+.last-saved-text{display:grid;gap:2px;min-width:0}.last-saved-text span{overflow-wrap:anywhere;font-size:14px}
+.last-saved-actions{display:flex;gap:8px;flex-wrap:wrap}.last-saved-actions button{min-height:44px}
