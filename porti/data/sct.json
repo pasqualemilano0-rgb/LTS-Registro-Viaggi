@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T16:30:16.491Z",
+  "acquired_at": "2026-12-07T17:00:16.267Z",
   "rows": [
     {
       "vessel": "GSL CHATEAU DIF",
@@ -220,6 +220,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-07T16:30:16.491Z",
+  "updated_at": "2026-12-07T17:00:16.267Z",
   "data_changed_at": "2026-12-07T16:00:16.267Z"
 }
