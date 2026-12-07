@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T15:30:16.507Z",
+  "acquired_at": "2026-12-07T16:00:16.267Z",
   "rows": [
     {
       "vessel": "GSL CHATEAU DIF",
@@ -25,7 +25,7 @@
       "vessel": "COSCO ANTWERP",
       "voyage": "648N",
       "eta": "07/12/2026 16:00",
-      "closing": "07/12/2026 17:00",
+      "closing": "07/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -34,7 +34,7 @@
       "vessel": "ECO OSTRO",
       "voyage": "650W",
       "eta": "08/12/2026 00:00",
-      "closing": "07/12/2026 17:00",
+      "closing": "07/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -52,7 +52,7 @@
       "vessel": "MOMBASA EXPRESS",
       "voyage": "19W50",
       "eta": "08/12/2026 23:30",
-      "closing": "07/12/2026 17:00",
+      "closing": "07/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -220,6 +220,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-07T15:30:16.507Z",
-  "data_changed_at": "2026-12-07T13:30:16.197Z"
+  "updated_at": "2026-12-07T16:00:16.267Z",
+  "data_changed_at": "2026-12-07T16:00:16.267Z"
 }
