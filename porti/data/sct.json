@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T13:00:16.201Z",
+  "acquired_at": "2026-12-07T13:30:16.197Z",
   "rows": [
     {
       "vessel": "GSL CHATEAU DIF",
@@ -10,22 +10,13 @@
       "closing": "05/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "ARRIVED"
+      "status": "DEPARTED"
     },
     {
       "vessel": "ULYSSE",
       "voyage": "061226E",
       "eta": "06/12/2026 08:00",
       "closing": "05/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "OYKU A",
-      "voyage": "537",
-      "eta": "07/12/2026 09:00",
-      "closing": "07/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -44,6 +35,15 @@
       "voyage": "650W",
       "eta": "08/12/2026 00:00",
       "closing": "07/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "OYKU A",
+      "voyage": "537",
+      "eta": "08/12/2026 09:00",
+      "closing": "07/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -220,6 +220,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-07T13:00:16.201Z",
-  "data_changed_at": "2026-12-07T12:30:16.197Z"
+  "updated_at": "2026-12-07T13:30:16.197Z",
+  "data_changed_at": "2026-12-07T13:30:16.197Z"
 }
