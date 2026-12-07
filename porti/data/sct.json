@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T12:00:16.200Z",
+  "acquired_at": "2026-12-07T12:30:16.197Z",
   "rows": [
     {
       "vessel": "GSL CHATEAU DIF",
@@ -58,6 +58,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MAIKE D",
+      "voyage": "1526W",
+      "eta": "09/12/2026 00:00",
+      "closing": "11/12/2026 12:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "ASTRAIOS",
       "voyage": "0HWLKE1MA",
       "eta": "09/12/2026 00:00",
@@ -85,24 +94,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1526W",
-      "eta": "09/12/2026 00:00",
-      "closing": "11/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "JEAN PIERRE A",
-      "voyage": "MPS0N0W19",
-      "eta": "10/12/2026 00:00",
-      "closing": "09/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "JUDITH BORCHARD",
       "voyage": "1078",
       "eta": "10/12/2026 00:00",
@@ -112,9 +103,9 @@
       "status": "PENDING"
     },
     {
-      "vessel": "AMELIE BORCHARD",
-      "voyage": "0210",
-      "eta": "10/12/2026 08:00",
+      "vessel": "JEAN PIERRE A",
+      "voyage": "MPS0N0W19",
+      "eta": "10/12/2026 00:00",
       "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -130,9 +121,9 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "326",
-      "eta": "11/12/2026 00:00",
+      "vessel": "AMELIE BORCHARD",
+      "voyage": "0210",
+      "eta": "10/12/2026 08:00",
       "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -143,6 +134,15 @@
       "voyage": "1126",
       "eta": "11/12/2026 00:00",
       "closing": "30/11/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MEDKON NLS",
+      "voyage": "326",
+      "eta": "11/12/2026 00:00",
+      "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -193,6 +193,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "HILDE A",
+      "voyage": "MAS33E26",
+      "eta": "14/12/2026 00:00",
+      "closing": "12/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "GRANDE SVEZIA",
       "voyage": "GSV0926",
       "eta": "14/12/2026 00:00",
@@ -211,6 +220,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-07T12:00:16.200Z",
-  "data_changed_at": "2026-12-07T11:00:16.192Z"
+  "updated_at": "2026-12-07T12:30:16.197Z",
+  "data_changed_at": "2026-12-07T12:30:16.197Z"
 }
