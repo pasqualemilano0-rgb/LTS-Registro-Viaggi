@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T12:30:16.197Z",
+  "acquired_at": "2026-12-07T13:00:16.201Z",
   "rows": [
     {
       "vessel": "TBN",
@@ -125,7 +125,7 @@
     {
       "vessel": "MSC MOMBASA",
       "voyage": "MZ646A",
-      "eta": "2026-12-07 13:30",
+      "eta": "2026-12-07 14:00",
       "vessel_status": "ARR",
       "category": "ORMEGGIATE",
       "voyage_id": "202600395",
@@ -266,10 +266,10 @@
       "category": "PREVISTE",
       "voyage_id": "202600416",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
       "stop_cargo": "",
-      "external_depot": "S",
+      "external_depot": "",
       "opening": "2026-12-07 14:00",
       "closing": "2026-12-11 17:00",
       "notes": "ACCETT.RETROPORTO 02/12 14:00",
