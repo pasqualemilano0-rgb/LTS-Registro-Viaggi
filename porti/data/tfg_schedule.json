@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-07T08:31:14.000Z",
-  "acquired_at": "2026-12-07T17:00:16.267Z",
+  "source_updated_at": "2026-12-07T17:07:04.000Z",
+  "acquired_at": "2026-12-07T17:30:16.346Z",
   "rows": [
     {
       "vessel": "ASTRAIOS",
@@ -68,6 +68,17 @@
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "BILBAO TRADER",
+      "arrival_voyage": "XF649A",
+      "departure_voyage": "XF649A",
+      "eta": "09/12/26 06:00",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "07/12/2617:00:00",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO X-VIA FERRANTE IMP."
     },
     {
       "vessel": "X PRESS SALWEEN",
