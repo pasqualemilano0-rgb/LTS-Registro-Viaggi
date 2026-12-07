@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T13:30:16.197Z",
+  "acquired_at": "2026-12-07T14:00:16.251Z",
   "rows": [
     {
       "vessel": "TBN",
@@ -205,6 +205,23 @@
       "opening": "2026-12-02 12:00",
       "closing": "2026-12-09 17:00",
       "notes": "ACCETT.RETROPORTO 26/11 14:00 LOAD DRAGON SERVICE",
+      "source_conflict": false
+    },
+    {
+      "vessel": "MSC RICHIKA F",
+      "voyage": "YU649A",
+      "eta": "2026-12-10 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600429",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "",
+      "closing": "",
+      "notes": "",
       "source_conflict": false
     },
     {
