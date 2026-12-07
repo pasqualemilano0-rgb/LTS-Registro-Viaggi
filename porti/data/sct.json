@@ -1,21 +1,12 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T08:00:16.227Z",
+  "acquired_at": "2026-12-07T08:30:16.194Z",
   "rows": [
     {
       "vessel": "MIRA",
       "voyage": "MIR0226E",
       "eta": "06/12/2026 00:00",
-      "closing": "05/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "ULYSSE",
-      "voyage": "061226E",
-      "eta": "06/12/2026 08:00",
       "closing": "05/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -29,6 +20,15 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "ARRIVED"
+    },
+    {
+      "vessel": "ULYSSE",
+      "voyage": "061226E",
+      "eta": "06/12/2026 08:00",
+      "closing": "05/12/2026 10:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     },
     {
       "vessel": "COSCO ANTWERP",
@@ -49,15 +49,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MOMBASA EXPRESS",
-      "voyage": "19W50",
-      "eta": "08/12/2026 00:00",
-      "closing": "07/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "JUDITH BORCHARD",
       "voyage": "1078",
       "eta": "08/12/2026 00:00",
@@ -67,10 +58,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ECO OSTRO",
-      "voyage": "650W",
-      "eta": "09/12/2026 00:00",
-      "closing": "08/12/2026 17:00",
+      "vessel": "MOMBASA EXPRESS",
+      "voyage": "19W50",
+      "eta": "08/12/2026 00:00",
+      "closing": "07/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -94,19 +85,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "AMELIE BORCHARD",
-      "voyage": "0210",
-      "eta": "09/12/2026 08:00",
+      "vessel": "ECO OSTRO",
+      "voyage": "650W",
+      "eta": "09/12/2026 00:00",
       "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "JEAN PIERRE A",
-      "voyage": "MPS0N0W19",
-      "eta": "10/12/2026 00:00",
-      "closing": "09/12/2026 17:00",
+      "vessel": "AMELIE BORCHARD",
+      "voyage": "0210",
+      "eta": "09/12/2026 08:00",
+      "closing": "08/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -130,10 +121,28 @@
       "status": "PENDING"
     },
     {
+      "vessel": "JEAN PIERRE A",
+      "voyage": "MPS0N0W19",
+      "eta": "10/12/2026 00:00",
+      "closing": "09/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "SARA BORCHARD",
       "voyage": "0477",
       "eta": "10/12/2026 08:00",
       "closing": "09/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
+      "eta": "11/12/2026 00:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -148,10 +157,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
-      "eta": "11/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
+      "vessel": "MEDKON PERLA",
+      "voyage": "649E",
+      "eta": "12/12/2026 00:00",
+      "closing": "11/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -202,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-07T08:00:16.227Z",
-  "data_changed_at": "2026-12-06T23:00:16.196Z"
+  "updated_at": "2026-12-07T08:30:16.194Z",
+  "data_changed_at": "2026-12-07T08:30:16.194Z"
 }

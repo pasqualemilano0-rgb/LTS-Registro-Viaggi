@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
   "source_updated_at": "2026-12-06T17:26:03.000Z",
-  "acquired_at": "2026-12-07T08:00:16.227Z",
+  "acquired_at": "2026-12-07T08:30:16.194Z",
   "rows": [
     {
       "vessel": "ASTRAIOS",
@@ -52,7 +52,7 @@
       "arrival_voyage": "019",
       "departure_voyage": "019",
       "eta": "06/12/26 15:00",
-      "acceptance": "ACCETTA CARICO",
+      "acceptance": "NAVE CHIUSA",
       "custom_close_time": "07/12/26 09:00:00",
       "fast_corridor_cut_off": "04/12/2613:20:00",
       "gate_cut_off": "",
