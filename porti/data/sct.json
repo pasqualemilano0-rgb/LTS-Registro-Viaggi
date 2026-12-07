@@ -1,26 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T22:30:16.176Z",
+  "acquired_at": "2026-12-07T23:00:16.157Z",
   "rows": [
-    {
-      "vessel": "GSL CHATEAU DIF",
-      "voyage": "FMX0D0N19",
-      "eta": "06/12/2026 08:00",
-      "closing": "05/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "DEPARTED"
-    },
-    {
-      "vessel": "ULYSSE",
-      "voyage": "061226E",
-      "eta": "06/12/2026 08:00",
-      "closing": "05/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "COSCO ANTWERP",
       "voyage": "648N",
@@ -130,19 +112,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
+      "vessel": "MEDKON NLS",
+      "voyage": "326",
       "eta": "11/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
+      "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "326",
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
       "eta": "11/12/2026 00:00",
-      "closing": "09/12/2026 17:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -193,15 +175,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "HILDE A",
-      "voyage": "MAS33E26",
-      "eta": "14/12/2026 00:00",
-      "closing": "12/12/2026 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "GRANDE SVEZIA",
       "voyage": "GSV0926",
       "eta": "14/12/2026 00:00",
@@ -218,8 +191,26 @@
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "HILDE A",
+      "voyage": "MAS33E26",
+      "eta": "14/12/2026 00:00",
+      "closing": "12/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MSC LUCY",
+      "voyage": "MG650W",
+      "eta": "15/12/2026 17:00",
+      "closing": "15/12/2026 12:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-07T22:30:16.176Z",
-  "data_changed_at": "2026-12-07T16:00:16.267Z"
+  "updated_at": "2026-12-07T23:00:16.157Z",
+  "data_changed_at": "2026-12-07T23:00:16.157Z"
 }
