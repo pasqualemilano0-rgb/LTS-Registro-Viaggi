@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T02:00:16.199Z",
+  "acquired_at": "2026-12-07T02:30:16.131Z",
   "rows": [
     {
       "vessel": "MIRA",
@@ -202,6 +202,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-07T02:00:16.199Z",
+  "updated_at": "2026-12-07T02:30:16.131Z",
   "data_changed_at": "2026-12-06T23:00:16.196Z"
 }
