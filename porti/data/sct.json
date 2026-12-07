@@ -1,17 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T09:30:16.190Z",
+  "acquired_at": "2026-12-07T10:00:16.176Z",
   "rows": [
-    {
-      "vessel": "ULYSSE",
-      "voyage": "061226E",
-      "eta": "06/12/2026 08:00",
-      "closing": "05/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "GSL CHATEAU DIF",
       "voyage": "FMX0D0N19",
@@ -20,6 +11,15 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "ARRIVED"
+    },
+    {
+      "vessel": "ULYSSE",
+      "voyage": "061226E",
+      "eta": "06/12/2026 08:00",
+      "closing": "05/12/2026 10:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     },
     {
       "vessel": "OYKU A",
@@ -33,8 +33,8 @@
     {
       "vessel": "COSCO ANTWERP",
       "voyage": "648N",
-      "eta": "07/12/2026 10:00",
-      "closing": "05/12/2026 12:00 CLOSED",
+      "eta": "07/12/2026 16:00",
+      "closing": "07/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -43,7 +43,7 @@
       "vessel": "ECO OSTRO",
       "voyage": "650W",
       "eta": "08/12/2026 00:00",
-      "closing": "08/12/2026 17:00",
+      "closing": "07/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -61,7 +61,7 @@
       "vessel": "ASTRAIOS",
       "voyage": "0HWLKE1MA",
       "eta": "09/12/2026 00:00",
-      "closing": "08/12/2026 17:00",
+      "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -94,15 +94,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "JUDITH BORCHARD",
-      "voyage": "1078",
-      "eta": "10/12/2026 00:00",
-      "closing": "09/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "JEAN PIERRE A",
       "voyage": "MPS0N0W19",
       "eta": "10/12/2026 00:00",
@@ -112,10 +103,19 @@
       "status": "PENDING"
     },
     {
+      "vessel": "JUDITH BORCHARD",
+      "voyage": "1078",
+      "eta": "10/12/2026 00:00",
+      "closing": "09/12/2026 12:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "AMELIE BORCHARD",
       "voyage": "0210",
       "eta": "10/12/2026 08:00",
-      "closing": "08/12/2026 17:00",
+      "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -211,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-07T09:30:16.190Z",
-  "data_changed_at": "2026-12-07T09:00:16.193Z"
+  "updated_at": "2026-12-07T10:00:16.176Z",
+  "data_changed_at": "2026-12-07T10:00:16.176Z"
 }
