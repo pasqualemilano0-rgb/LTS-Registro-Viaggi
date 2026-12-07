@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T10:30:16.182Z",
+  "acquired_at": "2026-12-07T11:00:16.192Z",
   "rows": [
     {
       "vessel": "GSL CHATEAU DIF",
@@ -25,7 +25,7 @@
       "vessel": "OYKU A",
       "voyage": "537",
       "eta": "07/12/2026 09:00",
-      "closing": "07/12/2026 12:00",
+      "closing": "07/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -211,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-07T10:30:16.182Z",
-  "data_changed_at": "2026-12-07T10:00:16.176Z"
+  "updated_at": "2026-12-07T11:00:16.192Z",
+  "data_changed_at": "2026-12-07T11:00:16.192Z"
 }
