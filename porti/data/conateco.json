@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-07T23:30:16.277Z",
+  "acquired_at": "2026-12-08T00:00:16.159Z",
   "rows": [
     {
       "vessel": "JOLLY CLIVIA",
