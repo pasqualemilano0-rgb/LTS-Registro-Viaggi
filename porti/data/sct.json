@@ -1,17 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-08T22:30:16.197Z",
+  "acquired_at": "2026-12-08T23:00:16.292Z",
   "rows": [
-    {
-      "vessel": "COSCO ANTWERP",
-      "voyage": "648N",
-      "eta": "07/12/2026 16:00",
-      "closing": "07/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "ECO OSTRO",
       "voyage": "650W",
@@ -35,6 +26,15 @@
       "voyage": "19W50",
       "eta": "08/12/2026 23:30",
       "closing": "07/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "POL STELLA",
+      "voyage": "091226E",
+      "eta": "09/12/2026 00:00",
+      "closing": "08/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -67,15 +67,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "POL STELLA",
-      "voyage": "091226E",
-      "eta": "09/12/2026 00:00",
-      "closing": "08/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "JUDITH BORCHARD",
       "voyage": "1078",
       "eta": "10/12/2026 00:00",
@@ -94,15 +85,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "SARA BORCHARD",
-      "voyage": "0477",
-      "eta": "10/12/2026 08:00",
-      "closing": "09/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "AMELIE BORCHARD",
       "voyage": "0210",
       "eta": "10/12/2026 08:00",
@@ -112,9 +94,9 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "326",
-      "eta": "11/12/2026 00:00",
+      "vessel": "SARA BORCHARD",
+      "voyage": "0477",
+      "eta": "10/12/2026 08:00",
       "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -130,19 +112,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MIRA",
-      "voyage": "MIR0226E",
-      "eta": "11/12/2026 13:00",
-      "closing": "11/12/2026 12:00",
+      "vessel": "MEDKON NLS",
+      "voyage": "326",
+      "eta": "11/12/2026 00:00",
+      "closing": "09/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON PERLA",
-      "voyage": "649E",
-      "eta": "12/12/2026 00:00",
-      "closing": "11/12/2026 17:00",
+      "vessel": "MIRA",
+      "voyage": "MIR0226E",
+      "eta": "11/12/2026 13:00",
+      "closing": "11/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -157,12 +139,21 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MEDKON PERLA",
+      "voyage": "649E",
+      "eta": "12/12/2026 00:00",
+      "closing": "11/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "CONTSHIP ERA",
       "voyage": "95E",
       "eta": "12/12/2026 00:00",
       "closing": "11/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -188,8 +179,8 @@
       "voyage": "180W",
       "eta": "14/12/2026 00:00",
       "closing": "12/12/2026 10:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -209,8 +200,62 @@
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "ADRASTOS",
+      "voyage": "0HWLME1MA",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "X-PRESS SAGARMALA",
+      "voyage": "651W",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VENTO DI MAESTRALE",
+      "voyage": "538",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "KATHERINE BORCHARD",
+      "voyage": "1160",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "BARCELONA EXPRESS",
+      "voyage": "87W51",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ALOPO",
+      "voyage": "2226W",
+      "eta": "16/12/2026 08:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-08T22:30:16.197Z",
-  "data_changed_at": "2026-12-08T16:00:16.266Z"
+  "updated_at": "2026-12-08T23:00:16.292Z",
+  "data_changed_at": "2026-12-08T23:00:16.292Z"
 }
