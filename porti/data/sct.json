@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-09T03:00:16.300Z",
+  "acquired_at": "2026-12-09T03:30:16.199Z",
   "rows": [
     {
       "vessel": "ECO OSTRO",
@@ -256,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-09T03:00:16.300Z",
+  "updated_at": "2026-12-09T03:30:16.199Z",
   "data_changed_at": "2026-12-08T23:00:16.292Z"
 }
