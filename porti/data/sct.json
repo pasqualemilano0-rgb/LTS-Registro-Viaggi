@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-09T17:30:16.227Z",
+  "acquired_at": "2026-12-09T18:00:16.184Z",
   "rows": [
     {
       "vessel": "ECO OSTRO",
@@ -76,6 +76,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "AMELIE BORCHARD",
+      "voyage": "0210",
+      "eta": "10/12/2026 08:00",
+      "closing": "09/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "SARA BORCHARD",
       "voyage": "0477",
       "eta": "10/12/2026 08:00",
@@ -85,10 +94,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "AMELIE BORCHARD",
-      "voyage": "0210",
-      "eta": "10/12/2026 08:00",
-      "closing": "09/12/2026 17:00 CLOSED",
+      "vessel": "POL STELLA",
+      "voyage": "091226E",
+      "eta": "11/12/2026 00:00",
+      "closing": "10/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -112,28 +121,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "POL STELLA",
-      "voyage": "091226E",
-      "eta": "11/12/2026 00:00",
-      "closing": "10/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MIRA",
       "voyage": "MIR0226E",
       "eta": "11/12/2026 13:00",
       "closing": "11/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "CONTSHIP ERA",
-      "voyage": "95E",
-      "eta": "12/12/2026 00:00",
-      "closing": "11/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -157,19 +148,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC BHAVYA",
-      "voyage": "CD650A",
-      "eta": "13/12/2026 00:00",
-      "closing": "14/12/2026 17:00",
+      "vessel": "CONTSHIP ERA",
+      "voyage": "95E",
+      "eta": "12/12/2026 00:00",
+      "closing": "11/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL GUANGZHOU",
-      "voyage": "180W",
-      "eta": "14/12/2026 00:00",
-      "closing": "12/12/2026 10:00",
+      "vessel": "MSC BHAVYA",
+      "voyage": "CD650A",
+      "eta": "13/12/2026 00:00",
+      "closing": "14/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -184,10 +175,28 @@
       "status": "PENDING"
     },
     {
+      "vessel": "OOCL GUANGZHOU",
+      "voyage": "180W",
+      "eta": "14/12/2026 00:00",
+      "closing": "12/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "HILDE A",
       "voyage": "MAS33E26",
       "eta": "14/12/2026 00:00",
       "closing": "12/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "RACHEL BORCHARD",
+      "voyage": "1036",
+      "eta": "15/12/2026 00:00",
+      "closing": "14/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -256,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-09T17:30:16.227Z",
-  "data_changed_at": "2026-12-09T16:30:16.276Z"
+  "updated_at": "2026-12-09T18:00:16.184Z",
+  "data_changed_at": "2026-12-09T18:00:16.184Z"
 }
