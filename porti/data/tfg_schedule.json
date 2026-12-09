@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-09T09:31:27.000Z",
-  "acquired_at": "2026-12-09T10:00:16.187Z",
+  "source_updated_at": "2026-12-09T10:29:15.000Z",
+  "acquired_at": "2026-12-09T10:30:16.172Z",
   "rows": [
     {
       "vessel": "ASTRAIOS",
@@ -74,8 +74,8 @@
       "arrival_voyage": "XF649A",
       "departure_voyage": "XF649A",
       "eta": "09/12/26 06:00",
-      "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "acceptance": "NAVE CHIUSA",
+      "custom_close_time": "09/12/26 10:00:00",
       "fast_corridor_cut_off": "07/12/2617:00:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
@@ -84,21 +84,10 @@
       "vessel": "X PRESS SALWEEN",
       "arrival_voyage": "649E",
       "departure_voyage": "650W",
-      "eta": "10/12/26",
+      "eta": "10/12/26 06:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "SUNAID X",
-      "arrival_voyage": "020",
-      "departure_voyage": "020",
-      "eta": "11/12/26",
-      "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
+      "fast_corridor_cut_off": "09/12/2610:00:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
@@ -117,6 +106,17 @@
       "vessel": "ADRASTOS",
       "arrival_voyage": "0HWLME1MA",
       "departure_voyage": "0HWLME1MA",
+      "eta": "15/12/26",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "SUNAID X",
+      "arrival_voyage": "020",
+      "departure_voyage": "020",
       "eta": "15/12/26",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
