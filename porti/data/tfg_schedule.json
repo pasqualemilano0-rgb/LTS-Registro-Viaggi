@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-09T10:29:15.000Z",
-  "acquired_at": "2026-12-09T10:30:16.172Z",
+  "source_updated_at": "2026-12-09T10:35:50.000Z",
+  "acquired_at": "2026-12-09T11:00:16.194Z",
   "rows": [
     {
       "vessel": "ASTRAIOS",
@@ -86,19 +86,8 @@
       "departure_voyage": "650W",
       "eta": "10/12/26 06:00",
       "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "custom_close_time": "10/12/26 15:00:00",
       "fast_corridor_cut_off": "09/12/2610:00:00",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "TBN CMA",
-      "arrival_voyage": "AGA0E0S19",
-      "departure_voyage": "AGA0E0S19",
-      "eta": "14/12/26",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
@@ -125,6 +114,28 @@
       "destination": "INTERNO PORTO"
     },
     {
+      "vessel": "CHRISTINA",
+      "arrival_voyage": "AGA0E0S19",
+      "departure_voyage": "AGA0E0S19",
+      "eta": "16/12/26",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "GABRIEL A",
+      "arrival_voyage": "0HWLOE1MA",
+      "departure_voyage": "0HWLOE1MA",
+      "eta": "16/12/26",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
       "vessel": "X PRESS SAGARMALA",
       "arrival_voyage": "650E",
       "departure_voyage": "651W",
@@ -136,9 +147,9 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "CHRISTINA",
-      "arrival_voyage": "AGA0G0S19",
-      "departure_voyage": "AGA0G0S19",
+      "vessel": "SUNAID X",
+      "arrival_voyage": "021",
+      "departure_voyage": "021",
       "eta": "21/12/26",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
@@ -147,21 +158,10 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "SUNAID X",
-      "arrival_voyage": "021",
-      "departure_voyage": "021",
-      "eta": "21/12/26",
-      "acceptance": "CARICO DAL 09/12/26",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "GABRIEL A",
-      "arrival_voyage": "0HWLOE1MA",
-      "departure_voyage": "0HWLOE1MA",
-      "eta": "22/12/26",
+      "vessel": "CHRISTINA",
+      "arrival_voyage": "AGA0G0S19",
+      "departure_voyage": "AGA0G0S19",
+      "eta": "23/12/26",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -191,7 +191,7 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "HANNA",
+      "vessel": "TBN CMA",
       "arrival_voyage": "AGA0K0S19",
       "departure_voyage": "AGA0K0S19",
       "eta": "28/12/26",
