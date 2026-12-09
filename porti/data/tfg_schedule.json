@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-09T06:53:42.000Z",
-  "acquired_at": "2026-12-09T09:30:16.225Z",
+  "source_updated_at": "2026-12-09T09:31:27.000Z",
+  "acquired_at": "2026-12-09T10:00:16.187Z",
   "rows": [
     {
       "vessel": "ASTRAIOS",
@@ -62,7 +62,7 @@
       "vessel": "HANNA",
       "arrival_voyage": "AGA0C0S19",
       "departure_voyage": "AGA0C0S19",
-      "eta": "09/12/26",
+      "eta": "08/12/26",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "ANNULLATA",
       "fast_corridor_cut_off": "",
@@ -78,7 +78,7 @@
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "07/12/2617:00:00",
       "gate_cut_off": "",
-      "destination": "INTERNO PORTO X-VIA FERRANTE IMP."
+      "destination": "INTERNO PORTO"
     },
     {
       "vessel": "X PRESS SALWEEN",
