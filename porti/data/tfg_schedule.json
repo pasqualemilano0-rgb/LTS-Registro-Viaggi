@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-09T10:35:50.000Z",
-  "acquired_at": "2026-12-09T13:00:16.339Z",
+  "source_updated_at": "2026-12-09T13:06:22.000Z",
+  "acquired_at": "2026-12-09T13:30:16.328Z",
   "rows": [
     {
       "vessel": "ASTRAIOS",
@@ -158,7 +158,7 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "CHRISTINA",
+      "vessel": "HANNA",
       "arrival_voyage": "AGA0G0S19",
       "departure_voyage": "AGA0G0S19",
       "eta": "23/12/26",
