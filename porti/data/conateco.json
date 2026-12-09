@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-09T07:00:16.160Z",
+  "acquired_at": "2026-12-09T07:30:16.419Z",
   "rows": [
     {
       "vessel": "MSC GISELLE",
@@ -157,23 +157,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC LUANDA VIII",
-      "voyage": "MZ648A",
-      "eta": "2026-12-10 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600410",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "2026-12-02 12:00",
-      "closing": "2026-12-10 17:00",
-      "notes": "ACCETT.RETROPORTO 26/11 14:00 LOAD DRAGON SERVICE",
-      "source_conflict": false
-    },
-    {
       "vessel": "MSC RICHIKA F",
       "voyage": "YU649A",
       "eta": "2026-12-10 00:00",
@@ -188,6 +171,23 @@
       "opening": "",
       "closing": "",
       "notes": "",
+      "source_conflict": false
+    },
+    {
+      "vessel": "MSC LUANDA VIII",
+      "voyage": "MZ648A",
+      "eta": "2026-12-12 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600410",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "2026-12-02 12:00",
+      "closing": "2026-12-11 17:00",
+      "notes": "ACCETT.RETROPORTO 26/11 14:00 LOAD DRAGON SERVICE",
       "source_conflict": false
     },
     {
