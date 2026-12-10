@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-10T06:00:16.217Z",
+  "acquired_at": "2026-12-10T06:30:16.129Z",
   "rows": [
     {
       "vessel": "ASTRAIOS",
@@ -26,15 +26,6 @@
       "voyage": "1526W",
       "eta": "09/12/2026 18:00",
       "closing": "11/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "JEAN PIERRE A",
-      "voyage": "MPS0N0W19",
-      "eta": "10/12/2026 00:00",
-      "closing": "09/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -76,19 +67,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
+      "vessel": "POL STELLA",
+      "voyage": "091226E",
       "eta": "11/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
+      "closing": "10/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "POL STELLA",
-      "voyage": "091226E",
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
       "eta": "11/12/2026 00:00",
-      "closing": "10/12/2026 17:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -139,8 +130,17 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL GUANGZHOU",
-      "voyage": "180W",
+      "vessel": "JEAN PIERRE A",
+      "voyage": "MPS0N0W19",
+      "eta": "13/12/2026 00:00",
+      "closing": "09/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "HILDE A",
+      "voyage": "MAS33E26",
       "eta": "14/12/2026 00:00",
       "closing": "12/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -157,8 +157,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "HILDE A",
-      "voyage": "MAS33E26",
+      "vessel": "OOCL GUANGZHOU",
+      "voyage": "180W",
       "eta": "14/12/2026 00:00",
       "closing": "12/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-10T06:00:16.217Z",
-  "data_changed_at": "2026-12-09T23:00:16.128Z"
+  "updated_at": "2026-12-10T06:30:16.129Z",
+  "data_changed_at": "2026-12-10T06:30:16.129Z"
 }
