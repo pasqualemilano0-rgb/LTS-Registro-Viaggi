@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-10T10:30:16.168Z",
+  "acquired_at": "2026-12-10T11:00:16.457Z",
   "rows": [
     {
       "vessel": "ASTRAIOS",
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-10T10:30:16.168Z",
+  "updated_at": "2026-12-10T11:00:16.457Z",
   "data_changed_at": "2026-12-10T06:30:16.129Z"
 }
