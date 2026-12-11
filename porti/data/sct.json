@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T13:00:16.286Z",
+  "acquired_at": "2026-12-11T13:30:16.189Z",
   "rows": [
     {
       "vessel": "MSC ATHOS",
@@ -64,7 +64,7 @@
       "closing": "10/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "ARRIVED"
+      "status": "DEPARTED"
     },
     {
       "vessel": "CONTSHIP ERA",
@@ -98,6 +98,15 @@
       "voyage": "CD650A",
       "eta": "12/12/2026 10:00",
       "closing": "11/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ULYSSE",
+      "voyage": "131226E",
+      "eta": "13/12/2026 00:00",
+      "closing": "12/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -256,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-11T13:00:16.286Z",
-  "data_changed_at": "2026-12-11T12:15:16.185Z"
+  "updated_at": "2026-12-11T13:30:16.189Z",
+  "data_changed_at": "2026-12-11T13:30:16.189Z"
 }
