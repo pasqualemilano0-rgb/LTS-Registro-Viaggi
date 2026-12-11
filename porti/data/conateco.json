@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T07:30:16.238Z",
+  "acquired_at": "2026-12-11T08:00:16.314Z",
   "rows": [
     {
       "vessel": "MSC GISELLE",
@@ -164,9 +164,9 @@
       "category": "ORMEGGIATE",
       "voyage_id": "202600406",
       "carrier": "LINEA I.MESSINA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
+      "acceptance_flag": "0",
+      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "stop_cargo": "S",
       "external_depot": "",
       "opening": "2026-12-04 12:00",
       "closing": "2026-12-10 17:00",
