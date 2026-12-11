@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T08:00:16.314Z",
+  "acquired_at": "2026-12-11T08:30:16.186Z",
   "rows": [
     {
       "vessel": "MSC GISELLE",
@@ -183,27 +183,10 @@
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
-      "stop_cargo": "N",
+      "stop_cargo": "",
       "external_depot": "",
       "opening": "",
       "closing": "",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
-      "vessel": "CONTSHIP JOY",
-      "voyage": "AG650A",
-      "eta": "2026-12-13 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600408",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "2026-12-05 06:30",
-      "closing": "2026-12-11 17:00",
       "notes": "",
       "source_conflict": false
     },
@@ -222,6 +205,23 @@
       "opening": "2026-12-02 12:00",
       "closing": "2026-12-11 17:00",
       "notes": "ACCETT.RETROPORTO 26/11 14:00 LOAD DRAGON SERVICE",
+      "source_conflict": false
+    },
+    {
+      "vessel": "CONTSHIP JOY",
+      "voyage": "AG650A",
+      "eta": "2026-12-14 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600408",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "2026-12-05 06:30",
+      "closing": "2026-12-11 17:00",
+      "notes": "",
       "source_conflict": false
     },
     {

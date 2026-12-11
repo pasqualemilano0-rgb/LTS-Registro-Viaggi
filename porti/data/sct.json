@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T08:00:16.314Z",
+  "acquired_at": "2026-12-11T08:30:16.186Z",
   "rows": [
     {
       "vessel": "MSC ATHOS",
@@ -60,11 +60,11 @@
     {
       "vessel": "MIRA",
       "voyage": "MIR0226E",
-      "eta": "11/12/2026 13:00",
-      "closing": "11/12/2026 12:00",
+      "eta": "11/12/2026 09:00",
+      "closing": "10/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
+      "status": "ARRIVED"
     },
     {
       "vessel": "CONTSHIP ERA",
@@ -256,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-11T08:00:16.314Z",
-  "data_changed_at": "2026-12-11T06:30:16.220Z"
+  "updated_at": "2026-12-11T08:30:16.186Z",
+  "data_changed_at": "2026-12-11T08:30:16.186Z"
 }
