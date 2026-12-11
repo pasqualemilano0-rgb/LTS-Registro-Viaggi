@@ -65,7 +65,9 @@ test('consultazione aziendale prima della pubblicazione: informativa esplicita',
  assert.match(privacy,/note per l’amministrazione e importi registrati/);
  assert.match(privacy,/non sono consultabili dall'amministratore/);
  assert.match(privacy,/non sostituisce l'informativa e gli adempimenti del datore di lavoro/);
- assert.match(privacy,/Aggiornamento: 2 dicembre 2026/);
+ assert.match(privacy,/15 minuti di inattività/);
+ assert.match(privacy,/azzerati le bozze dei moduli e i caricamenti/);
+ assert.match(privacy,/Aggiornamento: 11 dicembre 2026/);
 });
 
 test('anagrafica dashboard: dati verificati dalla sessione, soli campi pubblici, nessun dato simulato', async()=>{

@@ -114,3 +114,8 @@ Questa baseline interna è una soglia di accettazione tecnica proposta, non un e
 Le frequenze sono proposte organizzative, non obblighi normativi o automazioni attivate. Eventuali rischi residui vanno valutati dal titolare; non utilizzare l'accettazione tecnica per derogare a obblighi giuridici. Conservare gli esiti e le prove riservate fuori dal repository pubblico. Non attivare nuovi servizi, purge, configurazioni o funzioni con questa modifica documentale; mantenere la PR in bozza fino ai gate già previsti.
 
 Riferimenti: https://www.garanteprivacy.it/temi/cybersecurity/misure-di-sicurezza ; https://eur-lex.europa.eu/eli/reg/2016/679/oj/?locale=it .
+
+## Integrazione 11 dicembre 2026 — sessioni amministrative
+- Funzione attiva in `main`: scadenza della sessione amministrativa dopo 15 minuti di inattività (`shared/admin-idle.mjs`), verificata prima di ogni interazione; bozze e caricamenti in corso azzerati al logout. Il server continua a verificare sessione, ruolo e MFA a ogni richiesta.
+- Da approvare dal titolare: se 15 minuti sia il valore definitivo e se vada documentato nella procedura interna di accesso.
+- Nessuna nuova memoria locale, cookie o fornitore introdotti dalle modifiche successive al 2 dicembre 2026 (inserimento viaggi più rapido, Documenti paghe nella dashboard, dipendenze, Porti): verifica statica sul codice di `main`.
