@@ -58,8 +58,9 @@ function hideDocuments(){
  $('content').hidden=true;
  $('documents').replaceChildren();offset=0;
 }
-function locked(message=''){
+function locked(message='',{transient=false}={}){
  hideDocuments();
+ if(!transient)window.dispatchEvent(new Event('lts-documents-unavailable'));
  $('locked').hidden=false;
  if(message)note(message,true);
 }
@@ -79,12 +80,14 @@ function payrollUnavailable(){
 }
 function showNotConfigured(){
  hideDocuments();
+ window.dispatchEvent(new Event('lts-documents-unavailable'));
  $('locked').hidden=false;
  $('locked').querySelector('h1').textContent='I MIEI DOCUMENTI — In preparazione';
  $('locked').querySelector('p').textContent='Il servizio paghe non è ancora attivo. Nessun PDF personale è disponibile da questa pagina.';
  $('locked').querySelector('a').textContent='Torna al Registro Viaggi';
  note('');
 }
+let retries=0;
 async function authenticate(){
  // Required even on visibilitychange/pageshow; don't open the document list.
  if(!payrollConfigured()&&!personalConfigured()){showNotConfigured();return;}
@@ -100,11 +103,13 @@ async function authenticate(){
   }
   $('locked').hidden=true;$('content').hidden=false;
   note('');
+  retries=0;
   window.dispatchEvent(new Event('lts-documents-ready'));
   if(!payrollConfigured()){payrollUnavailable();return;}
   await load();
  }catch(error){
-  if(generation===viewGeneration)locked(error.message||'Verifica account non disponibile.');
+  if(generation===viewGeneration)locked(error.message||'Verifica account non disponibile.',{transient:error.offline===true||error.serviceUnavailable===true});
+  if((error.offline===true||error.serviceUnavailable===true)&&retries<5){retries++;setTimeout(()=>{if(!document.hidden)void authenticate();},3000);}
  }
 }
 function closePdfPreview(){

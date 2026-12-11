@@ -31,9 +31,9 @@ function harness(){
  const $=name=>nodes[name];
  const hideDocuments=()=>{hideCalls++;nodes.content.hidden=true;};
  const note=text=>{notice=text;};
- const impl=new Function('runtime','$','hideDocuments','note','account','api','document','personalConfigured',guard+load+
+ const impl=new Function('runtime','$','hideDocuments','note','account','api','document','personalConfigured','window',guard+load+
   '\nreturn {payrollConfigured,showNotConfigured,authenticate,load};')(
-  runtime,$,hideDocuments,note,account,api,document,()=>false);
+  runtime,$,hideDocuments,note,account,api,document,()=>false,{dispatchEvent(){return true;}});
  const listeners=
   part("document.addEventListener('visibilitychange',()=>{","window.addEventListener('pagehide',");
  const pageshow=part("window.addEventListener('pageshow',event=>{","// Direct open and foreground restoration");

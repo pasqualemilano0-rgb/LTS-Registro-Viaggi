@@ -58,6 +58,8 @@ let registerQuery='',registerFilter='all',registerLimit=REGISTER_PAGE_SIZE;
 let lastDeletedTrip=null;
 let lastDeletedCustomer=null;
 let editingId = null;
+let editFromRegister = false;
+let lastSavedTripId = null;
 let editingBaseline = null;
 let draft = newDraft();
 let draftBaselineDate=draft.date;
@@ -309,7 +311,8 @@ function datalist(id,values){return el('datalist',{id},unique(values).map(value=
 function syncNode(compact=false){
   return el('div',{class:`sync-status${compact?' sync-status-top':''}${syncWarning?' warning':''}`,
     id:compact?'sync-status-top':'sync-status',hidden:syncSavedOnline,role:compact?'status':null,
-    'aria-live':compact?'polite':null},el('span',{class:'status-dot'}),syncMessage);
+    'aria-live':compact?'polite':null},el('span',{class:'status-dot'}),syncMessage,
+    syncWarning&&!/conflict|controllare/i.test(syncMessage)?el('button',{type:'button',class:'sync-retry-button',on:{click:async event=>{const target=event.currentTarget;target.disabled=true;try{await store.syncPending();}catch{}finally{target.disabled=false;}}}},'Riprova ora'):null);
 }
 function setStatus(status){
  const value=typeof status==='string'?status:status?.message||status?.status||'';
@@ -736,12 +739,6 @@ function renderInsert(main){
  date.input.addEventListener('input',updateDateCaption);date.input.addEventListener('change',updateDateCaption);updateDateCaption();
  form.append(el('div',{class:'section-hero insert-hero'},el('h1',{},editingId?'Modifica viaggio':'Inserisci viaggio'),date.wrap));
  if(!editingId){const expiryCard=documentExpiryCard();if(expiryCard)form.append(expiryCard);}
- // The most frequent workflow is a return trip: keep the shortcut above the form.
- const latestRoute=D.sortTrips(state.trips)[0]||null;
- if(!editingId&&latestRoute)form.append(el('section',{class:'trip-quick-route','aria-label':'Inserimento rapido'},
-  el('div',{},el('strong',{},'Percorso abituale'),el('p',{},latestRoute.client+' · '+latestRoute.city)),
-  button('Ripeti ultimo percorso','secondary',()=>repeatRoute(latestRoute),'refresh',
-   {class:'secondary-button trip-quick-route-action'})));
  // Dashboard shortcut: reuse the same Google Maps import and confirmation path
  // as Clienti. Preserve the current unsaved journey before opening the dialog.
  if(!editingId)form.append(el('section',{class:'dashboard-maps-shortcut',
@@ -970,9 +967,11 @@ function renderInsert(main){
    const pending=store.getSyncInfo?.().pending;
    const savedDate=draft.date;
    month=savedDate.slice(0,7);registerQuery='';registerFilter='all';registerLimit=REGISTER_PAGE_SIZE;
+   const backToRegister=Boolean(existing)&&editFromRegister;
+   lastSavedTripId=existing?null:trip.id;editFromRegister=false;
    editingId=null;editingBaseline=null;draft={...newDraft(),date:savedDate};draftBaselineDate=savedDate;
    try{await store.clearTripEditorDraft();}catch{tripDraftRecoveryMessage='Il viaggio è salvato, ma la vecchia bozza locale non è stata cancellata. Controlla prima di inserire un altro viaggio.';}
-   render();
+   if(backToRegister)navigate('register',{keepDraft:true});else render();
    toast(pending?'Viaggio salvato sul dispositivo. Sincronizzazione online in attesa.':(existing?'Viaggio aggiornato e sincronizzato.':'Viaggio salvato e sincronizzato.'));
   }catch(err){
    if(err.pendingState&&attemptedTrip&&state.trips.some(saved=>saved.id===attemptedTrip.id)){
@@ -997,6 +996,12 @@ function renderInsert(main){
  syncDetail.textContent=info.conflict?'Sincronizzazione bloccata: apri Profilo per risolvere il conflitto.':
   info.pending?'Viaggi salvati localmente; invio online in attesa.':
   info.status==='synced'?'Registro sincronizzato online.':'Verifica lo stato di sincronizzazione nella barra in alto.';
+ const lastSaved=!editingId&&lastSavedTripId?state.trips.find(item=>item.id===lastSavedTripId):null;
+ if(lastSaved)layout.append(el('section',{class:'last-saved-trip',role:'status','aria-label':'Ultimo viaggio salvato'},
+  el('div',{class:'last-saved-text'},el('strong',{},'Ultimo salvato'),el('span',{},`${lastSaved.client} · ${lastSaved.city}${lastSaved.container?' · '+lastSaved.container:''}`)),
+  el('div',{class:'last-saved-actions'},
+   button('Modifica','secondary',()=>editTrip(lastSaved),'edit'),
+   button('Ripeti','secondary',()=>repeatRoute(lastSaved),'refresh'))));
  layout.append(form);
  main.append(layout);
  refreshView=()=>{
@@ -1016,6 +1021,7 @@ function editTrip(trip,{focusNote=false}={}){
  const apply=()=>{
   editingId=trip.id;editingBaseline=tripEditVersion(trip);
   draft={...trip,services:[...trip.services],second:Boolean(trip.secondClient||trip.secondCity),note:trip.note||'',adminNote:trip.adminNote||'',noteOpen:focusNote||Boolean(trip.note||trip.adminNote),servicesOpen:true};
+  editFromRegister=tab==='register';lastSavedTripId=null;
   keepEditorScratchpad();navigate('insert',{keepDraft:true});
   if(focusNote)document.querySelector('#trip-note')?.focus();
  };
@@ -1025,7 +1031,7 @@ function editTrip(trip,{focusNote=false}={}){
 }
 function repeatRoute(trip){
  const apply=()=>{
-  editingId=null;
+  editingId=null;editFromRegister=false;lastSavedTripId=null;
   editingBaseline=null;
   draft=quickTripFromRoute(trip,today());
   keepEditorScratchpad();navigate('insert');
@@ -2690,10 +2696,12 @@ function documentExpiryEligible(){
  return personalArchiveConfigured()&&accountAccess.isEnabled()&&store.usingAccount()&&
   accountAccess.isVerified()&&accountAccess.getRole()==='driver';
 }
-function openDocumentExpiries(){
+/** Aperta/chiusa scelta dall’autista: resta tale ai ridisegni della dashboard. */
+let documentExpiryOpen=false;
+function openDocumentExpiries(hash='scadenze'){
  const target=new URL('documenti/',import.meta.url);
  if(location.pathname.startsWith('/LTS-Registro-Viaggi/viaggi/'))target.pathname='/LTS-Registro-Viaggi/viaggi/documenti/';
- target.searchParams.set('from','profile');target.hash='scadenze';
+ target.searchParams.set('from','profile');target.hash=typeof hash==='string'?hash:'scadenze';
  window.location.assign(target.href);
 }
 async function paintDocumentExpiryCard(card,owner){
@@ -2703,17 +2711,48 @@ async function paintDocumentExpiryCard(card,owner){
   const draw=(summary,offline)=>{
    if(!card.isConnected||owner!==accountAccess.getAccountId()||!summary)return;
    const result=rules.summarize(summary.items,rules.todayIn());
-   if(!result.counts.total){card.hidden=true;return;}
    const {counts,next,level}=result;
+   // Sulla schermata viaggi la card compare solo dalla fase arancione (entro 90
+   // giorni) in poi: con tutti i documenti in regola non disturba.
+   if(!counts.total||(level!=='orange'&&level!=='red')){card.hidden=true;return;}
    const headline=level==='red'?`${counts.red} ${counts.red===1?'documento scaduto o in scadenza':'documenti scaduti o in scadenza'} entro 30 giorni`:
     level==='orange'?`${counts.orange} ${counts.orange===1?'documento':'documenti'} in scadenza entro 90 giorni`:
     'Documenti personali in regola';
    const detail=next?`Prossima: ${rules.kindLabel(next.kind)} · `+(next.days<0?`scaduta da ${-next.days} gg`:next.days===0?'scade oggi':`tra ${next.days} gg`):'Nessuna scadenza impostata';
-   card.className='doc-expiry-card level-'+level;
-   card.replaceChildren(el('span',{class:'doc-expiry-dot','aria-hidden':'true'}),
-    el('span',{class:'doc-expiry-copy'},el('strong',{},headline),el('small',{},detail+(summary.unread?` · ${summary.unread>99?'99+':summary.unread} avvisi da leggere`:'')+(offline?' · dati salvati sul dispositivo':''))),
-    icon('chevron'));
-   card.setAttribute('aria-label','Scadenze documenti: '+headline+'. '+detail+'. Apri i documenti personali.');
+   card.className='doc-expiry-card level-'+level+(documentExpiryOpen?' open':'');
+   const panelId='doc-expiry-panel';
+   const head=el('button',{type:'button',class:'doc-expiry-head','aria-expanded':String(documentExpiryOpen),'aria-controls':panelId,
+     'aria-label':'Scadenze documenti: '+headline+'. '+detail+'. '+(documentExpiryOpen?'Nascondi':'Mostra')+' l’elenco.'},
+    el('span',{class:'doc-expiry-dot','aria-hidden':'true'}),
+    el('span',{class:'doc-expiry-copy'},el('strong',{},headline),el('small',{},detail+(offline?' · dati salvati sul dispositivo':''))),
+    el('span',{class:'doc-expiry-toggle','aria-hidden':'true'},icon('chevron')));
+   // Elenco compatto: solo tipo e data (la cache non contiene altro), più urgente prima.
+   const today=rules.todayIn();
+   const rows=summary.items.map(item=>{
+    const expiry=item.effective_expires_on||null,days=expiry?rules.daysUntil(expiry,today):null;
+    return {kind:item.kind,expiry,days,level:rules.validityStatus(days).level};
+   }).sort((a,b)=>a.days===null||b.days===null?(a.days===null)-(b.days===null):a.days-b.days);
+   const fmtDate=iso=>iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+   const list=el('ul',{class:'doc-expiry-list'},rows.map(row=>el('li',{},el('button',{type:'button',class:'doc-expiry-row level-'+row.level,
+     'aria-label':rules.kindLabel(row.kind)+': '+rules.validityStatus(row.days).label+(row.expiry?', scadenza '+fmtDate(row.expiry):'')+'. Apri.',
+     on:{click:()=>openDocumentExpiries('scadenze-'+row.kind)}},
+    el('span',{class:'doc-expiry-dot','aria-hidden':'true'}),
+    el('span',{class:'doc-expiry-row-copy'},el('strong',{},rules.kindLabel(row.kind)),el('small',{},row.expiry?'Scadenza '+fmtDate(row.expiry):'Senza scadenza')),
+    row.days===null?null:el('span',{class:'doc-expiry-days'},row.days<0?`${-row.days} gg fa`:row.days===0?'oggi':`${row.days} gg`)))));
+   const actions=el('div',{class:'doc-expiry-actions'},
+    el('button',{type:'button',class:'doc-expiry-link',on:{click:()=>openDocumentExpiries('scadenze')}},'Tutti i documenti',icon('chevron')),
+    summary.unread?el('button',{type:'button',class:'doc-expiry-link doc-expiry-unread',on:{click:()=>openDocumentExpiries('notifiche')}},
+     el('span',{class:'doc-expiry-badge'},summary.unread>99?'99+':String(summary.unread)),'Avvisi da leggere'):null);
+   const panel=el('div',{class:'doc-expiry-panel',id:panelId},el('div',{class:'doc-expiry-panel-inner'},list,actions));
+   if(!documentExpiryOpen)panel.setAttribute('inert','');
+   head.addEventListener('click',()=>{
+    documentExpiryOpen=!documentExpiryOpen;
+    card.classList.toggle('open',documentExpiryOpen);head.setAttribute('aria-expanded',String(documentExpiryOpen));
+    head.setAttribute('aria-label',head.getAttribute('aria-label').replace(/(Nascondi|Mostra) l’elenco\.$/,(documentExpiryOpen?'Nascondi':'Mostra')+' l’elenco.'));
+    panel.toggleAttribute('inert',!documentExpiryOpen);
+   });
+   card.replaceChildren(head,panel);
+   if(summary.unread)head.querySelector('.doc-expiry-copy').append(el('span',{class:'doc-expiry-pill'},`${summary.unread>99?'99+':summary.unread} ${summary.unread===1?'avviso':'avvisi'} da leggere`));
    card.hidden=false;
   };
   draw(await cache.readExpirySummary(owner),navigator.onLine===false);
@@ -2733,7 +2772,7 @@ async function paintDocumentExpiryCard(card,owner){
 }
 function documentExpiryCard(){
  if(!documentExpiryEligible())return null;
- const card=el('button',{type:'button',class:'doc-expiry-card',hidden:true,on:{click:openDocumentExpiries}});
+ const card=el('div',{class:'doc-expiry-card',hidden:true});
  void paintDocumentExpiryCard(card,accountAccess.getAccountId());
  return card;
 }

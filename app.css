@@ -689,15 +689,10 @@ h1,h2,h3{letter-spacing:-.035em}
 .trip-draft-state[data-status="error"]{color:#a32925;font-weight:750}
 .trip-save-hint{margin-top:5px;margin-bottom:8px}
 
-.trip-quick-route{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:12px 13px;background:#fff;border:1px solid #cfe4ec;border-radius:12px}
-.trip-quick-route>div{flex:1;min-width:0}.trip-quick-route strong{font-size:12px;font-weight:800;color:#24536a}
-.trip-quick-route p{font-size:11px;color:#5a798a;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
-.trip-quick-route-action{font-size:11px;min-height:43px;flex-shrink:0}
 .trip-estimate-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:-3px 0 12px}
 .trip-estimate-breakdown>div{display:flex;flex-direction:column;gap:2px;min-width:0;background:#f5f9fb;padding:8px 10px;border:1px solid #e1edf2;border-radius:9px}
 .trip-estimate-breakdown span{font-size:10px;color:#5d7e8f}
 .trip-estimate-breakdown strong{font-size:14px;color:#1d495d;font-variant-numeric:tabular-nums}
-@media(max-width:390px){.trip-quick-route-action{width:100%}}
 
 
 /* Driver Registro V4: compact searchable register, accessible actions and mobile paging. */
@@ -935,3 +930,41 @@ body.lts-driver-session-blocked dialog[open]{visibility:hidden!important;pointer
 .doc-expiry-card.level-orange{border-color:#f5cf9a;background:#fff8ee}.doc-expiry-card.level-orange .doc-expiry-dot{background:#e07b00}
 .doc-expiry-card.level-red{border-color:#f1b9b5;background:#fff5f4}.doc-expiry-card.level-red .doc-expiry-dot{background:#c62828}
 .doc-expiry-card:focus-visible{outline:3px solid #63b9cc;outline-offset:2px}
+
+/* Smart Scadenze · dashboard card interattiva V1.1: apribile, elenco documenti, accesso diretto */
+.doc-expiry-card{display:block;padding:0;cursor:default;overflow:hidden;transition:box-shadow .2s}
+.doc-expiry-card.open{box-shadow:0 6px 22px rgba(17,55,76,.08)}
+.doc-expiry-head{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0;padding:13px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.doc-expiry-head:focus-visible,.doc-expiry-row:focus-visible,.doc-expiry-link:focus-visible{outline:3px solid #63b9cc;outline-offset:-3px;border-radius:12px}
+.doc-expiry-card .doc-expiry-copy{display:grid;gap:3px;flex:1;min-width:0;justify-items:start}
+.doc-expiry-toggle{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:rgba(255,255,255,.75);transition:transform .25s}
+.doc-expiry-card .doc-expiry-toggle .icon{width:18px;height:18px;transform:rotate(90deg)}
+.doc-expiry-card.open .doc-expiry-toggle{transform:rotate(180deg)}
+.doc-expiry-pill{margin-top:3px;padding:3px 9px;border-radius:99px;background:#b3261e;color:#fff;font-size:11px;font-weight:800}
+.doc-expiry-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.doc-expiry-card.open .doc-expiry-panel{grid-template-rows:1fr}
+.doc-expiry-panel-inner{min-height:0;overflow:hidden}
+.doc-expiry-card:not(.open) .doc-expiry-panel-inner{visibility:hidden;transition:visibility 0s .28s}
+.doc-expiry-list{list-style:none;margin:0;padding:0 10px;display:grid;gap:6px}
+.doc-expiry-row{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:9px 12px;border:1px solid rgba(17,55,76,.08);border-radius:12px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .15s}
+.doc-expiry-row:active{transform:scale(.985)}
+.doc-expiry-row:hover{box-shadow:0 3px 12px rgba(17,55,76,.08)}
+.doc-expiry-row .doc-expiry-dot{width:10px;height:10px}
+.doc-expiry-card .doc-expiry-row.level-none .doc-expiry-dot{background:#9aa9b2}.doc-expiry-card .doc-expiry-row.level-green .doc-expiry-dot{background:#1e8a4c}
+.doc-expiry-card .doc-expiry-row.level-orange .doc-expiry-dot{background:#e07b00}.doc-expiry-card .doc-expiry-row.level-red .doc-expiry-dot{background:#c62828}
+.doc-expiry-row-copy{display:grid;gap:1px;flex:1;min-width:0}
+.doc-expiry-row-copy strong{font-size:14px;color:#153a4f}.doc-expiry-row-copy small{font-size:12px;color:#5f7684}
+.doc-expiry-days{flex:none;padding:5px 9px;border-radius:9px;font-size:13px;font-weight:850;font-variant-numeric:tabular-nums;background:#eef3f6;color:#3d5b6b}
+.doc-expiry-row.level-green .doc-expiry-days{background:#e6f5ec;color:#176a42}
+.doc-expiry-row.level-orange .doc-expiry-days{background:#fff0dc;color:#8f4f00}
+.doc-expiry-row.level-red .doc-expiry-days{background:#fde5e2;color:#9b1c1c}
+.doc-expiry-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:10px 12px 12px}
+.doc-expiry-link{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 10px;border:0;border-radius:10px;background:none;color:#06758b;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.doc-expiry-card .doc-expiry-link .icon{width:16px;height:16px;color:currentColor}
+.doc-expiry-badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#b3261e;color:#fff;font-size:11px;line-height:20px;text-align:center}
+@media(prefers-reduced-motion:reduce){.doc-expiry-panel,.doc-expiry-toggle,.doc-expiry-row{transition:none}}
+.sync-retry-button{margin-left:auto;min-height:36px;padding:0 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:600}
+.sync-retry-button:disabled{opacity:.5}
+.last-saved-trip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line,#d5e3e8);border-radius:14px;background:#f1faf8}
+.last-saved-text{display:grid;gap:2px;min-width:0}.last-saved-text span{overflow-wrap:anywhere;font-size:14px}
+.last-saved-actions{display:flex;gap:8px;flex-wrap:wrap}.last-saved-actions button{min-height:44px}

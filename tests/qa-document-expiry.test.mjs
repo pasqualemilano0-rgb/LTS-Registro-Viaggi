@@ -162,6 +162,21 @@ test('push worker shows fixed generic text and opens Documenti personali → Sca
  assert.equal(w.shown.at(-1).t,'LTS Registro Viaggi');
 });
 
+test('push test and unreadable payload always display a visible generic notification',async()=>{
+ const w=pushWorker();
+ await w.fire('push',{data:{json:()=>({kind:'test',date:'2026-12-02'})}});
+ assert.equal(w.shown.length,1);
+ assert.equal(w.shown[0].t,'Prova notifiche LTS');
+ assert.equal(w.shown[0].o.body,'Le notifiche LTS sono attive su questo dispositivo.');
+ await w.fire('push',{});
+ await w.fire('push',{data:{json:()=>{throw new Error('unreadable');}}});
+ assert.equal(w.shown.length,3,'each delivered push displays a notification');
+ for(const notice of w.shown.slice(1)){
+  assert.equal(notice.t,'LTS Registro Viaggi');
+  assert.equal(notice.o.data.kind,'notice');
+ }
+});
+
 /* ------------------------------------------------------- offline cache */
 function memoryVault(){const m=new Map();return {get:async k=>m.get(k),put:async(k,v)=>{m.set(k,v);},del:async k=>{m.delete(k);},m};}
 test('offline summary: encrypted at rest, account-bound, minimal, expiring, self-healing',async()=>{
@@ -196,7 +211,13 @@ test('UI extends «Documenti personali» without duplicating it, on both driver 
   for(const id of ['expiry-view','expiry-list','expiry-summary','expiry-add','notifications-view','notifications-list','notifications-read-all',
    'push-enable','push-test','push-disable','archive-view','personal-upload','personal-list','personal-filter','personal-trash-toggle','expiry-unread'])
    assert.match(html,new RegExp('id="'+id+'"'),page+' '+id);
-  for(const view of ['scadenze','notifiche','archivio'])assert.match(html,new RegExp('data-personal-view="'+view+'"'));
+  for(const view of ['scadenze','archivio'])assert.match(html,new RegExp('data-personal-view="'+view+'"'));
+  assert.doesNotMatch(html,/data-personal-view="notifiche"/,page+' tab Notifiche rimossa');
+  assert.equal((html.match(/data-personal-view=/g)||[]).length,2,page+' solo Scadenze e Archivio file');
+  assert.match(html,/<div class="heading-actions">\s*<button[^>]*id="notif-settings"[^>]*aria-label="Impostazioni notifiche"[^>]*aria-controls="notif-panel"[^>]*hidden>[\s\S]*?id="expiry-unread"[\s\S]*?<button[^>]*id="refresh"/,page+' ingranaggio a sinistra di Aggiorna');
+  assert.match(html,/id="notif-panel"[^>]*hidden[\s\S]*role="dialog" aria-modal="true" aria-labelledby="notif-title"[\s\S]*id="notifications-view"/,page+' pannello');
+  const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,page+' nessun ID duplicato');
   assert.match(html,/frame-ancestors 'none'/);
   assert.match(html,/connect-src https:\/\/otrqynkscpbeyuvdlgpg\.supabase\.co;/,'no new network origin');
  }
@@ -205,7 +226,7 @@ test('UI extends «Documenti personali» without duplicating it, on both driver 
  assert.doesNotMatch(ui,/\.unsubscribe\(\)/,'disabling never removes the shared browser registration');
  assert.match(ui,/requestPermission\(\)/);
  assert.ok(ui.indexOf("Notification.permission==='granted'?'granted':await Notification.requestPermission()")<ui.indexOf('pushManager.subscribe'),'permission requested from the click first');
- assert.match(read('documenti/personal-documents.mjs'),/import \{initExpiry,reloadExpiry,hideExpiry\} from '\.\/personal-expiry\.mjs'/);
+ assert.match(read('documenti/personal-documents.mjs'),/import \{initExpiry,reloadExpiry,hideExpiry\} from '\.\/personal-expiry\.mjs\?v=20261204-notif-gear-v1'/);
 });
 test('offline PWA: rules and summary cache precached, private document pages still online-only',()=>{
  const sw=read('sw.js');
@@ -232,4 +253,16 @@ test('expiry reminders reuse the existing scheduler on every run, off by default
  assert.match(expiry,/LTS_EXPIRY_DISPATCH_URL: https:\/\/otrqynkscpbeyuvdlgpg\.supabase\.co\/functions\/v1\/lts-document-expiry-dispatch\n/);
  assert.match(expiry,/'audience': endpoint/);
  assert.doesNotMatch(wf,/secrets\.|x-lts-dispatch|LTS_EXPIRY_DISPATCH_SECRET/);
+});
+test('pannello notifiche: apertura da ingranaggio/#notifiche, Escape, indietro e chiusura al logout senza permessi automatici',()=>{
+ const ui=read('documenti/personal-expiry.mjs');
+ assert.match(ui,/if\(location\.hash==='#notifiche'\)wantPanel=true;/);
+ assert.match(ui,/event\.key==='Escape'/);
+ assert.match(ui,/addEventListener\('popstate'/);
+ assert.match(ui,/\['lts-documents-unavailable','lts-account-locked'\]\)window\.addEventListener\(name,\(\)=>closePanel\(\)\)/);
+ assert.equal((ui.match(/addEventListener\('popstate'/g)||[]).length,1,'un solo listener popstate');
+ assert.equal((ui.match(/addEventListener\('keydown',trapFocus\)/g)||[]).length,1,'un solo listener tastiera');
+ const open=ui.slice(ui.indexOf('function openPanel'),ui.indexOf('function closePanel'));
+ assert.doesNotMatch(open,/requestPermission|pushEnable/,'nessuna richiesta di permesso automatica');
+ assert.match(ui,/aria-label',count\?'Impostazioni notifiche, '/,'contatore non lette sull’ingranaggio');
 });

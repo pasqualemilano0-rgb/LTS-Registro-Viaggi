@@ -40,7 +40,7 @@ test('authenticator verification and a valid admin role are necessary to show th
   entry.indexOf('let driverRequest=',entry.indexOf('async function authenticate(')));
  assert.match(authenticated,/if\(status\.mfa_enrolled&&!status\.mfa_verified\)/);
  assert.match(authenticated,/showMfaPanel\(\)/);
- assert.match(authenticated,/if\(status\.mfa_enrolled&&status\.mfa_verified\)\{\s*adminMfaGatePassed=true;\s*showAuthenticatedAreaChoice\(\)/);
+ assert.match(authenticated,/if\(status\.mfa_enrolled&&status\.mfa_verified\)\{\s*adminMfaGatePassed=true;\s*const unifiedPosition=showDashboard\(status\)/);
  assert.match(entry,/const verifiedMfa=await account\.verifyAdminTotp\(code,selected\)/);
  assert.match(entry,/await authenticate\(verifiedMfa\)/);
 });
@@ -63,7 +63,7 @@ test('switching areas verifies the same server session and does not request cred
 test('documents auto-use the same-tab account session and never have an active second login',()=>{
  assert.match(payrollHtml,/id="login-form"[^>]*hidden/);
  assert.match(payrollHtml,/Vai all’accesso unico LTS/);
- assert.match(payrollHtml,/Torna alle aree/);
+ assert.match(payrollHtml,/Torna alla dashboard/);
  assert.match(payroll,/function restoreUnifiedAdminSession\(\)/);
  assert.match(payroll,/if\(!account\.hasSession\(\)\|\|account\.getRole\(\)!=='admin'\)/);
  assert.match(payroll,/void check\(\)/);
@@ -90,7 +90,7 @@ test('logout and revoked sessions cannot open either private area',()=>{
 test('delayed server responses cannot revive the private documents view after logout',async()=>{
  const {runInNewContext}=await import('node:vm');
  const source=read('documenti/admin-documents.mjs');
- const start=source.indexOf('const $=id=>document.getElementById(id);');
+ const start=source.indexOf('const $=id=>root.querySelector(');
  const end=source.indexOf('// Password and MFA are entered ONLY',start);
  assert.ok(start>=0&&end>start);
  const logic=source.slice(start,end);
@@ -116,7 +116,8 @@ test('delayed server responses cannot revive the private documents view after lo
    getElementById:id=>(els[id]??=elem()),
    createElement:()=>elem(),querySelectorAll:()=>[]
   };
-  const env={document:doc,account:{
+  const root={querySelector:selector=>doc.getElementById(/id="([^"]+)"/.exec(selector)[1]),querySelectorAll:()=>[]};
+  const env={document:doc,root,account:{
    hasSession:()=>session.active,isVerified:()=>session.verified,
    getRole:()=>session.role,getAccountId:()=>session.owner,
    verifySession:()=>verify.promise

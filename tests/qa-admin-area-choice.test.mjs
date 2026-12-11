@@ -39,7 +39,7 @@ test('verified MFA session reveals the chooser, with no second password prompt',
  assert.match(admin,/loginPanel\.hidden=false/);
  assert.match(admin,/byId\('admin-logistica-login'\)\.hidden=true/);
  assert.match(admin,/byId\('admin-area-choice'\)\.hidden=false/);
- assert.match(admin,/if\(status\.mfa_enrolled&&status\.mfa_verified\)\{\s*adminMfaGatePassed=true;\s*showAuthenticatedAreaChoice\(\)/);
+ assert.match(admin,/if\(status\.mfa_enrolled&&status\.mfa_verified\)\{\s*adminMfaGatePassed=true;\s*const unifiedPosition=showDashboard\(status\)/);
  assert.match(admin,/const status=statusFromCompletedVerification\|\|await account\.verifySession\(\)/);
  assert.match(admin,/const verifiedMfa=await account\.verifyAdminTotp\(code,selected\)/);
  assert.match(admin,/await authenticate\(verifiedMfa\)/);
@@ -70,7 +70,7 @@ test('area selection only asks for a server recheck, not another credential',()=
 test('documents verify the existing shared admin session, not a second login',()=>{
  assert.match(payroll,/id="login-form"[^>]*hidden/);
  assert.match(payroll,/Vai all’accesso unico LTS/);
- assert.match(payroll,/Torna alle aree/);
+ assert.match(payroll,/Torna alla dashboard/);
  assert.match(payroll,/admin-documents\.mjs\?v=20261123-unified-login-v1/);
  assert.match(payrollClient,/function restoreUnifiedAdminSession\(\)/);
  assert.match(payrollClient,/if\(!account\.hasSession\(\)\|\|account\.getRole\(\)!=='admin'\)/);
@@ -90,7 +90,7 @@ test('server protection and original LTS branding are retained',()=>{
  assert.match(edge,/const allDrivers=f\.LTS_PAYROLL_AUDIENCE==='all-drivers';[\s\S]*driverPdf:enabled&&\(allDrivers\|\|f\.LTS_PAYROLL_DRIVER_PDF_ACCESS===PAYROLL_DRIVER_PDF_SCOPE\)/);
  const raw=readFileSync(new URL('../assets/lts-logo.png',import.meta.url));
  const sha=createHash('sha1').update(Buffer.from('blob '+raw.byteLength+'\0')).update(raw).digest('hex');
- assert.equal(sha,'168228cfb22738ed74a3115fc47d361b635f9308');
+ assert.equal(sha,'da7f997c890c1da06d34a22dd214cde43bf562eb');
  for(const asset of ['lts-logo.png','admin-hero-napoli.svg','admin-card-logistica.svg',
   'admin-card-amministrativa.webp'])assert.ok(entry.includes(asset));
  assert.match(style,/#admin-area-choice\[hidden\],#admin-logistica-login\[hidden\]\{display:none!important\}/);

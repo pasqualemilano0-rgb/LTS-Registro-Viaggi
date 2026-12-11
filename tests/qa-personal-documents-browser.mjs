@@ -117,6 +117,49 @@ try{
   await a.page.waitForSelector('#personal-list .empty-personal');
   assert.ok(await a.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal overflow');
  });
+ await step('Notifiche: solo Scadenze e Archivio file; pannello da ingranaggio, Escape, indietro, focus e nessun overflow',async()=>{
+  const pg=a.page;
+  assert.deepEqual(await pg.locator('[data-personal-view]').evaluateAll(n=>n.map(b=>b.dataset.personalView)),['scadenze','archivio']);
+  const g=pg.locator('#notif-settings'),r=pg.locator('#refresh');
+  assert.equal(await g.isVisible(),true);
+  const [gb,rb]=[await g.boundingBox(),await r.boundingBox()];
+  assert.ok(gb.x+gb.width<=rb.x+1,'ingranaggio a sinistra di Aggiorna');
+  assert.ok(gb.width>=44&&gb.height>=44,'area touch >=44px');
+  assert.equal(await pg.locator('#notif-panel').isHidden(),true);
+  await g.click();
+  await pg.waitForSelector('#notif-panel:not([hidden])');
+  for(const id of ['push-state','push-enable','push-test','push-disable','notifications-read-all','notifications-list'])assert.equal(await pg.locator('#'+id).count(),1,id);
+  assert.equal(await pg.evaluate(()=>document.activeElement.id),'notif-close');
+  assert.equal(await g.getAttribute('aria-expanded'),'true');
+  const box=await pg.locator('.notif-sheet').boundingBox();
+  assert.ok(box.x>=0&&box.x+box.width<=pg.viewportSize().width+1,'pannello senza overflow');
+  assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal overflow');
+  for(const w of [320,375,390,430,768]){
+   await pg.setViewportSize({width:w,height:780});
+   const m=await pg.evaluate(()=>({o:document.documentElement.scrollWidth-innerWidth,s:document.querySelector('.notif-sheet').getBoundingClientRect(),b:[...document.querySelectorAll('#notif-settings,#refresh')].map(n=>n.getBoundingClientRect().right)}));
+   assert.ok(m.o<=1,'overflow a '+w+'px');assert.ok(m.s.right<=w+1&&m.s.left>=-1,'sheet a '+w+'px');assert.ok(Math.max(...m.b)<=w,'pulsanti nel viewport a '+w+'px');
+  }
+  await pg.setViewportSize({width:412,height:915});
+  await pg.keyboard.press('Escape');
+  await pg.waitForSelector('#notif-panel',{state:'hidden'});
+  assert.equal(await pg.evaluate(()=>document.activeElement.id),'notif-settings','focus restituito');
+  await g.click();await pg.waitForSelector('#notif-panel:not([hidden])');
+  await pg.goBack();
+  await pg.waitForSelector('#notif-panel',{state:'hidden'});
+  assert.equal(await pg.locator('#push-enable').isDisabled(),true,'nessuna attivazione/permesso automatico');
+  assert.ok(pg.url().includes('/documenti/'),'indietro chiude solo il pannello');
+ });
+ await step('deep link #notifiche apre il pannello; il pannello si chiude al lock account',async()=>{
+  const ctx=await browser.newContext({...devices['Pixel 7'],serviceWorkers:'block'});await route(ctx);
+  await ctx.addInitScript(([id])=>{window.__qaAccount={id,role:'driver',verified:true};},[DRIVER]);
+  const pg=await ctx.newPage();
+  await pg.goto(origin+prefix+'documenti/?from=profile#notifiche',{waitUntil:'load'});
+  await pg.waitForSelector('#notif-panel:not([hidden])');
+  await pg.evaluate(()=>window.dispatchEvent(new Event('lts-account-locked')));
+  await pg.waitForSelector('#notif-panel',{state:'hidden'});
+  assert.equal(await pg.locator('#notifications-list').evaluate(n=>n.children.length),0,'elenco ripulito');
+  await ctx.close();
+ });
  await step('upload PDF with auto-filled name, progress state and success message',async()=>{
   await a.page.setInputFiles('#personal-file',{name:'Patente C fronte.pdf',mimeType:'application/pdf',buffer:pdf});
   assert.equal(await a.page.inputValue('#personal-title-input'),'Patente C fronte');
@@ -226,6 +269,6 @@ try{
  });
  const sandbox=/context is sandboxed and lacks the 'allow-same-origin' flag/;
  assert.deepEqual(a.errors.concat(b.errors).filter(e=>!sandbox.test(e)),[],'no application errors');
- console.log(`LTS documenti personali browser (Chromium, Android Pixel 7): ${passed}/13 passed`);
- assert.equal(passed,13);
+ console.log(`LTS documenti personali browser (Chromium, Android Pixel 7): ${passed}/15 passed`);
+ assert.equal(passed,15);
 }finally{await browser?.close();server.close();}

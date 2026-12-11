@@ -4,8 +4,10 @@ import * as api from './document-api.mjs';
 import {denyFramedPage} from '../frame-guard.mjs';
 // Administrator payroll actions never run inside another site's frame.
 if(denyFramedPage())throw new Error('Pagina non disponibile in un frame.');
-const $=id=>document.getElementById(id);
-let roster=[],offset=0,loading=false;
+export function mountPayrollAdmin(root=document){
+const lifecycle=new AbortController(),listen={signal:lifecycle.signal};let refreshTimer=null;
+const $=id=>root.querySelector('[id="'+id+'"],[data-pid="'+id+'"]');
+let roster=[],offset=0,loading=false,descriptionEdited=false;
 // Async responses cannot revive private UI after logout or account changes.
 let accessGeneration=0,checkSequence=0;
 function mayRenderPrivate(generation,owner){
@@ -70,10 +72,21 @@ function option(value,text){
 }
 function busy(value){
  loading=value;
- for(const b of document.querySelectorAll('button[type=submit],#refresh,#more'))b.disabled=value;
+ for(const b of root.querySelectorAll('button[type=submit],[id="refresh"],[data-pid="refresh"],#more'))b.disabled=value;
+}
+// Selected files, typed text and feedback never survive a logout or lock.
+function clearUploadDraft(){
+ $('upload-form')?.reset?.();
+ // reset() restores the empty HTML defaults: re-apply the form's real defaults.
+ $('year').value=String(new Date().getFullYear());
+ $('month-wrap').hidden=false;
+ $('month').required=true;
+ descriptionEdited=false;
+ $('file-selection').textContent=uploadedFilesLabel([]);
+ uploadFeedback('');
 }
 function protect(){
- accessGeneration++;checkSequence++;
+ accessGeneration++;checkSequence++;clearUploadDraft();
  roster=[];offset=0;$('documents').replaceChildren();$('summary').textContent='';
  $('driver').replaceChildren(option('','Seleziona autista'));
  $('filter-driver').replaceChildren(option('','Tutti gli autisti'));
@@ -262,7 +275,6 @@ $('category').addEventListener('change',()=>{
  if(!isPayslip)$('month').value='';
 });
 $('month').required=true;
-let descriptionEdited=false;
 function suggestDocumentDescription(){
  if(descriptionEdited)return;
  const category=$('category').value,year=$('year').value,month=Number($('month').value);
@@ -305,19 +317,23 @@ $('upload-form').addEventListener('submit',async event=>{
  $('upload-form').setAttribute('aria-busy','true');
  $('upload-submit').textContent='Caricamento in corso…';
  let success=0;
+ const uploadGeneration=accessGeneration;
  try{
   for(const file of chosen){
+   if(uploadGeneration!==accessGeneration)return;
    uploadFeedback('Caricamento PDF '+(success+1)+' di '+chosen.length+' in corso…');
    await api.upload(file,{driverId:selected.id,category:values.category,
     year:Number(values.year),month:values.category==='cedolino'?values.month:null,
     label:values.label.trim()});
    success++;
   }
+  if(uploadGeneration!==accessGeneration)return;
   $('files').value='';
   $('file-selection').textContent=uploadedFilesLabel([]);
   uploadFeedback(success+' '+(success===1?'PDF caricato':'PDF caricati')+' in bozza per '+selected.name+
    '. Ora li trovi nell’archivio qui sotto: per renderli disponibili serve pubblicarli.','success');
  }catch(error){
+  if(uploadGeneration!==accessGeneration)return;
   if(success){
    $('files').value='';
    $('file-selection').textContent=uploadedFilesLabel([]);
@@ -330,7 +346,7 @@ $('upload-form').addEventListener('submit',async event=>{
   busy(false);
   $('upload-form').removeAttribute('aria-busy');
   $('upload-submit').textContent='Carica in bozza, senza pubblicare';
-  if(success){
+  if(success&&uploadGeneration===accessGeneration){
    $('filter-driver').value=selected.id;
    $('filter-category').value=values.category;
    await refreshDocs();
@@ -341,7 +357,7 @@ $('filter-driver').addEventListener('change',()=>void refreshDocs());
 $('filter-category').addEventListener('change',()=>void refreshDocs());
 $('refresh').addEventListener('click',async()=>{await refreshRoster();await refreshDocs();});
 $('more').addEventListener('click',()=>void refreshDocs(true));
-setInterval(()=>{
+refreshTimer=setInterval(()=>{
  if(document.visibilityState==='visible'&&!loading&&!$('workspace').hidden&&account.isVerified()&&account.getRole()==='admin'){
   void refreshRoster().then(()=>refreshDocs());
  }
@@ -367,13 +383,13 @@ function restoreWorkspaceInteraction(){
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){$('workspace').inert=true;return;}
  restoreWorkspaceInteraction();
-});
+},listen);
 // Some Android WebViews miss the visible event after a native file chooser.
 // A focus event must also recover an incorrectly retained inert state.
 window.addEventListener('focus',()=>{
  if(!document.hidden&&!$('workspace').hidden&&$('workspace').inert)
   restoreWorkspaceInteraction();
-});
+},listen);
 
 // One shared admin session for Logistics and Documents: never ask for a
 // second password or OTP after Control Center has verified both.
@@ -399,4 +415,10 @@ if(typeof runtime.accountAuth?.payrollEndpoint==='string'&&
    runtime.accountAuth.payrollEndpoint.trim())restoreUnifiedAdminSession();
 window.addEventListener('pageshow',event=>{
  if(event.persisted)restoreUnifiedAdminSession();
-});
+},listen);
+return function unmountPayrollAdmin(){
+ lifecycle.abort();clearInterval(refreshTimer);
+ protect();notice('');
+};
+}
+if(document.body?.classList.contains('admin-payroll-page'))mountPayrollAdmin();

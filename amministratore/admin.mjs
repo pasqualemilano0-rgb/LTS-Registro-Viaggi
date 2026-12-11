@@ -4,6 +4,7 @@ import {createLtsRealtime} from '../realtime-client.mjs?v=20261107-roster-realti
 import {STATUS_LABELS,driverSummary,filterDrivers,driverInitial} from './model.mjs?v=20261109-alpha-v1';
 import {setupReport} from './report.mjs?v=20261127-partial-v1';
 import {mustRevalidateOnReturn} from '../shared/foreground-resume.mjs';
+import {adminIdleExpired} from '../shared/admin-idle.mjs';
 import {setupSmartConsole} from './smart-console.mjs?v=20261111-control-center-v1';
 import {setupAdminStatus} from './admin-status.mjs';
 import {setupControlCenter} from './control-center-home.mjs?v=20261124-dashboard-flow-v1';
@@ -19,6 +20,7 @@ let rosterLoaded=false;
 let drivers=[],busy=false,mfaFactorId=null,mfaMode='login';
 let resumingDashboard=false;
 let lastAdminVerifiedAt=0;
+let lastAdminActivityAt=Date.now();
 let adminBackgroundAt=null;
 let adminInlineResumeActive=false;
 let adminMfaGatePassed=false;
@@ -268,6 +270,7 @@ function lock(message='Accedi come amministratore per continuare.'){
 function showDashboard(status={}){
  adminMfaGatePassed=status.mfa_enrolled===true&&status.mfa_verified===true;
  lastAdminVerifiedAt=Date.now();
+ lastAdminActivityAt=Date.now();
  adminBackgroundAt=null;
  hideResumeGuard();
  byId('switch-account').hidden=true;
@@ -276,7 +279,7 @@ function showDashboard(status={}){
  byId('mfa-warning').hidden=status.mfa_enrolled===true;
  byId('mfa-backup-card').hidden=!(status.mfa_enrolled&&status.mfa_verified);
  loginPanel.hidden=true;dashboard.hidden=false;byId('logout').hidden=false;
- byId('admin-return-areas').hidden=!adminMfaGatePassed;
+ byId('admin-return-areas').hidden=true;
  byId('smart-command-open').hidden=false;
  setError(loginError,'');inform('');
  companyView.open(previousPosition?.view||
@@ -375,7 +378,8 @@ async function authenticate(freshStatus=null){
    if(pending)account.forgetPendingAdminMfa();
    if(status.mfa_enrolled&&status.mfa_verified){
     adminMfaGatePassed=true;
-    showAuthenticatedAreaChoice();
+    const unifiedPosition=showDashboard(status);
+    void Promise.allSettled([loadDrivers(),loadBackupFactors()]).then(()=>restoreAdminPosition(unifiedPosition));
     return;
    }
    // First-time MFA setup remains in the protected security pane only.
@@ -741,6 +745,7 @@ async function verifyDashboardOnResume(){
  }finally{resumingDashboard=false;}
 }
 function resumeWhenSafe(){
+ if(!document.hidden&&enforceAdminIdle())return;
  if(document.hidden){
   rememberAdminPosition();
   if(!dashboard.hidden&&adminBackgroundAt===null)adminBackgroundAt=Date.now();
@@ -791,8 +796,24 @@ byId('admin-resume-exit').addEventListener('click',()=>{
  void account.logout().catch(()=>{});
  lock('Hai chiuso la sessione amministratore.');
 });
+// Expiry is checked BEFORE any input or foreground action, so a tap after a long
+// background pause locks the dashboard instead of renewing the session.
+function enforceAdminIdle(){
+ if(dashboard.hidden||!account.hasSession())return false;
+ if(!adminIdleExpired({lastActivityAt:lastAdminActivityAt}))return false;
+ void account.logout().catch(()=>{});
+ lock('Sessione chiusa per inattività. Accedi di nuovo.');
+ return true;
+}
+for(const name of ['pointerdown','keydown','touchstart','wheel'])
+ window.addEventListener(name,event=>{
+  if(enforceAdminIdle()){event.stopImmediatePropagation();return;}
+  lastAdminActivityAt=Date.now();
+ },{passive:true,capture:true});
+setInterval(enforceAdminIdle,30000);
 window.addEventListener('pagehide',()=>{rememberAdminPosition();if(!dashboard.hidden)adminBackgroundAt=Date.now();});
 window.addEventListener('pageshow',event=>{if(event.persisted)resumeWhenSafe();});
+window.addEventListener('focus',()=>{enforceAdminIdle();},true);
 window.addEventListener('online',()=>{if(byId('admin-resume-guard').hidden&&!adminInlineResumeActive)adminRealtime?.start();});
 window.addEventListener('focus',()=>{if(byId('admin-resume-guard').hidden&&!adminInlineResumeActive)adminRealtime?.resume();});
 window.addEventListener('offline',()=>adminRealtime?.stop());

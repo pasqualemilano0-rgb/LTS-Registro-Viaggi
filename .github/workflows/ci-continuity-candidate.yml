@@ -227,6 +227,7 @@ jobs:
           node tests/qa-store-cas-browser.mjs
           node tests/qa-documents-browser.mjs
           node tests/qa-personal-documents-browser.mjs
+          node tests/qa-notification-panel-browser.mjs
           node tests/qa-frame-guard-browser.mjs
           node tests/qa-security-device-browser.mjs
           node tests/qa-monthly-pdf-a4-browser.mjs
@@ -242,12 +243,13 @@ jobs:
           node tests/qa-cnt-browser.mjs
           node tests/qa-offline-store-browser.mjs
           node tests/qa-store-cas-browser.mjs
+          node tests/qa-notification-panel-browser.mjs
           node tests/qa-frame-guard-browser.mjs
           node tests/qa-security-device-browser.mjs
           node tests/qa-monthly-pdf-a4-browser.mjs
       - name: Preserve synthetic browser evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: lts-browser-synthetic-evidence
           path: browser-evidence
@@ -341,7 +343,7 @@ jobs:
           node tests/qa-dr-restore-drill.mjs
       - name: Preserve synthetic drill evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: lts-dr-drill-synthetic-evidence
           path: ${{ runner.temp }}/lts-dr-drill-evidence.json

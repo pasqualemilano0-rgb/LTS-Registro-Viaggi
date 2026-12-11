@@ -182,6 +182,7 @@ export function setupReport(account){
   ['analysis','analysis-tab','Analisi e grafici','Confronti tra autisti, clienti, località e andamento storico.'],
   ['alerts','alerts-tab','Centro anomalie','Controlla le segnalazioni generate dai viaggi sincronizzati.'],
   ['exports','exports-tab','Report PDF ed Excel','Applica i filtri ed esporta soltanto i dati autorizzati.'],
+  ['payroll','payroll-tab','Documenti paghe','Cedolini, CU e documenti riservati degli autisti.'],
   ['security','security-tab','Sicurezza e accessi','Proteggi l’account amministratore e gestisci gli Authenticator.']
  ];
  const month=el('report-month'),driver=el('report-driver');
@@ -233,10 +234,11 @@ export function setupReport(account){
  function tabs(view){
   delete el('dashboard').dataset.homeSection;
   const current=views.find(v=>v[0]===view)||views[1];
-  const showReport=!['drivers','security','records'].includes(current[0]);
-  management.hidden=showReport||current[0]==='records';
+  const showReport=!['drivers','security','records','payroll'].includes(current[0]);
+  management.hidden=showReport||['records','payroll'].includes(current[0]);
   report.hidden=!showReport;
   el('admin-records-panel').hidden=current[0]!=='records';
+  el('admin-payroll-panel').hidden=current[0]!=='payroll';
   el('dashboard').dataset.view=current[0];
   document.title='LTS · '+current[2];
   // The workspace heading mirrors the active authorized view, without altering its data.
@@ -263,12 +265,28 @@ export function setupReport(account){
  }
  function reset(){
   requestSeq++;rows=[];page=null;loading=false;pageDriverId=null;pendingInsightFilters=null;reportStale=false;resetInsightContext=false;delete el('dashboard').dataset.reportScope;
-  clearData();insights.reset();companyDirectory.reset();companyRates.reset();companyExtras.reset();records.reset();el('report-empty').hidden=true;el('report-status').textContent='';
+  clearData();insights.reset();companyDirectory.reset();companyRates.reset();companyExtras.reset();records.reset();unmountPayroll();el('report-empty').hidden=true;el('report-status').textContent='';
   el('report-error').hidden=true;el('report-next').disabled=false;
   updateDriverOptions([]);
   driverSearch.value='';
   el('report-period-title').textContent='—';
   focusOnDriver=false;tabs('drivers');
+ }
+ let payrollUnmount=null,payrollMounting=false;
+ async function mountPayroll(){
+  if(payrollUnmount||payrollMounting)return;
+  payrollMounting=true;
+  try{
+   const module=await import('../documenti/admin-documents.mjs');
+   if(el('dashboard').dataset.view==='payroll'&&account.isVerified()&&account.getRole()==='admin')
+    payrollUnmount=module.mountPayrollAdmin(el('admin-payroll-panel'));
+  }catch{
+   const notice=el('notice');notice.textContent='Documenti paghe non disponibili. Riprova.';notice.hidden=false;
+  }finally{payrollMounting=false;}
+ }
+ function unmountPayroll(){
+  const stop=payrollUnmount;payrollUnmount=null;
+  if(stop)stop();
  }
  function open(view,phone=null,recordKind='trip',filters=null){
   if(!account.isVerified()||account.getRole()!=='admin')return;
@@ -280,17 +298,21 @@ export function setupReport(account){
      !window.confirm('Ci sono modifiche alle tariffe non ancora salvate. Uscire e scartarle?'))return;
   const hasContext=filters&&typeof filters==='object'&&!Array.isArray(filters)&&['overview','trips','analysis','alerts','exports'].includes(view);
   const contextChanged=hasContext?applyReportContext(filters):false;
-  const wasReport=!report.hidden,showReport=!['drivers','security','records'].includes(view);
+  const wasReport=!report.hidden,showReport=!['drivers','security','records','payroll'].includes(view);
   if(view!=='overview')companyDirectory.reset();
   if(view!=='rates'){companyRates.reset();companyExtras.reset();}
   if(view!=='records')records.reset();
+  if(view!=='payroll')unmountPayroll();
   if(lastView==='rates')page=null;
   // Never retain a one-time invite or password-reset code on another page.
   if(view!=='drivers'){
    el('secret-code').value='';
    el('secret-panel').hidden=true;
   }
-  if(view==='records'){
+  if(view==='payroll'){
+   requestSeq++;loading=false;rows=[];page=null;clearData();insights.reset();
+   tabs(view);void mountPayroll();
+  }else if(view==='records'){
    requestSeq++;loading=false;rows=[];page=null;
    tabs(view);
    if(phone||recordKind==='customer')records.openForPhone(phone||'',recordKind);
