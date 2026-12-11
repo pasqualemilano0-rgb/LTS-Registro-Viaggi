@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T07:00:16.268Z",
+  "acquired_at": "2026-12-11T07:30:16.238Z",
   "rows": [
     {
       "vessel": "MSC GISELLE",
@@ -126,12 +126,12 @@
       "vessel": "MSC RICHIKA F",
       "voyage": "YU649A",
       "eta": "2026-12-10 12:35",
-      "vessel_status": "ARR",
-      "category": "ORMEGGIATE",
+      "vessel_status": "CHI",
+      "category": "PARTITE",
       "voyage_id": "202600429",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
-      "acceptance_icon": "",
+      "acceptance_icon": "CHIUSA",
       "stop_cargo": "",
       "external_depot": "",
       "opening": "",
@@ -617,8 +617,8 @@
     },
     {
       "vessel": "MSC ALDEBARAN I",
-      "voyage": "YZ654R",
-      "eta": "2027-01-03 00:00",
+      "voyage": "YZ701R",
+      "eta": "2027-01-04 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202700002",

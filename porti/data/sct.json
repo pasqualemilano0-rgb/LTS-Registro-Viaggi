@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T07:00:16.268Z",
+  "acquired_at": "2026-12-11T07:30:16.238Z",
   "rows": [
     {
       "vessel": "MSC ATHOS",
@@ -256,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-11T07:00:16.268Z",
+  "updated_at": "2026-12-11T07:30:16.238Z",
   "data_changed_at": "2026-12-11T06:30:16.220Z"
 }
