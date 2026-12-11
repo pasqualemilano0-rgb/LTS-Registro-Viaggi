@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T11:00:16.176Z",
+  "acquired_at": "2026-12-11T11:30:16.182Z",
   "rows": [
     {
       "vessel": "MSC ATHOS",
@@ -97,7 +97,7 @@
       "vessel": "MSC BHAVYA",
       "voyage": "CD650A",
       "eta": "13/12/2026 00:00",
-      "closing": "14/12/2026 17:00",
+      "closing": "11/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -106,7 +106,7 @@
       "vessel": "JEAN PIERRE A",
       "voyage": "MPS0N0W19",
       "eta": "13/12/2026 00:00",
-      "closing": "09/12/2026 17:00 CLOSED",
+      "closing": "12/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -256,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-11T11:00:16.176Z",
-  "data_changed_at": "2026-12-11T09:15:16.165Z"
+  "updated_at": "2026-12-11T11:30:16.182Z",
+  "data_changed_at": "2026-12-11T11:30:16.182Z"
 }
