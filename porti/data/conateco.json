@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T13:30:16.189Z",
+  "acquired_at": "2026-12-11T14:00:16.284Z",
   "rows": [
     {
       "vessel": "MSC GISELLE",
@@ -226,7 +226,7 @@
     },
     {
       "vessel": "MICHIGAN",
-      "voyage": "AC650A",
+      "voyage": "AC651A",
       "eta": "2026-12-15 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
@@ -311,7 +311,7 @@
     },
     {
       "vessel": "MSC ROSSELLA II",
-      "voyage": "AC651A",
+      "voyage": "AC652A",
       "eta": "2026-12-21 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
@@ -362,7 +362,7 @@
     },
     {
       "vessel": "MSC ADRIANA II",
-      "voyage": "AC652A",
+      "voyage": "AC653A",
       "eta": "2026-12-23 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
