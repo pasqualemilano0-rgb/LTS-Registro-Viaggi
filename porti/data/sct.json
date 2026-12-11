@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T12:00:16.187Z",
+  "acquired_at": "2026-12-11T12:30:16.255Z",
   "rows": [
     {
       "vessel": "MSC ATHOS",
@@ -86,7 +86,7 @@
     },
     {
       "vessel": "MEDKON PERLA",
-      "voyage": "649E",
+      "voyage": "647E",
       "eta": "12/12/2026 00:00",
       "closing": "11/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -256,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-11T12:00:16.187Z",
-  "data_changed_at": "2026-12-11T11:45:16.244Z"
+  "updated_at": "2026-12-11T12:30:16.255Z",
+  "data_changed_at": "2026-12-11T12:15:16.185Z"
 }
