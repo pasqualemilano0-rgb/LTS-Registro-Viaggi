@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T16:00:16.258Z",
+  "acquired_at": "2026-12-11T16:30:16.224Z",
   "rows": [
     {
       "vessel": "MSC ATHOS",
@@ -44,15 +44,6 @@
       "voyage": "091226E",
       "eta": "11/12/2026 00:00",
       "closing": "10/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
-      "eta": "11/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -134,6 +125,15 @@
       "voyage": "180W",
       "eta": "14/12/2026 00:00",
       "closing": "12/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
+      "eta": "15/12/2026 00:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-11T16:00:16.258Z",
-  "data_changed_at": "2026-12-11T16:00:16.258Z"
+  "updated_at": "2026-12-11T16:30:16.224Z",
+  "data_changed_at": "2026-12-11T16:30:16.224Z"
 }
