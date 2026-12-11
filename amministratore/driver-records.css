@@ -242,3 +242,4 @@
 #admin-records-panel .records-existing-duplicate-action{
  min-height:44px;width:100%;white-space:normal;text-align:center
 }
+.records-card.is-just-saved{box-shadow:0 0 0 3px #2f9e6f;transition:box-shadow .3s}
