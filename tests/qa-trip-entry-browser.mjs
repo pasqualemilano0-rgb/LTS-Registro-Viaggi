@@ -74,39 +74,26 @@ const has=c=>trips().some(t=>norm(t.container)===c);
 const browser=await engine.launch(engine===webkit?{headless:true}:{headless:true,executablePath:process.env.LTS_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});
 try{
  const {context,page}=await open(browser);
- const card=page.locator('.last-saved-trip');
- // 1. insert: card "Ultimo salvato" appears with Modifica and Ripeti; nothing before the first save
- assert.equal(await card.count(),0,'no card before the first trip');
+ // 1. insert: no "Ultimo salvato" card, original layout, form empty after save
  await fill(page,{client:'ACME QA',city:'GENOVA',container:'ABCD1234567'});
  await save(page);
- await card.waitFor({timeout:10000}).catch(async e=>{console.log('DEBUG writes',serverState.writes,'trips',trips().length,'client=',await val(page,'client'),'err=',await page.locator('.form-error,[role=alert],.error').allInnerTexts());throw e;});
+ await page.waitForFunction(()=>!document.querySelector('input[name="container"]')?.value);
  assert.equal(trips().length,1);assert.equal(serverState.writes,1);
- assert.match(await card.innerText(),/ACME QA.*GENOVA.*ABCD123456\.?7/s);
- assert.equal(await card.getByRole('button',{name:'Modifica'}).count(),1);
- assert.equal(await card.getByRole('button',{name:'Ripeti'}).count(),1);
+ assert.equal(await page.locator('.last-saved-trip').count(),0,'no last-saved card');
  assert.equal(await val(page,'container'),'','form is empty after save');
- // 2. repeat from the card: route copied, container cleared, card hidden, no write yet
- await card.getByRole('button',{name:'Ripeti'}).click();
- await page.waitForFunction(()=>!document.querySelector('.last-saved-trip'));
+ // 2. repeat from the Registro: route copied, container cleared, no write until Save
+ await page.getByRole('button',{name:/Registro viaggi/}).first().click();
+ await page.locator('.trip-repeat-action').first().click();
+ await page.locator('button[data-save]',{hasText:'Salva viaggio'}).waitFor();
  assert.equal(await val(page,'client'),'ACME QA');assert.equal(await val(page,'city'),'GENOVA');assert.equal(await val(page,'container'),'');
  assert.equal(serverState.writes,1,'repeat alone writes nothing');
  await fill(page,{container:'WXYZ7654321'});
  await save(page);
- await card.waitFor({timeout:10000});
- assert.equal(trips().length,2,'repeat creates a new trip, not a duplicate of the first');
+ await page.waitForFunction(()=>!document.querySelector('input[name="container"]')?.value);
+ assert.equal(trips().length,2,'repeat creates a new trip');
  assert.deepEqual(trips().map(t=>norm(t.container)).sort(),['ABCD1234567','WXYZ7654321']);
  assert.equal(new Set(trips().map(t=>t.id)).size,2);
- // 3. edit from the card: stays on Inserisci, updates in place
- await card.getByRole('button',{name:'Modifica'}).click();
- await page.locator('button[data-save]',{hasText:'Salva modifiche'}).waitFor();
- assert.equal(norm(await val(page,'container')),'WXYZ7654321');
- await fill(page,{container:'WXYZ0000000'});
- await save(page);
- await page.locator('button[data-save]',{hasText:'Salva viaggio'}).waitFor({timeout:10000});
- assert.equal(trips().length,2,'edit updates in place');
- assert.ok(has('WXYZ0000000')&&!has('WXYZ7654321'));
- assert.equal(await card.count(),0,'card is not shown after an edit');
- assert.equal(await page.locator('.register-view, [data-tab-panel="register"]').count(),0,'still on Inserisci');
+ assert.equal(await page.locator('.last-saved-trip').count(),0);
  // 4. edit started from the Registro returns to the Registro
  await page.getByRole('button',{name:/Registro viaggi/}).first().click();
  await page.getByRole('button',{name:/^Modifica viaggio ABCD123456\.?7/}).click();
@@ -117,12 +104,12 @@ try{
  assert.equal(await page.locator('button[data-save]').count(),0,'back on the Registro, not the form');
  assert.equal(trips().length,2);
  assert.ok(has('ABCD0000000'));
- // 5. repeat from the Registro: new trip, route copied, original untouched
+ // 3. repeat from the Registro again: route copied, original untouched
  await page.locator('.trip-repeat-action').first().click();
  await page.locator('button[data-save]',{hasText:'Salva viaggio'}).waitFor();
  assert.equal(await val(page,'container'),'');
  assert.ok(['ACME QA'].includes(await val(page,'client')));
  assert.equal(trips().length,2,'no write until Save');
- console.log('ok - insert, repeat, edit-in-place, edit-from-Registro returns to Registro, repeat from Registro (writes '+serverState.writes+')');
+ console.log('ok - insert without card, repeat from Registro, edit-from-Registro returns to Registro (writes '+serverState.writes+')');
  await context.close();
 }finally{await browser.close();server.close();}

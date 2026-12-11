@@ -59,7 +59,6 @@ let lastDeletedTrip=null;
 let lastDeletedCustomer=null;
 let editingId = null;
 let editFromRegister = false;
-let lastSavedTripId = null;
 let editingBaseline = null;
 let draft = newDraft();
 let draftBaselineDate=draft.date;
@@ -968,7 +967,7 @@ function renderInsert(main){
    const savedDate=draft.date;
    month=savedDate.slice(0,7);registerQuery='';registerFilter='all';registerLimit=REGISTER_PAGE_SIZE;
    const backToRegister=Boolean(existing)&&editFromRegister;
-   lastSavedTripId=existing?null:trip.id;editFromRegister=false;
+   editFromRegister=false;
    editingId=null;editingBaseline=null;draft={...newDraft(),date:savedDate};draftBaselineDate=savedDate;
    try{await store.clearTripEditorDraft();}catch{tripDraftRecoveryMessage='Il viaggio è salvato, ma la vecchia bozza locale non è stata cancellata. Controlla prima di inserire un altro viaggio.';}
    if(backToRegister)navigate('register',{keepDraft:true});else render();
@@ -996,12 +995,6 @@ function renderInsert(main){
  syncDetail.textContent=info.conflict?'Sincronizzazione bloccata: apri Profilo per risolvere il conflitto.':
   info.pending?'Viaggi salvati localmente; invio online in attesa.':
   info.status==='synced'?'Registro sincronizzato online.':'Verifica lo stato di sincronizzazione nella barra in alto.';
- const lastSaved=!editingId&&lastSavedTripId?state.trips.find(item=>item.id===lastSavedTripId):null;
- if(lastSaved)layout.append(el('section',{class:'last-saved-trip',role:'status','aria-label':'Ultimo viaggio salvato'},
-  el('div',{class:'last-saved-text'},el('strong',{},'Ultimo salvato'),el('span',{},`${lastSaved.client} · ${lastSaved.city}${lastSaved.container?' · '+lastSaved.container:''}`)),
-  el('div',{class:'last-saved-actions'},
-   button('Modifica','secondary',()=>editTrip(lastSaved),'edit'),
-   button('Ripeti','secondary',()=>repeatRoute(lastSaved),'refresh'))));
  layout.append(form);
  main.append(layout);
  refreshView=()=>{
@@ -1021,7 +1014,7 @@ function editTrip(trip,{focusNote=false}={}){
  const apply=()=>{
   editingId=trip.id;editingBaseline=tripEditVersion(trip);
   draft={...trip,services:[...trip.services],second:Boolean(trip.secondClient||trip.secondCity),note:trip.note||'',adminNote:trip.adminNote||'',noteOpen:focusNote||Boolean(trip.note||trip.adminNote),servicesOpen:true};
-  editFromRegister=tab==='register';lastSavedTripId=null;
+  editFromRegister=tab==='register';
   keepEditorScratchpad();navigate('insert',{keepDraft:true});
   if(focusNote)document.querySelector('#trip-note')?.focus();
  };
@@ -1031,7 +1024,7 @@ function editTrip(trip,{focusNote=false}={}){
 }
 function repeatRoute(trip){
  const apply=()=>{
-  editingId=null;editFromRegister=false;lastSavedTripId=null;
+  editingId=null;editFromRegister=false;
   editingBaseline=null;
   draft=quickTripFromRoute(trip,today());
   keepEditorScratchpad();navigate('insert');
