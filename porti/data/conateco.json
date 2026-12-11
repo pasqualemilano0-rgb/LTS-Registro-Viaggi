@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-11T10:30:16.197Z",
+  "acquired_at": "2026-12-11T11:00:16.176Z",
   "rows": [
     {
       "vessel": "MSC GISELLE",
