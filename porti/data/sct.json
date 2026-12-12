@@ -1,38 +1,11 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-12T22:30:16.198Z",
+  "acquired_at": "2026-12-12T23:00:16.202Z",
   "rows": [
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "326",
-      "eta": "11/12/2026 00:00",
-      "closing": "09/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "POL STELLA",
-      "voyage": "091226E",
-      "eta": "11/12/2026 00:00",
-      "closing": "10/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MIRA",
-      "voyage": "MIR0226E",
-      "eta": "11/12/2026 09:00",
-      "closing": "10/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "DEPARTED"
-    },
-    {
-      "vessel": "MASTERY D",
-      "voyage": "1026E",
+      "vessel": "MEDKON PERLA",
+      "voyage": "647E",
       "eta": "12/12/2026 00:00",
       "closing": "11/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -40,8 +13,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON PERLA",
-      "voyage": "647E",
+      "vessel": "MASTERY D",
+      "voyage": "1026E",
       "eta": "12/12/2026 00:00",
       "closing": "11/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -76,8 +49,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL GUANGZHOU",
-      "voyage": "180W",
+      "vessel": "GRANDE SVEZIA",
+      "voyage": "GSV0926",
       "eta": "14/12/2026 00:00",
       "closing": "12/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -85,8 +58,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GRANDE SVEZIA",
-      "voyage": "GSV0926",
+      "vessel": "OOCL GUANGZHOU",
+      "voyage": "180W",
       "eta": "14/12/2026 00:00",
       "closing": "12/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -103,19 +76,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "RACHEL BORCHARD",
-      "voyage": "1036",
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
       "eta": "15/12/2026 00:00",
-      "closing": "14/12/2026 17:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
+      "vessel": "RACHEL BORCHARD",
+      "voyage": "1036",
       "eta": "15/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
+      "closing": "14/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -130,26 +103,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "X-PRESS SAGARMALA",
-      "voyage": "651W",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "538",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "KATHERINE BORCHARD",
-      "voyage": "1160",
+      "vessel": "ADRASTOS",
+      "voyage": "0HWLME1MA",
       "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -166,8 +121,26 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ADRASTOS",
-      "voyage": "0HWLME1MA",
+      "vessel": "KATHERINE BORCHARD",
+      "voyage": "1160",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VENTO DI MAESTRALE",
+      "voyage": "538",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "X-PRESS SAGARMALA",
+      "voyage": "651W",
       "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -229,6 +202,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "GRANDE SENEGAL",
+      "voyage": "GSE0826",
+      "eta": "18/12/2026 00:00",
+      "closing": "17/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "VENTO DI LEVANTE",
       "voyage": "842",
       "eta": "18/12/2026 00:00",
@@ -238,15 +220,24 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GRANDE SENEGAL",
-      "voyage": "GSE0826",
-      "eta": "18/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
+      "vessel": "MSC RIDA VIII",
+      "voyage": "MG651W",
+      "eta": "20/12/2026 00:00",
+      "closing": "19/12/2026 10:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "K-RIVER",
+      "voyage": "1026W",
+      "eta": "20/12/2026 08:00",
+      "closing": "19/12/2026 10:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-12T22:30:16.198Z",
-  "data_changed_at": "2026-12-12T12:00:16.554Z"
+  "updated_at": "2026-12-12T23:00:16.202Z",
+  "data_changed_at": "2026-12-12T23:00:16.202Z"
 }
