@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-12T11:30:16.146Z",
+  "acquired_at": "2026-12-12T12:00:16.554Z",
   "rows": [
     {
       "vessel": "MEDKON NLS",
@@ -220,6 +220,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MSC DENIZLI",
+      "voyage": "DO649R",
+      "eta": "17/12/2026 08:00",
+      "closing": "16/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "VENTO DI LEVANTE",
       "voyage": "842",
       "eta": "18/12/2026 00:00",
@@ -238,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-12T11:30:16.146Z",
-  "data_changed_at": "2026-12-12T11:00:16.192Z"
+  "updated_at": "2026-12-12T12:00:16.554Z",
+  "data_changed_at": "2026-12-12T12:00:16.554Z"
 }
