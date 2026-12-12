@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-12T08:30:16.216Z",
+  "acquired_at": "2026-12-12T09:00:16.233Z",
   "rows": [
     {
       "vessel": "MEDKON NLS",
@@ -70,7 +70,7 @@
       "vessel": "ULYSSE",
       "voyage": "131226E",
       "eta": "13/12/2026 00:00",
-      "closing": "12/12/2026 10:00",
+      "closing": "12/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -79,7 +79,7 @@
       "vessel": "OOCL GUANGZHOU",
       "voyage": "180W",
       "eta": "14/12/2026 00:00",
-      "closing": "12/12/2026 10:00",
+      "closing": "12/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -88,7 +88,7 @@
       "vessel": "GRANDE SVEZIA",
       "voyage": "GSV0926",
       "eta": "14/12/2026 00:00",
-      "closing": "12/12/2026 10:00",
+      "closing": "12/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -97,7 +97,7 @@
       "vessel": "HILDE A",
       "voyage": "MAS33E26",
       "eta": "14/12/2026 00:00",
-      "closing": "12/12/2026 10:00",
+      "closing": "12/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -238,6 +238,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-12T08:30:16.216Z",
-  "data_changed_at": "2026-12-11T23:00:16.243Z"
+  "updated_at": "2026-12-12T09:00:16.233Z",
+  "data_changed_at": "2026-12-12T09:00:16.233Z"
 }
