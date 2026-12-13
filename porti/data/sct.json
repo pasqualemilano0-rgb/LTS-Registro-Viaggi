@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-13T09:30:16.213Z",
+  "acquired_at": "2026-12-13T10:00:16.185Z",
   "rows": [
     {
       "vessel": "MEDKON PERLA",
@@ -42,16 +42,7 @@
     {
       "vessel": "ULYSSE",
       "voyage": "131226E",
-      "eta": "13/12/2026 00:00",
-      "closing": "12/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "GRANDE SVEZIA",
-      "voyage": "GSV0926",
-      "eta": "14/12/2026 00:00",
+      "eta": "13/12/2026 08:00",
       "closing": "12/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -60,6 +51,15 @@
     {
       "vessel": "OOCL GUANGZHOU",
       "voyage": "180W",
+      "eta": "14/12/2026 00:00",
+      "closing": "12/12/2026 10:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "GRANDE SVEZIA",
+      "voyage": "GSV0926",
       "eta": "14/12/2026 00:00",
       "closing": "12/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -238,6 +238,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-13T09:30:16.213Z",
-  "data_changed_at": "2026-12-13T06:00:16.195Z"
+  "updated_at": "2026-12-13T10:00:16.185Z",
+  "data_changed_at": "2026-12-13T10:00:16.185Z"
 }
