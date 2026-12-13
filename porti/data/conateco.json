@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-13T22:30:16.124Z",
+  "acquired_at": "2026-12-13T23:00:16.191Z",
   "rows": [
     {
       "vessel": "MSC KILIMANJARO",
@@ -123,28 +123,11 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC LUANDA VIII",
-      "voyage": "MZ648A",
-      "eta": "2026-12-13 00:00",
-      "vessel_status": "PRE",
-      "category": "PRESENTI",
-      "voyage_id": "202600410",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "NO_ACCETTA_CARICO",
-      "stop_cargo": "S",
-      "external_depot": "",
-      "opening": "2026-12-02 12:00",
-      "closing": "2026-12-12 10:00",
-      "notes": "ACCETT.RETROPORTO 26/11 14:00 LOAD DRAGON SERVICE",
-      "source_conflict": false
-    },
-    {
       "vessel": "CONTSHIP JOY",
       "voyage": "AG650A",
       "eta": "2026-12-14 00:00",
       "vessel_status": "PRE",
-      "category": "PREVISTE",
+      "category": "PRESENTI",
       "voyage_id": "202600408",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
