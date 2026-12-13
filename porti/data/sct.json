@@ -1,17 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-13T10:00:16.185Z",
+  "acquired_at": "2026-12-13T10:30:16.192Z",
   "rows": [
-    {
-      "vessel": "MEDKON PERLA",
-      "voyage": "647E",
-      "eta": "12/12/2026 00:00",
-      "closing": "11/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "ARRIVED"
-    },
     {
       "vessel": "MASTERY D",
       "voyage": "1026E",
@@ -20,6 +11,15 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "MEDKON PERLA",
+      "voyage": "647E",
+      "eta": "12/12/2026 00:00",
+      "closing": "11/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "ARRIVED"
     },
     {
       "vessel": "MSC BHAVYA",
@@ -76,19 +76,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
+      "vessel": "RACHEL BORCHARD",
+      "voyage": "1036",
       "eta": "15/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
+      "closing": "14/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "RACHEL BORCHARD",
-      "voyage": "1036",
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
       "eta": "15/12/2026 00:00",
-      "closing": "14/12/2026 17:00",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -103,26 +103,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ADRASTOS",
-      "voyage": "0HWLME1MA",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "BARCELONA EXPRESS",
-      "voyage": "87W51",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "KATHERINE BORCHARD",
-      "voyage": "1160",
+      "vessel": "X-PRESS SAGARMALA",
+      "voyage": "651W",
       "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -139,8 +121,26 @@
       "status": "PENDING"
     },
     {
-      "vessel": "X-PRESS SAGARMALA",
-      "voyage": "651W",
+      "vessel": "KATHERINE BORCHARD",
+      "voyage": "1160",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "BARCELONA EXPRESS",
+      "voyage": "87W51",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ADRASTOS",
+      "voyage": "0HWLME1MA",
       "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -193,12 +193,12 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC DENIZLI",
-      "voyage": "DO649R",
-      "eta": "17/12/2026 08:00",
-      "closing": "16/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
+      "vessel": "VENTO DI LEVANTE",
+      "voyage": "842",
+      "eta": "18/12/2026 00:00",
+      "closing": "17/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -208,15 +208,6 @@
       "closing": "17/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "VENTO DI LEVANTE",
-      "voyage": "842",
-      "eta": "18/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -238,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-13T10:00:16.185Z",
-  "data_changed_at": "2026-12-13T10:00:16.185Z"
+  "updated_at": "2026-12-13T10:30:16.192Z",
+  "data_changed_at": "2026-12-13T10:30:16.192Z"
 }
