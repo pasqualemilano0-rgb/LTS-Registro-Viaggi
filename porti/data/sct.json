@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-13T05:30:16.185Z",
+  "acquired_at": "2026-12-13T06:00:16.195Z",
   "rows": [
     {
       "vessel": "MEDKON PERLA",
@@ -10,7 +10,7 @@
       "closing": "11/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
+      "status": "ARRIVED"
     },
     {
       "vessel": "MASTERY D",
@@ -238,6 +238,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-13T05:30:16.185Z",
-  "data_changed_at": "2026-12-12T23:00:16.202Z"
+  "updated_at": "2026-12-13T06:00:16.195Z",
+  "data_changed_at": "2026-12-13T06:00:16.195Z"
 }
