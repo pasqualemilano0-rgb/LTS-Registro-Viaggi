@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-13T23:00:16.191Z",
+  "acquired_at": "2026-12-13T23:30:16.160Z",
   "rows": [
     {
       "vessel": "MSC KILIMANJARO",
@@ -249,10 +249,10 @@
       "category": "PREVISTE",
       "voyage_id": "202600404",
       "carrier": "X-PRESS CONTAINER LINE",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
       "stop_cargo": "",
-      "external_depot": "S",
+      "external_depot": "",
       "opening": "2026-12-14 06:30",
       "closing": "2026-12-16 17:00",
       "notes": "ACCETT.RETROPORTO 10/12 09:00",
