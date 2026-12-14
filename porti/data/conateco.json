@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-14T13:30:16.273Z",
+  "acquired_at": "2026-12-14T14:00:16.343Z",
   "rows": [
     {
       "vessel": "MSC KILIMANJARO",
@@ -159,9 +159,9 @@
     {
       "vessel": "CONTSHIP JOY",
       "voyage": "AG650A",
-      "eta": "2026-12-14 00:00",
-      "vessel_status": "PRE",
-      "category": "PRESENTI",
+      "eta": "2026-12-14 14:30",
+      "vessel_status": "ARR",
+      "category": "ORMEGGIATE",
       "voyage_id": "202600408",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
@@ -203,7 +203,7 @@
       "stop_cargo": "",
       "external_depot": "",
       "opening": "2026-12-07 14:00",
-      "closing": "2026-12-15 17:00",
+      "closing": "2026-12-16 12:00",
       "notes": "ACCETT.RETROPORTO 02/12 14:00",
       "source_conflict": false
     },
