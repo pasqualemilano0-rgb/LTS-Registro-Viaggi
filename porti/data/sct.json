@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-14T03:30:16.174Z",
+  "acquired_at": "2026-12-14T04:00:16.198Z",
   "rows": [
     {
       "vessel": "JEAN PIERRE A",
@@ -220,6 +220,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-14T03:30:16.174Z",
+  "updated_at": "2026-12-14T04:00:16.198Z",
   "data_changed_at": "2026-12-13T23:00:16.191Z"
 }
