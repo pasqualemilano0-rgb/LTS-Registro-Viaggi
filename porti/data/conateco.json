@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-14T08:00:16.204Z",
+  "acquired_at": "2026-12-14T08:30:16.246Z",
   "rows": [
     {
       "vessel": "MSC KILIMANJARO",
@@ -278,7 +278,7 @@
     {
       "vessel": "RIJNBORG",
       "voyage": "038S",
-      "eta": "2026-12-17 00:00",
+      "eta": "2026-12-18 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600404",
@@ -288,7 +288,7 @@
       "stop_cargo": "",
       "external_depot": "",
       "opening": "2026-12-14 06:30",
-      "closing": "2026-12-16 17:00",
+      "closing": "2026-12-17 17:00",
       "notes": "ACCETT.RETROPORTO 10/12 09:00",
       "source_conflict": false
     },
@@ -414,7 +414,7 @@
     {
       "vessel": "RIJNBORG",
       "voyage": "039S",
-      "eta": "2026-12-24 00:00",
+      "eta": "2026-12-25 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600428",
