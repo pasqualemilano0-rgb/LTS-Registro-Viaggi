@@ -1,17 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-14T11:30:16.138Z",
+  "acquired_at": "2026-12-14T12:00:16.145Z",
   "rows": [
-    {
-      "vessel": "JEAN PIERRE A",
-      "voyage": "MPS0N0W19",
-      "eta": "13/12/2026 00:00",
-      "closing": "12/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "MEDKON PERLA",
       "voyage": "647E",
@@ -20,6 +11,15 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "DEPARTED"
+    },
+    {
+      "vessel": "JEAN PIERRE A",
+      "voyage": "MPS0N0W19",
+      "eta": "13/12/2026 08:00",
+      "closing": "12/12/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     },
     {
       "vessel": "ULYSSE",
@@ -52,7 +52,7 @@
       "vessel": "HILDE A",
       "voyage": "MAS33E26",
       "eta": "14/12/2026 00:00",
-      "closing": "12/12/2026 10:00 CLOSED",
+      "closing": "15/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -229,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-14T11:30:16.138Z",
-  "data_changed_at": "2026-12-14T10:30:16.153Z"
+  "updated_at": "2026-12-14T12:00:16.145Z",
+  "data_changed_at": "2026-12-14T12:00:16.145Z"
 }
