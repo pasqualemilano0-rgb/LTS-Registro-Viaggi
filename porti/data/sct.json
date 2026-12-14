@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-14T14:00:16.343Z",
+  "acquired_at": "2026-12-14T14:30:16.309Z",
   "rows": [
     {
       "vessel": "MEDKON PERLA",
@@ -229,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-14T14:00:16.343Z",
+  "updated_at": "2026-12-14T14:30:16.309Z",
   "data_changed_at": "2026-12-14T13:15:16.460Z"
 }
