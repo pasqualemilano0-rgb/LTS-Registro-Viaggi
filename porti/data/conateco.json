@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-14T10:00:16.178Z",
+  "acquired_at": "2026-12-14T10:30:16.153Z",
   "rows": [
     {
       "vessel": "MSC KILIMANJARO",
@@ -414,7 +414,7 @@
     {
       "vessel": "RIJNBORG",
       "voyage": "039S",
-      "eta": "2026-12-25 00:00",
+      "eta": "2026-12-26 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600428",

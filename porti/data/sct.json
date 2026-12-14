@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-14T10:00:16.178Z",
+  "acquired_at": "2026-12-14T10:30:16.153Z",
   "rows": [
     {
       "vessel": "JEAN PIERRE A",
@@ -76,15 +76,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC LUCY",
-      "voyage": "MG650W",
-      "eta": "15/12/2026 17:00",
-      "closing": "14/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "ADRASTOS",
       "voyage": "0HWLME1MA",
       "eta": "16/12/2026 00:00",
@@ -133,6 +124,15 @@
       "vessel": "ALOPO",
       "voyage": "2226W",
       "eta": "16/12/2026 08:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MSC LUCY",
+      "voyage": "MG650W",
+      "eta": "16/12/2026 12:00",
       "closing": "15/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -229,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-14T10:00:16.178Z",
-  "data_changed_at": "2026-12-14T06:30:16.179Z"
+  "updated_at": "2026-12-14T10:30:16.153Z",
+  "data_changed_at": "2026-12-14T10:30:16.153Z"
 }
