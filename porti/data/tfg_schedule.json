@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-14T14:23:41.000Z",
-  "acquired_at": "2026-12-14T18:30:16.308Z",
+  "source_updated_at": "2026-12-14T18:48:43.000Z",
+  "acquired_at": "2026-12-14T19:00:16.257Z",
   "rows": [
     {
       "vessel": "ARGENTINIAN",
@@ -59,12 +59,23 @@
       "destination": "INTERNO PORTO"
     },
     {
+      "vessel": "CHRISTINA",
+      "arrival_voyage": "AGA0E0S19",
+      "departure_voyage": "AGA0E0S19",
+      "eta": "15/12/26 06:00",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "15/12/26 10:00:00",
+      "fast_corridor_cut_off": "14/12/2615:20:00",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
       "vessel": "GABRIEL A",
       "arrival_voyage": "0HWLOE1MA",
       "departure_voyage": "0HWLOE1MA",
-      "eta": "15/12/26",
+      "eta": "15/12/26 20:00",
       "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "custom_close_time": "16/12/26 10:00:00",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
@@ -73,7 +84,7 @@
       "vessel": "ADRASTOS",
       "arrival_voyage": "0HWLME1MA",
       "departure_voyage": "0HWLME1MA",
-      "eta": "16/12/26",
+      "eta": "16/12/26 09:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -81,21 +92,10 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "CHRISTINA",
-      "arrival_voyage": "AGA0E0S19",
-      "departure_voyage": "AGA0E0S19",
-      "eta": "16/12/26",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "14/12/2615:20:00",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
       "vessel": "SUNAID X",
       "arrival_voyage": "020",
       "departure_voyage": "020",
-      "eta": "16/12/26",
+      "eta": "16/12/26 11:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -106,7 +106,7 @@
       "vessel": "X PRESS SAGARMALA",
       "arrival_voyage": "650E",
       "departure_voyage": "651W",
-      "eta": "17/12/26",
+      "eta": "17/12/26 06:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
