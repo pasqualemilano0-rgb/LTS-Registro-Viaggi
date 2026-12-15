@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-15T15:00:16.242Z",
+  "acquired_at": "2026-12-15T16:00:16.232Z",
   "rows": [
     {
       "vessel": "GRANDE SVEZIA",
@@ -34,7 +34,7 @@
       "vessel": "HILDE A",
       "voyage": "MAS33E26",
       "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
+      "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -43,7 +43,7 @@
       "vessel": "ADRASTOS",
       "voyage": "0HWLME1MA",
       "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
+      "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -52,7 +52,7 @@
       "vessel": "BARCELONA EXPRESS",
       "voyage": "87W51",
       "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
+      "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
@@ -61,7 +61,7 @@
       "vessel": "KATHERINE BORCHARD",
       "voyage": "1160",
       "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
+      "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -70,7 +70,7 @@
       "vessel": "VENTO DI MAESTRALE",
       "voyage": "538",
       "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
+      "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -79,7 +79,7 @@
       "vessel": "X-PRESS SAGARMALA",
       "voyage": "651W",
       "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
+      "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -88,7 +88,7 @@
       "vessel": "ALOPO",
       "voyage": "2226W",
       "eta": "16/12/2026 08:00",
-      "closing": "15/12/2026 17:00",
+      "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -97,7 +97,7 @@
       "vessel": "MSC LUCY",
       "voyage": "MG650W",
       "eta": "16/12/2026 12:00",
-      "closing": "15/12/2026 17:00",
+      "closing": "16/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -124,7 +124,7 @@
       "vessel": "DETROIT EXPRESS",
       "voyage": "87W51",
       "eta": "17/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
+      "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -283,6 +283,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-15T15:00:16.242Z",
-  "data_changed_at": "2026-12-15T15:00:16.242Z"
+  "updated_at": "2026-12-15T16:00:16.232Z",
+  "data_changed_at": "2026-12-15T16:00:16.232Z"
 }
