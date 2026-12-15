@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-15T11:30:16.223Z",
+  "acquired_at": "2026-12-15T12:00:16.221Z",
   "rows": [
     {
       "vessel": "OOCL GUANGZHOU",
@@ -31,15 +31,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "X-PRESS SAGARMALA",
-      "voyage": "651W",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "HILDE A",
       "voyage": "MAS33E26",
       "eta": "16/12/2026 00:00",
@@ -49,17 +40,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "538",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "KATHERINE BORCHARD",
-      "voyage": "1160",
+      "vessel": "ADRASTOS",
+      "voyage": "0HWLME1MA",
       "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -76,8 +58,26 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ADRASTOS",
-      "voyage": "0HWLME1MA",
+      "vessel": "KATHERINE BORCHARD",
+      "voyage": "1160",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VENTO DI MAESTRALE",
+      "voyage": "538",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "X-PRESS SAGARMALA",
+      "voyage": "651W",
       "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -103,10 +103,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "LONDON EXPRESS",
-      "voyage": "650W",
+      "vessel": "CONTSHIP ERA",
+      "voyage": "95E",
       "eta": "17/12/2026 00:00",
-      "closing": "16/12/2026 17:00",
+      "closing": "17/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -130,10 +130,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "CONTSHIP ERA",
-      "voyage": "95E",
+      "vessel": "LONDON EXPRESS",
+      "voyage": "650W",
       "eta": "17/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
+      "closing": "16/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -141,6 +141,15 @@
     {
       "vessel": "MIRIAM BORCHARD",
       "voyage": "1047",
+      "eta": "17/12/2026 08:00",
+      "closing": "16/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MSC DENIZLI",
+      "voyage": "DO649R",
       "eta": "17/12/2026 08:00",
       "closing": "16/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -166,8 +175,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1626W",
+      "vessel": "MASTERY D",
+      "voyage": "1026E",
       "eta": "19/12/2026 00:00",
       "closing": "18/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -175,8 +184,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MASTERY D",
-      "voyage": "1026E",
+      "vessel": "MAIKE D",
+      "voyage": "1626W",
       "eta": "19/12/2026 00:00",
       "closing": "18/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -211,10 +220,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL KOBE",
-      "voyage": "649N",
+      "vessel": "KINGSTON",
+      "voyage": "025W",
       "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 10:00",
+      "closing": "19/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -229,19 +238,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "KINGSTON",
-      "voyage": "025W",
+      "vessel": "OOCL KOBE",
+      "voyage": "649N",
       "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -249,6 +249,15 @@
     {
       "vessel": "X-PRESS SALWEEN",
       "voyage": "652W",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MEDKON NLS",
+      "voyage": "327",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -265,6 +274,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-15T11:30:16.223Z",
-  "data_changed_at": "2026-12-15T11:15:16.241Z"
+  "updated_at": "2026-12-15T12:00:16.221Z",
+  "data_changed_at": "2026-12-15T12:00:16.221Z"
 }
