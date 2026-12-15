@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-15T10:30:16.216Z",
+  "acquired_at": "2026-12-15T11:00:16.437Z",
   "rows": [
     {
       "vessel": "OOCL GUANGZHOU",
@@ -26,15 +26,6 @@
       "voyage": "1036",
       "eta": "15/12/2026 00:00",
       "closing": "14/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
-      "eta": "15/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -202,6 +193,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
+      "eta": "20/12/2026 00:00",
+      "closing": "30/11/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "K-RIVER",
       "voyage": "1026W",
       "eta": "20/12/2026 08:00",
@@ -229,6 +229,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "KINGSTON",
+      "voyage": "025W",
+      "eta": "21/12/2026 00:00",
+      "closing": "19/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "MEDKON NLS",
       "voyage": "327",
       "eta": "22/12/2026 00:00",
@@ -245,8 +254,17 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "MICHEL A",
+      "voyage": "MAS34E26",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-15T10:30:16.216Z",
-  "data_changed_at": "2026-12-15T09:45:16.743Z"
+  "updated_at": "2026-12-15T11:00:16.437Z",
+  "data_changed_at": "2026-12-15T10:45:16.159Z"
 }

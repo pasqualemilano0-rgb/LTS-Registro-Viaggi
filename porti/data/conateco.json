@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-15T10:30:16.216Z",
+  "acquired_at": "2026-12-15T11:00:16.437Z",
   "rows": [
     {
       "vessel": "MSC KILIMANJARO",
@@ -215,8 +215,8 @@
       "category": "PREVISTE",
       "voyage_id": "202600437",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
       "stop_cargo": "",
       "external_depot": "",
       "opening": "",
@@ -249,10 +249,10 @@
       "category": "PREVISTE",
       "voyage_id": "202600422",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
       "stop_cargo": "",
-      "external_depot": "S",
+      "external_depot": "",
       "opening": "2026-12-15 12:00",
       "closing": "2026-12-17 17:00",
       "notes": "ACCETT.RETROPORTO 11/12 07:00",
