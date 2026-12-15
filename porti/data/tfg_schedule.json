@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-15T12:54:30.000Z",
-  "acquired_at": "2026-12-15T14:00:16.323Z",
+  "source_updated_at": "2026-12-15T14:29:26.000Z",
+  "acquired_at": "2026-12-15T14:30:16.265Z",
   "rows": [
     {
       "vessel": "SUNAID X",
@@ -87,7 +87,7 @@
       "eta": "16/12/26 11:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
+      "fast_corridor_cut_off": "15/12/2615:30:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
