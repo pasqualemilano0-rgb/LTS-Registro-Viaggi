@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-15T09:00:17.078Z",
+  "acquired_at": "2026-12-15T09:30:16.227Z",
   "rows": [
     {
       "vessel": "OOCL GUANGZHOU",
@@ -22,19 +22,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "RACHEL BORCHARD",
-      "voyage": "1036",
+      "vessel": "LIDER TRABZON",
+      "voyage": "1126",
       "eta": "15/12/2026 00:00",
-      "closing": "14/12/2026 17:00 CLOSED",
+      "closing": "30/11/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "LIDER TRABZON",
-      "voyage": "1126",
+      "vessel": "RACHEL BORCHARD",
+      "voyage": "1036",
       "eta": "15/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
+      "closing": "14/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -112,6 +112,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "CONTSHIP ERA",
+      "voyage": "95E",
+      "eta": "17/12/2026 00:00",
+      "closing": "17/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "DETROIT EXPRESS",
       "voyage": "87W51",
       "eta": "17/12/2026 00:00",
@@ -125,15 +134,6 @@
       "voyage": "650W",
       "eta": "17/12/2026 00:00",
       "closing": "16/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "CONTSHIP ERA",
-      "voyage": "95E",
-      "eta": "17/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -161,6 +161,15 @@
       "voyage": "842",
       "eta": "18/12/2026 00:00",
       "closing": "17/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MASTERY D",
+      "voyage": "1026E",
+      "eta": "19/12/2026 00:00",
+      "closing": "11/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -220,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-15T09:00:17.078Z",
-  "data_changed_at": "2026-12-15T07:00:16.213Z"
+  "updated_at": "2026-12-15T09:30:16.227Z",
+  "data_changed_at": "2026-12-15T09:30:16.227Z"
 }
