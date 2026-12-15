@@ -1,17 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-15T14:30:16.265Z",
+  "acquired_at": "2026-12-15T15:00:16.242Z",
   "rows": [
-    {
-      "vessel": "OOCL GUANGZHOU",
-      "voyage": "180W",
-      "eta": "14/12/2026 00:00",
-      "closing": "12/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "GRANDE SVEZIA",
       "voyage": "GSV0926",
@@ -26,6 +17,15 @@
       "voyage": "1036",
       "eta": "15/12/2026 00:00",
       "closing": "14/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "OOCL GUANGZHOU",
+      "voyage": "180W",
+      "eta": "15/12/2026 08:00",
+      "closing": "12/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -272,8 +272,17 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "JOANNA BORCHARD",
+      "voyage": "1198",
+      "eta": "22/12/2026 08:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-15T14:30:16.265Z",
-  "data_changed_at": "2026-12-15T14:00:16.323Z"
+  "updated_at": "2026-12-15T15:00:16.242Z",
+  "data_changed_at": "2026-12-15T15:00:16.242Z"
 }

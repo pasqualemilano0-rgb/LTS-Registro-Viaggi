@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-15T14:29:26.000Z",
-  "acquired_at": "2026-12-15T14:30:16.265Z",
+  "source_updated_at": "2026-12-15T14:56:20.000Z",
+  "acquired_at": "2026-12-15T15:00:16.242Z",
   "rows": [
     {
       "vessel": "SUNAID X",
@@ -103,7 +103,7 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "T-MOON",
+      "vessel": "TYCOON S",
       "arrival_voyage": "001",
       "departure_voyage": "001",
       "eta": "20/12/26",
@@ -169,7 +169,7 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "T-MOON",
+      "vessel": "TYCOON S",
       "arrival_voyage": "002",
       "departure_voyage": "002",
       "eta": "29/12/26",
