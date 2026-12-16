@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T10:00:16.202Z",
+  "acquired_at": "2026-12-16T10:30:16.220Z",
   "rows": [
     {
       "vessel": "RACHEL BORCHARD",
@@ -31,26 +31,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ADRASTOS",
-      "voyage": "0HWLME1MA",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "BARCELONA EXPRESS",
-      "voyage": "87W51",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "KATHERINE BORCHARD",
-      "voyage": "1160",
+      "vessel": "HILDE A",
+      "voyage": "MAS33E26",
       "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -76,8 +58,26 @@
       "status": "PENDING"
     },
     {
-      "vessel": "HILDE A",
-      "voyage": "MAS33E26",
+      "vessel": "KATHERINE BORCHARD",
+      "voyage": "1160",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "BARCELONA EXPRESS",
+      "voyage": "87W51",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ADRASTOS",
+      "voyage": "0HWLME1MA",
       "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -103,10 +103,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "CONTSHIP ERA",
-      "voyage": "95E",
+      "vessel": "LONDON EXPRESS",
+      "voyage": "650W",
       "eta": "17/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
+      "closing": "17/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -121,10 +121,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "LONDON EXPRESS",
-      "voyage": "650W",
+      "vessel": "CONTSHIP ERA",
+      "voyage": "95E",
       "eta": "17/12/2026 00:00",
-      "closing": "16/12/2026 17:00",
+      "closing": "17/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -148,15 +148,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MASTERY D",
-      "voyage": "1026E",
-      "eta": "19/12/2026 00:00",
-      "closing": "18/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MAIKE D",
       "voyage": "1626W",
       "eta": "19/12/2026 00:00",
@@ -166,10 +157,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC RIDA VIII",
-      "voyage": "MG651W",
-      "eta": "20/12/2026 00:00",
-      "closing": "19/12/2026 10:00",
+      "vessel": "MASTERY D",
+      "voyage": "1026E",
+      "eta": "19/12/2026 00:00",
+      "closing": "18/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -178,15 +169,15 @@
       "vessel": "LIDER TRABZON",
       "voyage": "1126",
       "eta": "20/12/2026 00:00",
-      "closing": "30/11/2026 12:00 CLOSED",
+      "closing": "19/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "K-RIVER",
-      "voyage": "1026W",
-      "eta": "20/12/2026 08:00",
+      "vessel": "MSC RIDA VIII",
+      "voyage": "MG651W",
+      "eta": "20/12/2026 00:00",
       "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -202,9 +193,9 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL KOBE",
-      "voyage": "649N",
-      "eta": "21/12/2026 00:00",
+      "vessel": "K-RIVER",
+      "voyage": "1026W",
+      "eta": "20/12/2026 08:00",
       "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -220,19 +211,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "X-PRESS SALWEEN",
-      "voyage": "652W",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "vessel": "OOCL KOBE",
+      "voyage": "649N",
+      "eta": "21/12/2026 00:00",
+      "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -249,6 +231,24 @@
     {
       "vessel": "VENTO DI LEVANTE",
       "voyage": "842",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MEDKON NLS",
+      "voyage": "327",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "X-PRESS SALWEEN",
+      "voyage": "652W",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -283,6 +283,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-16T10:00:16.202Z",
-  "data_changed_at": "2026-12-16T10:00:16.202Z"
+  "updated_at": "2026-12-16T10:30:16.220Z",
+  "data_changed_at": "2026-12-16T10:30:16.220Z"
 }
