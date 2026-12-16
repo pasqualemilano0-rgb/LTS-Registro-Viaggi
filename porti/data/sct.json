@@ -1,44 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T22:30:16.336Z",
+  "acquired_at": "2026-12-16T23:00:16.253Z",
   "rows": [
-    {
-      "vessel": "RACHEL BORCHARD",
-      "voyage": "1036",
-      "eta": "15/12/2026 00:00",
-      "closing": "14/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "ARRIVED"
-    },
-    {
-      "vessel": "OOCL GUANGZHOU",
-      "voyage": "180W",
-      "eta": "15/12/2026 08:00",
-      "closing": "12/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "DETROIT EXPRESS",
-      "voyage": "87W51",
-      "eta": "15/12/2026 20:00",
-      "closing": "15/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "HILDE A",
-      "voyage": "MAS33E26",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "ADRASTOS",
       "voyage": "0HWLME1MA",
@@ -76,6 +40,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "HILDE A",
+      "voyage": "MAS33E26",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "ALOPO",
       "voyage": "2226W",
       "eta": "16/12/2026 08:00",
@@ -89,6 +62,15 @@
       "voyage": "MG650W",
       "eta": "16/12/2026 12:00",
       "closing": "16/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "CONTSHIP ERA",
+      "voyage": "95E",
+      "eta": "17/12/2026 00:00",
+      "closing": "17/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -112,15 +94,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "CONTSHIP ERA",
-      "voyage": "95E",
-      "eta": "17/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MIRIAM BORCHARD",
       "voyage": "1047",
       "eta": "17/12/2026 08:00",
@@ -139,8 +112,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1626W",
+      "vessel": "MASTERY D",
+      "voyage": "1026E",
       "eta": "19/12/2026 00:00",
       "closing": "18/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -148,8 +121,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MASTERY D",
-      "voyage": "1026E",
+      "vessel": "MAIKE D",
+      "voyage": "1626W",
       "eta": "19/12/2026 00:00",
       "closing": "18/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -220,8 +193,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MICHEL A",
-      "voyage": "MAS34E26",
+      "vessel": "VENTO DI MAESTRALE",
+      "voyage": "538",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -229,8 +202,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "538",
+      "vessel": "MICHEL A",
+      "voyage": "MAS34E26",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -292,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-16T22:30:16.336Z",
-  "data_changed_at": "2026-12-16T17:30:16.260Z"
+  "updated_at": "2026-12-16T23:00:16.253Z",
+  "data_changed_at": "2026-12-16T23:00:16.253Z"
 }
