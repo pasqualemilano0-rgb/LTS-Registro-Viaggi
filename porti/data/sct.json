@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T15:30:16.215Z",
+  "acquired_at": "2026-12-16T16:00:16.350Z",
   "rows": [
     {
       "vessel": "RACHEL BORCHARD",
@@ -88,7 +88,7 @@
       "vessel": "MSC LUCY",
       "voyage": "MG650W",
       "eta": "16/12/2026 12:00",
-      "closing": "16/12/2026 17:00",
+      "closing": "16/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -106,7 +106,7 @@
       "vessel": "GABRIEL A",
       "voyage": "0HWLOE1MA",
       "eta": "17/12/2026 00:00",
-      "closing": "16/12/2026 17:00",
+      "closing": "16/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -124,7 +124,7 @@
       "vessel": "MIRIAM BORCHARD",
       "voyage": "1047",
       "eta": "17/12/2026 08:00",
-      "closing": "16/12/2026 17:00",
+      "closing": "16/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -211,26 +211,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "538",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "VENTO DI LEVANTE",
       "voyage": "842",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -247,8 +229,26 @@
       "status": "PENDING"
     },
     {
+      "vessel": "VENTO DI MAESTRALE",
+      "voyage": "538",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "X-PRESS SALWEEN",
       "voyage": "652W",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MEDKON NLS",
+      "voyage": "327",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -274,6 +274,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "GRANDE MICHIGAN",
+      "voyage": "GMH0726",
+      "eta": "23/12/2026 00:00",
+      "closing": "24/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "SARA BORCHARD",
       "voyage": "0478",
       "eta": "23/12/2026 00:00",
@@ -283,6 +292,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-16T15:30:16.215Z",
-  "data_changed_at": "2026-12-16T14:30:16.262Z"
+  "updated_at": "2026-12-16T16:00:16.350Z",
+  "data_changed_at": "2026-12-16T16:00:16.350Z"
 }
