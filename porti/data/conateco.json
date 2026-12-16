@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T16:00:16.350Z",
+  "acquired_at": "2026-12-16T16:30:16.311Z",
   "rows": [
     {
       "vessel": "RIJNBORG",
@@ -164,9 +164,9 @@
       "category": "PRESENTI",
       "voyage_id": "202600416",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
+      "acceptance_flag": "0",
+      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "stop_cargo": "S",
       "external_depot": "",
       "opening": "2026-12-07 14:00",
       "closing": "2026-12-16 17:00",
