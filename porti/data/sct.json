@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T01:30:16.577Z",
+  "acquired_at": "2026-12-16T02:00:16.184Z",
   "rows": [
     {
       "vessel": "RACHEL BORCHARD",
@@ -292,6 +292,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-16T01:30:16.577Z",
+  "updated_at": "2026-12-16T02:00:16.184Z",
   "data_changed_at": "2026-12-15T23:00:16.241Z"
 }
