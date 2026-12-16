@@ -14,6 +14,7 @@ import * as X from '../shared/document-expiry.mjs';
 import * as R from './expiry-rules.mjs';
 import {saveExpirySummary,clearExpirySummary} from '../shared/expiry-summary-cache.mjs';
 import {detectPushEnvironment,applicationServerKey} from '../push-client.mjs';
+import {classifySubscription,migrateSubscription,validOffer} from './push-key-migration.mjs';
 
 const $=id=>document.getElementById(id);
 const fmt=iso=>typeof iso==='string'&&iso.length===10?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'—';
@@ -24,7 +25,7 @@ let openPreview=()=>{},refreshArchive=()=>{};
 // Card aperte/chiuse scelte dall’utente: sopravvivono al refresh di ogni minuto.
 const expanded=new Map();
 let pendingKind=null;
-const push={env:null,key:null,registration:null,subscription:null,enabled:false,conflict:false,busy:false,ready:false};
+const push={env:null,key:null,registration:null,subscription:null,enabled:false,conflict:false,busy:false,ready:false,keyId:'v1',offer:null};
 
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=String(text);return n;}
 function button(label,cls,fn,type='button'){
@@ -665,12 +666,7 @@ function pushPaint(message,error=false){
  $('push-enable').textContent=push.enabled?'Aggiorna su questo dispositivo':'Attiva notifiche push';
  $('push-test').disabled=!push.enabled||push.busy;$('push-disable').disabled=!push.enabled||push.busy;
  $('push-actions').hidden=!push.env?.supported||!push.ready;
-}
-function sameKey(subscription,key){
- const current=subscription?.options?.applicationServerKey;
- if(!current)return true; // browsers that do not expose it: the server decides
- const bytes=new Uint8Array(current);
- return bytes.length===key.length&&bytes.every((b,i)=>b===key[i]);
+ $('push-upgrade').hidden=!push.offer||!push.enabled;$('push-upgrade').disabled=push.busy;
 }
 async function pushInit(){
  push.env=detectPushEnvironment(window);
@@ -688,12 +684,15 @@ async function pushInit(){
   let timer;
   push.registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Apri prima LTS dalla schermata Home, poi torna qui.')),12000);})]).finally(()=>clearTimeout(timer));
   push.subscription=await push.registration.pushManager.getSubscription();
-  push.conflict=Boolean(push.subscription&&!sameKey(push.subscription,push.key));
+  const granted=Notification.permission==='granted';
+  const status=push.subscription&&granted?await api.pushStatus(push.subscription.toJSON()):null;
+  const kind=classifySubscription({subscription:push.subscription,v1Key:push.key,status});
+  push.conflict=kind.conflict;push.keyId=kind.keyId||'v1';push.offer=push.conflict?null:validOffer(status);
   push.ready=true;
   if(push.conflict){
    pushPaint('Questo dispositivo ha già un’altra registrazione notifiche LTS: per non interrompere i promemoria esistenti non viene modificata. Le scadenze restano nel Centro notifiche.');return;
   }
-  push.enabled=Boolean(push.subscription&&Notification.permission==='granted'&&(await api.pushStatus(push.subscription.toJSON()))?.enabled);
+  push.enabled=Boolean(push.subscription&&granted&&status?.enabled);
   pushPaint(Notification.permission==='denied'?'Notifiche bloccate: consentile nelle impostazioni del dispositivo per LTS.':
    push.enabled?'Avvisi push attivi su questo dispositivo, anche ad app chiusa.':'Attiva le notifiche per ricevere gli avvisi anche ad app chiusa.');
  }catch(error){push.ready=false;pushPaint(error?.message||'Notifiche non verificabili ora. Riprova più tardi.',true);}
@@ -713,6 +712,21 @@ async function pushEnable(){
   if(result?.enabled!==true)throw Error('Attivazione non confermata.');
   push.enabled=true;pushPaint('Avvisi push attivi su questo dispositivo, anche ad app chiusa.');
  }catch(error){pushPaint(error?.message||'Attivazione non completata. Riprova.',true);}
+ finally{push.busy=false;pushPaint($('push-state').textContent,$('push-state').classList.contains('error'));}
+}
+async function pushMigrate(){
+ if(!push.offer||!push.enabled||push.busy||!push.subscription||Notification.permission!=='granted')return;
+ push.busy=true;pushPaint('Aggiornamento delle notifiche in corso…');
+ try{
+  // Nessuna richiesta di rete prima di unsubscribe/subscribe: l'offerta è già in memoria (Safari richiede il gesto ancora attivo).
+  const timeZone=Intl.DateTimeFormat().resolvedOptions().timeZone||X.EXPIRY_TIME_ZONE;
+  const r=await migrateSubscription({registration:push.registration,subscription:push.subscription,api,offer:push.offer,
+   previous:{keyId:push.keyId,key:push.key},timeZone});
+  push.subscription=r.subscription||push.subscription;
+  if(r.ok){push.keyId=r.keyId;push.offer=null;push.enabled=true;pushPaint('Notifiche aggiornate su questo dispositivo.');}
+  else if(r.recovered){push.enabled=true;pushPaint('Aggiornamento non riuscito: ho ripristinato le notifiche precedenti. Riprova più tardi.',true);}
+  else{push.enabled=false;pushPaint('Aggiornamento non confermato. Premi «Attiva notifiche push» per riattivare gli avvisi.',true);}
+ }catch(error){pushPaint(error?.message||'Aggiornamento non riuscito.',true);}
  finally{push.busy=false;pushPaint($('push-state').textContent,$('push-state').classList.contains('error'));}
 }
 async function pushDisable(){
@@ -774,6 +788,7 @@ export function initExpiry(options={}){
   try{await api.markNotificationsRead('all');await loadNotifications();}catch(e){status(e.message,'error','notif-status');}
  });
  $('push-enable').addEventListener('click',()=>void pushEnable());
+ $('push-upgrade').addEventListener('click',()=>void pushMigrate());
  $('push-disable').addEventListener('click',()=>void pushDisable());
  $('push-test').addEventListener('click',()=>void pushTest());
  if(location.hash==='#notifiche')wantPanel=true;

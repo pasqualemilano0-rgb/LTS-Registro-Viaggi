@@ -103,7 +103,8 @@ export const notifications=()=>request({action:'notifications'});
 export const markNotificationsRead=ids=>request(ids==='all'?{action:'notifications_read',all:true}:{action:'notifications_read',ids});
 export const expirySummary=()=>request({action:'summary'});
 export const pushConfig=()=>request({action:'push_config'});
-export const pushSubscribe=(subscription,timeZone)=>request({action:'push_subscribe',subscription,timeZone});
+// keyId/replacesEndpoint solo se forniti (migrazione V1↔V2): il percorso predefinito invia esattamente il corpo di prima.
+export const pushSubscribe=(subscription,timeZone,options={})=>request({action:'push_subscribe',subscription,timeZone,...(options.keyId?{keyId:options.keyId}:{}),...(options.replacesEndpoint?{replacesEndpoint:options.replacesEndpoint}:{})});
 export const pushUnsubscribe=subscription=>request({action:'push_unsubscribe',subscription});
 export const pushStatus=subscription=>request({action:'push_status',subscription});
 export const pushTest=subscription=>request({action:'push_test',subscription});
