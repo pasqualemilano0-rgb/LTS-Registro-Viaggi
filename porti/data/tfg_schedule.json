@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-16T09:06:22.000Z",
-  "acquired_at": "2026-12-16T13:00:16.226Z",
+  "source_updated_at": "2026-12-16T13:27:37.000Z",
+  "acquired_at": "2026-12-16T13:30:16.336Z",
   "rows": [
     {
       "vessel": "SUNAID X",
@@ -103,17 +103,6 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "TYCOON S",
-      "arrival_voyage": "001",
-      "departure_voyage": "001",
-      "eta": "20/12/26",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
       "vessel": "HANNA",
       "arrival_voyage": "AGA0G0S19",
       "departure_voyage": "AGA0G0S19",
@@ -136,11 +125,22 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "TBN CMA",
+      "vessel": "TYCOON S",
+      "arrival_voyage": "001",
+      "departure_voyage": "001",
+      "eta": "25/12/26",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "CHRISTINA",
       "arrival_voyage": "AGA0K0S19",
       "departure_voyage": "AGA0K0S19",
       "eta": "28/12/26",
-      "acceptance": "CARICO DAL 30/11/26",
+      "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
@@ -169,10 +169,10 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "TYCOON S",
-      "arrival_voyage": "002",
-      "departure_voyage": "002",
-      "eta": "29/12/26",
+      "vessel": "X PRESS SAGARMALA",
+      "arrival_voyage": "652E",
+      "departure_voyage": "653W",
+      "eta": "31/12/26",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -180,9 +180,9 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "X PRESS SAGARMALA",
-      "arrival_voyage": "652E",
-      "departure_voyage": "653W",
+      "vessel": "TYCOON S",
+      "arrival_voyage": "002",
+      "departure_voyage": "002",
       "eta": "31/12/26",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
