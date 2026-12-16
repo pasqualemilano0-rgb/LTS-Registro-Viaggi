@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T07:30:16.227Z",
+  "acquired_at": "2026-12-16T08:30:16.190Z",
   "rows": [
     {
       "vessel": "RACHEL BORCHARD",
@@ -188,8 +188,8 @@
       "voyage": "MG651W",
       "eta": "20/12/2026 00:00",
       "closing": "19/12/2026 10:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -292,6 +292,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-16T07:30:16.227Z",
-  "data_changed_at": "2026-12-15T23:00:16.241Z"
+  "updated_at": "2026-12-16T08:30:16.190Z",
+  "data_changed_at": "2026-12-16T08:15:16.219Z"
 }

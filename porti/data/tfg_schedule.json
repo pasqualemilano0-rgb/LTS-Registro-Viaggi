@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-15T14:56:20.000Z",
-  "acquired_at": "2026-12-16T07:30:16.227Z",
+  "source_updated_at": "2026-12-16T08:23:48.000Z",
+  "acquired_at": "2026-12-16T08:30:16.190Z",
   "rows": [
     {
       "vessel": "SUNAID X",
@@ -118,7 +118,7 @@
       "arrival_voyage": "AGA0G0S19",
       "departure_voyage": "AGA0G0S19",
       "eta": "23/12/26",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
