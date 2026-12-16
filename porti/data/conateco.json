@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T07:00:16.139Z",
+  "acquired_at": "2026-12-16T07:30:16.227Z",
   "rows": [
     {
       "vessel": "RIJNBORG",
@@ -344,23 +344,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "RIJNBORG",
-      "voyage": "039S",
-      "eta": "2026-12-26 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600428",
-      "carrier": "X-PRESS CONTAINER LINE",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "",
-      "closing": "",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
       "vessel": "JOLLY BLUE",
       "voyage": "414",
       "eta": "2026-12-27 00:00",
@@ -395,13 +378,13 @@
       "source_conflict": false
     },
     {
-      "vessel": "JOLLY ORO",
-      "voyage": "395",
-      "eta": "2026-12-31 00:00",
+      "vessel": "RIJNBORG",
+      "voyage": "039S",
+      "eta": "2026-12-30 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600419",
-      "carrier": "LINEA I.MESSINA",
+      "voyage_id": "202600428",
+      "carrier": "X-PRESS CONTAINER LINE",
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
@@ -486,6 +469,23 @@
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202700001",
+      "carrier": "LINEA I.MESSINA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "",
+      "closing": "",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
+      "vessel": "JOLLY ORO",
+      "voyage": "395",
+      "eta": "2027-01-03 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600419",
       "carrier": "LINEA I.MESSINA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
