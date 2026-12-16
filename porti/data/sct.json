@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T09:30:16.212Z",
+  "acquired_at": "2026-12-16T10:00:16.202Z",
   "rows": [
     {
       "vessel": "RACHEL BORCHARD",
@@ -25,6 +25,15 @@
       "vessel": "DETROIT EXPRESS",
       "voyage": "87W51",
       "eta": "15/12/2026 20:00",
+      "closing": "15/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ADRASTOS",
+      "voyage": "0HWLME1MA",
+      "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -60,15 +69,6 @@
     {
       "vessel": "X-PRESS SAGARMALA",
       "voyage": "651W",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "ADRASTOS",
-      "voyage": "0HWLME1MA",
       "eta": "16/12/2026 00:00",
       "closing": "15/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -148,15 +148,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI LEVANTE",
-      "voyage": "842",
-      "eta": "18/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MASTERY D",
       "voyage": "1026E",
       "eta": "19/12/2026 00:00",
@@ -211,19 +202,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "KINGSTON",
-      "voyage": "025W",
+      "vessel": "OOCL KOBE",
+      "voyage": "649N",
       "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 12:00",
+      "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL KOBE",
-      "voyage": "649N",
+      "vessel": "KINGSTON",
+      "voyage": "025W",
       "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 10:00",
+      "closing": "19/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -249,6 +240,15 @@
     {
       "vessel": "MICHEL A",
       "voyage": "MAS34E26",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VENTO DI LEVANTE",
+      "voyage": "842",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -283,6 +283,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-16T09:30:16.212Z",
-  "data_changed_at": "2026-12-16T09:30:16.212Z"
+  "updated_at": "2026-12-16T10:00:16.202Z",
+  "data_changed_at": "2026-12-16T10:00:16.202Z"
 }
