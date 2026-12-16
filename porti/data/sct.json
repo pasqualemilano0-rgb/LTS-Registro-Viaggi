@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T09:00:16.163Z",
+  "acquired_at": "2026-12-16T09:30:16.212Z",
   "rows": [
     {
       "vessel": "RACHEL BORCHARD",
@@ -130,15 +130,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MED DENIZLI",
-      "voyage": "DO649R",
-      "eta": "17/12/2026 08:00",
-      "closing": "16/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MIRIAM BORCHARD",
       "voyage": "1047",
       "eta": "17/12/2026 08:00",
@@ -208,6 +199,15 @@
       "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MED DENIZLI",
+      "voyage": "DO649R",
+      "eta": "20/12/2026 08:00",
+      "closing": "19/12/2026 10:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -283,6 +283,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-16T09:00:16.163Z",
-  "data_changed_at": "2026-12-16T09:00:16.163Z"
+  "updated_at": "2026-12-16T09:30:16.212Z",
+  "data_changed_at": "2026-12-16T09:30:16.212Z"
 }

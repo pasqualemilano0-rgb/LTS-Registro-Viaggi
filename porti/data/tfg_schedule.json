@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-16T08:43:17.000Z",
-  "acquired_at": "2026-12-16T09:00:16.163Z",
+  "source_updated_at": "2026-12-16T09:06:22.000Z",
+  "acquired_at": "2026-12-16T09:30:16.212Z",
   "rows": [
     {
       "vessel": "SUNAID X",
@@ -63,9 +63,20 @@
       "arrival_voyage": "0HWLOE1MA",
       "departure_voyage": "0HWLOE1MA",
       "eta": "15/12/26 20:00",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "NAVE CHIUSA",
       "custom_close_time": "16/12/26 10:00:00",
       "fast_corridor_cut_off": "15/12/2613:50:00",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "X PRESS SAGARMALA",
+      "arrival_voyage": "650E",
+      "departure_voyage": "651W",
+      "eta": "16/12/26 14:00",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "17/12/26 15:00:00",
+      "fast_corridor_cut_off": "16/12/2610:00:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
@@ -73,7 +84,7 @@
       "vessel": "ADRASTOS",
       "arrival_voyage": "0HWLME1MA",
       "departure_voyage": "0HWLME1MA",
-      "eta": "16/12/26 09:00",
+      "eta": "16/12/26 18:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "16/12/26 15:00:00",
       "fast_corridor_cut_off": "15/12/2610:00:00",
@@ -84,21 +95,10 @@
       "vessel": "SUNAID X",
       "arrival_voyage": "020",
       "departure_voyage": "020",
-      "eta": "16/12/26 11:00",
+      "eta": "16/12/26 19:00",
       "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "custom_close_time": "16/12/26 15:00:00",
       "fast_corridor_cut_off": "15/12/2615:30:00",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "X PRESS SAGARMALA",
-      "arrival_voyage": "650E",
-      "departure_voyage": "651W",
-      "eta": "17/12/26 06:00",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "16/12/2610:00:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
