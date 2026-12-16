@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T17:00:16.225Z",
+  "acquired_at": "2026-12-16T17:30:16.260Z",
   "rows": [
     {
       "vessel": "RACHEL BORCHARD",
@@ -10,7 +10,7 @@
       "closing": "14/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
+      "status": "ARRIVED"
     },
     {
       "vessel": "OOCL GUANGZHOU",
@@ -292,6 +292,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-16T17:00:16.225Z",
-  "data_changed_at": "2026-12-16T16:00:16.350Z"
+  "updated_at": "2026-12-16T17:30:16.260Z",
+  "data_changed_at": "2026-12-16T17:30:16.260Z"
 }
