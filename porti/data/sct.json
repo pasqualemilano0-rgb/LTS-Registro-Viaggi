@@ -1,44 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-16T17:30:16.260Z",
+  "acquired_at": "2026-12-17T12:30:16.205Z",
   "rows": [
-    {
-      "vessel": "RACHEL BORCHARD",
-      "voyage": "1036",
-      "eta": "15/12/2026 00:00",
-      "closing": "14/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "ARRIVED"
-    },
-    {
-      "vessel": "OOCL GUANGZHOU",
-      "voyage": "180W",
-      "eta": "15/12/2026 08:00",
-      "closing": "12/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "DETROIT EXPRESS",
-      "voyage": "87W51",
-      "eta": "15/12/2026 20:00",
-      "closing": "15/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "HILDE A",
-      "voyage": "MAS33E26",
-      "eta": "16/12/2026 00:00",
-      "closing": "15/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "ADRASTOS",
       "voyage": "0HWLME1MA",
@@ -76,6 +40,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "HILDE A",
+      "voyage": "MAS33E26",
+      "eta": "16/12/2026 00:00",
+      "closing": "15/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "ALOPO",
       "voyage": "2226W",
       "eta": "16/12/2026 08:00",
@@ -94,15 +67,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "LONDON EXPRESS",
-      "voyage": "650W",
-      "eta": "17/12/2026 00:00",
-      "closing": "17/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "GABRIEL A",
       "voyage": "0HWLOE1MA",
       "eta": "17/12/2026 00:00",
@@ -112,10 +76,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "CONTSHIP ERA",
-      "voyage": "95E",
+      "vessel": "LONDON EXPRESS",
+      "voyage": "650W",
       "eta": "17/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
+      "closing": "17/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -130,8 +94,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GRANDE SENEGAL",
-      "voyage": "GSE0826",
+      "vessel": "CONTSHIP ERA",
+      "voyage": "95E",
       "eta": "18/12/2026 00:00",
       "closing": "17/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -139,10 +103,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1626W",
-      "eta": "19/12/2026 00:00",
-      "closing": "18/12/2026 17:00",
+      "vessel": "GRANDE SENEGAL",
+      "voyage": "GSE0826",
+      "eta": "18/12/2026 00:00",
+      "closing": "17/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -157,6 +121,24 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MAIKE D",
+      "voyage": "1626W",
+      "eta": "19/12/2026 00:00",
+      "closing": "18/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MSC RIDA VIII",
+      "voyage": "MG651W",
+      "eta": "20/12/2026 00:00",
+      "closing": "19/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "LIDER TRABZON",
       "voyage": "1126",
       "eta": "20/12/2026 00:00",
@@ -166,9 +148,9 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC RIDA VIII",
-      "voyage": "MG651W",
-      "eta": "20/12/2026 00:00",
+      "vessel": "K-RIVER",
+      "voyage": "1026W",
+      "eta": "20/12/2026 08:00",
       "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -184,9 +166,18 @@
       "status": "PENDING"
     },
     {
-      "vessel": "K-RIVER",
-      "voyage": "1026W",
-      "eta": "20/12/2026 08:00",
+      "vessel": "OOCL KOBE",
+      "voyage": "649N",
+      "eta": "21/12/2026 00:00",
+      "closing": "19/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "GRANDE MICHIGAN",
+      "voyage": "GMH0726",
+      "eta": "21/12/2026 00:00",
       "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -197,42 +188,6 @@
       "voyage": "025W",
       "eta": "21/12/2026 00:00",
       "closing": "19/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "OOCL KOBE",
-      "voyage": "649N",
-      "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "VENTO DI LEVANTE",
-      "voyage": "842",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MICHEL A",
-      "voyage": "MAS34E26",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "538",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -249,6 +204,33 @@
     {
       "vessel": "MEDKON NLS",
       "voyage": "327",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MICHEL A",
+      "voyage": "MAS34E26",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VENTO DI LEVANTE",
+      "voyage": "842",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VENTO DI MAESTRALE",
+      "voyage": "538",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -274,10 +256,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GRANDE MICHIGAN",
-      "voyage": "GMH0726",
+      "vessel": "ECO OSTRO",
+      "voyage": "652W",
       "eta": "23/12/2026 00:00",
-      "closing": "24/12/2026 17:00",
+      "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -292,6 +274,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-16T17:30:16.260Z",
-  "data_changed_at": "2026-12-16T17:30:16.260Z"
+  "updated_at": "2026-12-17T12:30:16.205Z",
+  "data_changed_at": "2026-12-17T11:00:16.258Z"
 }
