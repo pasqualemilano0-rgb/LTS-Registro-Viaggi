@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
   "source_updated_at": "2026-12-17T10:51:31.000Z",
-  "acquired_at": "2026-12-17T14:00:16.273Z",
+  "acquired_at": "2026-12-17T14:30:16.227Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -63,7 +63,7 @@
       "arrival_voyage": "650E",
       "departure_voyage": "651W",
       "eta": "16/12/26 14:00",
-      "acceptance": "ACCETTA CARICO",
+      "acceptance": "NAVE CHIUSA",
       "custom_close_time": "17/12/26 15:00:00",
       "fast_corridor_cut_off": "16/12/2610:00:00",
       "gate_cut_off": "",
