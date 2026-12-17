@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-17T07:30:16.209Z",
+  "acquired_at": "2026-12-17T08:00:16.154Z",
   "rows": [
     {
       "vessel": "ADRASTOS",
@@ -238,6 +238,24 @@
       "status": "PENDING"
     },
     {
+      "vessel": "ECO OSTRO",
+      "voyage": "652W",
+      "eta": "23/12/2026 00:00",
+      "closing": "22/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "SARA BORCHARD",
+      "voyage": "0478",
+      "eta": "23/12/2026 00:00",
+      "closing": "22/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "DACHAN BAY EXPRESS",
       "voyage": "17W52",
       "eta": "23/12/2026 00:00",
@@ -254,17 +272,8 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
-    },
-    {
-      "vessel": "SARA BORCHARD",
-      "voyage": "0478",
-      "eta": "23/12/2026 00:00",
-      "closing": "22/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-17T07:30:16.209Z",
-  "data_changed_at": "2026-12-16T23:00:16.253Z"
+  "updated_at": "2026-12-17T08:00:16.154Z",
+  "data_changed_at": "2026-12-17T08:00:16.154Z"
 }
