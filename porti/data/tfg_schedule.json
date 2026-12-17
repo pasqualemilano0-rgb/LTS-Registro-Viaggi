@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-16T16:33:48.000Z",
-  "acquired_at": "2026-12-17T10:30:16.188Z",
+  "source_updated_at": "2026-12-17T10:51:31.000Z",
+  "acquired_at": "2026-12-17T11:00:16.258Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -107,7 +107,7 @@
       "arrival_voyage": "651E",
       "departure_voyage": "652W",
       "eta": "24/12/26",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "CARICO DAL 18/12/26 08:00:00",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
@@ -151,7 +151,7 @@
       "arrival_voyage": "0HWLQE1MA",
       "departure_voyage": "0HWLQE1MA",
       "eta": "29/12/26",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "CARICO DAL 18/12/26 08:00:00",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
