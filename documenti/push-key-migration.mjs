@@ -26,29 +26,64 @@ export function classifySubscription({subscription,v1Key,status}){
  return known?{conflict:false,keyId:'v2'}:{conflict:true,keyId:null};
 }
 
-/**
- * Sostituisce la sottoscrizione con quella della chiave offerta; conferma con una prova di consegna.
- * Se qualcosa non è confermato, ripristina la chiave precedente. Non cancella mai nulla lato server di propria iniziativa:
- * il server rimpiazza la riga solo nello stesso passaggio atomico che inserisce la nuova.
- */
-export async function migrateSubscription({registration,subscription,api,offer,previous,timeZone}){
+/** Each returned resume is invoked only by a new click. Subscription creation
+ * never follows an awaited unsubscribe or network call in the same gesture.
+ * Recovery uses V1, including a failed downgrade with V2 enrollment disabled. */
+export async function migrateSubscription({registration,subscription,api,offer,previous,timeZone,isCurrent=()=>true}){
+ const fallback=previous.keyId==='v1'?previous:offer.keyId==='v1'?offer:null;
  let current=subscription,serverEndpoint=subscription.endpoint;
- const replace=async(key,keyId)=>{
-  try{await current?.unsubscribe();}catch{/* un solo abbonamento per registrazione */}
-  current=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-  const result=await api.pushSubscribe(current.toJSON(),timeZone,{keyId,replacesEndpoint:serverEndpoint});
-  if(result?.enabled!==true)throw Error('non confermato');
-  serverEndpoint=current.endpoint;
- };
- try{
-  await replace(offer.key,offer.keyId);
-  const proof=await api.pushTest(current.toJSON());
-  if(proof?.sent!==true)throw Error('prova non confermata');
-  return {ok:true,keyId:offer.keyId,subscription:current};
- }catch{
+ let busy=false;
+ const result=(extra={})=>({ok:false,recovered:false,subscription:current,...extra});
+ const pending=(run,message)=>result({pending:true,message,resume:()=>{
+  if(!isCurrent())return Promise.resolve(result({cancelled:true}));
+  if(busy)return Promise.resolve(result({pending:true,message}));
+  busy=true;
+  return run().finally(()=>{busy=false;});
+ }});
+ const prepare=async(target,recovery=false)=>{
+  if(!isCurrent())return result({cancelled:true});
   try{
-   await replace(previous.key,previous.keyId);
-   return {ok:false,recovered:true,keyId:previous.keyId,subscription:current};
-  }catch{return {ok:false,recovered:false,keyId:null,subscription:current};}
- }
+   if(current){
+    const removed=await current.unsubscribe();
+    if(removed===false)throw Error('unsubscribe non confermato');
+    current=null;
+   }
+  }catch{return pending(()=>prepare(target,recovery),'Riprova la preparazione delle notifiche.');}
+  return pending(()=>subscribe(target,recovery),'Premi Continua per attivare le notifiche.');
+ };
+ const save=async(target,recovery)=>{
+  if(!isCurrent())return result({cancelled:true});
+  try{
+   const saved=await api.pushSubscribe(current.toJSON(),timeZone,{keyId:target.keyId,replacesEndpoint:serverEndpoint});
+   if(!isCurrent())return result({cancelled:true});
+   if(saved?.enabled!==true)throw Error('non confermato');
+   serverEndpoint=current.endpoint;
+  }catch(error){
+   if(!isCurrent())return result({cancelled:true});
+   // A definite rejection cannot authorize V2. A lost response may have committed:
+   // retain and retry the exact endpoint instead of creating a duplicate device.
+   if(error?.status===403&&target.keyId==='v2'&&fallback)
+    return pending(()=>prepare(fallback,true),'Premi Continua per ripristinare le notifiche precedenti.');
+   return pending(()=>save(target,recovery),'Registrazione non confermata. Premi Continua per riprovare.');
+  }
+  if(recovery)return result({recovered:true,keyId:target.keyId});
+  try{
+   const proof=await api.pushTest(current.toJSON());
+   if(proof?.sent!==true)throw Error('prova non confermata');
+   return result({ok:true,keyId:target.keyId});
+  }catch{
+   // A confirmed V1 downgrade is already the safe recovery. Never re-enroll V2.
+   if(target.keyId==='v1')return result({recovered:true,keyId:'v1',proofPending:true});
+   return pending(()=>prepare(fallback,true),'Prova non confermata. Premi Continua per ripristinare le notifiche precedenti.');
+  }
+ };
+ const subscribe=async(target,recovery)=>{
+  try{
+   // First asynchronous browser operation of the fresh user gesture.
+   current=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:target.key});
+  }catch{return pending(()=>prepare(fallback,true),'Attivazione non completata. Premi Continua per ripristinare le notifiche precedenti.');}
+  return save(target,recovery);
+ };
+ if(!fallback)return result();
+ return prepare(offer);
 }

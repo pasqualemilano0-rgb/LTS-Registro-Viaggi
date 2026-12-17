@@ -7,7 +7,7 @@ import {detectPushEnvironment} from '../push-client.mjs';
 const b64=bytes=>Buffer.from(bytes).toString('base64url');
 const raw=n=>Uint8Array.from({length:65},(_,i)=>i===0?4:(i*n)%251);
 const V1=raw(3),V2=raw(7);
-const sub=(id,key)=>({endpoint:'https://push.example/'+id,options:{applicationServerKey:key.buffer.slice(0)},toJSON(){return {endpoint:this.endpoint,keys:{p256dh:'p',auth:'a'}}},async unsubscribe(){this.gone=true;}});
+const sub=(id,key)=>({endpoint:'https://push.example/'+id,options:{applicationServerKey:key.buffer.slice(0)},toJSON(){return {endpoint:this.endpoint,keys:{p256dh:'p',auth:'a'}}},async unsubscribe(){this.gone=true;return true;}});
 const offer={keyId:'v2',publicKey:b64(V2),key:V2},previous={keyId:'v1',key:V1};
 
 function harness({failSubscribeFor,testSent=true,subscribeResult={enabled:true},failApiFor}={}){
@@ -17,10 +17,12 @@ function harness({failSubscribeFor,testSent=true,subscribeResult={enabled:true},
   if(failSubscribeFor===kind)throw Error('boom');
   return sub('n'+(++n),k);}}};
  const api={async pushSubscribe(s,tz,o){log.push('api:'+(o.keyId)+':'+o.replacesEndpoint.split('/').pop());
-  if(failApiFor===o.keyId)throw Error('net');return subscribeResult;},
+  if(failApiFor===o.keyId)throw Object.assign(Error('forbidden'),{status:403});return subscribeResult;},
   async pushTest(){log.push('test');return {sent:testSent};}};
  return {log,registration,api};
 }
+
+async function migrateWithGestures(options){let r=await migrateSubscription(options);for(let n=0;r.resume&&n<6;n++)r=await r.resume();return r;}
 
 test('sameKey / validOffer / classifySubscription keep V1 default and accept server-confirmed V2',()=>{
  assert.equal(sameKey(sub('a',V1),V1),true);assert.equal(sameKey(sub('a',V2),V1),false);
@@ -37,14 +39,14 @@ test('sameKey / validOffer / classifySubscription keep V1 default and accept ser
 
 test('migration success: one unsubscribe+subscribe, replacesEndpoint = old endpoint, delivery proven, no rollback',async()=>{
  const h=harness(),old=sub('old',V1);
- const r=await migrateSubscription({registration:h.registration,subscription:old,api:h.api,offer,previous,timeZone:'Europe/Rome'});
+ const r=await migrateWithGestures({registration:h.registration,subscription:old,api:h.api,offer,previous,timeZone:'Europe/Rome'});
  assert.equal(r.ok,true);assert.equal(r.keyId,'v2');assert.equal(old.gone,true);
  assert.deepEqual(h.log,['subscribe:v2','api:v2:old','test']);
 });
 
 test('delivery not confirmed → rollback to V1 replacing the V2 endpoint, subscription kept',async()=>{
  const h=harness({testSent:false}),old=sub('old',V1);
- const r=await migrateSubscription({registration:h.registration,subscription:old,api:h.api,offer,previous,timeZone:'UTC'});
+ const r=await migrateWithGestures({registration:h.registration,subscription:old,api:h.api,offer,previous,timeZone:'UTC'});
  assert.deepEqual([r.ok,r.recovered,r.keyId],[false,true,'v1']);
  assert.deepEqual(h.log,['subscribe:v2','api:v2:old','test','subscribe:v1','api:v1:n1']);
  assert.ok(r.subscription);
@@ -52,18 +54,18 @@ test('delivery not confirmed → rollback to V1 replacing the V2 endpoint, subsc
 
 test('browser refuses V2 subscribe → V1 restored with the original server endpoint',async()=>{
  const h=harness({failSubscribeFor:'v2'}),old=sub('old',V1);
- const r=await migrateSubscription({registration:h.registration,subscription:old,api:h.api,offer,previous,timeZone:'UTC'});
+ const r=await migrateWithGestures({registration:h.registration,subscription:old,api:h.api,offer,previous,timeZone:'UTC'});
  assert.deepEqual([r.ok,r.recovered,r.keyId],[false,true,'v1']);
  assert.deepEqual(h.log,['subscribe:v2','subscribe:v1','api:v1:old']);
 });
 
 test('server rejects V2 (enabled≠true) → rollback; rollback failure reported, never thrown',async()=>{
  let h=harness({failApiFor:'v2'});
- let r=await migrateSubscription({registration:h.registration,subscription:sub('old',V1),api:h.api,offer,previous,timeZone:'UTC'});
+ let r=await migrateWithGestures({registration:h.registration,subscription:sub('old',V1),api:h.api,offer,previous,timeZone:'UTC'});
  assert.deepEqual([r.ok,r.recovered],[false,true]);
  h=harness({subscribeResult:{enabled:false}});
- r=await migrateSubscription({registration:h.registration,subscription:sub('old',V1),api:h.api,offer,previous,timeZone:'UTC'});
- assert.deepEqual([r.ok,r.recovered,r.keyId],[false,false,null]);
+ r=await migrateWithGestures({registration:h.registration,subscription:sub('old',V1),api:h.api,offer,previous,timeZone:'UTC'});
+ assert.deepEqual([r.ok,r.recovered,r.keyId],[false,false,undefined]);
 });
 
 test('personal-api body is unchanged by default and carries keyId/replacesEndpoint only on request',()=>{
