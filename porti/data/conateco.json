@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-17T06:00:16.215Z",
+  "acquired_at": "2026-12-17T06:30:16.219Z",
   "rows": [
     {
       "vessel": "MSC CHARLESTON",
@@ -137,6 +137,23 @@
       "opening": "",
       "closing": "",
       "notes": "",
+      "source_conflict": false
+    },
+    {
+      "vessel": "MSC LAGOS X",
+      "voyage": "NL646R",
+      "eta": "2026-12-16 23:25",
+      "vessel_status": "ARR",
+      "category": "ORMEGGIATE",
+      "voyage_id": "202600416",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "stop_cargo": "S",
+      "external_depot": "",
+      "opening": "2026-12-07 14:00",
+      "closing": "2026-12-16 17:00",
+      "notes": "ACCETT.RETROPORTO 02/12 14:00",
       "source_conflict": false
     },
     {
