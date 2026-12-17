@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-17T10:51:31.000Z",
-  "acquired_at": "2026-12-17T15:30:16.276Z",
+  "source_updated_at": "2026-12-17T15:44:53.000Z",
+  "acquired_at": "2026-12-17T16:00:16.247Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -98,6 +98,17 @@
       "eta": "23/12/26",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "ANNULLATA",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "MSC ROSSELLA III",
+      "arrival_voyage": "AC652A",
+      "departure_voyage": "AC652A",
+      "eta": "23/12/26",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"

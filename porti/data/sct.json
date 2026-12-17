@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-17T15:30:16.276Z",
+  "acquired_at": "2026-12-17T16:00:16.247Z",
   "rows": [
     {
       "vessel": "BARCELONA EXPRESS",
@@ -88,7 +88,7 @@
       "vessel": "CONTSHIP ERA",
       "voyage": "95E",
       "eta": "18/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
+      "closing": "17/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -97,7 +97,7 @@
       "vessel": "GRANDE SENEGAL",
       "voyage": "GSE0826",
       "eta": "18/12/2026 00:00",
-      "closing": "17/12/2026 17:00",
+      "closing": "17/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -106,7 +106,7 @@
       "vessel": "ADRASTOS",
       "voyage": "0HWLME1MA",
       "eta": "18/12/2026 02:00",
-      "closing": "17/12/2026 17:00",
+      "closing": "17/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -274,6 +274,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-17T15:30:16.276Z",
-  "data_changed_at": "2026-12-17T13:15:16.274Z"
+  "updated_at": "2026-12-17T16:00:16.247Z",
+  "data_changed_at": "2026-12-17T16:00:16.247Z"
 }
