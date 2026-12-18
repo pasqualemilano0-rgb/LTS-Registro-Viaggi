@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-18T14:00:16.613Z",
+  "acquired_at": "2026-12-18T14:30:16.330Z",
   "rows": [
     {
       "vessel": "LONDON EXPRESS",
@@ -58,15 +58,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GRANDE SENEGAL",
-      "voyage": "GSE0826",
-      "eta": "18/12/2026 00:00",
-      "closing": "17/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "ADRASTOS",
       "voyage": "0HWLME1MA",
       "eta": "18/12/2026 02:00",
@@ -112,6 +103,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "GRANDE SENEGAL",
+      "voyage": "GSE0826",
+      "eta": "20/12/2026 00:00",
+      "closing": "17/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "MSC RIDA VIII",
       "voyage": "MG651W",
       "eta": "20/12/2026 00:00",
@@ -148,15 +148,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL KOBE",
-      "voyage": "649N",
-      "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "GRANDE MICHIGAN",
       "voyage": "GMH0726",
       "eta": "21/12/2026 00:00",
@@ -166,10 +157,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "X-PRESS SALWEEN",
-      "voyage": "652W",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "vessel": "OOCL KOBE",
+      "voyage": "649N",
+      "eta": "21/12/2026 00:00",
+      "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -177,24 +168,6 @@
     {
       "vessel": "MEDKON NLS",
       "voyage": "327",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MICHEL A",
-      "voyage": "MAS34E26",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "VENTO DI LEVANTE",
-      "voyage": "842",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -211,6 +184,33 @@
       "status": "PENDING"
     },
     {
+      "vessel": "VENTO DI LEVANTE",
+      "voyage": "842",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MICHEL A",
+      "voyage": "MAS34E26",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "X-PRESS SALWEEN",
+      "voyage": "652W",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "JOANNA BORCHARD",
       "voyage": "1198",
       "eta": "22/12/2026 08:00",
@@ -220,8 +220,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "DACHAN BAY EXPRESS",
-      "voyage": "17W52",
+      "vessel": "ECO OSTRO",
+      "voyage": "652W",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -238,8 +238,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ECO OSTRO",
-      "voyage": "652W",
+      "vessel": "DACHAN BAY EXPRESS",
+      "voyage": "17W52",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -292,6 +292,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-18T14:00:16.613Z",
-  "data_changed_at": "2026-12-18T12:45:16.201Z"
+  "updated_at": "2026-12-18T14:30:16.330Z",
+  "data_changed_at": "2026-12-18T14:30:16.330Z"
 }
