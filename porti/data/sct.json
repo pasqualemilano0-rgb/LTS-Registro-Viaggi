@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-18T00:00:16.251Z",
+  "acquired_at": "2026-12-18T00:30:16.163Z",
   "rows": [
     {
       "vessel": "LONDON EXPRESS",
@@ -19,7 +19,7 @@
       "closing": "16/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
+      "status": "ARRIVED"
     },
     {
       "vessel": "MIRIAM BORCHARD",
@@ -256,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-18T00:00:16.251Z",
-  "data_changed_at": "2026-12-17T23:00:16.532Z"
+  "updated_at": "2026-12-18T00:30:16.163Z",
+  "data_changed_at": "2026-12-18T00:30:16.163Z"
 }
