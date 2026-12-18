@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-18T08:30:16.212Z",
+  "acquired_at": "2026-12-18T09:00:16.195Z",
   "rows": [
     {
       "vessel": "MSC CHARLESTON",
@@ -259,23 +259,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC ROSSELLA II",
-      "voyage": "AC652A",
-      "eta": "2026-12-23 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600421",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "",
-      "closing": "",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
       "vessel": "MSC ALDEBARAN I",
       "voyage": "YZ653R",
       "eta": "2026-12-25 00:00",
@@ -341,6 +324,23 @@
       "opening": "2026-12-21 06:30",
       "closing": "2026-12-24 12:00",
       "notes": "ACCETT.RETROPORTO 14/12 12:00",
+      "source_conflict": false
+    },
+    {
+      "vessel": "BG BLUE",
+      "voyage": "651N",
+      "eta": "2026-12-30 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600438",
+      "carrier": "DIAMOND LINE",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "",
+      "closing": "",
+      "notes": "",
       "source_conflict": false
     },
     {
@@ -487,6 +487,23 @@
       "category": "PREVISTE",
       "voyage_id": "202700003",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "",
+      "closing": "",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
+      "vessel": "BG BLUE",
+      "voyage": "701S",
+      "eta": "2027-01-07 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600439",
+      "carrier": "DIAMOND LINE",
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
