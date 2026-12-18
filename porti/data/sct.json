@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-18T07:00:16.274Z",
+  "acquired_at": "2026-12-18T07:30:16.156Z",
   "rows": [
     {
       "vessel": "LONDON EXPRESS",
@@ -274,6 +274,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-18T07:00:16.274Z",
+  "updated_at": "2026-12-18T07:30:16.156Z",
   "data_changed_at": "2026-12-18T06:45:16.223Z"
 }
