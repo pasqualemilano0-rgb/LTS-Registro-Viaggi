@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-19T08:30:16.833Z",
+  "acquired_at": "2026-12-19T09:00:16.168Z",
   "rows": [
     {
       "vessel": "CONTSHIP ERA",
@@ -52,7 +52,7 @@
       "vessel": "MSC RIDA VIII",
       "voyage": "MG651W",
       "eta": "20/12/2026 00:00",
-      "closing": "19/12/2026 10:00",
+      "closing": "19/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -61,7 +61,7 @@
       "vessel": "STENA SHIPPER",
       "voyage": "2012026E",
       "eta": "20/12/2026 00:00",
-      "closing": "19/12/2026 10:00",
+      "closing": "19/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -79,7 +79,7 @@
       "vessel": "K-RIVER",
       "voyage": "1026W",
       "eta": "20/12/2026 08:00",
-      "closing": "19/12/2026 10:00",
+      "closing": "19/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -88,7 +88,7 @@
       "vessel": "MED DENIZLI",
       "voyage": "DO649R",
       "eta": "20/12/2026 08:00",
-      "closing": "19/12/2026 10:00",
+      "closing": "19/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
@@ -97,7 +97,7 @@
       "vessel": "GRANDE MICHIGAN",
       "voyage": "GMH0726",
       "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 10:00",
+      "closing": "19/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-19T08:30:16.833Z",
-  "data_changed_at": "2026-12-19T08:15:16.294Z"
+  "updated_at": "2026-12-19T09:00:16.168Z",
+  "data_changed_at": "2026-12-19T09:00:16.168Z"
 }
