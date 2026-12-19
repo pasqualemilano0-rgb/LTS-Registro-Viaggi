@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-19T07:00:16.199Z",
+  "acquired_at": "2026-12-19T07:30:16.212Z",
   "rows": [
     {
       "vessel": "CONTSHIP ERA",
@@ -76,15 +76,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "K-RIVER",
-      "voyage": "1026W",
-      "eta": "20/12/2026 08:00",
-      "closing": "19/12/2026 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MED DENIZLI",
       "voyage": "DO649R",
       "eta": "20/12/2026 08:00",
@@ -94,18 +85,9 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL KOBE",
-      "voyage": "649N",
-      "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "GRANDE MICHIGAN",
-      "voyage": "GMH0726",
-      "eta": "21/12/2026 00:00",
+      "vessel": "K-RIVER",
+      "voyage": "1026W",
+      "eta": "20/12/2026 08:00",
       "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -121,28 +103,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "538",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "vessel": "GRANDE MICHIGAN",
+      "voyage": "GMH0726",
+      "eta": "21/12/2026 00:00",
+      "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI LEVANTE",
-      "voyage": "842",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MICHEL A",
-      "voyage": "MAS34E26",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "vessel": "OOCL KOBE",
+      "voyage": "649N",
+      "eta": "21/12/2026 00:00",
+      "closing": "19/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -166,6 +139,33 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MICHEL A",
+      "voyage": "MAS34E26",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VENTO DI LEVANTE",
+      "voyage": "842",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VENTO DI MAESTRALE",
+      "voyage": "538",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "JOANNA BORCHARD",
       "voyage": "1198",
       "eta": "22/12/2026 08:00",
@@ -175,8 +175,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ECO OSTRO",
-      "voyage": "652W",
+      "vessel": "SARA BORCHARD",
+      "voyage": "0478",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -184,8 +184,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "SARA BORCHARD",
-      "voyage": "0478",
+      "vessel": "ECO OSTRO",
+      "voyage": "652W",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -211,8 +211,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC MANZANILLO V",
-      "voyage": "CD651A",
+      "vessel": "RMS ROSE",
+      "voyage": "ROS1126E",
       "eta": "25/12/2026 00:00",
       "closing": "24/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -220,8 +220,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "RMS ROSE",
-      "voyage": "ROS1126E",
+      "vessel": "MSC MANZANILLO V",
+      "voyage": "CD651A",
       "eta": "25/12/2026 00:00",
       "closing": "24/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-19T07:00:16.199Z",
-  "data_changed_at": "2026-12-19T07:00:16.199Z"
+  "updated_at": "2026-12-19T07:30:16.212Z",
+  "data_changed_at": "2026-12-19T07:30:16.212Z"
 }
