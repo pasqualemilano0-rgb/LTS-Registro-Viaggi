@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-19T11:00:16.210Z",
+  "acquired_at": "2026-12-19T11:30:16.198Z",
   "rows": [
     {
       "vessel": "JOLLY BLUE",
@@ -164,9 +164,9 @@
       "category": "PRESENTI",
       "voyage_id": "202600422",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
+      "acceptance_flag": "0",
+      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "stop_cargo": "S",
       "external_depot": "",
       "opening": "2026-12-15 12:00",
       "closing": "2026-12-18 17:00",
@@ -208,23 +208,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "ANTHEA Y",
-      "voyage": "MZ651A",
-      "eta": "2026-12-22 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600411",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "S",
-      "opening": "2026-12-22 12:00",
-      "closing": "",
-      "notes": "ACCETT.RETROPORTO 17/12 07:00",
-      "source_conflict": false
-    },
-    {
       "vessel": "MSC VITA",
       "voyage": "NL647R",
       "eta": "2026-12-22 00:00",
@@ -239,6 +222,23 @@
       "opening": "2026-12-18 06:30",
       "closing": "2026-12-21 17:00",
       "notes": "ACCETT.RETROPORTO 10/12 14:00",
+      "source_conflict": false
+    },
+    {
+      "vessel": "ANTHEA Y",
+      "voyage": "MZ651A",
+      "eta": "2026-12-24 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600411",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "S",
+      "opening": "2026-12-22 12:00",
+      "closing": "",
+      "notes": "ACCETT.RETROPORTO 17/12 07:00",
       "source_conflict": false
     },
     {
