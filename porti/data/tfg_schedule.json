@@ -1,19 +1,8 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
   "source_updated_at": "2026-12-18T08:27:11.000Z",
-  "acquired_at": "2026-12-19T22:30:16.234Z",
+  "acquired_at": "2026-12-19T23:00:16.301Z",
   "rows": [
-    {
-      "vessel": "BILBAO TRADER",
-      "arrival_voyage": "XF649A",
-      "departure_voyage": "XF649A",
-      "eta": "09/12/26 06:00",
-      "acceptance": "NAVE CHIUSA",
-      "custom_close_time": "09/12/26 10:00:00",
-      "fast_corridor_cut_off": "07/12/2617:00:00",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
     {
       "vessel": "X PRESS SALWEEN",
       "arrival_voyage": "649E",
