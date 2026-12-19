@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-19T08:00:16.189Z",
+  "acquired_at": "2026-12-19T08:30:16.833Z",
   "rows": [
     {
       "vessel": "CONTSHIP ERA",
@@ -112,15 +112,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "538",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "VENTO DI LEVANTE",
       "voyage": "842",
       "eta": "22/12/2026 00:00",
@@ -132,6 +123,15 @@
     {
       "vessel": "MICHEL A",
       "voyage": "MAS34E26",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VENTO DI MAESTRALE",
+      "voyage": "538",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -238,17 +238,17 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON PERLA",
-      "voyage": "649E",
+      "vessel": "OOCL KOBE",
+      "voyage": "649N",
       "eta": "26/12/2026 00:00",
-      "closing": "25/12/2026 17:00",
+      "closing": "24/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL KOBE",
-      "voyage": "649N",
+      "vessel": "MEDKON PERLA",
+      "voyage": "649E",
       "eta": "26/12/2026 00:00",
       "closing": "25/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-19T08:00:16.189Z",
-  "data_changed_at": "2026-12-19T07:45:16.200Z"
+  "updated_at": "2026-12-19T08:30:16.833Z",
+  "data_changed_at": "2026-12-19T08:15:16.294Z"
 }
