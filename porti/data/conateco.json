@@ -1,25 +1,8 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-20T22:30:16.239Z",
+  "acquired_at": "2026-12-20T23:00:16.451Z",
   "rows": [
-    {
-      "vessel": "MSC AMIHAN F",
-      "voyage": "YF649R",
-      "eta": "2026-12-12 18:25",
-      "vessel_status": "CHI",
-      "category": "PARTITE",
-      "voyage_id": "202600412",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "CHIUSA",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "",
-      "closing": "",
-      "notes": "",
-      "source_conflict": false
-    },
     {
       "vessel": "MSC LUANDA VIII",
       "voyage": "MZ648A",
@@ -144,7 +127,7 @@
       "voyage": "AC651A",
       "eta": "2026-12-21 00:00",
       "vessel_status": "PRE",
-      "category": "PREVISTE",
+      "category": "PRESENTI",
       "voyage_id": "202600417",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "1",
