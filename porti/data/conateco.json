@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-20T09:00:16.208Z",
+  "acquired_at": "2026-12-20T09:30:16.487Z",
   "rows": [
     {
       "vessel": "MSC AMIHAN F",
