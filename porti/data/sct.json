@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-20T08:00:16.309Z",
+  "acquired_at": "2026-12-20T08:30:16.193Z",
   "rows": [
     {
       "vessel": "MASTERY D",
@@ -26,15 +26,6 @@
       "voyage": "GSE0826",
       "eta": "20/12/2026 00:00",
       "closing": "17/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "STENA SHIPPER",
-      "voyage": "2012026E",
-      "eta": "20/12/2026 00:00",
-      "closing": "19/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -67,19 +58,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "KINGSTON",
-      "voyage": "025W",
-      "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 12:00 CLOSED",
+      "vessel": "STENA SHIPPER",
+      "voyage": "2012026E",
+      "eta": "20/12/2026 14:00",
+      "closing": "19/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "GRANDE MICHIGAN",
-      "voyage": "GMH0726",
+      "vessel": "KINGSTON",
+      "voyage": "025W",
       "eta": "21/12/2026 00:00",
-      "closing": "19/12/2026 10:00 CLOSED",
+      "closing": "21/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -256,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-20T08:00:16.309Z",
-  "data_changed_at": "2026-12-20T07:30:16.474Z"
+  "updated_at": "2026-12-20T08:30:16.193Z",
+  "data_changed_at": "2026-12-20T08:30:16.193Z"
 }
