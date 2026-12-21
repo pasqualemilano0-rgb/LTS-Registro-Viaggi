@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-21T15:30:16.202Z",
+  "acquired_at": "2026-12-21T16:30:16.247Z",
   "rows": [
     {
       "vessel": "GRANDE SENEGAL",
@@ -79,7 +79,7 @@
       "vessel": "VENTO DI MAESTRALE",
       "voyage": "538",
       "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -88,7 +88,7 @@
       "vessel": "X-PRESS SALWEEN",
       "voyage": "652W",
       "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -97,7 +97,7 @@
       "vessel": "VENTO DI LEVANTE",
       "voyage": "842",
       "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -106,7 +106,7 @@
       "vessel": "MEDKON NLS",
       "voyage": "326B",
       "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -115,7 +115,7 @@
       "vessel": "MICHEL A",
       "voyage": "MAS34E26",
       "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -124,7 +124,7 @@
       "vessel": "JOANNA BORCHARD",
       "voyage": "1198",
       "eta": "22/12/2026 08:00",
-      "closing": "21/12/2026 17:00",
+      "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -223,7 +223,7 @@
       "vessel": "MEDKON NLS",
       "voyage": "327",
       "eta": "26/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
+      "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-21T15:30:16.202Z",
-  "data_changed_at": "2026-12-21T15:15:16.252Z"
+  "updated_at": "2026-12-21T16:30:16.247Z",
+  "data_changed_at": "2026-12-21T16:00:16.231Z"
 }
