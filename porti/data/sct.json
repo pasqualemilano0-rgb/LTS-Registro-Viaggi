@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-21T13:30:16.277Z",
+  "acquired_at": "2026-12-21T14:00:16.546Z",
   "rows": [
     {
       "vessel": "GRANDE SENEGAL",
@@ -31,15 +31,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MASTERY D",
-      "voyage": "1026E",
-      "eta": "20/12/2026 08:00",
-      "closing": "19/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "DEPARTED"
-    },
-    {
       "vessel": "K-RIVER",
       "voyage": "1026W",
       "eta": "20/12/2026 08:00",
@@ -47,6 +38,15 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "MASTERY D",
+      "voyage": "1026E",
+      "eta": "20/12/2026 08:00",
+      "closing": "19/12/2026 10:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "DEPARTED"
     },
     {
       "vessel": "STENA SHIPPER",
@@ -58,6 +58,15 @@
       "status": "DEPARTED"
     },
     {
+      "vessel": "MSC RIDA VIII",
+      "voyage": "MG651W",
+      "eta": "21/12/2026 00:00",
+      "closing": "21/12/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "KINGSTON",
       "voyage": "025W",
       "eta": "21/12/2026 00:00",
@@ -67,10 +76,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC RIDA VIII",
-      "voyage": "MG651W",
-      "eta": "21/12/2026 00:00",
-      "closing": "21/12/2026 12:00 CLOSED",
+      "vessel": "MEDKON NLS",
+      "voyage": "327",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -87,15 +96,6 @@
     {
       "vessel": "VENTO DI MAESTRALE",
       "voyage": "538",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -130,8 +130,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "DACHAN BAY EXPRESS",
-      "voyage": "17W52",
+      "vessel": "ECO OSTRO",
+      "voyage": "652W",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -148,8 +148,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ECO OSTRO",
-      "voyage": "652W",
+      "vessel": "DACHAN BAY EXPRESS",
+      "voyage": "17W52",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -193,10 +193,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL KOBE",
-      "voyage": "649N",
+      "vessel": "NAAMA BORCHARD",
+      "voyage": "0141",
       "eta": "26/12/2026 00:00",
-      "closing": "24/12/2026 12:00",
+      "closing": "25/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -211,10 +211,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "NAAMA BORCHARD",
-      "voyage": "0141",
+      "vessel": "OOCL KOBE",
+      "voyage": "649N",
       "eta": "26/12/2026 00:00",
-      "closing": "25/12/2026 17:00",
+      "closing": "24/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -238,6 +238,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "GRANDE ANGOLA",
+      "voyage": "GRA0127",
+      "eta": "27/12/2026 08:00",
+      "closing": "26/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "GRANDE MICHIGAN",
       "voyage": "GMH0726",
       "eta": "28/12/2026 00:00",
@@ -247,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-21T13:30:16.277Z",
-  "data_changed_at": "2026-12-21T11:00:16.229Z"
+  "updated_at": "2026-12-21T14:00:16.546Z",
+  "data_changed_at": "2026-12-21T14:00:16.546Z"
 }
