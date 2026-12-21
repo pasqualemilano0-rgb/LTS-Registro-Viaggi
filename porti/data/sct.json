@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-21T09:30:16.228Z",
+  "acquired_at": "2026-12-21T10:00:16.217Z",
   "rows": [
     {
       "vessel": "GRANDE SENEGAL",
@@ -31,15 +31,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "K-RIVER",
-      "voyage": "1026W",
-      "eta": "20/12/2026 08:00",
-      "closing": "19/12/2026 10:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MASTERY D",
       "voyage": "1026E",
       "eta": "20/12/2026 08:00",
@@ -47,6 +38,15 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "DEPARTED"
+    },
+    {
+      "vessel": "K-RIVER",
+      "voyage": "1026W",
+      "eta": "20/12/2026 08:00",
+      "closing": "19/12/2026 10:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     },
     {
       "vessel": "STENA SHIPPER",
@@ -76,15 +76,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "X-PRESS SALWEEN",
       "voyage": "652W",
       "eta": "22/12/2026 00:00",
@@ -96,6 +87,15 @@
     {
       "vessel": "VENTO DI MAESTRALE",
       "voyage": "538",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MEDKON NLS",
+      "voyage": "327",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -130,8 +130,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ECO OSTRO",
-      "voyage": "652W",
+      "vessel": "DACHAN BAY EXPRESS",
+      "voyage": "17W52",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -148,19 +148,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "DACHAN BAY EXPRESS",
-      "voyage": "17W52",
+      "vessel": "ECO OSTRO",
+      "voyage": "652W",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MAIKE D",
-      "voyage": "0127W",
-      "eta": "25/12/2026 00:00",
-      "closing": "24/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -202,15 +193,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "NAAMA BORCHARD",
-      "voyage": "0141",
-      "eta": "26/12/2026 00:00",
-      "closing": "25/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "OOCL KOBE",
       "voyage": "649N",
       "eta": "26/12/2026 00:00",
@@ -229,12 +211,30 @@
       "status": "PENDING"
     },
     {
+      "vessel": "NAAMA BORCHARD",
+      "voyage": "0141",
+      "eta": "26/12/2026 00:00",
+      "closing": "25/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "MSC UBERTY VIII",
       "voyage": "MG652W",
       "eta": "27/12/2026 00:00",
       "closing": "26/12/2026 10:00",
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MAIKE D",
+      "voyage": "1626W",
+      "eta": "27/12/2026 00:00",
+      "closing": "26/12/2026 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -247,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-21T09:30:16.228Z",
-  "data_changed_at": "2026-12-21T08:45:16.215Z"
+  "updated_at": "2026-12-21T10:00:16.217Z",
+  "data_changed_at": "2026-12-21T10:00:16.217Z"
 }
