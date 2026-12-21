@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-21T14:30:16.697Z",
+  "acquired_at": "2026-12-21T15:00:16.334Z",
   "rows": [
     {
       "vessel": "MSC LUANDA VIII",
@@ -225,23 +225,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "JOLLY ARGENTO",
-      "voyage": "375",
-      "eta": "2026-12-29 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600407",
-      "carrier": "LINEA I.MESSINA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "S",
-      "opening": "2026-12-23 06:30",
-      "closing": "2026-12-28 17:00",
-      "notes": "ACCETT.RETROPORTO 14/12 12:00",
-      "source_conflict": false
-    },
-    {
       "vessel": "MSC ALDEBARAN I",
       "voyage": "YZ653R",
       "eta": "2026-12-29 00:00",
@@ -277,7 +260,7 @@
     },
     {
       "vessel": "BG BLUE",
-      "voyage": "651S",
+      "voyage": "651N",
       "eta": "2026-12-30 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
@@ -290,6 +273,23 @@
       "opening": "2026-12-23 08:00",
       "closing": "2026-12-29 17:00",
       "notes": "",
+      "source_conflict": false
+    },
+    {
+      "vessel": "JOLLY ARGENTO",
+      "voyage": "375",
+      "eta": "2026-12-30 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600407",
+      "carrier": "LINEA I.MESSINA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "S",
+      "opening": "2026-12-23 06:30",
+      "closing": "2026-12-29 17:00",
+      "notes": "ACCETT.RETROPORTO 14/12 12:00",
       "source_conflict": false
     },
     {
