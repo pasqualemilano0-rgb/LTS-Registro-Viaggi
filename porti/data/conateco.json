@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-21T08:00:16.794Z",
+  "acquired_at": "2026-12-21T08:30:16.228Z",
   "rows": [
     {
       "vessel": "MSC LUANDA VIII",
@@ -142,9 +142,9 @@
     {
       "vessel": "MICHIGAN",
       "voyage": "AC651A",
-      "eta": "2026-12-21 00:00",
+      "eta": "2026-12-22 00:00",
       "vessel_status": "PRE",
-      "category": "PRESENTI",
+      "category": "PREVISTE",
       "voyage_id": "202600417",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "1",
@@ -227,7 +227,7 @@
     {
       "vessel": "JOLLY ARGENTO",
       "voyage": "375",
-      "eta": "2026-12-28 00:00",
+      "eta": "2026-12-29 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600407",
@@ -237,7 +237,7 @@
       "stop_cargo": "",
       "external_depot": "S",
       "opening": "2026-12-22 06:30",
-      "closing": "2026-12-24 12:00",
+      "closing": "2026-12-28 17:00",
       "notes": "ACCETT.RETROPORTO 14/12 12:00",
       "source_conflict": false
     },
