@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-18T08:27:11.000Z",
-  "acquired_at": "2026-12-21T10:30:16.224Z",
+  "source_updated_at": "2026-12-21T10:34:40.000Z",
+  "acquired_at": "2026-12-21T11:00:16.229Z",
   "rows": [
     {
       "vessel": "CHRISTINA",
@@ -74,7 +74,7 @@
       "arrival_voyage": "AC652A",
       "departure_voyage": "AC652A",
       "eta": "23/12/26",
-      "acceptance": "CARICO DAL 19/12/26 08:00:00",
+      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
@@ -129,7 +129,7 @@
       "arrival_voyage": "0HWLQE1MA",
       "departure_voyage": "0HWLQE1MA",
       "eta": "29/12/26",
-      "acceptance": "CARICO DAL 18/12/26 08:00:00",
+      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",

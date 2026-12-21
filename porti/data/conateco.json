@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-21T10:30:16.224Z",
+  "acquired_at": "2026-12-21T11:00:16.229Z",
   "rows": [
     {
       "vessel": "MSC LUANDA VIII",
@@ -142,7 +142,7 @@
     {
       "vessel": "MICHIGAN",
       "voyage": "AC651A",
-      "eta": "2026-12-22 00:00",
+      "eta": "2026-12-23 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600417",
@@ -159,7 +159,7 @@
     {
       "vessel": "MSC VITA",
       "voyage": "NL647R",
-      "eta": "2026-12-22 00:00",
+      "eta": "2026-12-23 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600423",
@@ -169,7 +169,7 @@
       "stop_cargo": "",
       "external_depot": "S",
       "opening": "2026-12-18 06:30",
-      "closing": "2026-12-21 17:00",
+      "closing": "2026-12-22 15:00",
       "notes": "ACCETT.RETROPORTO 10/12 14:00",
       "source_conflict": false
     },
@@ -186,7 +186,7 @@
       "stop_cargo": "",
       "external_depot": "S",
       "opening": "2026-12-22 12:00",
-      "closing": "",
+      "closing": "2026-12-24 12:00",
       "notes": "ACCETT.RETROPORTO 17/12 07:00",
       "source_conflict": false
     },

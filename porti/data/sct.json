@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-21T10:30:16.224Z",
+  "acquired_at": "2026-12-21T11:00:16.229Z",
   "rows": [
     {
       "vessel": "GRANDE SENEGAL",
@@ -61,7 +61,7 @@
       "vessel": "KINGSTON",
       "voyage": "025W",
       "eta": "21/12/2026 00:00",
-      "closing": "21/12/2026 12:00",
+      "closing": "21/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -70,7 +70,7 @@
       "vessel": "MSC RIDA VIII",
       "voyage": "MG651W",
       "eta": "21/12/2026 00:00",
-      "closing": "21/12/2026 12:00",
+      "closing": "21/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -247,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-21T10:30:16.224Z",
-  "data_changed_at": "2026-12-21T10:00:16.217Z"
+  "updated_at": "2026-12-21T11:00:16.229Z",
+  "data_changed_at": "2026-12-21T11:00:16.229Z"
 }
