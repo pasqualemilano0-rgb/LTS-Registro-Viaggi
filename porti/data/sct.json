@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-21T03:30:16.164Z",
+  "acquired_at": "2026-12-21T04:00:16.753Z",
   "rows": [
     {
       "vessel": "GRANDE SENEGAL",
@@ -238,6 +238,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-21T03:30:16.164Z",
+  "updated_at": "2026-12-21T04:00:16.753Z",
   "data_changed_at": "2026-12-20T23:00:16.451Z"
 }
