@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-22T08:15:21.000Z",
-  "acquired_at": "2026-12-22T08:30:16.224Z",
+  "source_updated_at": "2026-12-22T08:41:22.000Z",
+  "acquired_at": "2026-12-22T09:00:16.316Z",
   "rows": [
     {
       "vessel": "CHRISTINA",
@@ -48,6 +48,17 @@
       "destination": "INTERNO PORTO"
     },
     {
+      "vessel": "HANNA",
+      "arrival_voyage": "AGA0G0S19",
+      "departure_voyage": "AGA0G0S19",
+      "eta": "21/12/26",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "ANNULLATA",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
       "vessel": "SUNAID X",
       "arrival_voyage": "020",
       "departure_voyage": "020",
@@ -66,17 +77,6 @@
       "acceptance": "NAVE CHIUSA",
       "custom_close_time": "21/12/26 17:00:00",
       "fast_corridor_cut_off": "21/12/2617:00:00",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "HANNA",
-      "arrival_voyage": "AGA0G0S19",
-      "departure_voyage": "AGA0G0S19",
-      "eta": "23/12/26",
-      "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "ANNULLATA",
-      "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
@@ -103,10 +103,10 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "TYCOON S",
-      "arrival_voyage": "001",
-      "departure_voyage": "001",
-      "eta": "25/12/26",
+      "vessel": "CHRISTINA",
+      "arrival_voyage": "AGA0K0S19",
+      "departure_voyage": "AGA0K0S19",
+      "eta": "28/12/26",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -114,9 +114,9 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "CHRISTINA",
-      "arrival_voyage": "AGA0K0S19",
-      "departure_voyage": "AGA0K0S19",
+      "vessel": "SUNAID X",
+      "arrival_voyage": "21",
+      "departure_voyage": "21",
       "eta": "28/12/26",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
@@ -147,10 +147,10 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "X PRESS SAGARMALA",
-      "arrival_voyage": "652E",
-      "departure_voyage": "653W",
-      "eta": "31/12/26",
+      "vessel": "TYCOON S",
+      "arrival_voyage": "001",
+      "departure_voyage": "001",
+      "eta": "30/12/26",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -158,9 +158,9 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "TYCOON S",
-      "arrival_voyage": "002",
-      "departure_voyage": "002",
+      "vessel": "X PRESS SAGARMALA",
+      "arrival_voyage": "652E",
+      "departure_voyage": "653W",
       "eta": "31/12/26",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
