@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-22T15:00:16.227Z",
+  "acquired_at": "2026-12-22T15:30:16.248Z",
   "rows": [
     {
       "vessel": "KINGSTON",
@@ -22,6 +22,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MEDKON NLS",
+      "voyage": "326B",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "ARRIVED"
+    },
+    {
       "vessel": "X-PRESS SALWEEN",
       "voyage": "652W",
       "eta": "22/12/2026 00:00",
@@ -31,8 +40,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "538",
+      "vessel": "MICHEL A",
+      "voyage": "MAS34E26",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -49,17 +58,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "326B",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "ARRIVED"
-    },
-    {
-      "vessel": "MICHEL A",
-      "voyage": "MAS34E26",
+      "vessel": "VENTO DI MAESTRALE",
+      "voyage": "538",
       "eta": "22/12/2026 00:00",
       "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -76,15 +76,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "SARA BORCHARD",
-      "voyage": "0478",
-      "eta": "23/12/2026 00:00",
-      "closing": "22/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "ECO OSTRO",
       "voyage": "652W",
       "eta": "23/12/2026 00:00",
@@ -94,8 +85,17 @@
       "status": "PENDING"
     },
     {
-      "vessel": "VANCOUVER STAR",
-      "voyage": "651W",
+      "vessel": "SARA BORCHARD",
+      "voyage": "0478",
+      "eta": "23/12/2026 00:00",
+      "closing": "22/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "RMS ROSE",
+      "voyage": "ROS1126E",
       "eta": "25/12/2026 00:00",
       "closing": "24/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -103,8 +103,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "CMA CGM ALCAZAR",
-      "voyage": "FMX0P0N19",
+      "vessel": "GRANDE ELLADE",
+      "voyage": "0826",
       "eta": "25/12/2026 00:00",
       "closing": "24/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -121,8 +121,17 @@
       "status": "PENDING"
     },
     {
-      "vessel": "RMS ROSE",
-      "voyage": "ROS1126E",
+      "vessel": "CMA CGM ALCAZAR",
+      "voyage": "FMX0P0N19",
+      "eta": "25/12/2026 00:00",
+      "closing": "24/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "VANCOUVER STAR",
+      "voyage": "651W",
       "eta": "25/12/2026 00:00",
       "closing": "24/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -238,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-22T15:00:16.227Z",
-  "data_changed_at": "2026-12-22T14:30:16.227Z"
+  "updated_at": "2026-12-22T15:30:16.248Z",
+  "data_changed_at": "2026-12-22T15:30:16.248Z"
 }
