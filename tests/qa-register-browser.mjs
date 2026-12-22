@@ -50,6 +50,7 @@ try{
   const data=D.validateState({...D.emptyState(),profile:{firstName:'TEST',lastName:'AUTISTA'},trips});
   const setup=String.raw`
    const {REGISTER_PAGE_SIZE,registerTripCounts,filterRegisterTrips,paginateRegisterTrips,stepRegisterMonth}=R;
+   const runtimeConfig={checkpoint:{enabled:false}};
    const root=document.querySelector('#app');
    let state=data,month='2026-11',tab='register',registerQuery='',registerFilter='all';
    let registerLimit=REGISTER_PAGE_SIZE,lastDeletedTrip=null,activationWelcome=false,pdfReport=null,refreshView=null;

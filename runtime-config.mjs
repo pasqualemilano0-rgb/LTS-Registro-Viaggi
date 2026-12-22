@@ -21,6 +21,10 @@ export default Object.freeze({
     "payrollEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-payroll",
     "personalDocumentsEndpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-driver-documents"
   },
+  "checkpoint": {
+    "enabled": false,
+    "endpoint": "https://otrqynkscpbeyuvdlgpg.supabase.co/functions/v1/lts-checkpoint"
+  },
   "security": {
     "enabled": false,
     "mode": "off",

@@ -1039,6 +1039,8 @@ function repeatRoute(trip){
  else apply();
 }
 function saturdayNoteText(status){return status==='included'?'SABATO TRASFERTA già conteggiato per questa data':status==='applied'?'SABATO TRASFERTA conteggiato una sola volta nella giornata':'';}
+// Smart Checkpoint: modulo mai scaricato né eseguito con flag diverso da true.
+const checkpoints=()=>import('/LTS-Registro-Viaggi/checkpoint-client.mjs');
 function tripCard(trip,amountContext){
  const amount=D.tripAmounts(trip,amountContext);const saturday=D.saturdayAllowanceStatus(trip,amountContext);
  const card=el('article',{class:'panel trip-card'},el('div',{class:'trip-meta'},el('span',{class:'date-badge'},formatDate(trip.date)),el('span',{class:'trip-money',title:amount.missingTariff?'Totale parziale: alcune tariffe non sono impostate':'Trasferta ed extra'},D.formatMoney(amount.totalCents),amount.missingTariff?' *':'')),el('h3',{class:'trip-container'},trip.container),el('p',{class:'trip-client'},trip.client),el('p',{class:'trip-location'},icon('pin'),trip.city));
@@ -1061,6 +1063,8 @@ function tripCard(trip,amountContext){
   el('strong',{},D.formatMoney(amount.totalCents))));
  if(amount.missingTariff)card.append(el('p',{class:'trip-total-warning'},'Una o più tariffe non sono impostate. Il totale è parziale.'));
  card.append(el('div',{class:'trip-card-footer'},el('p',{class:'trip-breakdown'},`Prese ${D.formatMoney(amount.pickupCents)} · Extra ${D.formatMoney(amount.extraCents)}`),el('div',{class:'inline-actions'},el('button',{type:'button',class:'icon-button','aria-label':`Modifica viaggio ${trip.container} del ${formatDate(trip.date)}`,on:{click:()=>editTrip(trip)}},icon('edit')),el('button',{type:'button',class:'icon-button','aria-label':`Duplica dati del viaggio ${trip.container} del ${formatDate(trip.date)}`,on:{click:()=>duplicateRegisteredTrip(trip)}},icon('refresh')),el('button',{type:'button',class:'icon-button danger','aria-label':`Elimina viaggio ${trip.container} del ${formatDate(trip.date)}`,on:{click:()=>confirmAction('Eliminare questo viaggio?',`${trip.container} · ${formatDate(trip.date)}. Il viaggio sarà rimosso dal registro.`,async()=>deleteRegisteredTrip(trip))}},icon('trash')))));
+ if(runtimeConfig.checkpoint?.enabled===true)card.append(el('button',{type:'button',class:'trip-repeat-action',
+  on:{click:()=>void checkpoints().then(m=>m.openCheckpoints(trip,{el,button,modal,toast})).catch(()=>toast('Checkpoint non disponibili.',true))}},icon('pin'),'Checkpoint'));
  card.append(el('button',{type:'button',class:'trip-repeat-action',
   'aria-label':`Ripeti percorso ${trip.client}, ${trip.city}. Nuovo viaggio senza container e servizi.`,
   on:{click:()=>repeatRoute(trip)}},icon('refresh'),'Ripeti percorso'));
@@ -2604,6 +2608,7 @@ async function initialize(){
    void deviceSecurity.heartbeat().catch(()=>{});
   }
   beginLtsRealtime();
+  if(runtimeConfig.checkpoint?.enabled===true)void checkpoints().then(m=>m.start()).catch(()=>{});
   void refreshCompanyCustomers();
   void refreshCompanyRates();
   if(!activationFirstOpen && store.usingAccount() && !store.hasImportedLegacyArchive() &&
