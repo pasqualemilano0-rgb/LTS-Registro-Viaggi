@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-22T09:00:16.316Z",
+  "acquired_at": "2026-12-22T09:30:16.219Z",
   "rows": [
     {
       "vessel": "KINGSTON",
@@ -55,7 +55,7 @@
       "closing": "21/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
+      "status": "ARRIVED"
     },
     {
       "vessel": "MICHEL A",
@@ -67,17 +67,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "JOANNA BORCHARD",
-      "voyage": "1198",
-      "eta": "22/12/2026 08:00",
-      "closing": "21/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "SARA BORCHARD",
-      "voyage": "0478",
+      "vessel": "DACHAN BAY EXPRESS",
+      "voyage": "17W52",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -85,8 +76,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "DACHAN BAY EXPRESS",
-      "voyage": "17W52",
+      "vessel": "SARA BORCHARD",
+      "voyage": "0478",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -139,6 +130,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MEDKON NLS",
+      "voyage": "327",
+      "eta": "26/12/2026 00:00",
+      "closing": "21/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "NAAMA BORCHARD",
       "voyage": "0141",
       "eta": "26/12/2026 00:00",
@@ -166,10 +166,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
-      "eta": "26/12/2026 00:00",
-      "closing": "21/12/2026 17:00 CLOSED",
+      "vessel": "JOANNA BORCHARD",
+      "voyage": "1198",
+      "eta": "26/12/2026 08:00",
+      "closing": "25/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -238,6 +238,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-22T09:00:16.316Z",
-  "data_changed_at": "2026-12-21T23:00:16.146Z"
+  "updated_at": "2026-12-22T09:30:16.219Z",
+  "data_changed_at": "2026-12-22T09:30:16.219Z"
 }

@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-22T08:41:22.000Z",
-  "acquired_at": "2026-12-22T09:00:16.316Z",
+  "source_updated_at": "2026-12-22T09:26:02.000Z",
+  "acquired_at": "2026-12-22T09:30:16.219Z",
   "rows": [
     {
       "vessel": "CHRISTINA",
@@ -84,7 +84,7 @@
       "vessel": "MSC ROSSELLA III",
       "arrival_voyage": "AC652A",
       "departure_voyage": "AC652A",
-      "eta": "23/12/26",
+      "eta": "23/12/26 06:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -95,18 +95,7 @@
       "vessel": "X PRESS SALWEEN",
       "arrival_voyage": "651E",
       "departure_voyage": "652W",
-      "eta": "24/12/26",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "CHRISTINA",
-      "arrival_voyage": "AGA0K0S19",
-      "departure_voyage": "AGA0K0S19",
-      "eta": "28/12/26",
+      "eta": "23/12/26 20:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -125,21 +114,10 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "TBN MSC",
-      "arrival_voyage": "YZ653R",
-      "departure_voyage": "YZ653R",
-      "eta": "28/12/26",
-      "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "ARGENTINIAN",
-      "arrival_voyage": "0HWLQE1MA",
-      "departure_voyage": "0HWLQE1MA",
-      "eta": "29/12/26",
+      "vessel": "HANNA",
+      "arrival_voyage": "AGA0K0S19",
+      "departure_voyage": "AGA0K0S19",
+      "eta": "30/12/26",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -158,6 +136,17 @@
       "destination": "INTERNO PORTO"
     },
     {
+      "vessel": "ARGENTINIAN",
+      "arrival_voyage": "0HWLQE1MA",
+      "departure_voyage": "0HWLQE1MA",
+      "eta": "31/12/26",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
       "vessel": "X PRESS SAGARMALA",
       "arrival_voyage": "652E",
       "departure_voyage": "653W",
@@ -169,7 +158,18 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "HANNA",
+      "vessel": "TBN MSC",
+      "arrival_voyage": "YZ653R",
+      "departure_voyage": "YZ653R",
+      "eta": "31/12/26",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "CHRISTINA",
       "arrival_voyage": "AGA0M0S19",
       "departure_voyage": "AGA0M0S19",
       "eta": "04/01/27",
