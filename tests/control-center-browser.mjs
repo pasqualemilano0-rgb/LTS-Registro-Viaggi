@@ -60,7 +60,8 @@ try{
  const page=await context.newPage();page.on('pageerror',error=>{errors.push(String(error));console.error('BROWSER_ERROR',String(error));});let dialogs=0;page.on('dialog',async dialog=>{dialogs++;await dialog.dismiss();});
  await page.goto(origin+'/fixture',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.__ccReady);
  await page.waitForFunction(()=>document.getElementById('cc-kpi-anomalies')?.textContent.includes('2'));
- assert.equal(await page.locator('.cc-kpi').count(),8);note('eight KPI cards use confirmed sources');
+ assert.equal(await page.locator('.cc-kpi:not(.cc-kpi-module)').count(),8);note('eight KPI cards use confirmed sources');
+ assert.deepEqual(await page.locator('.cc-kpi-module .cc-kpi-value').allTextContents(),['Non disponibile','Non attivo']);note('modules without a verified source are declared, never counted as 0');
  const style=await page.locator('#cc-kpi-driversTotal').evaluate(node=>({background:getComputedStyle(node).backgroundColor,gradient:getComputedStyle(node).backgroundImage,value:getComputedStyle(node.querySelector('.cc-kpi-value')).color}));
  assert.equal(style.background,'rgb(255, 255, 255)');assert.equal(style.gradient,'none');assert.equal(style.value,'rgb(23, 59, 74)');
  const warning=await page.locator('#cc-kpi-anomalies .cc-kpi-top > svg').evaluate(node=>getComputedStyle(node).color);
@@ -167,7 +168,7 @@ try{
  note('A-to-B-to-A filtering reuses the first request and rejects the obsolete B response');
  await page.evaluate(()=>{const q=window.__ccQA;q.data.offline=true;q.data.report=q.data.roster=q.data.customers=q.data.approvals=null;q.home.reset();q.home.refresh();});
  await page.waitForFunction(()=>document.querySelector('#control-center-home .cc-error').hidden===false);
- assert.deepEqual(await page.locator('.cc-kpi-value').allTextContents(),Array(8).fill('—'));
+ assert.deepEqual(await page.locator('.cc-kpi:not(.cc-kpi-module) .cc-kpi-value').allTextContents(),Array(8).fill('—'));
  note('unknown and unavailable sources stay unknown instead of reporting fabricated zeroes');
  await page.evaluate(()=>{const q=window.__ccQA;Object.assign(q.data,{offline:false,report:q.report,roster:q.roster,customers:q.customers,approvals:q.approvals});q.home.reset();q.home.refresh();});
  await page.waitForFunction(()=>document.querySelector('#cc-kpi-anomalies .cc-kpi-value').textContent==='2');
@@ -184,7 +185,8 @@ try{
  assert.equal(await page.locator('#cc-quick-actions [data-action="security"]').count(),0,'Own shortcut preferences return only for their owner');
  const beforeDemotion=await page.evaluate(()=>window.__ccQA.data.calls.length);
  await page.evaluate(()=>{const q=window.__ccQA;q.data.role='driver';window.dispatchEvent(new Event('lts-admin-data-refreshed'));});
- await page.waitForFunction(()=>[...document.querySelectorAll('.cc-kpi-value')].every(node=>node.textContent==='—'));
+ await page.waitForFunction(()=>[...document.querySelectorAll('.cc-kpi:not(.cc-kpi-module) .cc-kpi-value')].every(node=>node.textContent==='—'));
+ assert.equal(await page.locator('#cc-attention-list > *, .cc-services-grid > *').count(),0,'priorities and service states are wiped on demotion');
  assert(!/Mario Rossi|CLIENTE ALFA|TEST000/.test(await page.locator('#control-center-home').textContent()));
  await page.locator('#cc-quick-actions button').first().click();assert.equal(await page.evaluate(()=>window.__ccQA.data.calls.length),beforeDemotion);
  note('role demotion clears private data and blocks administrative actions');

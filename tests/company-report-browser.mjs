@@ -342,7 +342,7 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  const mobileMore=page.locator('#admin-nav-more');
  async function openAdminTab(id){
-  if(['records-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab'].includes(id)&&
+  if(['records-tab','management-tab','payroll-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab'].includes(id)&&
      !(await mobileMore.evaluate(details=>details.open))){
    await mobileMore.locator('summary').click();
   }
@@ -362,7 +362,9 @@ try{
   'The previous overview stays available to its modules without duplicating the new Home');
  await page.waitForFunction(()=>document.querySelector('#cc-kpi-tripsMonth .cc-kpi-value')?.textContent==='2');
  await page.waitForFunction(()=>document.querySelector('#cc-kpi-companyCustomers .cc-kpi-value')?.textContent==='3');
- assert.equal(await page.locator('#control-center-home .cc-kpi').count(),8);
+ assert.equal(await page.locator('#control-center-home .cc-kpi').count(),10,'8 indicatori reali + 2 moduli dichiarati non attivi');
+ assert.equal(await page.locator('#cc-kpi-planning .cc-kpi-value').textContent(),'Non disponibile');
+ assert.equal(await page.locator('#cc-kpi-yard .cc-kpi-value').textContent(),'Non attivo');
  assert.equal(await page.locator('#cc-kpi-driversTotal .cc-kpi-value').textContent(),'1');
  assert.equal(await page.locator('#cc-kpi-driversActive .cc-kpi-value').textContent(),'1');
  assert.equal(await page.evaluate(()=>globalThis.__mockCompanyReportCalls.length),1,
@@ -1264,20 +1266,54 @@ try{
  const navBox=await nav.boundingBox(),contentBox=await desktop.locator('#report-panel').boundingBox();
  assert(navBox&&contentBox&&navBox.x+navBox.width<contentBox.x,
   'Professional left sidebar must be beside the admin content');
- assert.equal(await nav.evaluate(e=>getComputedStyle(e).position),'sticky');
+ assert.equal(await nav.evaluate(e=>getComputedStyle(e).position),'fixed','Sidebar a tutta altezza come nel riferimento PDF');
+ assert.equal(Math.round(navBox.width),278);
+ assert.deepEqual(await nav.locator('[data-nav-group]').allTextContents(),['AREA OPERATIVA','ANAGRAFICHE','AMMINISTRAZIONE','SISTEMA']);
  const workspaceBox=await desktop.locator('#control-center-home .cc-hero').boundingBox();
  assert(workspaceBox&&workspaceBox.x>navBox.x+navBox.width&&workspaceBox.y>=contentBox.y,
   'The new Home welcome sits in the authorized content beside the desktop sidebar');
  assert.equal(await desktop.locator('.admin-nav-brand').isVisible(),true);
- assert.equal(await nav.locator('button').count(),11);
+ assert.equal(await nav.locator('button').count(),14,'11 sezioni esistenti + Smart Planning, Piazzale, Stato dei servizi');
+ assert.equal(await nav.locator('button:visible').count(),14,'nessuna sezione nascosta nella sidebar desktop');
  assert.equal(await desktop.locator('#dashboard').getAttribute('data-view'),'overview');
  if(process.env.LTS_BROWSER_SCREENSHOT_DIR){await desktop.setViewportSize({width:1280,height:900});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280.png')});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280-full.png'),fullPage:true});}
  await desktop.locator('#report-tab').click();
  await desktop.waitForFunction(()=>document.querySelector('#report-count').textContent==='2');
  assert.equal(await desktop.locator('#report-panel').isVisible(),true);
  assert.equal(await desktop.locator('#management-panel').isVisible(),false);
+ // Admin Control Center V1.0 (Fase A): moduli dichiarati, nessun dato simulato.
+ await desktop.locator('#nav-yard').click();
+ assert.equal(await desktop.locator('#admin-yard-panel').isVisible(),true);
+ assert.equal(await desktop.locator('#report-panel').isVisible(),false);
+ assert.match(await desktop.locator('#admin-yard-panel').textContent(),/Modulo non attivo/);
+ await desktop.locator('#nav-planning').click();
+ assert.equal(await desktop.locator('#admin-planning-panel').isVisible(),true);
+ assert.equal(await desktop.locator('#admin-yard-panel').isVisible(),false);
+ assert.equal(await desktop.locator('#admin-planning-open').getAttribute('target'),'_blank');
+ assert.match(await desktop.locator('#admin-planning-open').getAttribute('rel'),/noopener noreferrer/);
+ await desktop.locator('#nav-status').click();
+ assert.equal(await desktop.locator('#dashboard').getAttribute('data-view'),'security');
+ assert.equal(await desktop.locator('#admin-status-console').isVisible(),true);
+ assert.equal(await desktop.locator('#lts-security-center').isVisible(),false);
+ assert.equal(await desktop.locator('#nav-status').getAttribute('aria-current'),'page');
+ await desktop.locator('#security-tab').click();
+ assert.equal(await desktop.locator('#lts-security-center').isVisible(),true,'Sicurezza e accessi resta completa');
+ await desktop.locator('#overview-tab').click();
+ assert.equal(await desktop.locator('#control-center-home').isVisible(),true);
+ assert.equal(await desktop.locator('#admin-planning-panel').isVisible(),false);
+ assert.equal(await desktop.locator('#admin-net').isVisible(),true);
  assert.equal(desktopErrors.length,0,desktopErrors.join(';'));
  await desktop.close();
+ for(const width of [320,360,390,430]){
+  const narrow=await newFixturePage({viewport:{width,height:800},isMobile:true,hasTouch:true});
+  await narrow.goto(origin+'/amministratore/',{waitUntil:'networkidle',timeout:20000});
+  await narrow.locator('#dashboard').waitFor({state:'visible'});
+  assert(await narrow.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'nessun overflow orizzontale a '+width+' px');
+  const bar=await narrow.evaluate(()=>[...document.querySelectorAll('#dashboard>.admin-switch>:is(.admin-switch-button,.admin-nav-more)')].filter(n=>n.getClientRects().length).map(n=>[n.id||'more',Math.round(n.getBoundingClientRect().height),Math.round(n.getBoundingClientRect().width)]));
+  assert.deepEqual(bar.map(x=>x[0]),['overview-tab','report-tab','nav-planning','customers-tab','admin-nav-more'],'barra Home/Viaggi/Planning/Clienti/Altro');
+  assert(bar.every(x=>x[1]>=44&&x[2]>=44),'target touch ≥ 44 px a '+width+' px: '+JSON.stringify(bar));
+  await narrow.close();
+ }
  // Idle expiry is enforced before any interaction after a long pause (mobile background).
  for(const mode of ['return','tap','active']){
   const idle=await newFixturePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});

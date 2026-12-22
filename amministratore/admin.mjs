@@ -7,7 +7,7 @@ import {mustRevalidateOnReturn} from '../shared/foreground-resume.mjs';
 import {adminIdleExpired} from '../shared/admin-idle.mjs';
 import {setupSmartConsole} from './smart-console.mjs?v=20261111-control-center-v1';
 import {setupAdminStatus} from './admin-status.mjs';
-import {setupControlCenter} from './control-center-home.mjs?v=20261124-dashboard-flow-v1';
+import {setupControlCenter} from './control-center-home.mjs?v=20261222-admin-v1';
 import {setupMapsApprovals} from './maps-approvals.mjs?v=20261111-control-center-v1';
 import {rememberPosition,readPosition,clearPosition} from './admin-position.mjs?v=20261110-audit-v1';
 import {setupSecurityCenter} from './security-center.mjs?v=20261130-anti-clone-v1';
