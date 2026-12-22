@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-22T14:30:16.227Z",
+  "acquired_at": "2026-12-22T15:00:16.227Z",
   "rows": [
     {
       "vessel": "CONTSHIP JOY",
@@ -147,10 +147,10 @@
       "category": "PREVISTE",
       "voyage_id": "202600411",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
       "stop_cargo": "",
-      "external_depot": "S",
+      "external_depot": "",
       "opening": "2026-12-22 16:00",
       "closing": "2026-12-24 12:00",
       "notes": "ACCETT.RETROPORTO 17/12 07:00",
