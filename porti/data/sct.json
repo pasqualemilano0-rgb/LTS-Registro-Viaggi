@@ -1,11 +1,11 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-22T14:00:16.267Z",
+  "acquired_at": "2026-12-22T14:30:16.227Z",
   "rows": [
     {
-      "vessel": "MSC RIDA VIII",
-      "voyage": "MG651W",
+      "vessel": "KINGSTON",
+      "voyage": "025W",
       "eta": "21/12/2026 00:00",
       "closing": "21/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -13,8 +13,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "KINGSTON",
-      "voyage": "025W",
+      "vessel": "MSC RIDA VIII",
+      "voyage": "MG651W",
       "eta": "21/12/2026 00:00",
       "closing": "21/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -49,15 +49,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MICHEL A",
-      "voyage": "MAS34E26",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MEDKON NLS",
       "voyage": "326B",
       "eta": "22/12/2026 00:00",
@@ -67,9 +58,18 @@
       "status": "ARRIVED"
     },
     {
+      "vessel": "MICHEL A",
+      "voyage": "MAS34E26",
+      "eta": "22/12/2026 00:00",
+      "closing": "21/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "DACHAN BAY EXPRESS",
       "voyage": "17W52",
-      "eta": "23/12/2026 00:00",
+      "eta": "22/12/2026 15:00",
       "closing": "22/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -175,8 +175,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC UBERTY VIII",
-      "voyage": "MG652W",
+      "vessel": "MAIKE D",
+      "voyage": "1626W",
       "eta": "27/12/2026 00:00",
       "closing": "26/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -184,8 +184,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1626W",
+      "vessel": "MSC UBERTY VIII",
+      "voyage": "MG652W",
       "eta": "27/12/2026 00:00",
       "closing": "26/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -220,6 +220,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "X-PRESS ANTLIA",
+      "voyage": "021W",
+      "eta": "29/12/2026 00:00",
+      "closing": "29/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "OYKU A",
       "voyage": "539",
       "eta": "29/12/2026 00:00",
@@ -229,6 +238,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-22T14:00:16.267Z",
-  "data_changed_at": "2026-12-22T11:00:16.202Z"
+  "updated_at": "2026-12-22T14:30:16.227Z",
+  "data_changed_at": "2026-12-22T14:30:16.227Z"
 }
