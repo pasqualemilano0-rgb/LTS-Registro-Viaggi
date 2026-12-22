@@ -259,3 +259,6 @@ body:has(#dashboard:not([hidden])){background:var(--a1-bg)!important;color:var(-
 .a1-chip[data-tone="info"]{color:#06648A}
 #dashboard .pro-heading p{color:var(--a1-muted-text)!important}
 #admin-payroll-panel .heading p,#admin-payroll-panel .heading p a{color:var(--a1-muted-text)!important}
+
+/* Keep the Maps save action above the fixed mobile navigation. */
+@media (max-width:1029px){#dashboard #company-maps-save{scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
