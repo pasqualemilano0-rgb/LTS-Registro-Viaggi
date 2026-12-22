@@ -1,4 +1,4 @@
-/** Smart Checkpoint V1.0. OFF salvo lts_checkpoint_switch.enabled = true (nessun ripiego
+/** Smart Checkpoint V1.1. OFF salvo lts_checkpoint_switch.enabled = true (nessun ripiego
  * sull'ambiente; tabella assente o illeggibile = OFF). Nessuna coordinata accettata: ogni campo imprevisto è rifiutato. */
 import {checkLtsSession} from './lts-session.mjs';
 import {requireAdminMfa} from './lts-admin-mfa.mjs';
@@ -8,7 +8,6 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 const ONE_OF={type:['arrivo','inizio_servizio','fine_servizio','partenza'],flow:['import','export'],
  operation:['diretto','sgancio','aggancio'],verification:['coerente','da_verificare','manuale']};
 const FIELDS=['id','trip_id','stop','site_id','type','flow','operation','occurred_at','verification','cancelled'];
-export const COLUMNS=[...FIELDS,'clock_review','version'].join(',');
 const HEAD={'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store',Pragma:'no-cache',
  Vary:'Origin','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const send=(body,status,origin)=>new Response(body===null?null:JSON.stringify(body),{status,headers:{...HEAD,
@@ -64,9 +63,9 @@ export async function handleCheckpoint(req,{getClients}){
   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lts-checkpoint-v1:'+user.id)));
   if(ok(await db.rpc('lts_auth_take_attempt',{p_subject_hash:Array.from(digest,x=>x.toString(16).padStart(2,'0')).join(''),p_max_attempts:300,p_window_seconds:900}))!==true)throw {status:429};
   if(action==='status'&&only(input,['action']))
-   return send({enabled:true,sites:ok(await db.from('lts_checkpoint_sites').select('id,label,kind,lat,lng,radius_m').eq('active',true).order('label'))},200,origin);
+   return send({enabled:true,sites:ok(await db.from('lts_checkpoint_sites').select('id,label,kind,lat,lng,radius_m,client,city').eq('active',true).order('label'))},200,origin);
   if(action==='list'&&only(input,['action','trip_id'])&&tripId(input.trip_id))
-   return send({events:ok(await db.from('lts_checkpoint_events').select(COLUMNS).eq('owner_id',user.id).eq('trip_id',input.trip_id).order('occurred_at'))},200,origin);
+   return send({events:ok(await db.rpc('lts_checkpoint_list',{p_user:user.id,p_trip:input.trip_id}))},200,origin);
   if(action==='save'&&only(input,['action','event','base'])&&validEvent(input.event)&&Number.isInteger(input.base)&&input.base>=0)
    return send(ok(await db.rpc('lts_checkpoint_save',{p_user:user.id,p_event:input.event,p_base:input.base})),200,origin);
   throw {status:400};

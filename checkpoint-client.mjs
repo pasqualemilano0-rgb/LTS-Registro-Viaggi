@@ -1,10 +1,11 @@
-/** Smart Checkpoint V1.0: caricato da app.mjs solo se runtime.checkpoint.enabled === true.
+/** Smart Checkpoint V1.1: caricato da app.mjs solo se runtime.checkpoint.enabled === true.
  * Archivio dedicato per account, senza posizione e fuori da registro, backup ed esportazioni. */
 import runtime from '/LTS-Registro-Viaggi/runtime-config.mjs';
 import * as account from '/LTS-Registro-Viaggi/account-access.mjs';
 import {TYPES,RESULTS,FLOWS,OPERATIONS,newId,nextStep,hasPosition,checkPosition} from '/LTS-Registro-Viaggi/shared/checkpoint.mjs';
 const FIELDS=['id','trip_id','stop','site_id','type','flow','operation','occurred_at','verification','cancelled'];
-const FRESH_MS=24*3600000,KEEP_MS=30*24*3600000;
+const REGISTRY={non_verificato:'non verificato dal Registro',incoerente:'non coerente con il viaggio',orfano:'viaggio non più nel Registro'};
+const FRESH_MS=24*3600000,KEEP_MS=30*24*3600000,EXPIRED_MS=62*24*3600000; // oltre 62 giorni il server rifiuta comunque
 export const enabled=()=>runtime.checkpoint?.enabled===true;
 const driver=()=>enabled()&&account.isVerified()&&account.getRole()==='driver'?account.getAccountId():null;
 
@@ -52,7 +53,7 @@ export function sync(){return chain=chain.catch(()=>{}).then(()=>navigator.locks
 async function send(){
  const owner=driver();if(!owner||navigator.onLine===false)return;
  const all=await rows(owner),pending=all.filter(e=>e.pending).sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at));
- for(const e of all)if(!e.pending&&Date.now()-Date.parse(e.occurred_at)>KEEP_MS)await update(owner,e.id,()=>null);
+ for(const e of all)if(Date.now()-Date.parse(e.occurred_at)>(e.pending?EXPIRED_MS:KEEP_MS))await update(owner,e.id,()=>null);
  if(!pending.length||!await access(owner))return;
  for(const e of pending){
   const r=await post(owner,{action:'save',base:e.version,event:Object.fromEntries(FIELDS.map(k=>[k,e[k]]))}).catch(x=>{if(x.status===400)return {status:'rejected'};throw x;});
@@ -60,8 +61,10 @@ async function send(){
   else if(['conflict','duplicate'].includes(r.status)){
    if(r.event.id!==e.id)await update(owner,e.id,()=>null);
    await update(owner,r.event.id,()=>({...r.event,owner,rev:newId(),pending:false,problem:r.status==='conflict'?'Modificato su un altro dispositivo: mostrata la versione del server.':'Già registrato da un altro dispositivo.'}));
-  }else await update(owner,e.id,now=>now&&{...now,problem:{trip_missing:'In attesa della sincronizzazione del viaggio.',site_invalid:'Struttura non più disponibile: correggi la sede.',
-   time_invalid:'Orario fuori intervallo: correggi l’orario.',rejected:'Dati non accettati dal server.'}[r.status]||'In attesa di un nuovo tentativo.'});
+  }else if(r.status==='discarded')await update(owner,e.id,now=>now?.rev===e.rev?null:now);
+  else await update(owner,e.id,now=>now&&{...now,problem:{trip_missing:'In attesa della sincronizzazione del viaggio.',site_invalid:'Struttura non più disponibile: correggi la sede.',
+   time_invalid:'Orario fuori intervallo: correggi l’orario.',trip_mismatch:'Non coerente con il viaggio nel Registro: correggi la struttura o annulla.',sequence_invalid:'Orario fuori sequenza: correggi l’orario.',
+   rejected:'Dati non accettati dal server.'}[r.status]||'In attesa di un nuovo tentativo.'});
  }
 }
 async function pull(owner,tripId){
@@ -87,8 +90,10 @@ export async function openCheckpoints(trip,{el,button,modal,toast}){
  const allowed=await access(owner).catch(()=>null);
  if(!allowed){main.replaceChildren(el('p',{role:'status'},'Checkpoint non attivi. Il Registro Viaggi funziona normalmente.'));return;}
  const select=(label,options,value='')=>{const node=el('select',{'aria-label':label},el('option',{value:''},'Scegli…'),...Object.entries(options).map(([v,t])=>el('option',{value:v},t)));node.value=value;return node;};
- const sites=Object.fromEntries(allowed.sites.map(s=>[s.id,s.label])),first=(await tripEvents(owner,trip.id)).at(-1);
- const site=select('Struttura',sites),flow=select('Flusso',FLOWS,first?.flow),operation=select('Operazione',OPERATIONS,first?.operation);
+ const labels=list=>Object.fromEntries(list.map(s=>[s.id,s.label])),sites=labels(allowed.sites);
+ const ofTrip=s=>!s.client||s.client===trip.client&&s.city===trip.city||s.client===trip.secondClient&&s.city===trip.secondCity;
+ const usable=labels(allowed.sites.filter(ofTrip)),first=(await tripEvents(owner,trip.id)).at(-1);
+ const site=select('Struttura',usable),flow=select('Flusso',FLOWS,first?.flow),operation=select('Operazione',OPERATIONS,first?.operation);
  const still=el('input',{type:'checkbox'}),gps=el('input',{type:'checkbox'}),message=el('p',{role:'status','aria-live':'polite'}),actions=el('div',{class:'checkpoint-actions'}),list=el('ul',{class:'checkpoint-list'});
  const label=(text,node)=>el('label',{class:'field'},el('span',{},text),node),check=(text,node)=>el('label',{class:'checkpoint-check'},node,el('span',{},text));
  main.replaceChildren(label('Struttura',site),label('Flusso',flow),label('Operazione',operation),check('Il veicolo è fermo in sicurezza',still),
@@ -117,7 +122,7 @@ export async function openCheckpoints(trip,{el,button,modal,toast}){
  function paintButtons(){actions.replaceChildren(...Object.keys(TYPES).map(t=>button('Registra '+TYPES[t].toLowerCase(),'secondary',record(t),null,{disabled:busy||!still.checked||!step.types.includes(t)})));}
  still.addEventListener('change',paintButtons);
  function correct(e,item){
-  const time=el('input',{type:'datetime-local',value:localTime(e.occurred_at),'aria-label':'Nuovo orario'}),place=select('Nuova struttura',sites,e.site_id);
+  const time=el('input',{type:'datetime-local',value:localTime(e.occurred_at),'aria-label':'Nuovo orario'}),place=select('Nuova struttura',usable,e.site_id);
   item.append(el('div',{class:'checkpoint-edit'},label('Orario',time),label('Struttura',place),button('Salva correzione','primary',guarded(async()=>{
    const at=new Date(time.value);if(!(at<=new Date()))throw Error('Inserisci un orario passato valido.');if(!place.value)throw Error('Scegli la struttura.');
    const occurred_at=time.value===localTime(e.occurred_at)?e.occurred_at:at.toISOString();
@@ -127,10 +132,12 @@ export async function openCheckpoints(trip,{el,button,modal,toast}){
  }
  async function paint(){
   const events=await tripEvents(owner,trip.id);step=nextStep(events);paintButtons();
+  const here=events.find(e=>!e.cancelled&&e.stop===step.stop);
+  for(const [node,key] of [[site,'site_id'],[flow,'flow'],[operation,'operation']]){if(here)node.value=here[key];node.disabled=Boolean(here&&node.value);}
   list.replaceChildren(...events.map(e=>{
    const when=new Intl.DateTimeFormat('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}).format(new Date(e.occurred_at));
    const item=el('li',{},el('strong',{},`${TYPES[e.type]} · tappa ${e.stop}`),el('span',{},`${when} · ${sites[e.site_id]||'Struttura non più attiva'}`),
-    el('small',{},[e.cancelled?'Annullato':RESULTS[e.verification],e.version>1?'versione '+e.version:'',e.clock_review?'orario da rivedere':'',e.pending?'da sincronizzare':'sincronizzato',e.problem].filter(Boolean).join(' · ')));
+    el('small',{},[e.cancelled?'Annullato':RESULTS[e.verification],e.version>1?'versione '+e.version:'',e.clock_review?'orario da rivedere':'',!e.cancelled&&REGISTRY[e.registry],e.pending?'da sincronizzare':'sincronizzato',e.problem].filter(Boolean).join(' · ')));
    if(!e.cancelled)item.append(el('div',{class:'inline-actions'},button('Correggi','secondary',()=>{if(!item.querySelector('.checkpoint-edit'))correct(e,item);}),
     button('Annulla evento','secondary',guarded(async()=>{const now=(await tripEvents(owner,trip.id)).find(x=>x.id===e.id);if(now&&!now.cancelled)await save({...now,cancelled:true},'Evento annullato.');}))));
    return item;}));

@@ -1,6 +1,6 @@
 # LTS Smart Checkpoint GPS — V1.0, proposta tecnica
 
-Stato: **candidato tecnico implementato, flag OFF client e server, nulla di attivato** (sezione 7). Destinazione: LTS Registro Viaggi (raccolta di eventi logistici) → LTS Smart Planning (lettura aggregata per memoria predittiva). Non è un sistema di localizzazione continua. Nessun dipendente o dato reale coinvolto in questa fase.
+Stato: **candidato tecnico implementato, flag OFF client e server, nulla di attivato** (sezione 7). Audit di integrità V1.1: sezione 11. Destinazione: LTS Registro Viaggi (raccolta di eventi logistici) → LTS Smart Planning (lettura aggregata per memoria predittiva). Non è un sistema di localizzazione continua. Nessun dipendente o dato reale coinvolto in questa fase.
 
 ## 1. Obiettivo operativo
 Misurare le durate delle operazioni che oggi vengono inserite manualmente o stimate, migliorando la programmazione futura senza ricostruire gli spostamenti della persona.
@@ -77,7 +77,7 @@ Fase A: analisi repository e decisioni tecniche (documento e threat model). Fase
 - Gli eventi già confermati restano sul telefono al massimo 30 giorni dall'evento.
 
 ### Contratto per Smart Planning (V6.4, PR separata)
-Azione `aggregates`, solo amministratore con MFA verificata: `measure` (`permanenza`, `attesa`, `servizio`, `tratta_trascorsa`), sede, tipo, sede di partenza, flusso, operazione, fascia oraria italiana, `n`, mediana, P80, P90. Solo eventi coerenti, non annullati e con orologio attendibile. Una riga esce solo con almeno 10 misure, 5 autisti e nessun autista oltre la metà. `tratta_trascorsa` non è tempo di guida. Nessun collegamento a Smart Planning è stato realizzato.
+**Oggi restituisce sempre zero righe** (sezione 11). Azione `aggregates`, solo amministratore con MFA verificata: `measure` (`permanenza`, `attesa`, `servizio`, `tratta_trascorsa`), sede, tipo, sede di partenza, flusso, operazione, fascia oraria italiana, `n`, mediana, P80, P90. Solo eventi coerenti, non annullati, con orologio attendibile e confermati dal viaggio. Una riga esce solo con almeno 10 misure, 5 autisti e nessun autista oltre la metà. `tratta_trascorsa` non è tempo di guida. Nessun collegamento a Smart Planning è stato realizzato.
 
 ### Minacce e limiti residui
 | Rischio | Stato |
@@ -87,7 +87,7 @@ Azione `aggregates`, solo amministratore con MFA verificata: `measure` (`permane
 | Esito «coerente» falsificato | **Non verificabile dal server** senza ricevere la posizione: è indicativo, mai una prova |
 | Reidentificazione negli aggregati | Soglie applicate; con pochi autisti o aggregati ripetuti nel tempo il rischio resta e va valutato nella DPIA |
 | Eventi senza posizione | Orari e sedi restano **dati personali** e possono ricostruire una giornata di lavoro |
-| Viaggio eliminato dal registro | Gli eventi collegati restano fino alla cancellazione per conservazione |
+| Viaggio eliminato dal registro | Eventi orfani: esclusi subito dalle statistiche, annullabili, conservati fino alla cancellazione manuale |
 | Dati locali | Archivio del browser non cifrato, come il registro viaggi |
 
 ### Verifiche sintetiche
@@ -96,10 +96,11 @@ node --test tests/qa-checkpoint.test.mjs
 # PostgreSQL locale usa-e-getta, database vuoto lts_checkpoint_test, utente postgres:
 bash scripts/qa-checkpoint-postgres-isolated.sh
 node tests/qa-checkpoint-browser.mjs   # altro database vuoto; richiede LTS_BROWSER_PLAYWRIGHT
+xvfb-run -a node tests/qa-checkpoint-webkit.mjs   # altro database vuoto; richiede webkit2gtk-driver
 ```
-La prova browser usa app, funzione server e PostgreSQL reali in locale, con rete esterna bloccata. Le due prove con PostgreSQL **non** sono nella CI. Autenticazione, limite di frequenza e registro sono simulati in quelle prove.
+La prova browser usa app, funzione server e PostgreSQL reali in locale, con rete esterna bloccata. Le tre prove con PostgreSQL **non** sono nella CI. Autenticazione, limite di frequenza e registro sono simulati in quelle prove.
 
-**Non eseguiti:** telefoni e GPS reali, motore WebKit/Safari (l'iPhone è emulato su Chromium), revoca del permesso dal sistema operativo a pagina aperta, funzione su Deno/Supabase, confronto ETA precedente/nuovo (dipende dalla V6.4), misura delle quote. Stima di carico, non misurata: con 25 autisti, 2 viaggi e 8 eventi al giorno ciascuno, circa 200 scritture e meno di 1.500 richieste al giorno.
+**Non eseguiti:** Safari e iOS, telefoni e GPS reali, funzione su Deno/Supabase, confronto ETA precedente/nuovo (dipende dalla V6.4), consumo attuale di chiamate e traffico dell'organizzazione.
 
 ## 8. Requisiti ancora aperti
 Nessuno di questi punti è soddisfatto dal codice. Valutazione da affidare a consulenza privacy e lavoristica.
@@ -119,6 +120,7 @@ Nessuno di questi punti è soddisfatto dal codice. Valutazione da affidare a con
 - [ ] Regola aziendale sull'uso del telefono solo a veicolo fermo.
 
 **Tecnici**
+- [ ] Decidere se il Registro debba contenere flusso, operazione e strutture del viaggio: senza, nessun apprendimento (sezione 11).
 - [ ] Verifica indipendente, Safari e telefoni reali autorizzati, funzione in ambiente di prova, sedi verificate, raggio e accuratezza.
 - [ ] Alla pubblicazione, nuova versione di cache e risorse secondo la procedura di rilascio: questa PR non la cambia.
 
@@ -127,4 +129,48 @@ Ordine, solo dopo la sezione 8 e autorizzazione scritta: migrazione → funzione
 
 ## 10. Esito
 - **Candidato tecnico, flag OFF:** GO alla verifica indipendente.
+- **Apprendimento di Smart Planning:** NO-GO finché il Registro non contiene i dati necessari.
 - **Merge, distribuzione, pilota con lavoratori, GPS reale:** NO-GO fino alla sezione 8.
+
+## 11. Audit di integrità V1.1
+
+### Cosa può confermare il Registro
+| Dato dell'evento | Nel viaggio oggi | Trattamento |
+| --- | --- | --- |
+| Autista e viaggio | Sì | Viaggio assente o altrui: rifiutato |
+| Struttura cliente | Cliente e località, al massimo due prese | Cliente estraneo: rifiutato |
+| Terminal, porto, deposito | **No** | Accettato, `non_verificato` |
+| Flusso, operazione | **No** | Accettati, `non_verificato` |
+| Numero di tappa | **No** | Solo raggruppamento dichiarato dall'autista |
+| Data | Una sola | Da un giorno prima a tre dopo; altrimenti `non_verificato` (finestra provvisoria) |
+
+**Conseguenza:** flusso e operazione mancano in ogni viaggio, quindi oggi **nessun evento entra nelle statistiche**. È voluto: il sistema non deduce i dati mancanti. Il server riconosce già i campi `flow` e `operation` se il viaggio li contenesse, ma questa PR non modifica il Registro: l'app attuale li scarterebbe. Anche con quei campi, terminal e depositi resterebbero esclusi finché il viaggio non li elenca. Il viaggio è comunque compilato dall'autista: «verificato» significa coerente con il Registro, non certificato.
+
+### Difetti trovati nella V1.0 e corretti
+| Difetto | Correzione |
+| --- | --- |
+| Struttura, flusso e operazione accettati senza confronto col viaggio | Confronto lato server in scrittura, lettura e aggregazione, sempre sul viaggio attuale |
+| Viaggi cancellati o modificati restavano nelle statistiche | Esclusi subito, senza copie da riallineare |
+| Orari fuori sequenza accettati, anche tra tappe | Rifiutati, su inserimento e correzione; scritture dello stesso viaggio in fila |
+| Tappa con strutture diverse, stessa struttura in due tappe, viaggio duplicato | Rifiutati o esclusi; se due visite dello stesso autista si sovrappongono sono escluse entrambe |
+| Un annullamento poteva essere rifiutato dopo 62 giorni e poteva cambiare orario | Sempre possibile, non cambia altro |
+| Evento annullato prima dell'invio veniva comunque salvato | Non conservato |
+| Coda locale senza scadenza per viaggi mai sincronizzati | Eliminata dopo 62 giorni |
+
+Limite: due container dello stesso cliente serviti insieme risultano sovrapposti e vengono esclusi. È una perdita di dati prudente, non un errore di misura.
+
+### Permesso e motore WebKit
+- Chromium, permesso reale del browser con coordinate inventate: concesso, poi revocato a scheda aperta ⇒ evento manuale.
+- WebKitGTK 2.52 (motore di Safari, **non** Safari né iOS): flag OFF, eventi, permesso negato, posizione assente, scaduta o imprecisa, coda offline e annullamento. Posizione e rete simulate da uno script di prova.
+
+### Quote
+Limiti del piano gratuito secondo la [documentazione Supabase](https://supabase.com/docs/guides/platform/billing-on-supabase). Ipotesi: 25 autisti, 16 eventi al giorno ciascuno, 30 giorni. Misure in locale.
+
+| Voce | Misura | Proiezione mensile | Limite |
+| --- | --- | --- | --- |
+| Chiamate alla funzione | 2,5 per evento offline; circa 4,5 stimate online | 30.000–54.000 | 500.000 per organizzazione |
+| Traffico in uscita | circa 345 byte per risposta con 2 strutture | meno di 100 MB; con 100 strutture circa 0,5 GB | 5 GB |
+| Database | 298 byte per evento, indici compresi | circa 4 MB | 500 MB per progetto |
+| Aggregati | 0,5 s su 24.000 eventi | a richiesta | — |
+
+Il database attuale occupa circa il 3% del limite (lettura di catalogo). Le chiamate e il traffico **già consumati** dalle altre funzioni non sono leggibili da qui: vanno controllati nella pagina di utilizzo prima dell'attivazione. L'elenco strutture è inviato a ogni verifica di stato: con molte sedi è la prima voce da ridurre.
