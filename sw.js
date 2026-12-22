@@ -28,6 +28,8 @@ const CORE = [
   "/LTS-Registro-Viaggi/assets/vendor/jspdf.plugin.autotable.min.js",
   "/LTS-Registro-Viaggi/assets/vendor/jspdf.umd.min.js",
   "/LTS-Registro-Viaggi/client-store.mjs",
+  "/LTS-Registro-Viaggi/checkpoint-client.mjs",
+  "/LTS-Registro-Viaggi/shared/checkpoint.mjs",
   "/LTS-Registro-Viaggi/shared-maps-client.mjs",
   "/LTS-Registro-Viaggi/maps-reader-client.mjs",
   "/LTS-Registro-Viaggi/shared/maps-company-routing.mjs",
@@ -94,7 +96,7 @@ const NETWORK_FIRST_CODE = new Set([
   BASE + 'runtime-config.mjs', BASE + 'client-store.mjs', BASE + 'realtime-client.mjs', BASE + 'porti/app.js',
   BASE + 'shared/quick-trip.mjs', BASE + 'shared/trip-customer-choices.mjs', BASE + 'shared/trip-editor-safety.mjs', BASE + 'shared/register-explorer.mjs', BASE + 'shared/maps-company-routing.mjs',
   BASE + 'shared/customer-site-matches.mjs', BASE + 'shared/foreground-resume.mjs', BASE + 'shared/backup-conflict-details.mjs', BASE + 'shared/sync-merge.mjs', BASE + 'shared-maps-client.mjs',
-  BASE + 'maps-reader-client.mjs',
+  BASE + 'maps-reader-client.mjs', BASE + 'checkpoint-client.mjs', BASE + 'shared/checkpoint.mjs',
   BASE + 'shared/company-fares.mjs', BASE + 'shared/company-extras.mjs', BASE + 'shared/domain.mjs', BASE + 'shared/customer-quality.mjs', BASE + 'shared/pdf.mjs'
 ]);
 self.addEventListener('install', event => {
