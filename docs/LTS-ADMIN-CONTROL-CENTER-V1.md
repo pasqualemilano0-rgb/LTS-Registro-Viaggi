@@ -1,0 +1,28 @@
+# LTS Admin Control Center V1.0 — proposta di riorganizzazione
+
+## Scopo
+Un unico punto di ingresso amministratore, mantenendo le due applicazioni e la loro integrità. Il registro amministratore esiste già con accesso unico, MFA, selettore Logistica/Amministrativa, dashboard e comandi rapidi. Estendere questo percorso (non creare una seconda anagrafica o un nuovo provider). Baseline Registro d0bb2bcd29fced3a251793bcfae4ed0491fdb752; Smart Planning main 098a3e9831307e93bc5c90f810b9c91aa210c9b6. Documento di progetto: non introduce funzioni operative o modifica i dati.
+
+## Layout proposto
+- Dopo MFA, home operativa unica con logo originale LTS e colori blu navy, bianco, azzurro e rosso solo per urgenze. Niente secondo menu di ingresso obbligatorio. Sidebar PC, barra mobile Home/Viaggi/Planning/Clienti/Altro, accesso completo alle altre sezioni. Header compatto: data, ricerca comandi, stato connessione, profilo, Esci. Contrasto leggibile, tastiera, focus, touch 44px, nessun overflow a 320px.
+- Home: collegamenti ai viaggi registrati, programmazione di oggi/domani, anomalie reali, richieste Maps, container/piazzale e scadenze documenti. Ogni indicatore apre la lista filtrata reale. Fonte e ultimo aggiornamento espliciti. Dato non disponibile o modulo non attivo = “Non disponibile”, mai 0 inventato. Non presentare numeri demo in produzione.
+- Due colonne sul desktop, una sul telefono: “Da gestire” (priorità, scadenze, richieste) e “Azioni rapide” (nuovo cliente, autisti, registro, Smart Planning, documenti). Riutilizzare centro comandi esistente.
+
+## Navigazione unica
+1. Home / Panoramica.
+2. Operatività: Registro viaggi, Archivi autisti, Smart Planning (oggi/domani, assegnazioni, memoria), Piazzale (solo quando effettivamente disponibile; booking, riuso, riconsegna e pronti su rimorchio).
+3. Anagrafiche: Clienti e sedi (+ Google Maps), Compensi e servizi extra, Autisti. Una voce “Clienti” con scheda riepilogativa, sedi, link Maps verificati, tariffa, eventuali richieste da approvare; tariffe storiche inalterate. Registro è fonte autorevole. Smart Planning PR #20 legge catalogo amministratore all'accesso e ogni 15 minuti in sessione autorizzata; stato sincronizzazione non dedotto dal salvataggio, nessuna importazione manuale obbligatoria. Non promettere conferma istantanea senza backend. Conflitti/fonte parziale non cancellano dati.
+4. Amministrazione: Documenti paghe, scadenze esistenti, Report PDF/Excel, Analisi e grafici; mantenere funzioni, filtri, accessi e link diretti.
+5. Sistema: anomalie, sicurezza e accessi, stato servizi, sessioni e notifiche. Logs e metriche solo autorizzati.
+ 
+## Fasi di implementazione
+A (questa PR): solo riorganizzazione di interfaccia / shell nel Registro: `amministratore/index.html`, `admin.mjs`, `admin.css`, `admin-area-choice.*` e moduli di navigazione con modifiche minime. Riutilizzare le sezioni, ID, azioni, API e verifiche già implementate invece di ricrearli. Mantenere fallback versione classica finché verificato. Smart Planning può essere un collegamento fisso e chiaramente etichettato all'app esistente; non fare iframe o inventare accesso condiviso. Piazzale, sincronizzazione dati e KPI non verificati restano esplicitamente non attivi. Non cambiare pagina di accesso, MFA, token, timeout, storage, RLS o endpoint. Costruire anteprima grafica con dati sintetici per desktop e smartphone; non pubblicarla sul ramo di produzione.
+B (separata, dopo revisione): integrazione autorizzata di sessione e ruoli server-side tra i due progetti, con accesso unica identità, re-verifica backend, revoca e scadenza coerenti, MFA admin e nessuna elevazione di ruolo. Verificare effettivo contratto di `account-access.mjs` (sessionStorage) e `lts-client.mjs` (sessione/memoria) prima di progettare handoff. Non copiare token in URL, query, localStorage, log, postMessage non verificato, o sessione di altri ruoli. Ruoli futuri: amministratore completo, programmatore solo operatività autorizzata, operatore piazzale solo movimenti e preparazione, autista solo propri viaggi. I dati retributivi personali sono riservati; mostrare compensi operativi solo ai ruoli autorizzati.
+C (separata): dashboard aggregata realmente collegata, compatibile con PR Smart Planning #17, #19, #20 e successivo Smart Yard. Nessuna duplicazione del catalogo autorevole, nessun dato sensibile in asset statici, cache o anteprima. Verifica quote gratuite, eventuale nuova architettura solo previa approvazione.
+
+## Gate
+- Tutte le funzioni admin precedenti restano raggiungibili e operative, incluso ritorno al Registro e Documenti senza password ripetute nella sessione attuale.
+- Login/MFA, ruolo non admin, sessione scaduta/revocata, logout, dati tardivi dopo logout, cambio account, ripresa background, navigazione indietro/avanti, deep-link e sessione autista: nessuna visualizzazione privata prima della verifica e nessuna interferenza con identità autista.
+- Test regressione esistenti, in particolare `qa-admin-area-choice`, `qa-admin-unified-access`, `qa-admin-idle`, `qa-admin-installable-pwa`, `qa-admin-payroll-*`, `qa-admin-records-live`, clienti e tariffe. Aggiornare le aspettative grafiche senza indebolire i controlli; nuovi test navigazione, mobile, accessibilità, fonti non disponibili. Verificare Chromium/WebKit, indicare ciò che resta da testare su dispositivo reale.
+- Verificare service worker, asset/versioni, aggiornamento PWA, integrità, rollback senza perdita di dati. Esito GO/NO-GO associato al commit effettivo, screenshot e lista test reali vs simulati.
+- Nessuna attivazione D1, Cron, GPS, flags documenti, nessuna scrittura produzione, costo, modifica ad altre PR, merge o deploy. PR #233 congelata e Booking V23 escluso.
