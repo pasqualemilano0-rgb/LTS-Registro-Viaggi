@@ -175,15 +175,15 @@ export function setupReport(account){
  const management=el('management-panel'),report=el('report-panel');
  const views=[
   ['overview','overview-tab','Panoramica aziendale','Indicatori, andamento e anomalie dei viaggi sincronizzati.'],
-  ['drivers','management-tab','Gestione autisti','Account, inviti, ripristino credenziali e autorizzazioni.'],
-  ['trips','report-tab','Registro viaggi','Consulta gli inserimenti e ricerca i viaggi del periodo.'],
+  ['drivers','management-tab','Gestione autisti','Utenti, abilitazioni e accessi individuali.'],
+  ['trips','report-tab','Registro viaggi','Archivio centralizzato dei viaggi degli autisti, con filtri e dettaglio.'],
   ['records','records-tab','Archivi autisti','Modifica i dati sincronizzati di ogni autista.'],
-  ['rates','rates-tab','Tariffe aziendali','Gestione centralizzata delle tariffe per cliente e località.'],
-  ['analysis','analysis-tab','Analisi e grafici','Confronti tra autisti, clienti, località e andamento storico.'],
-  ['alerts','alerts-tab','Centro anomalie','Controlla le segnalazioni generate dai viaggi sincronizzati.'],
+  ['rates','rates-tab','Compensi e servizi','Tariffario condiviso per sede ed extra aziendali; lo storico dei viaggi resta invariato.'],
+  ['analysis','analysis-tab','Analisi e report','Confronti mensili, storico autisti, clienti e località.'],
+  ['alerts','alerts-tab','Centro anomalie','Segnalazioni dei viaggi sincronizzati riunite in un solo elenco di lavoro.'],
   ['exports','exports-tab','Report PDF ed Excel','Applica i filtri ed esporta soltanto i dati autorizzati.'],
-  ['payroll','payroll-tab','Documenti paghe','Cedolini, CU e documenti riservati degli autisti.'],
-  ['security','security-tab','Sicurezza e accessi','Proteggi l’account amministratore e gestisci gli Authenticator.']
+  ['payroll','payroll-tab','Documenti e scadenze','Archivio paghe e controlli documentali, riservati ai profili autorizzati.'],
+  ['security','security-tab','Sicurezza e accessi','Sessione, MFA, ruoli e autorizzazioni serviti dai controlli esistenti.']
  ];
  const month=el('report-month'),driver=el('report-driver');
  month.value=currentMonth();
@@ -245,7 +245,6 @@ export function setupReport(account){
   const workspaceTitle=el('workspace-title'),workspaceDescription=el('workspace-description');
   if(workspaceTitle&&workspaceDescription){
    workspaceTitle.textContent=current[0]==='overview'?'LTS Control Center':
-    current[0]==='rates'?'Clienti e tariffe':
     current[0]==='records'?'Archivi e modifiche':current[2];
    workspaceDescription.textContent=current[3];
   }
@@ -504,8 +503,8 @@ export function setupReport(account){
  function openCustomers(){
   open('overview');if(el('dashboard').dataset.view!=='overview')return false;
   el('dashboard').dataset.homeSection='customers';
-  el('workspace-title').textContent='Clienti aziendali';
-  el('workspace-description').textContent='Catalogo condiviso, sedi operative e tariffe collegate.';
+  el('workspace-title').textContent='Clienti e sedi';
+  el('workspace-description').textContent='Una sola anagrafica aziendale: sedi operative, link Maps e compensi collegati.';
   void companyDirectory.load({silent:true});
   requestAnimationFrame(()=>{el('customer-overview').scrollIntoView({block:'start',behavior:'auto'});el('customer-overview-title').setAttribute('tabindex','-1');el('customer-overview-title').focus({preventScroll:true});});
   return true;

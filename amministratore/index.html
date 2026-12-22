@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="./admin-area-choice.css?v=20261127-unified-login-v1">
   <link rel="stylesheet" href="./dashboard-refresh.css?v=20261124-admin-refresh-v1">
   <link rel="stylesheet" href="./admin-control-center-v1.css?v=20261222-admin-v1">
-  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261222-admin-v1 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261222-admin-v1 ./admin-shell-v1.mjs?v=20261222-admin-v1"></script>
+  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261222-admin-v1 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261222-admin-v1 ./admin-shell-v1.mjs?v=20261222-admin-v1 ./admin-pages-v1.mjs?v=20261222-admin-v1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -223,6 +223,30 @@
           <a class="button outline" href="../privacy/">Informativa privacy</a>
         </div>
         <p id="security-result" role="status" aria-live="polite">Accesso al pannello protetto dal tuo account amministratore.</p>
+        <section id="admin-access" class="a1-split" aria-labelledby="admin-access-title">
+          <div class="a1-card">
+            <h2 id="admin-access-title">Gestione accessi</h2>
+            <p class="hint">Nessun ampliamento dei privilegi. Eventuali ruoli futuri richiederanno verifica lato server.</p>
+            <div class="a1-table-scroll"><table class="a1-table">
+              <thead><tr><th scope="col">Profilo</th><th scope="col">Registro</th><th scope="col">Planning</th><th scope="col">Piazzale</th><th scope="col">Documenti</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Amministratore</th><td data-label="Registro">Completo</td><td data-label="Planning">Da collegare</td><td data-label="Piazzale">Non attivo</td><td data-label="Documenti">Riservati</td></tr>
+                <tr><th scope="row">Autista</th><td data-label="Registro">Propri viaggi</td><td data-label="Planning">Non abilitato</td><td data-label="Piazzale">Non abilitato</td><td data-label="Documenti">Propri</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <aside class="a1-card a1-detail" aria-labelledby="admin-protection-title">
+            <h2 id="admin-protection-title">Protezione account</h2>
+            <dl>
+              <div><dt>Identità</dt><dd>Amministratore</dd></div>
+              <div><dt>Accesso</dt><dd>Password e codice Authenticator</dd></div>
+              <div><dt>Timeout</dt><dd>Regola esistente</dd></div>
+              <div><dt>Recupero</dt><dd>Authenticator di riserva</dd></div>
+              <div><dt>Revoca</dt><dd>Ruolo verificato dal server</dd></div>
+            </dl>
+            <a class="button primary" href="#lts-security-center">Apri Security Center</a>
+          </aside>
+        </section>
         <section id="lts-security-center" class="security-center" aria-labelledby="security-center-title">
           <div class="section-head">
             <div><p class="eyebrow">PROTEZIONE CRITTOGRAFICA GRADUALE</p><h2 id="security-center-title">LTS Security Center</h2></div>
@@ -248,6 +272,22 @@
             <section aria-labelledby="security-events-title"><h3 id="security-events-title">Registro eventi di sicurezza</h3><div id="security-events" class="security-events"></div></section>
             <section aria-labelledby="security-releases-title"><h3 id="security-releases-title">Versioni applicative autorizzate</h3><ul id="security-releases"></ul></section>
           </div>
+        </section>
+        <section id="admin-services" class="a1-card" aria-labelledby="admin-services-title">
+          <h2 id="admin-services-title">Stato dei moduli</h2>
+          <p class="hint">Ogni riga mostra solo il dato realmente verificato e l'orario della verifica.</p>
+          <div class="a1-table-scroll"><table class="a1-table">
+            <thead><tr><th scope="col">Servizio</th><th scope="col">Fonte</th><th scope="col">Ultimo controllo</th><th scope="col">Stato</th><th scope="col">Azione</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Registro Viaggi</th><td data-label="Fonte">Backend esistente</td><td data-label="Ultimo controllo" id="svc-reg-time">Non verificato</td><td data-label="Stato"><span class="a1-chip" id="svc-reg-state">Non verificato</span></td><td data-label="Azione"><button type="button" class="a1-link" data-a1-go="#admin-status-refresh">Verifica</button></td></tr>
+              <tr><th scope="row">Catalogo clienti</th><td data-label="Fonte">Registro Viaggi</td><td data-label="Ultimo controllo" id="svc-cat-time">Non verificato</td><td data-label="Stato"><span class="a1-chip" id="svc-cat-state">Non verificato</span></td><td data-label="Azione"><button type="button" class="a1-link" data-a1-go="#customers-tab">Apri anagrafica</button></td></tr>
+              <tr><th scope="row">Smart Planning</th><td data-label="Fonte">App separata</td><td data-label="Ultimo controllo">Non verificato</td><td data-label="Stato"><span class="a1-chip" data-tone="warn">Da integrare</span></td><td data-label="Azione"><button type="button" class="a1-link" data-a1-go="#nav-planning">Apri modulo</button></td></tr>
+              <tr><th scope="row">Piazzale e booking</th><td data-label="Fonte">Modulo futuro</td><td data-label="Ultimo controllo">Non disponibile</td><td data-label="Stato"><span class="a1-chip" data-tone="info">Non attivo</span></td><td data-label="Azione">In sviluppo</td></tr>
+              <tr><th scope="row">Documenti</th><td data-label="Fonte">Backend esistente</td><td data-label="Ultimo controllo">Non verificato</td><td data-label="Stato"><span class="a1-chip">Non verificato</span></td><td data-label="Azione"><button type="button" class="a1-link" data-a1-go="#payroll-tab">Apri documenti</button></td></tr>
+              <tr><th scope="row">Memoria cloud D1</th><td data-label="Fonte">Funzione separata</td><td data-label="Ultimo controllo">Non attiva</td><td data-label="Stato"><span class="a1-chip" data-tone="warn">Disattivata</span></td><td data-label="Azione">Nessuna azione</td></tr>
+            </tbody>
+          </table></div>
+          <p class="hint">Offline o dati incompleti: resta l'ultimo dato verificato, senza inventare aggiornamenti.</p>
         </section>
         <section id="admin-status-console" class="status-admin-card" aria-label="Stato dei servizi riservato all'amministratore">
           <h2>LTS Stato · solo amministratore</h2>

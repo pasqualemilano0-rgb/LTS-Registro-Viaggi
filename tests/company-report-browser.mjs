@@ -577,7 +577,9 @@ try{
   'Tariffe heading must be dark on the light v11 background');
  assert.notEqual(rateHeadingColors.note,'rgb(222, 248, 251)',
   'Light descriptive text from previous dark theme must not remain');
- assert.match(rateHeadingColors.banner,/linear-gradient/i);
+ assert.equal(rateHeadingColors.banner,'none','V1: the workspace header replaces the duplicated rates banner');
+ assert.equal(await page.locator('#admin-page-kpis .a1-kpi').count(),4);
+ assert.equal(await page.locator('#admin-page-action').textContent(),'+ Nuova tariffa');
  assert.equal(await page.locator('#company-rate-client').inputValue(),'CLIENTE GAMMA');
  assert.equal(await page.locator('#company-rate-city').inputValue(),'ROMA');
  await page.waitForFunction(()=>document.querySelector('#company-sites-count').textContent.includes('2 ancora da tariffare'));
@@ -1232,6 +1234,8 @@ try{
  assert.equal(await page.locator('#login-password').getAttribute('type'),'password');
  assert.equal(errors.length,0,'No JavaScript errors: '+errors.join(';'));
  // Data source remains read-only, notes never render as HTML, and no horizontal page scroll on mobile.
+ assert.equal(await page.locator('#admin-page-detail').count(),0,'Logout wipes the V1 detail panel');
+ assert.equal(await page.locator('#admin-page-kpis').evaluate(e=>e.hidden&&!e.textContent),true,'Logout wipes the V1 indicators');
  assert.equal(await page.locator('#report-month').inputValue(),'2026-11');
  console.log('PASS '+engine+' mobile 390px: ten real pages, admin MFA, charts, filters, PDF/Excel, anomaly drill-down, security, logout wipe');
  await page.close();
@@ -1281,6 +1285,36 @@ try{
  await desktop.waitForFunction(()=>document.querySelector('#report-count').textContent==='2');
  assert.equal(await desktop.locator('#report-panel').isVisible(),true);
  assert.equal(await desktop.locator('#management-panel').isVisible(),false);
+ // V1 pagine interne: tabella + dettaglio con dati reali, tastiera e indicatori dichiarati.
+ const detail=desktop.locator('#admin-page-detail');
+ await detail.waitFor({state:'visible'});
+ const rowBox=await desktop.locator('.report-register').boundingBox(),detailBox=await detail.boundingBox();
+ assert(rowBox&&detailBox&&detailBox.x>rowBox.x+rowBox.width,'Il dettaglio sta accanto alla tabella');
+ assert.match(await detail.locator('h2').textContent(),/ABCD1234567/);
+ await desktop.locator('.report-register tbody tr').nth(1).focus();await desktop.keyboard.press('Enter');
+ assert.match(await detail.locator('h2').textContent(),/WXYZ1234567/);
+ assert.equal(await desktop.locator('.report-register tbody tr').nth(1).getAttribute('aria-current'),'true');
+ assert.equal(await detail.locator('img').count(),0,'Le note restano testo');
+ assert.equal(await desktop.locator('#admin-page-action').textContent(),'Report PDF / Excel');
+ for(const [tab,check] of [['management-tab','#roster>article'],['alerts-tab','#pro-alerts>.pro-alert-item']]){
+  await desktop.locator('#'+tab).click();await desktop.locator(check).first().waitFor();
+  await detail.waitFor({state:'visible'});
+  assert.equal(await detail.locator('h2').textContent(),(await desktop.locator(check).first().locator('strong').first().textContent()).trim());
+ }
+ await desktop.locator('#payroll-tab').click();
+ await desktop.waitForFunction(()=>document.querySelectorAll('#admin-page-kpis .a1-kpi').length===4);
+ assert.equal(await detail.isVisible(),false,'Documenti usa il modulo di caricamento come pannello laterale');
+ await desktop.locator('#security-tab').click();
+ await desktop.waitForFunction(()=>{const shown=!document.querySelector('#security-center-details').hidden;
+  const src=['installations','sessions','suspicious','replays'].map(k=>shown?document.querySelector('#security-count-'+k).textContent:'Non disponibile');
+  return JSON.stringify([...document.querySelectorAll('#admin-page-kpis .a1-kpi strong')].map(e=>e.textContent))===JSON.stringify(src);},null,{timeout:5000});
+ assert.equal(await desktop.locator('#admin-access').isVisible(),true);
+ await desktop.locator('#nav-status').click();
+ assert.equal(await desktop.locator('#admin-services').isVisible(),true);
+ assert.equal(await desktop.locator('#admin-access').isVisible(),false);
+ assert.equal(await desktop.locator('#svc-reg-state').textContent(),'Non verificato','Nessuno stato verde senza verifica');
+ await desktop.locator('#report-tab').click();
+ await desktop.waitForFunction(()=>document.querySelector('#report-count').textContent==='2');
  // Admin Control Center V1.0 (Fase A): moduli dichiarati, nessun dato simulato.
  await desktop.locator('#nav-yard').click();
  assert.equal(await desktop.locator('#admin-yard-panel').isVisible(),true);

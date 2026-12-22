@@ -1,5 +1,5 @@
 /* LTS Admin Control Center V1.0 — Fase A: shell grafica del riferimento PDF. Solo presentazione. */
-:root{--a1-navy:#082A54;--a1-nav:#103C6B;--a1-azure:#00A6D7;--a1-link:#087CAB;--a1-red:#E90030;--a1-bg:#F2F6FB;--a1-ink:#112E4C;--a1-muted:#627991;--a1-line:#DFE8F0;--a1-green:#16835D;--a1-amber:#AD6B15;--a1-radius:15px}
+:root{--a1-navy:#082A54;--a1-nav:#103C6B;--a1-azure:#00A6D7;--a1-link:#087CAB;--a1-red:#E90030;--a1-bg:#F2F6FB;--a1-ink:#112E4C;--a1-muted:#627991;--a1-line:#DFE8F0;--a1-green:#16835D;--a1-amber:#AD6B15;--a1-radius:15px;--a1-muted-text:#4E6479}
 body:has(#dashboard:not([hidden])){background:var(--a1-bg)!important;color:var(--a1-ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 #dashboard .admin-nav-brand{display:none}
 #dashboard .admin-nav-caption[data-nav-group]{display:none}
@@ -161,3 +161,101 @@ body:has(#dashboard:not([hidden])){background:var(--a1-bg)!important;color:var(-
   body #dashboard #control-center-home .cc-badge{font-size:11px!important;min-height:22px;padding:2px 8px!important}
   #dashboard>#workspace-bar h1{color:var(--a1-navy)!important}
 }
+
+/* Fase A · pagine interne: intestazione, indicatori, tabella e dettaglio. */
+#admin-page-action{min-height:44px;border-radius:9px;background:var(--a1-navy)!important;border-color:var(--a1-navy)!important;color:#fff!important;font-weight:800;padding:0 18px;white-space:nowrap}
+#admin-page-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 18px}
+#admin-page-kpis[hidden],#admin-page-detail[hidden]{display:none!important}
+.a1-kpi,#dashboard .report-kpis>.stat,#management-panel>.stat-grid>.stat,#dashboard .customer-directory-kpi,#dashboard .status-admin-metrics>div,#security-center-details .security-center-counts>div{background:#fff;border:1px solid var(--a1-line);border-radius:var(--a1-radius);box-shadow:0 1px 2px #0b2a4d0d;padding:14px 16px;min-width:0}
+.a1-kpi{display:grid;gap:4px}
+.a1-kpi>span{color:var(--a1-muted);font-size:13px;font-weight:700}
+.a1-kpi>strong{color:var(--a1-ink);font-size:28px;line-height:1.15;overflow-wrap:anywhere}
+.a1-kpi[data-state="na"]>strong{font-size:18px;color:var(--a1-muted)}
+.a1-kpi>small{color:var(--a1-muted);font-size:12px}
+#dashboard .report-kpis>.stat strong,#management-panel>.stat-grid>.stat strong{color:var(--a1-ink)!important}
+#dashboard [data-a1-row]{cursor:pointer}
+#dashboard [data-a1-row]:focus-visible{outline:3px solid var(--a1-azure);outline-offset:-3px}
+#dashboard tr[data-a1-row][aria-current="true"]>td{background:#e5f5fb!important}
+#dashboard article[data-a1-row][aria-current="true"],#dashboard .pro-alert-item[aria-current="true"]{box-shadow:inset 4px 0 0 var(--a1-azure)}
+#admin-page-detail,.a1-card{background:#fff;border:1px solid var(--a1-line);border-radius:var(--a1-radius);padding:18px;min-width:0}
+#admin-page-detail h2,.a1-card h2{color:var(--a1-ink);font-size:20px;margin:0 0 10px;overflow-wrap:anywhere}
+:is(#admin-page-detail,.a1-detail) dl{display:grid;gap:0;margin:0 0 16px}
+:is(#admin-page-detail,.a1-detail) dl>div{border-bottom:1px solid var(--a1-line);padding:9px 0}
+:is(#admin-page-detail,.a1-detail) dt{color:var(--a1-muted);font-size:12px;font-weight:700}
+:is(#admin-page-detail,.a1-detail) dd{margin:2px 0 0;color:var(--a1-ink);font-weight:800;overflow-wrap:anywhere}
+:is(#admin-page-detail,.a1-detail) .button{width:100%;min-height:44px;justify-content:center;background:var(--a1-navy)!important;border-color:var(--a1-navy)!important;color:#fff!important}
+.a1-table-scroll{overflow-x:auto}
+.a1-table,#dashboard .report-table{width:100%;border-collapse:collapse;font-size:14px}
+.a1-table th,.a1-table td,#dashboard .report-table th,#dashboard .report-table td{padding:12px 10px;border-bottom:1px solid var(--a1-line);text-align:left;color:var(--a1-ink)}
+.a1-table thead th,#dashboard .report-table thead th{background:#eef3f8;color:var(--a1-muted);font-size:12px;font-weight:700}
+.a1-table tbody th{font-weight:800}
+.a1-chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;background:#eef3f8;color:var(--a1-muted)}
+.a1-chip[data-tone="ok"]{background:#e3f4ec;color:var(--a1-green)}
+.a1-chip[data-tone="warn"]{background:#fbf0de;color:var(--a1-amber)}
+.a1-chip[data-tone="bad"]{background:#fde5ea;color:var(--a1-red)}
+.a1-chip[data-tone="info"]{background:#e5f5fb;color:var(--a1-link)}
+.a1-link{background:none;border:0;color:var(--a1-link);font-weight:800;cursor:pointer;min-height:44px;padding:0 4px}
+.a1-split{display:grid;gap:18px;margin:18px 0}
+#dashboard:not([data-shell="status"]) #admin-services{display:none}
+#dashboard[data-shell="status"] #security-console>#admin-services{display:block!important;margin-bottom:18px}
+#dashboard[data-shell="status"] #admin-status-console>.status-admin-metrics{display:none}
+#dashboard[data-a1-page] :is(#management-panel>.page-intro>div,.company-rates-heading>div,.customer-directory-heading>div:first-child,#security-console>.eyebrow,#security-console>#security-title,#security-console>#security-title+p){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#dashboard[data-a1-page="customers"] .customer-directory-heading-actions>.primary{display:none}
+@media (min-width:1100px){
+  [data-a1-master]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(280px,330px);gap:18px;align-items:start}
+  #dashboard[data-view="overview"][data-home-section="customers"] #report-panel>#customer-overview[data-a1-master]{display:grid!important}
+  [data-a1-master]>*{grid-column:1/-1}
+  [data-a1-master]>[data-a1-main]{grid-column:1}
+  [data-a1-master]>#admin-page-detail{grid-column:2;position:sticky;top:100px}
+  .a1-split{grid-template-columns:minmax(0,1fr) minmax(280px,330px);align-items:start}
+  #dashboard[data-view="rates"] #company-rates{grid-template-columns:minmax(0,1fr) minmax(300px,360px)!important;max-width:none!important;align-items:start}
+  #dashboard[data-view="rates"] #company-rates>*{grid-column:1/-1;order:3}
+  #dashboard[data-view="rates"] #company-rates>:is(.company-rates-heading,.company-rates-guide){order:0}
+  #dashboard[data-view="rates"] #company-rates>.company-rates-catalog{grid-column:1;order:1}
+  #dashboard[data-view="rates"] #company-rates>#company-rates-editor{grid-column:2;order:2;position:sticky;top:100px}
+  #dashboard[data-view="rates"] #report-panel>#maps-approvals{max-width:none!important}
+  #dashboard[data-view="payroll"] #admin-payroll-panel #workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:18px;align-items:start}
+  #dashboard[data-view="payroll"] #admin-payroll-panel #workspace>*{grid-column:1/-1;order:3}
+  #dashboard[data-view="payroll"] #admin-payroll-panel #workspace>:first-child{order:0}
+  #dashboard[data-view="payroll"] #admin-payroll-panel #workspace>section.panel:has(#documents){grid-column:1;order:1}
+  #dashboard[data-view="payroll"] #admin-payroll-panel #workspace>section.panel:has(#upload-form){grid-column:2;order:2}
+}
+@media (max-width:1029px){
+  #admin-page-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .a1-kpi{padding:12px}
+  .a1-kpi>strong{font-size:22px}
+  #dashboard>#workspace-bar .workspace-tools{flex-wrap:wrap}
+  #dashboard>#workspace-bar .workspace-tools{width:100%}
+  #admin-page-action{flex:1 1 auto}
+  #admin-page-detail{margin-top:14px}
+  .a1-table th,.a1-table td{padding:10px 8px;font-size:13px}
+}
+#dashboard[data-a1-page] #report-panel>.report-hero{display:flex!important;justify-content:flex-end;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;margin:0 0 12px!important}
+#dashboard[data-a1-page] #report-panel>.report-hero::before,#dashboard[data-a1-page] #report-panel>.report-hero::after{display:none!important}
+#dashboard[data-a1-page] #report-panel>.report-hero .report-hero-action{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#dashboard[data-a1-page] #report-panel>.report-hero .report-hero-action>:not(#report-period-title):not(#report-refresh){display:none!important}
+#dashboard[data-a1-page] #report-period-title{font-size:16px!important;color:var(--a1-ink)!important}
+#dashboard[data-a1-page="trips"] #report-panel>*{order:5}
+#dashboard[data-a1-page="trips"] #report-panel>.report-hero{order:0}
+#dashboard[data-a1-page="trips"] #report-panel>.report-kpis{order:1}
+#dashboard[data-a1-page="trips"] #report-panel>.report-filter-panel{order:2}
+#dashboard[data-a1-page="trips"] #report-panel>:is(.report-register,#admin-page-detail){order:3}
+#dashboard[data-a1-page] #report-refresh{white-space:nowrap}
+#dashboard[data-a1-page] #security-console{max-width:none!important}
+#dashboard[data-a1-page] .company-rates-heading{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;justify-content:flex-end}
+#dashboard[data-a1-page] .company-rates-heading::before,#dashboard[data-a1-page] .company-rates-heading::after{display:none!important}
+@media (min-width:1100px){#dashboard[data-view="rates"] #company-rates-editor .company-rates-fields{grid-template-columns:1fr}}
+@media (min-width:1100px){#management-panel>.main-grid[data-a1-master]>.side-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}}
+@media (max-width:700px){
+  .a1-table thead{display:none}
+  .a1-table tr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--a1-line)}
+  .a1-table th,.a1-table td{border:0!important;padding:0!important}
+  .a1-table tbody th{flex:1 1 100%}
+  .a1-table td::before{content:attr(data-label) ": ";color:var(--a1-muted);font-weight:600}
+}
+#dashboard>#workspace-bar #workspace-description,.a1-table thead th,#dashboard .report-table thead th,.a1-chip:not([data-tone]),.a1-kpi>span,.a1-kpi>small,:is(#admin-page-detail,.a1-detail) dt,.a1-table td::before{color:var(--a1-muted-text)!important}
+.a1-chip[data-tone="warn"]{color:#8A5410}
+.a1-chip[data-tone="ok"]{color:#11684A}
+.a1-chip[data-tone="info"]{color:#06648A}
+#dashboard .pro-heading p{color:var(--a1-muted-text)!important}
+#admin-payroll-panel .heading p,#admin-payroll-panel .heading p a{color:var(--a1-muted-text)!important}
