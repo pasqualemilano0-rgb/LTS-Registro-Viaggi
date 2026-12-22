@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-22T06:30:16.211Z",
+  "acquired_at": "2026-12-22T07:00:16.633Z",
   "rows": [
     {
       "vessel": "CONTSHIP JOY",
