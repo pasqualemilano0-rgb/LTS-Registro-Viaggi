@@ -79,7 +79,7 @@ function seed(db) {
     insert into auth.refresh_tokens(token,user_id,session_id,revoked) values ('synthetic-refresh','${ids.d1}','5e550000-0000-4000-8000-000000000001',false);
     insert into auth.audit_log_entries values (gen_random_uuid(),'{"action":"login"}',now());
     insert into public.lts_account_access(user_id,role,display_name) values ('${ids.admin}','admin','ADMIN SINTETICO'),('${ids.d1}','driver','AUTISTA UNO'),('${ids.d2}','driver','AUTISTA DUE');
-    insert into public.lts_account_archives(user_id,archive) values ('${ids.d1}','${archive(ids.d1)}'),('${ids.d2}','${archive(ids.d2)}');
+    insert into public.lts_account_archives(user_id,payload) values ('${ids.d1}','${archive(ids.d1)}'),('${ids.d2}','${archive(ids.d2)}');
     insert into public.lts_company_tariffs(customer,city,cents) values ('CLIENTE SINTETICO A','NAPOLI',5000),('CLIENTE SINTETICO B','SALERNO',1000);
     insert into public.lts_shared_maps_customers(name,city,address,notes) values ('CLIENTE SINTETICO A','NAPOLI','VIA ESEMPIO 1','nota operativa sintetica');
     insert into public.lts_revoked_sessions values ('5e550000-0000-4000-8000-000000000009','${ids.d2}',now());
@@ -195,7 +195,7 @@ await scenario('collaudo di ripristino isolato: database, Auth e Storage', async
   assert.equal(q(TARGET, "select crypt('Synthetic-Pass-1', encrypted_password)=encrypted_password from auth.users where phone='+390000000001'"), 't', 'driver password hash usable after restore');
   assert.equal(q(TARGET, "select count(*) from auth.mfa_factors"), '1');
   assert.equal(q(TARGET, "select count(*) from auth.sessions") + q(TARGET, "select count(*) from auth.refresh_tokens"), '00', 'sessions are not restored');
-  assert.equal(q(TARGET, "select archive->'trips'->0->>'note' from public.lts_account_archives where user_id='" + ids.d1 + "'"), 'Nota sintetica con accenti: perché, già');
+  assert.equal(q(TARGET, "select payload->'trips'->0->>'note' from public.lts_account_archives where user_id='" + ids.d1 + "'"), 'Nota sintetica con accenti: perché, già');
   assert.equal(q(TARGET, "select count(*) from pg_tables where schemaname='public' and rowsecurity"), q(SOURCE, "select count(*) from pg_tables where schemaname='public' and rowsecurity"));
   assert.equal(q(TARGET, "select count(*) from pg_policies"), q(SOURCE, "select count(*) from pg_policies"));
   assert.equal(q(TARGET, "select count(*) from supabase_migrations.schema_migrations"), String(seeded.applied));

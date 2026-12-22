@@ -174,3 +174,6 @@ Limiti del piano gratuito secondo la [documentazione Supabase](https://supabase.
 | Aggregati | 0,5 s su 24.000 eventi | a richiesta | — |
 
 Il database attuale occupa circa il 3% del limite (lettura di catalogo). Le chiamate e il traffico **già consumati** dalle altre funzioni non sono leggibili da qui: vanno controllati nella pagina di utilizzo prima dell'attivazione. L'elenco strutture è inviato a ogni verifica di stato: con molte sedi è la prima voce da ridurre.
+
+### Contratto con lo schema reale
+Colonne e permessi dell'archivio viaggi e firme delle tre funzioni di sessione, MFA e limite sono stati confrontati con il catalogo di produzione, in sola lettura e senza dati utente: corrispondono. La prova di backup e ripristino usava per l'archivio un nome di colonna diverso da quello reale; è stata allineata senza cambiare i controlli e ora comprende anche le tabelle checkpoint.

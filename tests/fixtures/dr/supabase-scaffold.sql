@@ -53,7 +53,7 @@ create table public.lts_account_access(user_id uuid primary key references auth.
   role text not null check (role in ('admin','driver')), enabled boolean not null default true, removed_at timestamptz,
   display_name text, created_at timestamptz not null default now());
 create table public.lts_account_archives(user_id uuid primary key references auth.users(id) on delete cascade,
-  archive jsonb not null, revision bigint not null default 1, updated_at timestamptz not null default now());
+  payload jsonb not null, revision bigint not null default 1, updated_at timestamptz not null default now());
 comment on table public.lts_account_archives is 'Private per-account LTS registries (synthetic drill copy).';
 create table public.lts_company_tariffs(id uuid primary key default gen_random_uuid(), customer text not null, city text not null,
   cents integer not null check (cents >= 0), revision bigint not null default 1, updated_at timestamptz not null default now());
