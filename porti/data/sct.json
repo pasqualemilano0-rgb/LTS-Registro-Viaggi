@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-23T12:30:16.212Z",
+  "acquired_at": "2026-12-23T13:00:16.285Z",
   "rows": [
     {
       "vessel": "X-PRESS SALWEEN",
@@ -58,8 +58,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ECO OSTRO",
-      "voyage": "652W",
+      "vessel": "SARA BORCHARD",
+      "voyage": "0478",
       "eta": "23/12/2026 00:00",
       "closing": "22/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -67,10 +67,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "SARA BORCHARD",
-      "voyage": "0478",
-      "eta": "23/12/2026 00:00",
-      "closing": "22/12/2026 17:00 CLOSED",
+      "vessel": "ECO OSTRO",
+      "voyage": "652W",
+      "eta": "24/12/2026 00:00",
+      "closing": "23/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-23T12:30:16.212Z",
-  "data_changed_at": "2026-12-23T12:15:16.327Z"
+  "updated_at": "2026-12-23T13:00:16.285Z",
+  "data_changed_at": "2026-12-23T13:00:16.285Z"
 }
