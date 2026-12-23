@@ -45,6 +45,7 @@ export function restoreTripEditorSnapshot(snapshot,trips){
   ?source.sumPickupFares:existing?.sumPickupFares!==false);
  // An edit whose target was deleted remotely is never resurrected with the old ID.
  return {draft,editingId:existing?editingId:null,
+  editFromRegister:Boolean(existing&&snapshot.editFromRegister===true),
   editingBaseline:existing&&typeof snapshot.editingBaseline==='string'?snapshot.editingBaseline:null,
   removedEdit:Boolean(editingId&&!existing)};
 }

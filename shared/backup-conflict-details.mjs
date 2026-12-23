@@ -8,8 +8,10 @@ const tripText = trip => {
   const extras = (trip.services || []).map(key => serviceLabel(key) + ' ' + money(trip.extraCents?.[key])).join(', ') || 'nessuno';
   return [trip.date, trip.container, trip.client, trip.city,
     'Trasferta ' + money(trip.fareCents), 'Extra: ' + extras,
-    trip.secondClient ? 'Seconda presa: ' + trip.secondClient + ' / ' + trip.secondCity : '',
-    trip.note ? 'Note: ' + trip.note : ''].filter(Boolean).join(' · ');
+    trip.secondClient ? 'Seconda presa: ' + trip.secondClient + ' / ' + trip.secondCity +
+      ' · ' + (trip.sumPickupFares === false ? 'tariffa unica' : 'due tariffe') +
+      ' · Seconda trasferta ' + money(trip.secondFareCents) : '',
+    'Note viaggio: ' + show(trip.note), 'Note amministrazione: ' + show(trip.adminNote)].filter(Boolean).join(' · ');
 };
 
 /** Human-readable, read-only conflict preview; never exposes archive data outside the device. */
@@ -26,11 +28,11 @@ export function describeBackupConflict(path, current, imported) {
       current: money(current.extraRates[key]), backup: money(imported.extraRates[key]), allowBoth: false };
   }
   if (path.startsWith('customers[')) {
-    for (const customer of current.customers) for (const field of ['city', 'address', 'vat']) {
+    for (const customer of current.customers) for (const field of ['city', 'address', 'vat', 'phone']) {
       if (path === `customers[${customer.name}].${field}`) {
         const original = imported.customers.find(row => row.name === customer.name);
         if (!original) return null;
-        const label = { city: 'Località', address: 'Indirizzo', vat: 'Partita IVA' }[field];
+        const label = { city: 'Località', address: 'Indirizzo', vat: 'Partita IVA', phone: 'Telefono' }[field];
         return { title: customer.name + ' · ' + label, current: show(customer[field]),
           backup: show(original[field]), allowBoth: false };
       }
