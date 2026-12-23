@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const app=readFileSync(new URL('../app.mjs',import.meta.url),'utf8');
 const css=readFileSync(new URL('../app.css',import.meta.url),'utf8');
-const helper=app.match(/function driverHeaderLogo\(\)\{[\s\S]*?\n\}/)?.[0];
+const helper=app.match(/function festivePeriod\(\)\{[\s\S]*?\n\}/)?.[0]+';'+app.match(/function driverHeaderLogo\(festive\)\{[\s\S]*?\n\}/)?.[0];
 
 test('solo logo autista natalizio, dal 20 dicembre al 6 gennaio inclusi',()=>{
  assert.ok(helper);
@@ -14,7 +14,7 @@ test('solo logo autista natalizio, dal 20 dicembre al 6 gennaio inclusi',()=>{
   ['2026-12-31',true],['2027-01-01',true],['2027-01-06',true],
   ['2027-01-07',false],['2027-07-14',false]
  ]){
-  const tree=runInNewContext(helper+';driverHeaderLogo()',{
+  const tree=runInNewContext(helper+';driverHeaderLogo(festivePeriod())',{
    today:()=>date,el:(tag,attrs,...children)=>({tag,attrs,children})
   });
   assert.equal(tree.tag,seasonal?'span':'img',date);
@@ -23,6 +23,7 @@ test('solo logo autista natalizio, dal 20 dicembre al 6 gennaio inclusi',()=>{
   assert.equal(logo.attrs.alt,'LTS');
   if(seasonal)assert.equal(tree.attrs.class,'brand-logo--christmas');
  }
- assert.match(app,/class:'brand'\},driverHeaderLogo\(\)/);
+ assert.match(app,/class:'brand'\},driverHeaderLogo\(festive\)/);
+ assert.match(app,/festive&&el\('p',\{class:'brand-holiday-greeting'\},'Buone feste!'\)/);
  assert.match(css,/\.brand-logo--christmas::after\{[^}]*position:absolute[^}]*pointer-events:none/);
 });
