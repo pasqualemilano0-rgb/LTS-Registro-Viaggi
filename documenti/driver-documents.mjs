@@ -165,7 +165,7 @@ function display(doc){
   const receiptStatus=doc.acknowledged_at
    ?'Messa a disposizione confermata il '+when(doc.acknowledged_at)
    :'Conferma obbligatoria prima di aprire o scaricare il PDF';
-  details.append(element('small','',receiptStatus));
+  details.append(element('small','receipt-status'+(doc.acknowledged_at?'':' is-required'),receiptStatus));
  }
  const actions=element('div','actions');
  const button=element('button','outline','Apri PDF');

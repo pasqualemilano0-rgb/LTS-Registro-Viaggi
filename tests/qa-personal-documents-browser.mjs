@@ -88,7 +88,7 @@ async function route(context){
  });
 }
 async function device(browser,{role='driver'}={}){
- const context=await browser.newContext({...devices['Pixel 7'],serviceWorkers:'block'});
+ const context=await browser.newContext({...devices[process.env.LTS_DOCUMENTS_DEVICE||'Pixel 7'],serviceWorkers:'block'});
  await route(context);
  await context.addInitScript(([id,r])=>{window.__qaAccount={id,role:r,verified:true};},[DRIVER,role]);
  const page=await context.newPage();
@@ -108,7 +108,7 @@ async function upload(page,name,bytes,title,folder){
 let browser,passed=0;
 const step=async(name,fn)=>{await fn();passed++;console.log('ok - '+name);};
 try{
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({headless:true,executablePath:process.env.LTS_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});
  const a=await device(browser);
  await step('payroll pilot denial (403) opens the personal archive instead of an error',async()=>{
   await a.page.waitForSelector('#personal:not([hidden])');
@@ -150,7 +150,7 @@ try{
   assert.ok(pg.url().includes('/documenti/'),'indietro chiude solo il pannello');
  });
  await step('deep link #notifiche apre il pannello; il pannello si chiude al lock account',async()=>{
-  const ctx=await browser.newContext({...devices['Pixel 7'],serviceWorkers:'block'});await route(ctx);
+  const ctx=await browser.newContext({...devices[process.env.LTS_DOCUMENTS_DEVICE||'Pixel 7'],serviceWorkers:'block'});await route(ctx);
   await ctx.addInitScript(([id])=>{window.__qaAccount={id,role:'driver',verified:true};},[DRIVER]);
   const pg=await ctx.newPage();
   await pg.goto(origin+prefix+'documenti/?from=profile#notifiche',{waitUntil:'load'});
@@ -269,6 +269,6 @@ try{
  });
  const sandbox=/context is sandboxed and lacks the 'allow-same-origin' flag/;
  assert.deepEqual(a.errors.concat(b.errors).filter(e=>!sandbox.test(e)),[],'no application errors');
- console.log(`LTS documenti personali browser (Chromium, Android Pixel 7): ${passed}/15 passed`);
+ console.log(`LTS documenti personali browser (Chromium, ${process.env.LTS_DOCUMENTS_DEVICE||'Pixel 7'}): ${passed}/15 passed`);
  assert.equal(passed,15);
 }finally{await browser?.close();server.close();}
