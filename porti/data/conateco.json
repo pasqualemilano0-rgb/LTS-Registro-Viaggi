@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-23T06:00:16.231Z",
+  "acquired_at": "2026-12-23T06:30:16.231Z",
   "rows": [
     {
       "vessel": "MSC BEIJING VII",
