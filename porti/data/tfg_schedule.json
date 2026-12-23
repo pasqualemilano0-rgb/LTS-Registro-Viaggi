@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-23T07:40:23.000Z",
-  "acquired_at": "2026-12-23T08:00:16.209Z",
+  "source_updated_at": "2026-12-23T08:16:47.000Z",
+  "acquired_at": "2026-12-23T08:30:16.185Z",
   "rows": [
     {
       "vessel": "CHRISTINA",
@@ -98,7 +98,7 @@
       "eta": "23/12/26 20:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "23/12/26 15:00:00",
-      "fast_corridor_cut_off": "",
+      "fast_corridor_cut_off": "23/12/2610:00:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },

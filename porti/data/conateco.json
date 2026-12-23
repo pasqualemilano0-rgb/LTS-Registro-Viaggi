@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-23T08:00:16.209Z",
+  "acquired_at": "2026-12-23T08:30:16.185Z",
   "rows": [
     {
       "vessel": "MSC BEIJING VII",
@@ -164,9 +164,9 @@
       "category": "PRESENTI",
       "voyage_id": "202600423",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "NO_ACCETTA_CARICO",
-      "stop_cargo": "S",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
+      "stop_cargo": "N",
       "external_depot": "S",
       "opening": "2026-12-18 06:30",
       "closing": "2026-12-22 15:00",
