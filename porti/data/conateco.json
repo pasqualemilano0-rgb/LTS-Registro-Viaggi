@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-23T15:00:16.313Z",
+  "acquired_at": "2026-12-23T15:30:16.147Z",
   "rows": [
     {
       "vessel": "MSC BEIJING VII",
@@ -75,12 +75,12 @@
       "vessel": "RIJNBORG",
       "voyage": "038S",
       "eta": "2026-12-19 21:10",
-      "vessel_status": "ARR",
-      "category": "ORMEGGIATE",
+      "vessel_status": "CHI",
+      "category": "PARTITE",
       "voyage_id": "202600404",
       "carrier": "X-PRESS CONTAINER LINE",
       "acceptance_flag": "0",
-      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "acceptance_icon": "CHIUSA",
       "stop_cargo": "S",
       "external_depot": "",
       "opening": "2026-12-14 06:30",
@@ -355,8 +355,8 @@
       "acceptance_icon": "",
       "stop_cargo": "",
       "external_depot": "S",
-      "opening": "",
-      "closing": "",
+      "opening": "2026-12-28 06:30",
+      "closing": "2026-12-31 12:00",
       "notes": "ACCETT.RETROPORTO 22/12 14:00",
       "source_conflict": false
     },
@@ -442,7 +442,7 @@
       "external_depot": "",
       "opening": "",
       "closing": "",
-      "notes": "",
+      "notes": "ACCETT.RETROPORTO 28/12 08:00",
       "source_conflict": false
     },
     {
