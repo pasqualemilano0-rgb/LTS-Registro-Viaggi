@@ -37,6 +37,13 @@ function parseRows(source, separator) {
   return rows;
 }
 
+// Guard formula-capable prefixes in every column, including telephone numbers.
+// Leading whitespace, apostrophes, line breaks and full-width variants are covered.
+// A generated export adds exactly one apostrophe; its importer removes that one.
+const FORMULA_START = /^[\s']*[=+\-@＝＋－＠\t\r\n]/u;
+const unguard = value => value.startsWith("'") && FORMULA_START.test(value.slice(1)) ? value.slice(1) : value;
+const guard = value => FORMULA_START.test(value) ? "'" + value : value;
+
 export function parseCustomerCsv(source) {
   if (typeof source !== 'string' || new TextEncoder().encode(source).byteLength > MAX_CUSTOMER_CSV_BYTES) throw new Error('Il CSV deve essere UTF-8 e non superare 2 MB.');
   const text = source.replace(/^\uFEFF/u, '');
@@ -51,7 +58,7 @@ export function parseCustomerCsv(source) {
   if (rows.length < 2) throw new Error('Il CSV non contiene clienti.');
   return rows.slice(1).map((row, index) => {
     if (row.length !== rows[0].length) throw new Error(`CSV: numero colonne non valido alla riga ${index + 2}.`);
-    const [name, vat, city, address, phone=''] = row.map(normalizeText);
+    const [name, vat, city, address, phone=''] = row.map(value => normalizeText(unguard(value)));
     if (!name || name.length > 500 || vat.length > 100 || city.length > 500 || address.length > 1000 || phone.length > 40 || row.some(value => /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(value))) throw new Error(`CSV: dati cliente non validi alla riga ${index + 2}.`);
     return { name, vat, city, address, phone };
   });
@@ -75,7 +82,7 @@ export function mergeCustomerCsv(state, rows) {
 }
 
 export function exportCustomerCsv(state) {
-  const quote = value => `"${String(value ?? '').replace(/"/gu, '""')}"`;
+  const quote = value => `"${guard(String(value ?? '')).replace(/"/gu, '""')}"`;
   const rows = [...state.customers].sort((a, b) => a.name.localeCompare(b.name, 'it'));
   return '\uFEFF' + [HEADER, ...rows.map(customer => [customer.name, customer.vat, customer.city, customer.address, customer.phone])].map(row => row.map(quote).join(';')).join('\r\n') + '\r\n';
 }
