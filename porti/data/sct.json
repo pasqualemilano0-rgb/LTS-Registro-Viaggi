@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-23T12:00:16.203Z",
+  "acquired_at": "2026-12-23T12:30:16.212Z",
   "rows": [
     {
       "vessel": "X-PRESS SALWEEN",
@@ -202,6 +202,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "BELITAKI",
+      "voyage": "MPS0T0W19",
+      "eta": "28/12/2026 00:00",
+      "closing": "29/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "JAKARTA EXPRESS",
       "voyage": "15W01",
       "eta": "29/12/2026 00:00",
@@ -254,17 +263,8 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
-    },
-    {
-      "vessel": "BELITAKI",
-      "voyage": "MPS0T0W19",
-      "eta": "30/12/2026 00:00",
-      "closing": "29/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-23T12:00:16.203Z",
-  "data_changed_at": "2026-12-23T12:00:16.203Z"
+  "updated_at": "2026-12-23T12:30:16.212Z",
+  "data_changed_at": "2026-12-23T12:15:16.327Z"
 }
