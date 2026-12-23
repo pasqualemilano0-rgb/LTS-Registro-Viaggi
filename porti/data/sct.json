@@ -1,62 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-23T22:30:16.290Z",
+  "acquired_at": "2026-12-23T23:00:16.255Z",
   "rows": [
-    {
-      "vessel": "X-PRESS SALWEEN",
-      "voyage": "652W",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "VENTO DI MAESTRALE",
-      "voyage": "538",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "VENTO DI LEVANTE",
-      "voyage": "842",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "326B",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "DEPARTED"
-    },
-    {
-      "vessel": "MICHEL A",
-      "voyage": "MAS34E26",
-      "eta": "22/12/2026 00:00",
-      "closing": "21/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "DACHAN BAY EXPRESS",
-      "voyage": "17W52",
-      "eta": "22/12/2026 15:00",
-      "closing": "22/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "SARA BORCHARD",
       "voyage": "0478",
@@ -71,15 +17,6 @@
       "voyage": "652W",
       "eta": "24/12/2026 00:00",
       "closing": "23/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "RMS ROSE",
-      "voyage": "ROS1126E",
-      "eta": "25/12/2026 00:00",
-      "closing": "24/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -103,6 +40,24 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MSC MANZANILLO V",
+      "voyage": "CD651A",
+      "eta": "25/12/2026 00:00",
+      "closing": "24/12/2026 12:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "RMS ROSE",
+      "voyage": "ROS1126E",
+      "eta": "25/12/2026 00:00",
+      "closing": "24/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "GRANDE ELLADE",
       "voyage": "0826",
       "eta": "25/12/2026 00:00",
@@ -112,9 +67,9 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC MANZANILLO V",
-      "voyage": "CD651A",
-      "eta": "25/12/2026 00:00",
+      "vessel": "NAAMA BORCHARD",
+      "voyage": "0141",
+      "eta": "26/12/2026 00:00",
       "closing": "24/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -132,15 +87,6 @@
     {
       "vessel": "MEDKON NLS",
       "voyage": "327",
-      "eta": "26/12/2026 00:00",
-      "closing": "24/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "NAAMA BORCHARD",
-      "voyage": "0141",
       "eta": "26/12/2026 00:00",
       "closing": "24/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -175,19 +121,19 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAIKE D",
-      "voyage": "1626W",
+      "vessel": "MSC UBERTY VIII",
+      "voyage": "MG652W",
       "eta": "27/12/2026 00:00",
-      "closing": "28/12/2026 17:00",
+      "closing": "24/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
-      "vessel": "MSC UBERTY VIII",
-      "voyage": "MG652W",
+      "vessel": "MAIKE D",
+      "voyage": "1626W",
       "eta": "27/12/2026 00:00",
-      "closing": "24/12/2026 12:00",
+      "closing": "28/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -272,8 +218,26 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "ATRIA",
+      "voyage": "ATI0726E",
+      "eta": "31/12/2026 00:00",
+      "closing": "30/12/2026 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MARIO A",
+      "voyage": "MAS35E26",
+      "eta": "31/12/2026 00:00",
+      "closing": "30/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-23T22:30:16.290Z",
-  "data_changed_at": "2026-12-23T19:15:16.282Z"
+  "updated_at": "2026-12-23T23:00:16.255Z",
+  "data_changed_at": "2026-12-23T23:00:16.255Z"
 }
