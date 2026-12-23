@@ -405,6 +405,15 @@ window.addEventListener('popstate',event=>{
  }
  navigate(next,{fromHistory:true});
 });
+// Decorazione stagionale del solo logo dell'intestazione autista.
+function festivePeriod(){
+ const [,month,day]=today().split('-').map(Number);
+ return (month===12&&day>=20)||(month===1&&day<=6);
+}
+function driverHeaderLogo(festive){
+ const logo=el('img',{src:'/LTS-Registro-Viaggi/assets/lts-logo.png',alt:'LTS',width:116,height:46});
+ return festive?el('span',{class:'brand-logo--christmas'},logo):logo;
+}
 function render(){
  rememberDriverTab(tab);
  const scrollTop=document.querySelector('.app-scroll')?.scrollTop||0;
@@ -412,7 +421,8 @@ function render(){
  refreshTripCustomerSuggestions=null;
  refreshTripFareEstimate=null;
  const frame=el('div',{class:'app-frame'});
- const header=el('header',{class:'topbar'},el('div',{class:'brand'},el('img',{src:'/LTS-Registro-Viaggi/assets/lts-logo.png',alt:'LTS',width:116,height:46}),el('div',{class:'brand-copy'},el('p',{class:'eyebrow'},'Registro viaggi'),el('p',{class:'brand-title'},name()||'Il tuo registro'))),el('div',{class:'header-actions'},el('button',{class:'install-icon-button',type:'button','data-install-trigger':true,hidden:isInstalled(),'aria-label':'Installa app',title:'Installa LTS sul telefono',on:{click:startInstall}},icon('download')),el('button',{class:'profile-button',type:'button','aria-label':`Profilo di ${name()||'autista'}`,title:'Profilo e backup',on:{click:()=>openProfile()}},initials())));
+ const festive=festivePeriod();
+ const header=el('header',{class:'topbar'},el('div',{class:'brand'},driverHeaderLogo(festive),el('div',{class:'brand-copy'},el('p',{class:'eyebrow'},'Registro viaggi'),el('p',{class:'brand-title'},name()||'Il tuo registro'),festive&&el('p',{class:'brand-holiday-greeting'},'Buone feste!'))),el('div',{class:'header-actions'},el('button',{class:'install-icon-button',type:'button','data-install-trigger':true,hidden:isInstalled(),'aria-label':'Installa app',title:'Installa LTS sul telefono',on:{click:startInstall}},icon('download')),el('button',{class:'profile-button',type:'button','aria-label':`Profilo di ${name()||'autista'}`,title:'Profilo e backup',on:{click:()=>openProfile()}},initials())));
  const main=el('main',{class:`app-main view-${tab}`,id:'main-content'});
  const nav=el('nav',{class:'bottom-nav','aria-label':'Navigazione principale'},tabs.map(item=>el('button',{type:'button',class:`nav-item${tab===item.id?' active':''}`,'aria-current':tab===item.id?'page':null,on:{click:()=>navigate(item.id)}},icon(item.icon),el('span',{},item.label))));
  // Detaching an iframe, even if the same node is appended again, resets its
