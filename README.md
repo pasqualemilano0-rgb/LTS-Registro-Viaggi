@@ -50,6 +50,7 @@ I programmi e le informazioni dei terminal portuali sono forniti come supporto a
 
 Gli interventi infrastrutturali, gli audit di sicurezza e le verifiche pre/post rilascio seguono lo standard **LTS Cloudflare Code Mode V1.1**: accesso in sola lettura per impostazione predefinita, nessuna credenziale nel repository e nessun costo aggiuntivo. Documentazione: [docs/security/cloudflare-code-mode.md](docs/security/cloudflare-code-mode.md), [governance](docs/security/cloudflare-governance.md), [checklist](docs/security/cloudflare-audit-checklist.md), [rollback](docs/security/cloudflare-rollback.md), [costi e quote](docs/security/cloudflare-cost-control.md). Per segnalare una vulnerabilità vedere [SECURITY.md](SECURITY.md).
 
+[Paperclip per LTS](docs/paperclip/LTS-PAPERCLIP.md)
 ## Assistenza
 
 Per richieste di supporto, problemi di accesso o segnalazioni operative, utilizzare i riferimenti di assistenza disponibili all'interno dell'applicazione.
