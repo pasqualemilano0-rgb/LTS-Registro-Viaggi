@@ -63,7 +63,7 @@ let editingBaseline = null;
 let draft = newDraft();
 let draftBaselineDate=draft.date;
 let tripDraftRecoveryMessage='';
-function editorDraftSnapshot(){return {version:TRIP_DRAFT_VERSION,draft:structuredClone(draft),editingId,editingBaseline};}
+function editorDraftSnapshot(){return {version:TRIP_DRAFT_VERSION,draft:structuredClone(draft),editingId,editingBaseline,editFromRegister:Boolean(editingId)&&editFromRegister};}
 function saveEditorScratchpad(){
  if(!store.usingAccount()||!accountAccess.isVerified())return Promise.resolve();
  const action=tripDraftHasWork(draft,editingId,draftBaselineDate)?
@@ -86,7 +86,7 @@ async function recoverEditorScratchpad(){
   const recovered=restoreTripEditorSnapshot(snapshot,state.trips);
   if(!recovered)return;
   if(!tripDraftHasWork(recovered.draft,recovered.editingId,today()))return;
-  draftBaselineDate=today();draft=recovered.draft;editingId=recovered.editingId;editingBaseline=recovered.editingBaseline;
+  draftBaselineDate=today();draft=recovered.draft;editingId=recovered.editingId;editingBaseline=recovered.editingBaseline;editFromRegister=recovered.editFromRegister;
   tripDraftRecoveryMessage=recovered.removedEdit?
    'La versione originale del viaggio non è più presente. I dati sono stati recuperati come nuovo viaggio: controllali prima di salvare.':
    'Bozza recuperata dal dispositivo. Controlla e salva quando sei pronto.';
@@ -515,7 +515,7 @@ function receiveState(record,{source}={}){
  const previous=state;state=D.validateState(record.state);refreshDraftCustomers(previous,state);user=record.user||null;pdfReport=null;
  if(changedIdentity){
   resetPayrollProfileAccess();
-  draft=newDraft();draftBaselineDate=draft.date;editingId=null;editingBaseline=null;tripDraftRecoveryMessage='';
+  draft=newDraft();draftBaselineDate=draft.date;editingId=null;editFromRegister=false;editingBaseline=null;tripDraftRecoveryMessage='';
   lastDeletedTrip=null;registerQuery='';registerFilter='all';registerLimit=REGISTER_PAGE_SIZE;document.querySelectorAll('dialog').forEach(dialog=>dialog.close());render();
   // initialize() owns first-time account onboarding. Avoid opening two
   // profile dialogs after switching from a legacy device archive.
@@ -728,7 +728,7 @@ function renderInsert(main){
    confirmAction('Annullare la bozza?','Eliminerai soltanto i dati non salvati del modulo, anche dalla memoria del dispositivo. I viaggi già registrati resteranno invariati.',async()=>{
     // Clear persistent scratchpad first: a storage error must not silently discard work.
     await store.clearTripEditorDraft();
-    editingId=null;editingBaseline=null;draft=newDraft();draftBaselineDate=draft.date;
+    editingId=null;editFromRegister=false;editingBaseline=null;draft=newDraft();draftBaselineDate=draft.date;
     tripDraftRecoveryMessage='';
     render();
     toast('Bozza annullata. Puoi iniziare un nuovo viaggio.');
@@ -739,7 +739,7 @@ function renderInsert(main){
  }
  if(editingId)form.append(el('div',{class:'editing-banner'},'Stai modificando un viaggio',el('button',{type:'button',class:'remove-button',on:{click:()=>confirmAction('Annullare la modifica?',
   'Le modifiche non ancora salvate saranno eliminate. Il viaggio già registrato non verrà cambiato.',
-  async()=>{editingId=null;editingBaseline=null;draft=newDraft();draftBaselineDate=draft.date;await saveEditorScratchpad();render();},'Scarta la bozza')}},'Annulla')));
+  async()=>{editingId=null;editFromRegister=false;editingBaseline=null;draft=newDraft();draftBaselineDate=draft.date;await saveEditorScratchpad();render();},'Scarta la bozza')}},'Annulla')));
  const date=field('Data','date',draft.date,{type:'date',required:true,min:'1900-01-01',max:'2199-12-31'});
  date.wrap.classList.add('date-capsule');
  const dateCaptionText=el('span',{},'Data');
@@ -1106,7 +1106,7 @@ async function undoLastDeletedTrip(){
 }
 function duplicateRegisteredTrip(trip){
  const apply=()=>{
-  editingId=null;editingBaseline=null;
+  editingId=null;editFromRegister=false;editingBaseline=null;
   draft={...newDraft(),date:today(),client:trip.client,city:trip.city,
    secondClient:trip.secondClient||'',secondCity:trip.secondCity||'',
    second:Boolean(trip.secondCity),sumPickupFares:Boolean(trip.secondCity)&&trip.sumPickupFares!==false,services:[...(trip.services||[])],
@@ -1579,7 +1579,7 @@ function openProfile(required=false){
  if(!required){
   const importInput=el('input',{type:'file',accept:'.json,.zip,application/json,application/zip',class:'visually-hidden','aria-label':'Seleziona un backup',on:{change:async event=>{const file=event.target.files?.[0];if(!file)return;dialog.close();await importFile(file);}}});
   const installItem=menuButton('Installa app','Aggiungi LTS alla schermata Home.','download',startInstall);installItem.dataset.installTrigger='';installItem.hidden=isInstalled();
-  body.append(el('div',{class:'profile-separator'}),el('div',{class:'profile-menu'},menuButton('Sincronizza adesso','Invia online le modifiche salvate sul telefono.','cloud',async()=>{try{const result=await store.syncPending();if(result?.state)state=D.validateState(result.state);dialog.close();render();toast('Sincronizzazione completata.');}catch(err){toast(err.message||'Sincronizzazione non riuscita.',true);}}),menuButton('Esporta backup','Salva una copia in File o su Google Drive.','download',()=>downloadBackup()),menuButton('Importa backup','Backup web JSON o archivio Android ZIP.','upload',()=>importInput.click()),menuButton('Ricarica dati online','Recupera la versione online dopo aver conservato un backup.','refresh',()=>{dialog.close();confirmAction('Ricaricare i dati online?','Prima esporta un backup. Le modifiche non sincronizzate sul telefono saranno sostituite dai dati online.',async()=>{const result=await store.loadState({preferRemote:true});state=D.validateState(result.state);user=result.user||null;draft=newDraft();editingId=null;editingBaseline=null;render();toast('Registro online ricaricato.');},'Ricarica');}),installItem,importInput));
+  body.append(el('div',{class:'profile-separator'}),el('div',{class:'profile-menu'},menuButton('Sincronizza adesso','Invia online le modifiche salvate sul telefono.','cloud',async()=>{try{const result=await store.syncPending();if(result?.state)state=D.validateState(result.state);dialog.close();render();toast('Sincronizzazione completata.');}catch(err){toast(err.message||'Sincronizzazione non riuscita.',true);}}),menuButton('Esporta backup','Salva una copia in File o su Google Drive.','download',()=>downloadBackup()),menuButton('Importa backup','Backup web JSON o archivio Android ZIP.','upload',()=>importInput.click()),menuButton('Ricarica dati online','Recupera la versione online dopo aver conservato un backup.','refresh',()=>{dialog.close();confirmAction('Ricaricare i dati online?','Prima esporta un backup. Le modifiche non sincronizzate sul telefono saranno sostituite dai dati online.',async()=>{const result=await store.loadState({preferRemote:true});state=D.validateState(result.state);user=result.user||null;draft=newDraft();editingId=null;editFromRegister=false;editingBaseline=null;render();toast('Registro online ricaricato.');},'Ricarica');}),installItem,importInput));
   const syncInfo=store.getSyncInfo();
   if(!store.usingAccount())body.querySelector('.profile-menu').prepend(menuButton('Collega dispositivi',syncInfo.linked?'Archivio condiviso: viaggi, clienti e tariffe si aggiornano online.':'Collega iPhone e Android con un codice temporaneo.','link',()=>{dialog.close();deviceLinkDialog();}));
   if(accountAccess.isEnabled()){
@@ -1755,10 +1755,10 @@ function conflictComparison(copies,path){
   const localRow=copies.local[collection].find(value=>value.id===row.id),remoteRow=copies.remote[collection].find(value=>value.id===row.id);
   local=keys.length?read(localRow,keys):localRow;remote=keys.length?read(remoteRow,keys):remoteRow;money=keys.at(-1)==='cents'||keys.at(-1)?.endsWith('Cents')||keys[0]==='extraCents';
   label=collection==='customers'?`Cliente ${row.name}`:collection==='tariffs'?`Tariffa ${row.client} · ${row.city}`:`Viaggio ${formatDate(row.date)} · ${row.container}`;
-  const labels={name:'Nome',city:'Località',address:'Indirizzo',vat:'Partita IVA',client:'Cliente',container:'Container',date:'Data',note:'Nota del viaggio',services:'Servizi',cents:'Importo',fareCents:'Trasferta',secondFareCents:'Seconda presa'};
+  const labels={name:'Nome',city:'Località',address:'Indirizzo',vat:'Partita IVA',phone:'Telefono',client:'Cliente',container:'Container',date:'Data',note:'Nota del viaggio',adminNote:'Nota amministrazione',services:'Servizi',cents:'Importo',fareCents:'Trasferta',secondClient:'Cliente seconda presa',secondCity:'Località seconda presa',secondFareCents:'Seconda trasferta',sumPickupFares:'Modalità tariffa'};
   if(keys.length)label+=` · ${labels[keys.at(-1)]||D.SERVICES.find(service=>service.key===keys.at(-1))?.label||'Dettaglio'}`;break;
  }
- const display=value=>value===undefined?'Eliminato':value===null||value===''?'Non impostato':money&&typeof value==='number'?D.formatMoney(value):Array.isArray(value)?value.map(key=>D.SERVICES.find(service=>service.key===key)?.label||key).join(', '):typeof value==='object'?`${value.container||value.name||value.client||'Dato presente'}${value.city?' · '+value.city:''}`:String(value);
+ const display=value=>value===undefined?'Eliminato':value===null||value===''?'Non impostato':money&&typeof value==='number'?D.formatMoney(value):typeof value==='boolean'?(value?'Sì':'No'):Array.isArray(value)?value.map(key=>D.SERVICES.find(service=>service.key===key)?.label||key).join(', '):typeof value==='object'?`${value.container||value.name||value.client||'Dato presente'}${value.city?' · '+value.city:''}`:String(value);
  return el('div',{class:'device-conflict-value'},el('strong',{},label),el('span',{},'Questo dispositivo: ',el('b',{},display(local))),el('span',{},'Online: ',el('b',{},display(remote))));
 }
 async function syncConflictDialog(){
@@ -1871,7 +1871,7 @@ async function importFile(file){
         throw new Error('Il registro è cambiato durante l’anteprima. Riapri Importa backup per evitare di perdere modifiche.');
       const combined=unionStates(D.validateState(state),imported,{prefer:null,choices});
       await persist(combined);
-      draft=newDraft();draftBaselineDate=draft.date;editingId=null;editingBaseline=null;
+      draft=newDraft();draftBaselineDate=draft.date;editingId=null;editFromRegister=false;editingBaseline=null;
       month=state.trips.length?D.sortTrips(state.trips)[0].date.slice(0,7):today().slice(0,7);
       dialog.close();navigate('register');
       toast('Backup unito. Verifica viaggi, clienti e tariffe dopo la sincronizzazione.');
@@ -2411,7 +2411,7 @@ function renderAccountGate(message=''){
    },'log-out',{class:'secondary-button account-session-switch'})):null;
   // Never leave an authenticated profile, document or port iframe on screen.
   unmountPorti();state=D.emptyState();user=null;draft=newDraft();draftBaselineDate=draft.date;
-  pdfReport=null;editingId=null;editingBaseline=null;busy=false;
+  pdfReport=null;editingId=null;editFromRegister=false;editingBaseline=null;busy=false;
   document.querySelectorAll('dialog[open]').forEach(node=>node.close());
   const gate=el('section',{class:'boot account-gate account-gate-premium'},
     el('div',{class:'account-hero'},
