@@ -86,6 +86,34 @@ try{
   const metrics=await dialog.evaluate(e=>{const r=e.getBoundingClientRect();return {width:r.width,viewport:innerWidth,scroll:e.scrollWidth,client:e.clientWidth,header:getComputedStyle(e.querySelector('.dialog-header')).backgroundColor}});
   assert.ok(metrics.width>=metrics.viewport-1 && metrics.scroll<=metrics.client+1,JSON.stringify(metrics));
   assert.equal(metrics.header,'rgb(0, 111, 137)');
+  // Use native gestures (not scrollIntoView or setting scrollTop) so a nested
+  // non-scrollable overflow container cannot hide a real touch-scroll failure.
+  const inner=dialog.locator('.dialog-inner');
+  const scrollState=()=>inner.evaluate(e=>({top:e.scrollTop,height:e.clientHeight,total:e.scrollHeight,outer:e.parentElement.scrollTop}));
+  const gesture=async(direction)=>{
+   const {width,height}=page.viewportSize(); const x=Math.floor(width/2), start=Math.floor(height*(direction>0?.81:.37)), end=Math.floor(height*(direction>0?.37:.81));
+   if(engine===chromium){
+    const cdp=await context.newCDPSession(page);
+    try{
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
+     for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(start+(end-start)*i/12)}]});await page.waitForTimeout(20);}
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }finally{await cdp.detach();}
+   }else{await page.mouse.move(x,start);await page.mouse.wheel(0,direction*Math.abs(start-end));}
+   await page.waitForTimeout(350);
+  };
+  const before=await scrollState();
+  await gesture(1);
+  const after=await scrollState();
+  assert.ok(after.top>before.top,`${device}: native gesture must scroll profile content ${JSON.stringify({before,after})}`);
+  assert.equal(after.outer,0,'outer native dialog must not be another scroll container');
+  for(let i=0;i<8;i++){const m=await scrollState();if(m.total-m.height-m.top<3)break;await gesture(1);}
+  const bottom=await scrollState();assert.ok(bottom.total-bottom.height-bottom.top<3,`${device}: final profile actions reachable ${JSON.stringify(bottom)}`);
+  const logout=dialog.locator('[data-profile-action="Esci dall’account"]');
+  assert.ok(await logout.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1;}),'logout fully visible at bottom without pressing it');
+  assert.ok(await dialog.locator('.dialog-close').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'sticky close remains available');
+  for(let i=0;i<8;i++){if((await scrollState()).top<3)break;await gesture(-1);}
+  assert.ok((await scrollState()).top<3,'reverse gesture returns to top');
   await dialog.locator('summary').click();assert.equal(await dialog.locator('input[name="firstName"]').isVisible(),true);
   assert.equal(serverState.writes,0,'opening or editing UI without saving cannot write archive');
   await dialog.locator('summary').click();

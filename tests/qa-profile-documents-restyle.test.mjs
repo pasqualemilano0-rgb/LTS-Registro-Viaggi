@@ -10,6 +10,12 @@ test('only the non-onboarding profile uses full-screen styling',()=>{
  assert.match(css,/profile-restyle-dialog \.dialog-header\{padding-top:calc\(13px \+ env\(safe-area-inset-top,0px\)\)/);
  assert.match(css,/profile-restyle-dialog \.profile-action-group \[data-profile-action="I MIEI DOCUMENTI"\]\{background:#006f89;color:white/);
 });
+test('profile has one bounded, vertically scrollable touch panel',()=>{
+ const css=read('app.css');
+ assert.match(css,/\.dialog\.profile-restyle-dialog\{[^}]*overflow:hidden/);
+ assert.match(css,/\.dialog\.profile-restyle-dialog \.dialog-inner\{[^}]*max-height:calc\(100dvh - 26px\)[^}]*overflow-y:auto[^}]*touch-action:pan-y pinch-zoom/);
+ assert.match(css,/\.dialog\.profile-restyle-dialog \.dialog-inner\{height:100%;max-height:100%/);
+});
 test('driver-only visual layer loads in both entrypoints and not admin',()=>{
  for(const page of ['documenti/index.html','viaggi/documenti/index.html']){
   const html=read(page);
