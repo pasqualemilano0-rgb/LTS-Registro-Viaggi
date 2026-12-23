@@ -1560,6 +1560,13 @@ function customerDialog(customer=null,proposal=null,{focusRates=false}={}){
 function openProfile(required=false){
  const expectedProfile=editorVersion(state.profile);
  const {dialog,body}=modal(required?'Benvenuto a bordo':'Il tuo profilo',{required});
+ if(!required){
+  dialog.classList.add('profile-restyle-dialog');
+  const profileHeader=body.querySelector('.dialog-header');
+  profileHeader.append(el('img',{class:'profile-restyle-logo',src:'/LTS-Registro-Viaggi/assets/lts-logo.png',alt:'LTS'}));
+  profileHeader.append(el('p',{class:'profile-restyle-subtitle'},'Gestisci il tuo account LTS'));
+ }
+
  if(required){body.prepend(el('img',{class:'onboarding-logo',src:'/LTS-Registro-Viaggi/assets/lts-logo.png',alt:'LTS'}));body.append(el('div',{class:'onboarding-install','data-install-trigger':true,hidden:isInstalled()},button('Installa app','primary',startInstall,'download',{class:'primary-button full'}),el('p',{},'Porta LTS sulla schermata Home del tuo telefono.')),el('p',{class:'subtitle'},'Inserisci nome e cognome. Compariranno sul tuo resoconto mensile.'));}
  else body.append(el('div',{class:'profile-hero'},el('div',{class:'profile-avatar'},initials()),el('div',{},el('p',{class:'profile-description'},'IL TUO REGISTRO PERSONALE'),el('p',{class:'catalog-title'},name()))));
  const form=el('form',{novalidate:true});const error=el('div',{class:'form-error',role:'alert'});const first=field('Nome','firstName',state.profile.firstName,{placeholder:'Il tuo nome',autocomplete:'given-name',required:true,maxlength:200});const last=field('Cognome','lastName',state.profile.lastName,{placeholder:'Il tuo cognome',autocomplete:'family-name',required:true,maxlength:200});
@@ -1771,7 +1778,7 @@ async function syncConflictDialog(){
   body.append(confirm);
  }catch(err){error.textContent=err.message;}
 }
-function menuButton(title,description,ico,handler){return el('button',{type:'button',class:'menu-button','data-profile-action':title,on:{click:handler}},icon(ico),el('span',{},title,el('small',{},description)),el('span',{class:'menu-arrow'},title==='I MIEI DOCUMENTI'?icon('chevron'):'›'));}
+function menuButton(title,description,ico,handler){return el('button',{type:'button',class:'menu-button','data-profile-action':title,on:{click:handler}},icon(ico),el('span',{},title==='I MIEI DOCUMENTI'?'I miei documenti':title,el('small',{},description)),el('span',{class:'menu-arrow'},title==='I MIEI DOCUMENTI'?icon('chevron'):'›'));}
 function downloadBlob(blob,fileName){const url=URL.createObjectURL(blob);const anchor=el('a',{href:url,download:fileName});document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 async function downloadBackup(){
  try{

@@ -970,3 +970,53 @@ body.lts-driver-session-blocked dialog[open]{visibility:hidden!important;pointer
 .brand-logo--christmas{position:relative;display:inline-flex;flex:0 0 auto}
 .brand-logo--christmas::after{content:'';position:absolute;left:40%;top:-27%;width:30%;aspect-ratio:64/58;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2058%22%3E%3Cpath%20d%3D%22M7%2039C9%2025%2017%2010%2030%205c12-5%2025%205%2028%2017l-9%205C42%2017%2037%2019%2034%2031l-2%209Z%22%20fill%3D%22%23d9102e%22%20stroke%3D%22%238c1426%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23%2015c7-8%2017-11%2025-2%22%20stroke%3D%22%23ff6673%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2227%22%20r%3D%228%22%20fill%3D%22%23fff%22%20stroke%3D%22%23ced5d8%22%20stroke-width%3D%221.8%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2235%22%20width%3D%2238%22%20height%3D%2213%22%20rx%3D%226.5%22%20transform%3D%22rotate%28-9%2022%2042%29%22%20fill%3D%22%23fff%22%20stroke%3D%22%23bfcbd0%22%20stroke-width%3D%221.8%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;pointer-events:none}
 .brand-holiday-greeting{margin-top:2px;color:#b21934;font-size:10px;font-weight:700;line-height:1.2}
+
+/* Profilo personale 2026-12-23: layout dedicato, nessuna modifica alle azioni. */
+.dialog.profile-restyle-dialog{padding:0;width:min(100%,560px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:#f2f6f7;border:1px solid #dfe9ed;color:#153847}
+.dialog.profile-restyle-dialog .dialog-inner{padding:0 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:none;min-width:0}
+.profile-restyle-dialog .dialog-header{display:grid;grid-template-columns:44px minmax(0,1fr) 70px;align-items:center;gap:8px 12px;position:sticky;z-index:2;top:0;margin:0 -18px 18px;padding:16px 18px;background:#006f89;color:#fff;border:0}
+.profile-restyle-dialog .dialog-header h2{grid-column:2;grid-row:1;color:#fff;font-size:clamp(20px,5.5vw,25px);letter-spacing:-.035em;line-height:1.15;min-width:0;margin:0}
+.profile-restyle-dialog .dialog-header h2::before{content:"REGISTRO VIAGGI";display:block;font:750 10px/1.3 "DM Sans",sans-serif;letter-spacing:.07em;color:#d4f1f5;margin-bottom:4px}
+.profile-restyle-dialog .dialog-close{grid-column:1;grid-row:1;width:44px;height:44px;min-width:44px;background:#167e94;color:white;border:1px solid #ffffff36;outline-offset:2px}
+.profile-restyle-dialog .dialog-close:focus-visible{outline:3px solid white}
+.profile-restyle-dialog .profile-restyle-logo{grid-column:3;grid-row:1;width:70px;height:45px;padding:5px;object-fit:contain;background:white;border-radius:11px}
+.profile-restyle-dialog .profile-restyle-subtitle{grid-column:1/-1;color:#e0f6fa;font-size:12px;line-height:1.45}
+.profile-restyle-dialog .profile-hero{display:flex;align-items:center;gap:14px;padding:17px;margin:0;border-radius:18px 18px 0 0;background:white;border:1px solid #dfe9ed;border-bottom:0}
+.profile-restyle-dialog .profile-hero>div:last-child{min-width:0;flex:1}
+.profile-restyle-dialog .profile-avatar{width:63px;height:63px;flex:0 0 63px;background:#e4f3f6;color:#006f89;font-size:22px;border-radius:17px}
+.profile-restyle-dialog .profile-hero .profile-description{color:#647e88;font-size:11px;font-weight:750;line-height:1.35}
+.profile-restyle-dialog .profile-hero .catalog-title{font-size:clamp(16px,4.7vw,21px);line-height:1.3;letter-spacing:-.025em;color:#153847;overflow-wrap:anywhere}
+.profile-restyle-dialog .profile-edit-disclosure{background:white;border:1px solid #dfe9ed;border-radius:0 0 18px 18px;border-top:0;padding:0 15px 14px;overflow:visible}
+.profile-restyle-dialog .profile-edit-disclosure>summary{background:#e4f3f6;color:#006f89;border-radius:11px;width:max-content;max-width:100%;min-height:44px;font-size:13px;font-weight:800}
+.profile-restyle-dialog .profile-edit-disclosure form{padding:12px 0 0;margin-top:12px;border-top:1px solid #dfe9ed}
+.profile-restyle-dialog .profile-separator{margin:0;height:0}
+.profile-restyle-dialog .profile-action-group{margin-top:19px}
+.profile-restyle-dialog .profile-group-heading{padding:0 0 8px;gap:4px}
+.profile-restyle-dialog .profile-group-heading h3{font-size:16px;color:#153847;letter-spacing:-.02em}
+.profile-restyle-dialog .profile-group-heading p{font-size:12px;color:#526e79;line-height:1.45}
+.profile-restyle-dialog .profile-menu-rows{border-radius:16px;border-color:#dfe9ed;box-shadow:none}
+.profile-restyle-dialog .profile-action-group .menu-button{font-size:14px;font-weight:800;padding:11px 12px;gap:12px;min-height:63px;color:#153847}
+.profile-restyle-dialog .profile-action-group .menu-button small{font-size:12px;color:#526e79;font-weight:500;line-height:1.38}
+.profile-restyle-dialog .profile-action-group .menu-button>.icon{box-sizing:content-box;width:21px;height:21px;padding:9px;background:#e4f3f6;border-radius:11px;color:#006f89;flex-shrink:0}
+.profile-restyle-dialog .profile-action-group .menu-button .menu-arrow{color:#647e88}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"]{background:#006f89;color:white;min-height:86px;padding:14px;font-size:17px;font-weight:800}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"] small{color:#e0f5f8}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"]>.icon{background:#167e94;color:white;width:24px;height:24px;padding:10px}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"] .menu-arrow{color:white}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"]:active{background:#005b72}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"]:focus-visible{outline:3px solid white;outline-offset:-5px}
+.profile-restyle-dialog .profile-action-group .menu-button-logout{color:#a52e40;background:#fffafb}
+.profile-restyle-dialog .profile-action-group .menu-button-logout>.icon{background:#fdece9;color:#a52e40}
+.profile-restyle-dialog .profile-action-group .menu-button-logout small{color:#80515a}
+@media(max-width:620px){
+ .dialog.profile-restyle-dialog{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;overscroll-behavior:contain}
+ .profile-restyle-dialog .dialog-header{padding-top:calc(13px + env(safe-area-inset-top,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+ .dialog.profile-restyle-dialog .dialog-inner{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:360px){
+ .profile-restyle-dialog .dialog-header{grid-template-columns:44px minmax(0,1fr) 54px;gap:8px}
+ .profile-restyle-dialog .profile-restyle-logo{width:54px;height:38px}
+ .profile-restyle-dialog .profile-avatar{width:52px;height:52px;flex-basis:52px}
+ .profile-restyle-dialog .profile-action-group .menu-button{gap:9px;padding:10px;overflow-wrap:anywhere}
+ .profile-restyle-dialog .profile-action-group .menu-button>.icon{padding:7px}
+}
