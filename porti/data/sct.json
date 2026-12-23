@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-23T03:00:16.402Z",
+  "acquired_at": "2026-12-23T03:30:16.151Z",
   "rows": [
     {
       "vessel": "X-PRESS SALWEEN",
@@ -265,6 +265,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-23T03:00:16.402Z",
+  "updated_at": "2026-12-23T03:30:16.151Z",
   "data_changed_at": "2026-12-22T23:00:16.155Z"
 }
