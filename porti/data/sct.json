@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-24T06:30:16.236Z",
+  "acquired_at": "2026-12-24T07:00:16.178Z",
   "rows": [
     {
       "vessel": "SARA BORCHARD",
@@ -67,10 +67,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "NAAMA BORCHARD",
-      "voyage": "0141",
+      "vessel": "MEDKON PERLA",
+      "voyage": "649E",
       "eta": "26/12/2026 00:00",
-      "closing": "24/12/2026 12:00",
+      "closing": "25/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -94,28 +94,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MEDKON PERLA",
-      "voyage": "649E",
+      "vessel": "NAAMA BORCHARD",
+      "voyage": "0141",
       "eta": "26/12/2026 00:00",
-      "closing": "25/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "JOANNA BORCHARD",
-      "voyage": "1198",
-      "eta": "26/12/2026 08:00",
-      "closing": "25/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "AMILCAR",
-      "voyage": "271226E",
-      "eta": "27/12/2026 00:00",
-      "closing": "26/12/2026 10:00",
+      "closing": "24/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -125,6 +107,15 @@
       "voyage": "MG652W",
       "eta": "27/12/2026 00:00",
       "closing": "24/12/2026 12:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "AMILCAR",
+      "voyage": "271226E",
+      "eta": "27/12/2026 00:00",
+      "closing": "26/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -220,6 +211,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "JOANNA BORCHARD",
+      "voyage": "1198",
+      "eta": "30/12/2026 08:00",
+      "closing": "29/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "ATRIA",
       "voyage": "ATI0726E",
       "eta": "31/12/2026 00:00",
@@ -238,6 +238,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-24T06:30:16.236Z",
-  "data_changed_at": "2026-12-24T06:15:16.160Z"
+  "updated_at": "2026-12-24T07:00:16.178Z",
+  "data_changed_at": "2026-12-24T07:00:16.178Z"
 }
