@@ -60,7 +60,9 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
  function mount(){
   if(mounted)return;mounted=true;host.classList.add('cc-home-layout');host.setAttribute('aria-label','LTS Control Center');
   const hero=text('header','cc-hero'),avatar=text('span','cc-avatar','LTS');avatar.setAttribute('aria-hidden','true');
-  const intro=text('div','cc-hero-copy');intro.append(text('p','cc-eyebrow','LTS CONTROL CENTER'),text('h1','','Bentornato, amministratore'),text('p','cc-subtitle','Le attività aziendali, in un unico punto.'));intro.querySelector('h1').id='cc-home-title';
+  const hour=Number(new Intl.DateTimeFormat('it-IT',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Rome'}).format(new Date()));
+  const intro=text('div','cc-hero-copy');intro.append(text('p','cc-eyebrow','LTS CONTROL CENTER'),text('h1','',(hour<13?'Buongiorno':hour<18?'Buon pomeriggio':'Buonasera')+', amministratore'),text('p','cc-subtitle','Le attività di oggi, tutte in una sola schermata.'));intro.querySelector('h1').id='cc-home-title';
+  nodes.today=text('p','cc-today',new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long',timeZone:'Europe/Rome'}).format(new Date()));intro.append(nodes.today);
   const tools=text('div','cc-hero-tools');nodes.sync=text('p','cc-sync','In attesa dei dati autorizzati');nodes.sync.setAttribute('role','status');
   const refreshButton=button('Aggiorna dati',act(()=>refresh({force:true})),'cc-hero-refresh');refreshButton.id='cc-refresh';refreshButton.prepend(icon('refresh'));tools.append(nodes.sync,refreshButton);hero.append(avatar,intro,tools);host.append(hero);
   const toolbar=text('section','cc-toolbar');toolbar.setAttribute('aria-label','Ricerca e filtri aziendali');
@@ -76,13 +78,23 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
   nodes['cc-month'].addEventListener('change',()=>{const m=nodes['cc-month'].value;if(!/^\d{4}-\d{2}$/u.test(m))return;nodes['cc-from'].value=m+'-01';nodes['cc-to'].value=m===originalToday().slice(0,7)?originalToday():endMonth(m);});
   nodes.error=text('p','cc-error');nodes.error.setAttribute('role','alert');nodes.error.hidden=true;
   nodes.status=text('p','cc-status-note','Statistiche calcolate sui dati sincronizzati e autorizzati.');nodes.status.setAttribute('role','status');toolbar.append(filters,nodes.error,nodes.status);
+  const main=text('section','cc-kpis cc-kpis-main');main.setAttribute('aria-label','Indicatori principali');
   const kpis=text('section','cc-kpis');kpis.setAttribute('aria-label','Indicatori aziendali');
   const specifications=[['driversTotal','Autisti totali','users','sky',()=>route('drivers',{status:'all'})],['driversActive','Autisti attivi','users','teal',()=>route('drivers',{status:'active'})],['tripsToday','Viaggi oggi','calendar','petrol',()=>route('trips',{month:originalToday().slice(0,7),driverId:getReport()?.driverId||null,fromDate:originalToday(),toDate:originalToday(),client:'',city:'',container:''})],['tripsMonth','Viaggi del mese','truck','sky',()=>route('trips',monthlyScope())],['faresMonthCents','Valore tariffe del mese','wallet','teal',()=>route('analysis',monthlyScope())],['companyCustomers','Clienti aziendali','clients','violet',()=>openCustomers()],['anomalies','Anomalie da controllare','alert','amber',()=>route('alerts',shownQuery())],['pendingApprovals','Approvazioni in sospeso','pin','petrol',()=>openApprovals(null)]];
   nodes.kpis={};
-  for(const [id,label,kind,tone,handler]of specifications){const card=button('',act(handler),'cc-kpi');card.id='cc-kpi-'+id;card.dataset.tone=tone;const top=text('span','cc-kpi-top');top.append(icon(kind),text('span','cc-kpi-label',label));const value=text('strong','cc-kpi-value','—'),hint=text('span','cc-kpi-hint','In attesa dei dati');card.append(top,value,hint);nodes.kpis[id]={card,value,hint};kpis.append(card);}
+  for(const [id,label,kind,tone,handler]of specifications){const card=button('',act(handler),'cc-kpi');card.id='cc-kpi-'+id;card.dataset.tone=tone;const top=text('span','cc-kpi-top');top.append(icon(kind),text('span','cc-kpi-label',label));const value=text('strong','cc-kpi-value','—'),hint=text('span','cc-kpi-hint','In attesa dei dati');card.append(top,value,hint);nodes.kpis[id]={card,value,hint};(['tripsToday','anomalies'].includes(id)?main:kpis).append(card);}
+  // Moduli senza fonte verificata in Fase A: dichiarati, mai con numeri inventati.
+  const module=(id,label,kind,valueText,hintText,handler)=>{const card=button('',act(handler),'cc-kpi cc-kpi-module');card.id='cc-kpi-'+id;card.dataset.tone='sky';const top=text('span','cc-kpi-top');top.append(icon(kind),text('span','cc-kpi-label',label));card.append(top,text('strong','cc-kpi-value',valueText),text('span','cc-kpi-hint',hintText));return card;};
+  main.insertBefore(module('planning','Programmati','calendar','Non disponibile','Smart Planning · app separata, da collegare',()=>byId('nav-planning')?.click()),nodes.kpis.anomalies.card);
+  main.insertBefore(module('yard','Container al piazzale','archive','Non attivo','Piazzale · modulo in sviluppo',()=>byId('nav-yard')?.click()),nodes.kpis.anomalies.card);
+  nodes.kpis.tripsToday.card.querySelector('.cc-kpi-label').textContent='Viaggi registrati';
+  nodes.kpis.anomalies.card.querySelector('.cc-kpi-label').textContent='Da verificare';
+  const duo=text('div','cc-duo'),attention=section('Da gestire','Priorità operative e amministrative','cc-attention');nodes.attention=text('div','cc-attention-list');nodes.attention.id='cc-attention-list';attention.append(nodes.attention);duo.append(attention);
+  const services=section('Sincronizzazione e servizi','','cc-services');nodes.services=text('div','cc-services-grid');services.append(nodes.services);
+  host.append(main,duo,services);
   host.append(kpis,text('p','cc-value-note','Valori delle tariffe registrate nei viaggi: non sono fatture emesse o importi incassati.'));
   const quick=section('Azioni rapide','Scegli le attività da tenere a portata di mano.');quick.classList.add('cc-quick');
-  const editor=document.createElement('details');editor.id='cc-customize-actions';editor.className='cc-action-editor';editor.append(text('summary','','Personalizza azioni'));nodes.editorBody=text('div','cc-action-editor-body');editor.append(nodes.editorBody);nodes.actions=text('div','cc-quick-grid');nodes.actions.id='cc-quick-actions';quick.append(nodes.actions,editor);host.append(quick,toolbar);
+  const editor=document.createElement('details');editor.id='cc-customize-actions';editor.className='cc-action-editor';editor.append(text('summary','','Personalizza azioni'));nodes.editorBody=text('div','cc-action-editor-body');editor.append(nodes.editorBody);nodes.actions=text('div','cc-quick-grid');nodes.actions.id='cc-quick-actions';quick.append(nodes.actions,editor);duo.append(quick);host.append(toolbar);
   const charts=text('section','cc-chart-grid');charts.setAttribute('aria-label','Grafici interattivi');
   const chartSpecs=[['daily','Viaggi negli ultimi 30 giorni','Tocca un giorno per aprire i viaggi registrati.'],['drivers','Viaggi per autista','Dati del periodo e dei filtri selezionati.'],['monthly','Confronto tra mesi','Mesi completi: si applica il filtro autista, non cliente o località.'],['client-values','Valore tariffe per cliente','Somma degli importi registrati nel periodo selezionato.'],['clients','Clienti più utilizzati','Numero di viaggi nel periodo selezionato.'],['cities','Località più frequenti','Numero di viaggi nel periodo selezionato.'],['anomalies','Anomalie e dati incompleti','Segnalazioni restituite dal sistema, da verificare.']];
   for(const [id,title,subtitle]of chartSpecs){const box=section(title,subtitle,null);box.dataset.chart=id;const content=text('div',id==='daily'?'cc-day-chart':'cc-chart-bars');content.id='cc-chart-'+id;nodes[content.id]=content;box.append(content);charts.append(box);}
@@ -147,6 +159,17 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
   if(monthlyStale)nodes.status.textContent+=' Riepilogo mensile: mostrato l’ultimo dato disponibile; l’aggiornamento non è riuscito.';
   if(model.partial)nodes.status.textContent+=' Alcuni importi o archivi sono incompleti: i totali possono essere parziali.';
  }
+ function renderAttention(){
+  const k=model.kpis,count=(n,one,many)=>n===null?'Non disponibile':n+' '+(n===1?one:many);
+  const rows=[['alert','Anomalie da verificare','Registro viaggi · segnalazioni del sistema',count(k.anomalies,'segnalazione','segnalazioni'),k.anomalies?'bad':'ok',()=>route('alerts',shownQuery())],
+   ['pin','Richieste nuovi clienti da Google Maps','Anagrafica · verifica sede e compenso',count(k.pendingApprovals,'richiesta','richieste'),k.pendingApprovals?'info':'ok',()=>openApprovals(null)],
+   ['wallet','Viaggi senza tariffa','Compensi · '+monthLabel(model.month),count(model.missingTariffCount,'viaggio','viaggi'),model.missingTariffCount?'warn':'ok',()=>route('rates',{})],
+   ['archive','Documenti e scadenze','Amministrazione · documenti paghe','Controlla','warn',()=>byId('payroll-tab')?.click()]];
+  patch('attention',rows.map(r=>r.slice(0,5)),()=>{nodes.attention.replaceChildren(...rows.map(([kind,title,detail,badge,tone,handler])=>{const b=button('',act(handler),'cc-attention-row');b.dataset.tone=tone;const copy=text('span','cc-attention-copy');copy.append(text('strong','',title),text('small','',detail));b.append(icon(kind),copy,text('span','cc-badge',badge));return b;}));});
+  const seen=stamp(model.insightsReportedAt||model.reportedAt),n=model.kpis.companyCustomers;
+  const items=[['Registro Viaggi',error?'Ultimo dato conservato':seen?'Aggiornato '+seen:'In verifica',error?'warn':seen?'ok':'info'],['Clienti condivisi',n===null?'Non disponibile':n+' sedi nel catalogo',n===null?'info':'ok'],['Smart Planning','Da collegare','warn'],['Piazzale','Modulo in sviluppo','off']];
+  patch('services',items,()=>{nodes.services.replaceChildren(...items.map(([name,state,tone])=>{const cell=text('div','cc-service');const badge=text('span','cc-badge',state);badge.dataset.tone=tone;cell.append(text('span','cc-service-name',name),badge);return cell;}));});
+ }
  function renderSnapshots(){
   if(!permitted()||!atHome())return;
   const source=snapshot();model=deriveControlCenter(source);
@@ -159,7 +182,7 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
   }
   updateOptions('cc-driver',model.options.drivers.map(d=>({value:d.id,label:d.name})), 'Tutti gli autisti');
   updateOptions('cc-client',model.options.clients.map(value=>({value,label:value})),'Tutti i clienti');updateOptions('cc-city',model.options.cities.map(value=>({value,label:value})),'Tutte le località');
-  renderCharts();renderOperations();renderSearch();renderStatus();
+  renderCharts();renderOperations();renderAttention();renderSearch();renderStatus();
  }
  function updateOptions(id,items,all){
   const select=nodes[id],selected=select.value;
@@ -273,6 +296,7 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
   if(!mounted)return;
   nodes.search.value='';nodes.searchResults.replaceChildren();nodes.searchResults.hidden=true;setDefaultFilters();
   for(const itemof of Object.values(nodes.kpis)){itemof.value.textContent='—';itemof.hint.textContent='In attesa dei dati';}
+  nodes.attention?.replaceChildren();nodes.services?.replaceChildren();
   for(const id of ['cc-driver','cc-client','cc-city']){nodes[id].replaceChildren();const option=text('option','','Tutti');option.value='';nodes[id].append(option);}
   for(const id of ['cc-chart-daily','cc-chart-drivers','cc-chart-monthly','cc-chart-client-values','cc-chart-clients','cc-chart-cities','cc-chart-anomalies','cc-recent-trips','cc-pending-approvals','cc-alerts','cc-company-updates'])nodes[id].replaceChildren();
   nodes.error.textContent='';nodes.error.hidden=true;nodes.sync.textContent='In attesa dei dati autorizzati';nodes.status.textContent='Accedi con l’account amministratore per consultare i dati.';host.setAttribute('aria-busy','false');renderActions();

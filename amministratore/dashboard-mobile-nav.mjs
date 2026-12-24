@@ -4,10 +4,19 @@ const more=document.getElementById('admin-nav-more');
 if(dashboard&&more){
   const query=window.matchMedia('(max-width: 1029px)');
   const summary=more.querySelector('summary');
-  const extraViews=new Set(['records','alerts','rates','exports','security','analysis']);
+  const extraViews=new Set(['records','alerts','rates','exports','security','analysis','payroll','drivers']);
+  const nav=more.parentElement,items=document.getElementById('admin-nav-more-items');
+  const moreItems=[...items.children];
+  const desktopOrder=['[data-nav-group="op"]','#overview-tab','#report-tab','#records-tab','#nav-planning','#nav-yard','[data-nav-group="an"]','#customers-tab','#management-tab','#rates-tab','[data-nav-group="am"]','#payroll-tab','#analysis-tab','#exports-tab','[data-nav-group="si"]','#alerts-tab','#security-tab','#nav-status'];
   function syncMode(){
-    // The desktop sidebar must expose all authorized navigation actions.
+    // Desktop: grouped sidebar as in the visual reference; mobile: bottom bar plus "Altro". Same nodes and handlers.
     more.open=!query.matches;
+    if(query.matches){
+      nav.insertBefore(document.getElementById('nav-planning'),document.getElementById('customers-tab'));
+      items.append(...moreItems);
+    }else{
+      for(const selector of desktopOrder){const node=nav.querySelector(selector);if(node)nav.insertBefore(node,more);}
+    }
   }
   // Related navigation delegates to the existing, authorized route handlers.
   // No new data source, session persistence or permission decisions.
@@ -66,7 +75,7 @@ if(dashboard&&more){
   else if(query.addListener)query.addListener(syncMode);
   const observer=new MutationObserver(syncSelection);
   observer.observe(dashboard,{attributes:true,attributeFilter:['data-view','data-home-section']});
-  for(const button of more.querySelectorAll('button')){
+  for(const button of moreItems.filter(node=>node.matches('button'))){
     button.addEventListener('click',()=>{if(query.matches)more.open=false;});
   }
   document.addEventListener('pointerdown',event=>{
