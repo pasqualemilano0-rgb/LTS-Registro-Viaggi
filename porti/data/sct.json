@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-24T10:00:16.202Z",
+  "acquired_at": "2026-12-24T10:30:16.221Z",
   "rows": [
     {
       "vessel": "SARA BORCHARD",
@@ -78,15 +78,6 @@
     {
       "vessel": "OOCL KOBE",
       "voyage": "649N",
-      "eta": "26/12/2026 00:00",
-      "closing": "24/12/2026 12:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
       "eta": "26/12/2026 00:00",
       "closing": "24/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -184,6 +175,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "GREEN OCEAN",
+      "voyage": "653W",
+      "eta": "30/12/2026 00:00",
+      "closing": "29/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "MIRIAM BORCHARD",
       "voyage": "1048",
       "eta": "30/12/2026 00:00",
@@ -193,10 +193,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GREEN OCEAN",
-      "voyage": "653W",
+      "vessel": "MEDKON NLS",
+      "voyage": "327",
       "eta": "30/12/2026 00:00",
-      "closing": "29/12/2026 17:00",
+      "closing": "24/12/2026 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -238,6 +238,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-24T10:00:16.202Z",
-  "data_changed_at": "2026-12-24T07:00:16.178Z"
+  "updated_at": "2026-12-24T10:30:16.221Z",
+  "data_changed_at": "2026-12-24T10:30:16.221Z"
 }
