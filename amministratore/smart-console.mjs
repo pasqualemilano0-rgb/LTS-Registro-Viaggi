@@ -279,7 +279,7 @@ export function setupSmartConsole({
   else if(action==='drivers'||action==='trips'||action==='rates'||
           action==='alerts'||action==='exports'||action==='analysis'||
           action==='records'||action==='security')goTo(action);
-  else if(action==='customers')goTo('rates');
+  else if(action==='customers')goTo('customers');
   else if(action==='manual'){
    close({focus:false});if(authorized())openManualCustomer();
   }

@@ -342,12 +342,13 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  const mobileMore=page.locator('#admin-nav-more');
  async function openAdminTab(id){
-  if(['records-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab'].includes(id)&&
+  if(['records-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab','approvals-tab','payroll-tab'].includes(id)&&
      !(await mobileMore.evaluate(details=>details.open))){
    await mobileMore.locator('summary').click();
   }
   await page.locator('#'+id).click();
  }
+ async function ensureDisclosure(id){const d=page.locator(id);if(!(await d.evaluate(n=>n.open)))await d.locator(':scope > summary').click();}
  await page.goto(origin+'/amministratore/',{waitUntil:'networkidle',timeout:20000});
  await page.locator('#dashboard').waitFor({state:'visible'});
  assert.equal(await page.locator('#admin-area-choice').isVisible(),false,
@@ -370,6 +371,9 @@ try{
  assert.equal(await page.locator('#smart-command-open').isVisible(),true,
   'Smart Console remains directly accessible from mobile Home');
  if(process.env.LTS_BROWSER_SCREENSHOT_DIR){await mkdir(process.env.LTS_BROWSER_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-390.png')});await page.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-390-full.png'),fullPage:true});}
+ assert.equal(await page.locator('#cc-shortcut-disclosure').evaluate(n=>n.open),false);
+ assert.equal(await page.locator('#cc-home-insights').evaluate(n=>n.open),false);
+ await ensureDisclosure('#cc-home-insights');
  // Open the actual authorized insight record through the mounted existing drawer.
  await page.locator('#cc-global-search').fill('WXYZ1234567');
  await page.locator('#cc-search-results button').filter({hasText:'WXYZ1234567'}).click();
@@ -384,7 +388,7 @@ try{
   return {navHeight:box('#dashboard>.admin-switch').height,
    heroTop:box('#control-center-home .cc-hero').top,
    kpiTop:box('#control-center-home .cc-kpis').top,
-   actionsTop:box('#cc-quick-actions').top,
+   actionsTop:box('#cc-shortcut-disclosure').top,
    viewport:innerWidth,documentWidth:document.documentElement.scrollWidth};
  });
  assert(mobileLayout.navHeight<=90,'Five-item mobile navigation should stay compact');
@@ -402,6 +406,7 @@ try{
  assert.equal(await page.locator('#customer-overview-total').textContent(),'3');
 
  // A Home day opens only that day's verified rows, without the monthly table below it.
+ await ensureDisclosure('#cc-home-insights');
  const day=await page.locator('#cc-trend-day').getAttribute('aria-valuetext');
  const beforeDay=await page.evaluate(()=>globalThis.__mockInsightsCalls.length);
  await page.locator('#cc-open-day').click();
@@ -564,8 +569,8 @@ try{
  await page.waitForFunction(()=>document.querySelector('#dashboard').dataset.view==='rates');
  assert.equal(await page.locator('#company-rates').isVisible(),true,
   'Tariffe must show company management only when selected');
- assert.equal(await page.locator('#maps-approvals').isVisible(),true,
-  'Tariffe must retain the pending Google Maps approval inbox');
+ assert.equal(await page.locator('#maps-approvals').isVisible(),false,
+  'Tariffe does not duplicate the dedicated approvals inbox');
  const rateHeadingColors=await page.locator('#company-rates .company-rates-heading').evaluate(node=>({
   text:getComputedStyle(node.querySelector('h1')).color,
   note:getComputedStyle(node.querySelector('p:last-of-type')).color,
@@ -630,30 +635,33 @@ try{
   assert(box.labelSize>=11,width+'px: mobile nav labels remain readable');
  }
  await page.setViewportSize({width:390,height:844});
- // Related navigation follows real tab handlers; reselecting the active view is a no-op.
- await page.locator('#customers-tab').click();
- await page.waitForFunction(()=>document.querySelector('#workspace-related button[data-related-target="#rates-tab"]'));
- assert.equal(await page.locator('#workspace-related').isVisible(),true);
- await page.locator('#workspace-related button[data-related-target="#rates-tab"]').click();
- assert.equal(await page.locator('#dashboard').getAttribute('data-view'),'rates');
+ // The new client menu and primary navigation preserve drafts and avoid duplicate routes.
+ await openAdminTab('customers-tab');
+ assert.equal(await page.locator('#workspace-bar').isVisible(),false);
+ assert.equal(await page.locator('#workspace-related').count(),0);
+ await ensureDisclosure('#customer-create-menu');
+ assert.equal(await page.locator('#customer-overview [data-open-maps]:visible').count(),1);
+ assert.equal(await page.locator('#customer-overview [data-open-manual]:visible').count(),1);
+ await page.locator('#customer-overview [data-open-maps]:visible').click();
+ await page.waitForFunction(()=>document.querySelector('#dashboard').dataset.view==='rates');
  await page.waitForFunction(()=>document.querySelector('#company-rates-count').textContent.includes('tariffe aziendali'));
+ await ensureDisclosure('#company-customer-editors');
  await page.locator('#company-maps-url').fill('https://maps.app.goo.gl/layoutDraft');
- await page.locator('#admin-nav-more summary').click();
- await page.locator('#rates-tab').click();
+ await openAdminTab('rates-tab');
  assert.equal(await page.locator('#company-maps-url').inputValue(),'https://maps.app.goo.gl/layoutDraft','Repeated active tab preserves the form');
  await page.locator('#company-maps-url').fill('');
- await page.locator('#workspace-related button[data-related-target="#customers-tab"]').click();
+ await openAdminTab('customers-tab');
  assert.equal(await page.locator('#dashboard').getAttribute('data-home-section'),'customers');
- await page.locator('#workspace-related button[data-related-target="#rates-tab"]').click();
- await page.waitForFunction(()=>document.querySelector('#dashboard').dataset.view==='rates');
- await page.locator('#overview-tab').click();
- assert.equal(await page.locator('#workspace-related').isVisible(),false);
+ await openAdminTab('approvals-tab');
+ assert.equal(await page.locator('#dashboard').getAttribute('data-home-section'),'approvals');
+ assert.equal(await page.locator('#maps-approvals').isVisible(),true);
+ assert.equal(await page.locator('#approvals-tab').getAttribute('aria-current'),'page');
+ await openAdminTab('overview-tab');
  const flow=await page.evaluate(()=>{
-  const home=document.querySelector('#control-center-home');
-  const children=[...home.children];
-  return {actions:children.indexOf(home.querySelector('.cc-quick')),filters:children.indexOf(home.querySelector('.cc-toolbar')),operations:children.indexOf(home.querySelector('.cc-operations')),charts:children.indexOf(home.querySelector('.cc-chart-grid'))};
+  const home=document.querySelector('#control-center-home'),children=[...home.children];
+  return {actions:children.indexOf(home.querySelector('.cc-quick')),operations:children.indexOf(home.querySelector('.cc-operations')),insights:children.indexOf(home.querySelector('#cc-home-insights'))};
  });
- assert(flow.actions<flow.filters&&flow.operations<flow.charts,'Home puts operational work before filters and charts');
+ assert(flow.operations<flow.actions&&flow.actions<flow.insights,'Home puts operational work before optional shortcuts and insights');
 
  await openAdminTab('analysis-tab');
  assert.equal(await page.locator('#company-rates').isVisible(),false,
@@ -797,7 +805,7 @@ try{
  const sectionCases=[
   ['overview-tab','overview','#control-center-home'],
   ['customers-tab','overview','#customer-overview'],
-  ['management-tab','drivers','#invite-form'],
+  ['management-tab','drivers','#driver-account-actions'],
   ['report-tab','trips','.report-register'],
   ['records-tab','records','#admin-records-panel'],
   ['analysis-tab','analysis','.report-graphs'],
@@ -826,11 +834,13 @@ try{
  await page.locator('#company-rate-submit').click();
  await page.waitForFunction(()=>document.querySelector('#company-rates-count').textContent.includes('2 tariffe aziendali'));
   // A custom customer with no fare or Maps link must be shared too.
+  await ensureDisclosure('#company-customer-editors');
   await page.locator('#company-manual-name').fill('CLIENTE SOLO MANUALE');
   await page.locator('#company-manual-city').fill('BARI');
   await page.locator('#company-manual-notes').fill('Ingresso deposito da verificare');
   await page.locator('#company-manual-save').click();
   await page.waitForFunction(()=>document.querySelector('#company-manual-status').textContent.includes('Cliente manuale aggiunto'));
+  await ensureDisclosure('#company-customer-editors');
   await page.locator('#company-manual-name').fill('CLIENTE SOLO MANUALE');
   await page.locator('#company-manual-city').fill('BARI');
   await page.locator('#company-manual-save').click();
@@ -996,6 +1006,7 @@ try{
  assert.equal(await page.locator('#records-customers').textContent(),'2');
  // Home shortcut opens the same category without sharing a private record.
  await openAdminTab('overview-tab');
+ await ensureDisclosure('#cc-shortcut-disclosure');
  await page.locator('#cc-quick-actions [data-action="records"]').click();
  await page.waitForFunction(()=>document.querySelector('#dashboard').dataset.view==='records');
  await page.locator('#records-tabs button[data-kind="customer"]').click();
@@ -1084,6 +1095,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#company-extra-status').textContent.includes('tutti gli autisti'));
  assert.equal(await page.locator('.company-extra-row[data-service="adr"] input').inputValue(),'12,50');
  // New Google Maps customer and corporate rate, without creating a personal customer.
+ await ensureDisclosure('#company-customer-editors');
  await page.locator('#company-maps-url').fill('https://maps.app.goo.gl/newDepot');
  await page.locator('#company-maps-read').click();
  await page.waitForFunction(()=>!document.querySelector('#company-maps-preview').hidden);
@@ -1131,6 +1143,7 @@ try{
  // Already-linked Maps shortlink: review first, then update only its placeholder.
  await openAdminTab('customers-tab');
  await page.waitForFunction(()=>document.querySelector('#customer-overview-missing').textContent==='1');
+ await ensureDisclosure('#customer-maps-review');
  await page.locator('#customer-maps-scan').click();
  await page.waitForFunction(()=>document.querySelector('#customer-maps-refresh-status').textContent.includes('Verifica terminata'));
  assert.match(await page.locator('#customer-maps-results').textContent(),/VIA INDUSTRIA 25/);
@@ -1149,6 +1162,7 @@ try{
   await page.locator('#customer-overview-filter').selectOption('all');
   // A manually entered customer WITH a price must commit both together.
   await openAdminTab('rates-tab');
+  await ensureDisclosure('#company-customer-editors');
   await page.locator('#company-manual-name').fill('CLIENTE QA CON TARIFFA');
   await page.locator('#company-manual-city').fill('BARI');
   await page.locator('#company-manual-amount').fill('17,20');
@@ -1269,7 +1283,7 @@ try{
  assert(workspaceBox&&workspaceBox.x>navBox.x+navBox.width&&workspaceBox.y>=contentBox.y,
   'The new Home welcome sits in the authorized content beside the desktop sidebar');
  assert.equal(await desktop.locator('.admin-nav-brand').isVisible(),true);
- assert.equal(await nav.locator('button').count(),11);
+ assert.equal(await nav.locator('button').count(),12);
  assert.equal(await desktop.locator('#dashboard').getAttribute('data-view'),'overview');
  if(process.env.LTS_BROWSER_SCREENSHOT_DIR){await desktop.setViewportSize({width:1280,height:900});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280.png')});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280-full.png'),fullPage:true});}
  await desktop.locator('#report-tab').click();

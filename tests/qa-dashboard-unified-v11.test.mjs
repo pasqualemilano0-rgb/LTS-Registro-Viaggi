@@ -32,8 +32,8 @@ test('Home commands are real buttons, approval stays on top and all ten sections
 test('Design file is versioned, mobile-first, touch accessible, and not privileged',()=>{
  const html=read('amministratore/index.html'),css=read('amministratore/dashboard-unified-v11.css');
  assert.match(html,/dashboard-unified-v11\.css\?v=20261110-rates-visibility-v2/);
- assert.match(html,/admin\.mjs\?v=20261128-role-navigation-v1/);
- assert.match(read('amministratore/admin.mjs'),/report\.mjs\?v=20261127-partial-v1/);
+ assert.match(html,/admin\.mjs\?v=20261224-dashboard-clean-v1/);
+ assert.match(read('amministratore/admin.mjs'),/report\.mjs\?v=20261224-dashboard-clean-v1/);
  assert.match(css,/@media\(max-width:1029px\)/);
  assert.match(css,/@media\(max-width:680px\)/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
@@ -52,4 +52,17 @@ test('Tariff editor appears ONLY in Tariffe and its heading remains legible',()=
  assert.match(css,/#dashboard\[data-view="rates"\] #report-panel > #maps-approvals\{\s*display:block!important/);
  const page=read('amministratore/index.html');
  assert.match(page,/sedi Google Maps proposte dagli autisti richiedono approvazione e tariffa/);
+});
+
+test('Simplified dashboard uses distinct destinations and optional secondary controls',()=>{
+ const html=read('amministratore/index.html'),css=read('amministratore/dashboard-refresh.css');
+ const home=read('amministratore/control-center-home.mjs');
+ assert.match(html,/id="workspace-bar" hidden/);
+ assert.doesNotMatch(html,/id="workspace-related"/);
+ assert.equal((html.match(/id="smart-command-open"/g)||[]).length,1);
+ for(const id of ['approvals-tab','customer-create-menu','customer-maps-review','company-customer-editors','driver-account-actions'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(home,/cc-shortcut-disclosure/);
+ assert.match(home,/cc-home-insights/);
+ assert.match(css,/#dashboard\[data-view="rates"\] #report-panel > #maps-approvals \{display:none!important/);
+ assert.match(css,/#dashboard\[data-view="overview"\]\[data-home-section="approvals"\] #report-panel > #maps-approvals \{display:block!important/);
 });

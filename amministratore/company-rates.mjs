@@ -245,5 +245,5 @@ export function setupCompanyRates(account){
   }
  });
  reset();
- return {load,reset,prefillSite,focusMaps(){maps.focus();},focusManual(){manual.focus();}};
+ return {load,reset,prefillSite,focusMaps(){if(!authorized())return;const d=get('company-customer-editors');if(d)d.open=true;maps.focus();},focusManual(){if(!authorized())return;const d=get('company-customer-editors');if(d)d.open=true;manual.focus();}};
 }

@@ -2,12 +2,12 @@ import * as account from '../account-access.mjs?v=20261107-realtime-v1';
 import realtimeConfig from '../runtime-config.mjs';
 import {createLtsRealtime} from '../realtime-client.mjs?v=20261107-roster-realtime-v1';
 import {STATUS_LABELS,driverSummary,filterDrivers,driverInitial} from './model.mjs?v=20261109-alpha-v1';
-import {setupReport} from './report.mjs?v=20261127-partial-v1';
+import {setupReport} from './report.mjs?v=20261224-dashboard-clean-v1';
 import {mustRevalidateOnReturn} from '../shared/foreground-resume.mjs';
 import {adminIdleExpired} from '../shared/admin-idle.mjs';
-import {setupSmartConsole} from './smart-console.mjs?v=20261111-control-center-v1';
+import {setupSmartConsole} from './smart-console.mjs?v=20261224-dashboard-clean-v1';
 import {setupAdminStatus} from './admin-status.mjs';
-import {setupControlCenter} from './control-center-home.mjs?v=20261124-dashboard-flow-v1';
+import {setupControlCenter} from './control-center-home.mjs?v=20261224-dashboard-clean-v1';
 import {setupMapsApprovals} from './maps-approvals.mjs?v=20261111-control-center-v1';
 import {rememberPosition,readPosition,clearPosition} from './admin-position.mjs?v=20261110-audit-v1';
 import {setupSecurityCenter} from './security-center.mjs?v=20261130-anti-clone-v1';
@@ -51,7 +51,7 @@ const smartConsole=setupSmartConsole({
  getDrivers:()=>drivers,
  getReport:()=>companyView.peek(),
  getCustomers:()=>companyView.peekCustomers(),
- openView:view=>companyView.open(view),
+ openView:view=>view==='customers'?companyView.openCustomers():companyView.open(view),
  openRecords:(phone,kind)=>companyView.openRecordsForPhone(phone,kind),
  openCustomer:site=>companyView.openRateForSite(site),
  prepareRateInline:site=>companyView.prepareRateInline(site),
@@ -82,6 +82,11 @@ function openControlApprovals(id=null){
  });
  return true;
 }
+byId('approvals-tab').addEventListener('click',()=>{
+ if(!account.isVerified()||account.getRole()!=='admin'||dashboard.hidden||dashboard.inert||adminInlineResumeActive||!byId('mfa-panel').hidden||!byId('admin-resume-guard').hidden)return;
+ if(dashboard.dataset.view==='overview'&&dashboard.dataset.homeSection==='approvals')return;
+ openControlApprovals();
+});
 const controlCenter=setupControlCenter({account,
  authorized:()=>account.isVerified()&&account.getRole()==='admin'&&!dashboard.hidden&&!dashboard.inert&&!adminInlineResumeActive&&byId('mfa-panel').hidden&&byId('admin-resume-guard').hidden,
  getRoster:()=>rosterLoaded?drivers:null,getReport:()=>companyView.peek(),
