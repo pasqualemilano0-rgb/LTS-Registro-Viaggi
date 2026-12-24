@@ -32,8 +32,8 @@ test('Home commands are real buttons, approval stays on top and all ten sections
 test('Design file is versioned, mobile-first, touch accessible, and not privileged',()=>{
  const html=read('amministratore/index.html'),css=read('amministratore/dashboard-unified-v11.css');
  assert.match(html,/dashboard-unified-v11\.css\?v=20261110-rates-visibility-v2/);
- assert.match(html,/admin\.mjs\?v=20261224-dashboard-clean-v1/);
- assert.match(read('amministratore/admin.mjs'),/report\.mjs\?v=20261224-dashboard-clean-v1/);
+ assert.match(html,/admin\.mjs\?v=20261224-dashboard-actions-v2/);
+ assert.match(read('amministratore/admin.mjs'),/report\.mjs\?v=20261224-dashboard-actions-v2/);
  assert.match(css,/@media\(max-width:1029px\)/);
  assert.match(css,/@media\(max-width:680px\)/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
@@ -65,4 +65,20 @@ test('Simplified dashboard uses distinct destinations and optional secondary con
  assert.match(home,/cc-home-insights/);
  assert.match(css,/#dashboard\[data-view="rates"\] #report-panel > #maps-approvals \{display:none!important/);
  assert.match(css,/#dashboard\[data-view="overview"\]\[data-home-section="approvals"\] #report-panel > #maps-approvals \{display:block!important/);
+});
+
+test('Record management keeps exactly one contextual action disclosure and original guarded mutations',()=>{
+ const menu=read('amministratore/record-action-menu.mjs'),records=read('amministratore/driver-records.mjs'),admin=read('amministratore/admin.mjs'),html=read('amministratore/index.html');
+ assert.match(menu,/createElement\('details'\)/);
+ assert.match(menu,/summary\.textContent='Gestisci/);
+ assert.match(menu,/if\(other!==menu\)other\.open=false/);
+ assert.match(records,/createRecordActionMenu\(list,/);
+ assert.match(records,/options\.append\(edit\)/);
+ assert.match(records,/options\.append\(remove\)/);
+ assert.match(records,/openDeleteConfirmation\(item,card,actions\)/);
+ assert.match(records,/text\.length<8/);
+ assert.match(records,/owner!==selectedId\|\|kind!==category\|\|!authorized\(\)/);
+ assert.match(admin,/createRecordActionMenu\(roster,/);
+ assert.match(html,/id="report-manage-records"[^>]+data-open-section="records"/);
+ assert.match(html,/id="smart-quick-disclosure"/);
 });

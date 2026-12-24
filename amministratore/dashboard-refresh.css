@@ -318,3 +318,24 @@
  #dashboard #customer-overview .customer-directory-heading-actions {width:100%;}
  #dashboard #customer-overview .customer-directory-heading-actions > * {flex:1 1 125px;min-width:0;}
 }
+
+/* One action disclosure per record or driver; all original handlers stay mounted. */
+#dashboard .record-action-menu {min-width:0;margin-inline-start:auto;max-width:100%;}
+#dashboard .record-action-menu > summary,.smart-command-disclosure > summary {
+ display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;
+ font-size:14px;font-weight:750;color:#07596b;background:#e5f3f4;
+ border:1px solid #c6e0e3;border-radius:9px;cursor:pointer;list-style:none;
+}
+#dashboard .record-action-menu > summary::-webkit-details-marker {display:none;}
+#dashboard .record-action-menu > summary:focus-visible,.smart-command-disclosure > summary:focus-visible {outline:3px solid #179f9e;outline-offset:3px;}
+#dashboard .record-action-menu[open] {width:min(100%,360px);}
+#dashboard .record-action-options {display:grid;grid-template-columns:1fr;gap:6px;padding:9px 0 0;}
+#dashboard .record-action-options .button {width:100%;min-height:44px;white-space:normal;text-align:start;justify-content:flex-start;}
+#dashboard .record-action-options .records-danger {color:#a03846!important;}
+#dashboard .driver-actions {margin-top:8px;}
+#dashboard .records-card-actions[hidden] {display:none!important;}
+#dashboard #report-manage-records {display:none;}
+#dashboard[data-view="trips"] #report-manage-records {display:inline-flex;margin-top:8px;min-height:44px;}
+.smart-command-disclosure {margin-block:12px;}
+.smart-command-disclosure > summary {justify-content:flex-start;}
+.smart-command-disclosure[open] .smart-quick-actions {margin-top:8px;}

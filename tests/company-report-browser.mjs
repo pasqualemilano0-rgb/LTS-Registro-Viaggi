@@ -349,6 +349,7 @@ try{
   await page.locator('#'+id).click();
  }
  async function ensureDisclosure(id){const d=page.locator(id);if(!(await d.evaluate(n=>n.open)))await d.locator(':scope > summary').click();}
+ async function openRecordActions(card){const d=card.locator('.record-action-menu');if(!(await d.evaluate(n=>n.open)))await d.locator(':scope > summary').click();}
  await page.goto(origin+'/amministratore/',{waitUntil:'networkidle',timeout:20000});
  await page.locator('#dashboard').waitFor({state:'visible'});
  assert.equal(await page.locator('#admin-area-choice').isVisible(),false,
@@ -533,6 +534,7 @@ try{
  assert.equal(await page.locator('#smart-embed-body #company-rates-editor').count(),0);
  assert.equal(await page.locator('#company-rates #company-rates-editor').count(),1);
  // Inline original authenticated forms, with no duplicate event listeners.
+ await ensureDisclosure('#smart-quick-disclosure');
  await page.locator('[data-smart-action="invite"]').click();
  assert.equal(await page.locator('#smart-embed-body #invite-form').count(),1);
  assert.equal(await page.locator('#dashboard').getAttribute('data-view'),'overview');
@@ -543,6 +545,7 @@ try{
  assert.equal(await page.locator('#management-panel #invite-form').count(),1);
  assert.equal(await page.locator('#invite-first').inputValue(),'TEST');
  // The original guarded invite form must actually submit from the drawer.
+ await ensureDisclosure('#smart-quick-disclosure');
  await page.locator('[data-smart-action="invite"]').click();
  await page.locator('#invite-last').fill('SMART');
  await page.locator('#invite-form button[type="submit"]').click();
@@ -551,6 +554,7 @@ try{
  await page.locator('#smart-back').click();
  assert.equal(await page.locator('#secret-code').inputValue(),'');
  assert.equal(await page.locator('#invite-first').inputValue(),'');
+ await ensureDisclosure('#smart-quick-disclosure');
  await page.locator('[data-smart-action="restore"]').click();
  assert.equal(await page.locator('#smart-embed-body #restore-form').count(),1);
  await page.locator('#smart-close').click();
@@ -846,17 +850,21 @@ try{
   await page.locator('#company-manual-save').click();
   await page.waitForFunction(()=>document.querySelector('#company-manual-status').textContent.includes('nessun duplicato'));
 
- // Synthetic end-to-end test of driver record editing and audit.
- await openAdminTab('records-tab');
+ // Synthetic end-to-end test: the read-only register delegates editing to the single archive.
+ await openAdminTab('report-tab');
+ await page.locator('#report-manage-records').click();
+ assert.equal(await page.locator('#dashboard').getAttribute('data-view'),'records');
  await page.waitForFunction(()=>document.querySelector('#records-trips').textContent==='1');
  assert.equal(await page.locator('#records-customers').textContent(),'2');
  assert.match(await page.locator('#records-list').textContent(),/NOTA INIZIALE/);
+ await openRecordActions(page.locator('#records-list .records-card').first());
  await page.locator('#records-list .records-card-actions button').first().click();
  // Two overlapping owner reads must not freeze the refresh button.
  await page.locator('#records-driver').dispatchEvent('change');
  await page.locator('#records-driver').dispatchEvent('change');
  await page.waitForFunction(()=>!document.querySelector('#records-refresh').disabled);
  assert.equal(await page.locator('#records-revision').textContent(),'3');
+ await openRecordActions(page.locator('#records-list .records-card').first());
  await page.locator('#records-list .records-card-actions button').first().click();
  // Shared company list is the default, with an explicit personal-customer switch.
  const primarySite=page.locator('#records-editor .records-site-picker').first();
@@ -918,13 +926,14 @@ try{
  assert.match(await page.locator('#records-list').textContent(),/UPDATE/);
  // Edit a driver's personal customer using the direct roster link.
  await openAdminTab('management-tab');
+ await openRecordActions(page.locator('#roster .driver-row').first());
  await page.locator('#roster .driver-actions button').filter({hasText:'Clienti personali'}).first().click();
  await page.waitForFunction(()=>document.querySelector('#dashboard').dataset.view==='records');
  assert.equal(await page.locator('#records-tabs button[data-kind="customer"]').getAttribute('aria-pressed'),'true');
  await page.waitForFunction(()=>document.querySelector('#records-list').textContent.includes('CLIENTE AUTISTA'));
  assert.match(await page.locator('#records-list').textContent(),/CLIENTE AUTISTA/);
- await page.locator('#records-list .records-card')
-  .filter({hasText:'CLIENTE AUTISTA'}).locator('button[aria-label^="Modifica"]').click();
+ await openRecordActions(page.locator('#records-list .records-card').filter({hasText:'CLIENTE AUTISTA'}));
+ await page.locator('#records-list .records-card').filter({hasText:'CLIENTE AUTISTA'}).locator('button[aria-label^="Modifica"]').click();
  assert.match(await page.locator('#records-editor .records-private-note').textContent(),
   /Cliente personale di Mario Rossi/);
  // The administrator can replace a personal customer with a verified shared entry.
@@ -1017,6 +1026,8 @@ try{
  // The mobile delete control must open an in-card audited confirmation.
  await page.waitForFunction(()=>document.querySelector('#records-shared-status').textContent.includes('verificato'));
  const personalCard=page.locator('#records-list .records-card').filter({hasText:'CLIENTE AUTISTA CORRETTO'});
+ assert.equal(await personalCard.locator('button.records-danger').isVisible(),false,'Deletion is not exposed until a record is selected');
+ await openRecordActions(personalCard);
  await personalCard.locator('button.records-danger').click();
  assert.equal(await personalCard.locator('.records-delete-confirm').isVisible(),true);
  await personalCard.locator('.records-delete-actions button').filter({hasText:'Annulla'}).click();
@@ -1025,6 +1036,8 @@ try{
   'Cancelling deletion must leave all personal records unchanged');
  // A matching Google Maps destination must be verified before removing only the personal duplicate.
  const duplicate=page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'});
+ await openRecordActions(duplicate);
+ assert.equal(await page.locator('#records-list .record-action-menu[open]').count(),1,'Only one record action menu may be open');
  await duplicate.locator('button.records-card-certify').click();
  await page.locator('#records-editor .records-certify-label input[type=url]').fill('https://maps.app.goo.gl/exampleA');
  await page.locator('#records-editor .records-certify-read').click();
@@ -1058,8 +1071,8 @@ try{
  // Updating a personal customer must NEVER mutate journeys by default.
  // Explicit opt-in synchronizes exactly matching historical customer locations.
  const oldRevision=Number(await page.locator('#records-revision').textContent());
- await page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'})
-  .locator('button[aria-label^="Modifica"]').click();
+ await openRecordActions(page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'}));
+ await page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'}).locator('button[aria-label^="Modifica"]').click();
  const corporate=page.locator('#records-editor .records-company-picker');
  await page.waitForFunction(()=>!document.querySelector('.records-company-picker input[type=search]')?.disabled);
  await corporate.locator('input[type=search]').fill('CLIENTE BETA');

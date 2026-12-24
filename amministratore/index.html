@@ -30,8 +30,8 @@
   <link rel="stylesheet" href="./control-center-integration.css?v=20261124-dashboard-flow-v1">
   <link rel="stylesheet" href="../documenti/documents-embedded.css?v=20261204-embed-v1">
   <link rel="stylesheet" href="./admin-area-choice.css?v=20261127-unified-login-v1">
-  <link rel="stylesheet" href="./dashboard-refresh.css?v=20261224-dashboard-clean-v1">
-  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261224-dashboard-clean-v1 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261224-dashboard-clean-v1"></script>
+  <link rel="stylesheet" href="./dashboard-refresh.css?v=20261224-dashboard-actions-v2">
+  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261224-dashboard-actions-v2 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261224-dashboard-actions-v2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -172,7 +172,7 @@
           <summary class="admin-nav-more-toggle" aria-label="Altre sezioni" aria-controls="admin-nav-more-items"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span><span>Altro</span></summary>
           <div class="admin-nav-more-items" id="admin-nav-more-items" role="group" aria-label="Altre sezioni">
             <p class="admin-nav-group-label">Operatività</p>
-            <button type="button" id="records-tab" class="admin-switch-button" aria-label="Archivi autisti e modifiche" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">▤</span><span class="admin-nav-label-full">Archivi autisti</span></button>
+            <button type="button" id="records-tab" class="admin-switch-button" aria-label="Gestione dati autisti" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">▤</span><span class="admin-nav-label-full">Gestione dati</span></button>
             <button type="button" id="approvals-tab" class="admin-switch-button" aria-label="Richieste clienti" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="admin-nav-label-full">Richieste clienti</span></button>
             <button type="button" id="alerts-tab" class="admin-switch-button" aria-label="Anomalie" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 18H2L12 3z"/><path d="M12 9v5M12 18h.01"/></svg></span><span class="admin-nav-label-full">Anomalie</span></button>
             <p class="admin-nav-group-label">Economia e report</p>
@@ -382,7 +382,7 @@
         <header class="records-hero">
           <div>
             <p class="eyebrow">LTS · AMMINISTRAZIONE ARCHIVI</p>
-            <h1 id="records-title">Controllo completo autisti</h1>
+            <h1 id="records-title">Gestione dati autisti</h1>
             <p>Controlla e modifica i dati sincronizzati di ciascun autista. Ogni modifica viene registrata e può essere verificata.</p>
             <p class="records-note">Seleziona un autista e apri <strong>Clienti personali</strong> per correggere nome, località, indirizzo, telefono e partita IVA senza modificarne gli altri clienti. Le modifiche sono tracciate e sincronizzate con il solo proprietario. Per aggiornare i clienti di tutti gli autisti usa invece <strong>Clienti e tariffe aziendali</strong>.</p>
           </div>
@@ -582,7 +582,8 @@
           <div class="report-hero-main">
             <p class="report-hero-kicker"><span class="report-hero-dot" aria-hidden="true"></span> LTS · CENTRO CONTROLLO AUTISTI</p>
             <h1 id="report-title">Viaggi e statistiche</h1>
-            <p>Consulta i viaggi sincronizzati, filtra e controlla i dettagli.</p>
+            <p>Consulta i viaggi sincronizzati. Per inserire, modificare o eliminare apri la gestione dati.</p>
+            <button type="button" id="report-manage-records" class="button outline" data-open-section="records">Gestisci dati</button>
             <div class="report-hero-tags" aria-label="Caratteristiche della dashboard">
               <span>Area riservata</span><span>Protezione MFA</span><span>Sola lettura</span>
             </div>
@@ -856,7 +857,8 @@
         <label class="smart-search-label" for="smart-search">Ricerca rapida in autisti, clienti e viaggi
           <input id="smart-search" type="search" placeholder="Nome, telefono, cliente, container…" autocomplete="off" maxlength="120" aria-controls="smart-results">
         </label>
-        <div class="smart-quick-actions" aria-label="Azioni amministratore senza cambio pagina">
+        <details id="smart-quick-disclosure" class="smart-command-disclosure"><summary>Scorciatoie e comandi</summary>
+        <div class="smart-quick-actions" aria-label="Scorciatoie amministratore">
           <button type="button" class="smart-action primary" data-smart-action="invite">＋ Invita autista</button>
           <button type="button" class="smart-action" data-smart-action="restore">↺ Reinserisci autista</button>
           <button type="button" class="smart-action" data-smart-action="records">▤ Archivi e modifiche</button>
@@ -868,6 +870,7 @@
           <button type="button" class="smart-action" data-smart-action="alerts">⚑ Anomalie da verificare</button>
           <button type="button" class="smart-action" data-smart-action="exports">↓ Report PDF / Excel</button>
         </div>
+        </details>
         <div id="smart-context" aria-label="Riepilogo operativo dai dati caricati" aria-live="polite"></div>
         <div id="smart-results" class="smart-results" aria-live="polite"></div>
       </div>

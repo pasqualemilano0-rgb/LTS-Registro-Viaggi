@@ -1,11 +1,12 @@
+import {createRecordActionMenu} from './record-action-menu.mjs?v=20261224-actions-v1';
 import * as account from '../account-access.mjs?v=20261107-realtime-v1';
 import realtimeConfig from '../runtime-config.mjs';
 import {createLtsRealtime} from '../realtime-client.mjs?v=20261107-roster-realtime-v1';
 import {STATUS_LABELS,driverSummary,filterDrivers,driverInitial} from './model.mjs?v=20261109-alpha-v1';
-import {setupReport} from './report.mjs?v=20261224-dashboard-clean-v1';
+import {setupReport} from './report.mjs?v=20261224-dashboard-actions-v2';
 import {mustRevalidateOnReturn} from '../shared/foreground-resume.mjs';
 import {adminIdleExpired} from '../shared/admin-idle.mjs';
-import {setupSmartConsole} from './smart-console.mjs?v=20261224-dashboard-clean-v1';
+import {setupSmartConsole} from './smart-console.mjs?v=20261224-dashboard-actions-v2';
 import {setupAdminStatus} from './admin-status.mjs';
 import {setupControlCenter} from './control-center-home.mjs?v=20261224-dashboard-clean-v1';
 import {setupMapsApprovals} from './maps-approvals.mjs?v=20261111-control-center-v1';
@@ -470,9 +471,12 @@ function renderRoster(){
      make('span','driver-phone',entry.phone||'Numero assente'));
    const status=make('span','status status-'+entry.status,STATUS_LABELS[entry.status]||'Da verificare');
    top.append(identity,status);item.append(top);
-   const actions=make('div','driver-actions');
+   const actionRow=make('div','driver-actions');
+   const actionMenu=createRecordActionMenu(roster,[entry.firstName,entry.lastName].filter(Boolean).join(' ')||'autista');
+   const actions=actionMenu.body;
+   actionRow.append(actionMenu.menu);
    const addAction=(caption,action,parameters,confirmation)=>{
-     const button=make('button','button small outline',caption);button.type='button';
+     const button=make('button','button small outline'+(action.startsWith('remove-')?' records-danger':''),caption);button.type='button';
      button.addEventListener('click',()=>runAction(button,action,parameters,confirmation));
      actions.append(button);
    };
@@ -496,6 +500,7 @@ function renderRoster(){
        byId('invite-first').value=entry.firstName||'';
        byId('invite-last').value=entry.lastName||'';
        byId('invite-phone').value=entry.phone||'';
+       byId('driver-account-actions').open=true;
        byId('invite-form').scrollIntoView({behavior:'smooth',block:'center'});
        byId('invite-first').focus();
      });actions.append(fill);
@@ -520,7 +525,7 @@ function renderRoster(){
     openData.addEventListener('click',()=>companyView.openRecordsForPhone(entry.phone));
     actions.prepend(openData,openCustomers);
    }
-   if(actions.childNodes.length)item.append(actions);
+   if(actions.childNodes.length)item.append(actionRow);
    roster.append(item);
  }
 }

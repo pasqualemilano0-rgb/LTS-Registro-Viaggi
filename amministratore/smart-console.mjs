@@ -49,6 +49,7 @@ export function setupSmartConsole({
   rateAttempt++;rateSaving=false;rateDirty=false;
   if(moved.length)restoreEmbedded();
   overlay.hidden=true;openState=false;mode='home';
+  byId('smart-quick-disclosure').open=false;
   home.hidden=false;embedded.hidden=true;detail.hidden=true;back.hidden=true;
   detailBody.replaceChildren();detailActions.replaceChildren();
   document.body.classList.remove('smart-is-open');
