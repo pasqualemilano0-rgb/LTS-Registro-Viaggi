@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-24T09:00:16.246Z",
+  "acquired_at": "2026-12-24T09:30:16.223Z",
   "rows": [
     {
       "vessel": "MSC LAGOS X",
@@ -191,19 +191,19 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC LILY",
-      "voyage": "FD647W",
-      "eta": "2026-12-28 00:00",
+      "vessel": "MSC EDITH II",
+      "voyage": "AG652A",
+      "eta": "2026-12-29 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202600424",
+      "voyage_id": "202600414",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
       "stop_cargo": "",
       "external_depot": "",
-      "opening": "",
-      "closing": "",
+      "opening": "2026-12-16 06:30",
+      "closing": "2026-12-29 17:00",
       "notes": "",
       "source_conflict": false
     },
@@ -238,23 +238,6 @@
       "external_depot": "",
       "opening": "",
       "closing": "",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
-      "vessel": "MSC EDITH II",
-      "voyage": "AG652A",
-      "eta": "2026-12-30 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600414",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "2026-12-16 06:30",
-      "closing": "2026-12-29 12:00",
       "notes": "",
       "source_conflict": false
     },
