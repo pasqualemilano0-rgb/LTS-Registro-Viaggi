@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-24T12:00:16.204Z",
+  "acquired_at": "2026-12-24T12:30:16.219Z",
   "rows": [
     {
       "vessel": "MSC LAGOS X",
@@ -244,7 +244,7 @@
     {
       "vessel": "U STORK",
       "voyage": "001",
-      "eta": "2026-12-30 00:00",
+      "eta": "2026-12-31 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600430",
