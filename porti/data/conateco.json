@@ -1,25 +1,8 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-24T22:30:16.227Z",
+  "acquired_at": "2026-12-24T23:00:16.172Z",
   "rows": [
-    {
-      "vessel": "MSC LAGOS X",
-      "voyage": "NL646R",
-      "eta": "2026-12-16 23:25",
-      "vessel_status": "CHI",
-      "category": "PARTITE",
-      "voyage_id": "202600416",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "CHIUSA",
-      "stop_cargo": "S",
-      "external_depot": "",
-      "opening": "2026-12-07 14:00",
-      "closing": "2026-12-16 17:00",
-      "notes": "ACCETT.RETROPORTO 02/12 14:00",
-      "source_conflict": false
-    },
     {
       "vessel": "JOLLY BLUE",
       "voyage": "413",
