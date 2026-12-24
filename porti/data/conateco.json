@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-24T13:30:16.300Z",
+  "acquired_at": "2026-12-24T14:00:16.166Z",
   "rows": [
     {
       "vessel": "MSC LAGOS X",
