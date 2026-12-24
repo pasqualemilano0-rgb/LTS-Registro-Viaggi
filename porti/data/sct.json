@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-24T05:30:16.254Z",
+  "acquired_at": "2026-12-24T06:00:16.156Z",
   "rows": [
     {
       "vessel": "SARA BORCHARD",
@@ -238,6 +238,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-24T05:30:16.254Z",
+  "updated_at": "2026-12-24T06:00:16.156Z",
   "data_changed_at": "2026-12-23T23:00:16.255Z"
 }
