@@ -1,17 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-25T22:30:16.137Z",
+  "acquired_at": "2026-12-25T23:00:16.167Z",
   "rows": [
-    {
-      "vessel": "ECO OSTRO",
-      "voyage": "652W",
-      "eta": "24/12/2026 00:00",
-      "closing": "23/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "VANCOUVER STAR",
       "voyage": "651W",
@@ -139,8 +130,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OYKU A",
-      "voyage": "539",
+      "vessel": "JAKARTA EXPRESS",
+      "voyage": "15W01",
       "eta": "29/12/2026 00:00",
       "closing": "28/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -157,19 +148,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "JAKARTA EXPRESS",
-      "voyage": "15W01",
+      "vessel": "OYKU A",
+      "voyage": "539",
       "eta": "29/12/2026 00:00",
       "closing": "28/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
-      "eta": "30/12/2026 00:00",
-      "closing": "24/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -188,6 +170,15 @@
       "voyage": "653W",
       "eta": "30/12/2026 00:00",
       "closing": "29/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MEDKON NLS",
+      "voyage": "327",
+      "eta": "30/12/2026 00:00",
+      "closing": "24/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -245,8 +236,17 @@
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "CONTSHIP ERA",
+      "voyage": "96E",
+      "eta": "02/01/2027 00:00",
+      "closing": "01/01/2027 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-25T22:30:16.137Z",
-  "data_changed_at": "2026-12-25T16:00:16.217Z"
+  "updated_at": "2026-12-25T23:00:16.167Z",
+  "data_changed_at": "2026-12-25T23:00:16.167Z"
 }
