@@ -1,25 +1,8 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-26T22:30:16.287Z",
+  "acquired_at": "2026-12-26T23:00:16.289Z",
   "rows": [
-    {
-      "vessel": "MSC TIANPING",
-      "voyage": "FD649E",
-      "eta": "2026-12-18 18:40",
-      "vessel_status": "CHI",
-      "category": "PARTITE",
-      "voyage_id": "202600437",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "CHIUSA",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "2026-12-15 10:00",
-      "closing": "2026-12-18 12:00",
-      "notes": "",
-      "source_conflict": false
-    },
     {
       "vessel": "RIJNBORG",
       "voyage": "038S",
