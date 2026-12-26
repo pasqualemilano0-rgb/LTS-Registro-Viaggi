@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-26T07:30:16.404Z",
+  "acquired_at": "2026-12-26T08:00:16.175Z",
   "rows": [
     {
       "vessel": "VANCOUVER STAR",
@@ -31,8 +31,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "CMA CGM ALCAZAR",
-      "voyage": "FMX0P0N19",
+      "vessel": "MSC MANZANILLO V",
+      "voyage": "CD651A",
       "eta": "25/12/2026 00:00",
       "closing": "24/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -40,8 +40,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC MANZANILLO V",
-      "voyage": "CD651A",
+      "vessel": "CMA CGM ALCAZAR",
+      "voyage": "FMX0P0N19",
       "eta": "25/12/2026 00:00",
       "closing": "24/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -80,6 +80,15 @@
       "voyage": "MG652W",
       "eta": "27/12/2026 00:00",
       "closing": "24/12/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "POL STELLA",
+      "voyage": "271226E",
+      "eta": "27/12/2026 00:00",
+      "closing": "26/12/2026 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -130,8 +139,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "JAKARTA EXPRESS",
-      "voyage": "15W01",
+      "vessel": "OYKU A",
+      "voyage": "539",
       "eta": "29/12/2026 00:00",
       "closing": "28/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -148,8 +157,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OYKU A",
-      "voyage": "539",
+      "vessel": "JAKARTA EXPRESS",
+      "voyage": "15W01",
       "eta": "29/12/2026 00:00",
       "closing": "28/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -157,8 +166,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MIRIAM BORCHARD",
-      "voyage": "1048",
+      "vessel": "GREEN OCEAN",
+      "voyage": "653W",
       "eta": "30/12/2026 00:00",
       "closing": "29/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -166,8 +175,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GREEN OCEAN",
-      "voyage": "653W",
+      "vessel": "MIRIAM BORCHARD",
+      "voyage": "1048",
       "eta": "30/12/2026 00:00",
       "closing": "29/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -247,6 +256,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-26T07:30:16.404Z",
-  "data_changed_at": "2026-12-25T23:00:16.167Z"
+  "updated_at": "2026-12-26T08:00:16.175Z",
+  "data_changed_at": "2026-12-26T08:00:16.175Z"
 }
