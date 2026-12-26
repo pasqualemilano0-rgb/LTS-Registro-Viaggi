@@ -31,7 +31,8 @@
   <link rel="stylesheet" href="../documenti/documents-embedded.css?v=20261204-embed-v1">
   <link rel="stylesheet" href="./admin-area-choice.css?v=20261127-unified-login-v1">
   <link rel="stylesheet" href="./dashboard-refresh.css?v=20261124-admin-refresh-v1">
-  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261128-role-navigation-v1 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261124-dashboard-flow-v1"></script>
+  <link rel="stylesheet" href="./report-equity.css?v=20261226-equita-v1">
+  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261226-equita-v1 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261124-dashboard-flow-v1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -703,8 +704,36 @@
             <div id="report-amount-chart" class="report-bars" aria-label="Grafico valori giornalieri"></div>
           </section>
           <section class="surface report-graph-card report-wide-chart" aria-labelledby="report-driver-title">
-            <div class="section-head"><div><p class="eyebrow">ATTIVITÀ</p><h2 id="report-driver-title">Viaggi per autista</h2></div><span class="pill">Confronto mensile</span></div>
+            <div class="section-head"><div><p class="eyebrow">CONFRONTO AUTISTI</p><h2 id="report-driver-title">Viaggi per autista</h2></div>
+              <div class="eq-toggle" role="group" aria-label="Tipo di confronto autisti">
+                <button type="button" id="driver-chart-trips" aria-pressed="true" aria-controls="report-driver-chart">Viaggi</button>
+                <button type="button" id="driver-chart-equity" aria-pressed="false" aria-controls="equity-panel">Equilibrio guadagni</button>
+              </div></div>
             <div id="report-driver-chart" class="report-bars" aria-label="Grafico confronto autisti"></div>
+            <div id="equity-panel" hidden>
+              <p>Confronta gli importi registrati nel mese selezionato. Nessun compenso o viaggio viene modificato.</p>
+              <div class="eq-controls">
+                <label>Riferimento <select id="eq-reference"><option value="mean">Media del gruppo</option><option value="goal">Obiettivo mensile</option></select></label>
+                <label id="eq-goal-wrap" hidden>Obiettivo (€) <input id="eq-goal" type="number" min="0" max="99999.99" step="0.01" inputmode="decimal" autocomplete="off"></label>
+                <div class="eq-mode" role="group" aria-label="Vista guadagni">
+                  <button type="button" id="eq-month" aria-pressed="true">Totale mese</button>
+                  <button type="button" id="eq-daily" aria-pressed="false">Media/giorno</button>
+                </div>
+              </div>
+              <div class="eq-kpis" aria-label="Indicatori equilibrio guadagni">
+                <div><span>Autisti confrontabili</span><strong id="eq-count">—</strong><small>Attivi, attività e dati completi</small></div>
+                <div><span id="eq-reference-label">Media del gruppo</span><strong id="eq-ref">—</strong><small>Riferimento del confronto</small></div>
+                <div><span>Sotto il riferimento</span><strong id="eq-below">—</strong><small>Da valutare, non penalizzare</small></div>
+                <div><span>Differenza max/min</span><strong id="eq-spread">—</strong><small>Solo confrontabili</small></div>
+              </div>
+              <p id="eq-status" class="eq-status" role="status" aria-live="polite">Nessun report mensile confermato.</p>
+              <div class="eq-legend" aria-label="Legenda">
+                <span><i aria-hidden="true"></i>In linea / sopra</span><span><i class="below" aria-hidden="true"></i>Sotto</span><span><i class="partial" aria-hidden="true"></i>Non confrontabile</span><span><i class="reference" aria-hidden="true"></i>Riferimento</span>
+              </div>
+              <div class="eq-head" aria-hidden="true"><span>Autista</span><span>Confronto</span><span id="eq-value-label">Registrato</span><span>Scostamento</span><span id="eq-secondary-label">Media/giorno</span></div>
+              <div id="eq-rows" aria-label="Compensi registrati per autista"></div>
+              <p class="eq-note">Non sono stipendi netti o presenze certificate. Media/giorno: sole date con viaggi sincronizzati. Le tariffe mancanti e gli autisti senza attività non sono confrontati come reddito zero. L'obiettivo è modificabile in questa sessione e non altera tariffe o storico.</p>
+            </div>
           </section>
         </div>
         <section class="surface report-directory" aria-labelledby="report-directory-title">
