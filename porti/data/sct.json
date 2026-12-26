@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-26T07:00:16.162Z",
+  "acquired_at": "2026-12-26T07:30:16.404Z",
   "rows": [
     {
       "vessel": "VANCOUVER STAR",
@@ -247,6 +247,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-26T07:00:16.162Z",
+  "updated_at": "2026-12-26T07:30:16.404Z",
   "data_changed_at": "2026-12-25T23:00:16.167Z"
 }
