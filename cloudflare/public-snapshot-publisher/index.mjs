@@ -132,13 +132,28 @@ export async function hasRecoveryPoint(kv,terminal){
   }
   throw new PublishRejected('RECOVERY_POINT_LIST_INCOMPLETE_'+terminal);
 }
+// Versioned single-key mode is opt-in. Never silently fall back to legacy
+// records on missing/invalid v2 state, and retain every existing vet/backup gate.
+async function monitorPair(env,terminal){
+  const mode=env.KV_MONITOR_MODE;
+  if(mode===undefined||mode==='legacy')return Promise.all([
+    env.SCHEDULES_KV.get('schedule:'+terminal,'json'),
+    env.SCHEDULES_KV.get('status:'+terminal,'json')
+  ]);
+  requireTrue(mode==='atomic_v2','INVALID_MONITOR_MODE');
+  const record=await env.SCHEDULES_KV.get('monitor:v2:'+terminal,'json');
+  requireTrue(record&&typeof record==='object'&&!Array.isArray(record)
+    &&record.version===2&&record.terminal===terminal
+    &&Object.keys(record).sort().join(',')==='schedule,status,terminal,version',
+    'INVALID_MONITOR_RECORD');
+  return [record.schedule,record.status];
+}
 export async function readAll(env,now=Date.now(),previous={}){
   requireTrue(env&&env.SCHEDULES_KV&&typeof env.SCHEDULES_KV.get==='function'&&typeof env.SCHEDULES_KV.list==='function','KV_UNAVAILABLE');
   const output={};
   for(const terminal of Object.keys(FEEDS)){
-    const [snapshot,status,backupPresent]=await Promise.all([
-      env.SCHEDULES_KV.get('schedule:'+terminal,'json'),
-      env.SCHEDULES_KV.get('status:'+terminal,'json'),
+    const [[snapshot,status],backupPresent]=await Promise.all([
+      monitorPair(env,terminal),
       hasRecoveryPoint(env.SCHEDULES_KV,terminal)
     ]);
     requireTrue(backupPresent,'RECOVERY_POINT_MISSING_'+terminal);
