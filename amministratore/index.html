@@ -30,8 +30,8 @@
   <link rel="stylesheet" href="./control-center-integration.css?v=20261124-dashboard-flow-v1">
   <link rel="stylesheet" href="../documenti/documents-embedded.css?v=20261204-embed-v1">
   <link rel="stylesheet" href="./admin-area-choice.css?v=20261127-unified-login-v1">
-  <link rel="stylesheet" href="./dashboard-refresh.css?v=20261124-admin-refresh-v1">
-  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261128-role-navigation-v1 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261124-dashboard-flow-v1"></script>
+  <link rel="stylesheet" href="./dashboard-refresh.css?v=20261224-dashboard-actions-v2">
+  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261224-dashboard-actions-v2 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261224-dashboard-actions-v2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -171,31 +171,25 @@
         <details class="admin-nav-more" id="admin-nav-more" open>
           <summary class="admin-nav-more-toggle" aria-label="Altre sezioni" aria-controls="admin-nav-more-items"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span><span>Altro</span></summary>
           <div class="admin-nav-more-items" id="admin-nav-more-items" role="group" aria-label="Altre sezioni">
-            <button type="button" id="payroll-tab" class="admin-switch-button" aria-label="Documenti paghe, stessa sessione amministratore" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">▣</span><span class="admin-nav-label-full">Documenti paghe</span></button>
-<button type="button" id="analysis-tab" class="admin-switch-button" aria-label="Analisi e grafici" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg></span><span class="admin-nav-label-full">Analisi e grafici</span><span class="admin-nav-label-short" aria-hidden="true">Analisi</span></button>
-            <button type="button" id="records-tab" class="admin-switch-button" aria-label="Archivi autisti e modifiche" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">▤</span><span class="admin-nav-label-full">Archivi autisti</span></button>
-            <button type="button" id="rates-tab" class="admin-switch-button" aria-label="Tariffe aziendali" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v11H4z"/><path d="M4 11h16M15 15h3"/><circle cx="8" cy="15" r="1"/></svg></span><span class="admin-nav-label-full">Tariffe aziendali</span></button>
+            <p class="admin-nav-group-label">Operatività</p>
+            <button type="button" id="records-tab" class="admin-switch-button" aria-label="Gestione dati autisti" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">▤</span><span class="admin-nav-label-full">Gestione dati</span></button>
+            <button type="button" id="approvals-tab" class="admin-switch-button" aria-label="Richieste clienti" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="admin-nav-label-full">Richieste clienti</span></button>
             <button type="button" id="alerts-tab" class="admin-switch-button" aria-label="Anomalie" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 18H2L12 3z"/><path d="M12 9v5M12 18h.01"/></svg></span><span class="admin-nav-label-full">Anomalie</span></button>
+            <p class="admin-nav-group-label">Economia e report</p>
+            <button type="button" id="rates-tab" class="admin-switch-button" aria-label="Tariffe aziendali" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v11H4z"/><path d="M4 11h16M15 15h3"/><circle cx="8" cy="15" r="1"/></svg></span><span class="admin-nav-label-full">Tariffe aziendali</span></button>
+            <button type="button" id="analysis-tab" class="admin-switch-button" aria-label="Analisi e grafici" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg></span><span class="admin-nav-label-full">Analisi e grafici</span><span class="admin-nav-label-short" aria-hidden="true">Analisi</span></button>
             <button type="button" id="exports-tab" class="admin-switch-button" aria-label="Report PDF e Excel" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v5h5M12 11v7m-3-3 3 3 3-3"/></svg></span><span class="admin-nav-label-full">Report PDF e Excel</span></button>
+            <p class="admin-nav-group-label">Amministrazione</p>
+            <button type="button" id="payroll-tab" class="admin-switch-button" aria-label="Documenti paghe, stessa sessione amministratore" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">▣</span><span class="admin-nav-label-full">Documenti paghe</span></button>
             <button type="button" id="security-tab" class="admin-switch-button" aria-label="Sicurezza e accessi" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="admin-nav-label-full">Sicurezza e accessi</span></button>
           </div>
         </details>
         <div class="admin-nav-help"><span class="admin-nav-help-dot" aria-hidden="true"></span><span>Ambiente protetto<small>Sessione amministratore MFA</small></span></div>
       </nav>
-      <header id="workspace-bar" class="workspace-bar" aria-labelledby="workspace-title">
-        <div class="workspace-copy">
-          <p class="workspace-kicker"><span class="workspace-mark" aria-hidden="true"></span> LTS / CENTRO OPERATIVO</p>
-          <h1 id="workspace-title">Panoramica operativa</h1>
-          <p id="workspace-description">Attività aziendale, viaggi e richieste da verificare.</p>
-        </div>
-        <div class="workspace-tools">
-          <span class="workspace-verified"><span aria-hidden="true"></span> Area riservata</span>
-          <button type="button" class="workspace-search" data-smart-open aria-label="Apri ricerca e comandi rapidi">
-            <span aria-hidden="true">⌕</span> Cerca o agisci
-          </button>
-        </div>
-        <div id="workspace-related" class="workspace-related" role="group" aria-label="Azioni e sezioni collegate" hidden></div>
-      </header>
+      <div id="workspace-bar" hidden aria-hidden="true">
+        <p id="workspace-title">Panoramica operativa</p>
+        <p id="workspace-description">Attività aziendale, viaggi e richieste da verificare.</p>
+      </div>
       <div id="management-panel">
       <section id="security-console" class="surface console-security" aria-labelledby="security-title">
         <p class="eyebrow">PROTEZIONE DELL'AREA AZIENDALE</p>
@@ -296,6 +290,8 @@
           </section>
         </div>
         <aside class="side-column">
+          <details id="driver-account-actions" class="admin-disclosure driver-account-actions">
+            <summary>Aggiungi o reinserisci autista</summary>
           <section class="surface" aria-labelledby="invite-title">
             <p class="eyebrow">NUOVA AUTORIZZAZIONE</p><h2 id="invite-title">Aggiungi autista</h2>
             <p class="hint">L'autista sceglierà la propria password attraverso un invito monouso, valido 24 ore.</p>
@@ -316,6 +312,7 @@
               <button class="button outline" type="submit">Reinserisci account</button>
             </form>
           </section>
+          </details>
         </aside>
       </div>
       <section id="secret-panel" class="surface secret-panel" aria-labelledby="secret-title" hidden>
@@ -385,7 +382,7 @@
         <header class="records-hero">
           <div>
             <p class="eyebrow">LTS · AMMINISTRAZIONE ARCHIVI</p>
-            <h1 id="records-title">Controllo completo autisti</h1>
+            <h1 id="records-title">Gestione dati autisti</h1>
             <p>Controlla e modifica i dati sincronizzati di ciascun autista. Ogni modifica viene registrata e può essere verificata.</p>
             <p class="records-note">Seleziona un autista e apri <strong>Clienti personali</strong> per correggere nome, località, indirizzo, telefono e partita IVA senza modificarne gli altri clienti. Le modifiche sono tracciate e sincronizzate con il solo proprietario. Per aggiornare i clienti di tutti gli autisti usa invece <strong>Clienti e tariffe aziendali</strong>.</p>
           </div>
@@ -442,12 +439,14 @@
           <header class="company-rates-heading">
             <div>
               <p class="eyebrow">LTS · GESTIONE ECONOMICA</p>
-              <h1 id="company-rates-title">Clienti e tariffe aziendali</h1>
+              <h1 id="company-rates-title">Tariffe aziendali</h1>
               <p>Scegli un cliente dall’anagrafica Google Maps condivisa e assegna l’importo alla sua località. I nuovi viaggi useranno il tariffario aziendale.</p>
             </div>
             <button type="button" class="button outline" id="company-rates-refresh">Aggiorna elenco</button>
           </header>
           <p class="company-rates-guide">Le sedi Google Maps proposte dagli autisti richiedono approvazione e tariffa prima di entrare nell’elenco condiviso. I clienti inseriti direttamente dall’amministratore possono essere condivisi anche senza tariffa. I viaggi già registrati non vengono modificati.</p>
+          <details id="company-customer-editors" class="admin-disclosure company-customer-editors">
+            <summary>Registrazione clienti · Maps e manuale</summary>
           <section id="company-maps-add" class="company-rates-editor" aria-labelledby="company-maps-title">
             <h2 id="company-maps-title">Aggiungi cliente da Google Maps</h2>
             <p class="company-rates-note">Qui l’amministratore può aggiungere direttamente una sede. I link proposti dagli autisti vengono invece esaminati nel Centro notifiche e condivisi solo dopo l’approvazione con tariffa.</p>
@@ -504,6 +503,7 @@
             </form>
             <p id="company-manual-status" role="status" aria-live="polite">Compila il cliente per condividerlo con gli autisti.</p>
           </section>
+          </details>
           <section id="company-rates-editor" class="company-rates-editor" aria-labelledby="company-rates-form-title">
             <h2 id="company-rates-form-title">Nuova tariffa</h2>
             <p class="company-rates-note">Scegli una sede condivisa o digita un nuovo cliente: quando salvi una nuova tariffa, il cliente viene condiviso automaticamente con tutti gli autisti. Per un cliente senza tariffa usa invece “Aggiungi cliente personalizzato”.</p>
@@ -582,7 +582,8 @@
           <div class="report-hero-main">
             <p class="report-hero-kicker"><span class="report-hero-dot" aria-hidden="true"></span> LTS · CENTRO CONTROLLO AUTISTI</p>
             <h1 id="report-title">Viaggi e statistiche</h1>
-            <p>Una panoramica chiara dell'attività e un controllo dettagliato di ogni autista, basati sui soli viaggi sincronizzati.</p>
+            <p>Consulta i viaggi sincronizzati. Per inserire, modificare o eliminare apri la gestione dati.</p>
+            <button type="button" id="report-manage-records" class="button outline" data-open-section="records">Gestisci dati</button>
             <div class="report-hero-tags" aria-label="Caratteristiche della dashboard">
               <span>Area riservata</span><span>Protezione MFA</span><span>Sola lettura</span>
             </div>
@@ -616,34 +617,22 @@
         
         <section id="customer-overview" class="surface customer-overview" aria-labelledby="customer-overview-title">
           <div class="customer-directory-heading">
-            <div><p class="eyebrow">ANAGRAFICA CONDIVISA · OPERATIVITÀ</p>
-              <h2 id="customer-overview-title">Clienti e sedi operative</h2>
-              <p>Controlla le sedi condivise dagli autisti, gli indirizzi mancanti e i collegamenti Google Maps senza alterare lo storico dei viaggi.</p></div>
-            <div class="customer-directory-heading-actions"><button type="button" class="button primary" data-open-manual>Aggiungi cliente manuale</button>
-            <button type="button" class="button outline" data-open-maps>Aggiungi da Google Maps</button>
-            <button id="customer-overview-refresh" class="button outline" type="button">Aggiorna clienti</button></div>
+            <div><h1 id="customer-overview-title">Clienti e sedi</h1>
+              <p>Catalogo condiviso, indirizzi e tariffe collegate.</p></div>
+            <div class="customer-directory-heading-actions">
+              <details id="customer-create-menu" class="admin-disclosure customer-create-menu">
+                <summary>＋ Nuovo cliente</summary>
+                <div class="customer-create-options">
+                  <button type="button" class="button outline" data-open-maps>Da Google Maps</button>
+                  <button type="button" class="button outline" data-open-manual>Inserimento manuale</button>
+                </div>
+              </details>
+              <button id="customer-overview-refresh" class="button outline" type="button">Aggiorna clienti</button>
+            </div>
           </div>
           <p id="customer-overview-status" role="status" aria-live="polite">Caricamento anagrafica…</p>
           <p id="customer-overview-sync-status" class="customer-directory-sync-status" role="status" aria-live="polite">Sincronizzazione clienti e tariffe non ancora verificata.</p>
-          <section class="customer-maps-review" aria-labelledby="customer-maps-review-title">
-            <div class="customer-maps-review-head">
-              <div>
-                <h3 id="customer-maps-review-title">Controllo indirizzi Google Maps</h3>
-                <p>I link già collegati vengono confrontati con i dati della sede. Verifica automaticamente le proposte senza creare nuovi clienti. Nessun indirizzo viene modificato prima della tua conferma.</p>
-              </div>
-              <button type="button" id="customer-maps-scan" class="button outline">Verifica i link già associati</button>
-            </div>
-            <p id="customer-maps-refresh-status" role="status" aria-live="polite">Premi Verifica link per controllare gli indirizzi ancora incompleti.</p>
-            <div id="customer-maps-preview" hidden>
-              <label class="customer-maps-select-label" for="customer-maps-select-all">
-                <input type="checkbox" id="customer-maps-select-all">
-                Seleziona tutte le proposte verificabili dopo averle controllate
-              </label>
-              <div id="customer-maps-results" class="customer-maps-results" aria-label="Risultati verifica dei collegamenti Google Maps"></div>
-              <button type="button" id="customer-maps-apply" class="button primary" disabled>Conferma e aggiorna gli indirizzi selezionati</button>
-              <p class="customer-maps-review-note">Le proposte con nomi, città o indirizzi non corrispondenti restano da verificare manualmente. Nessun prezzo o viaggio viene modificato. Il registro limita a 30 i salvataggi Google Maps per account al giorno.</p>
-            </div>
-          </section>
+
           <div class="customer-directory-kpis" aria-label="Indicatori anagrafica condivisa">
             <div class="customer-directory-kpi"><span>Sedi condivise</span><strong id="customer-overview-total">—</strong></div>
             <div class="customer-directory-kpi"><span>Indirizzi registrati</span><strong id="customer-overview-complete">—</strong></div>
@@ -659,6 +648,26 @@
             </div>
             <p id="customer-overview-caption">La presenza di un indirizzo non ne certifica la validità su Google Maps.</p>
           </div>
+          <details class="customer-maps-review admin-disclosure" id="customer-maps-review">
+            <summary id="customer-maps-review-title">Verifica indirizzi Google Maps</summary>
+            <div class="customer-maps-review-head">
+              <div>
+
+                <p>I link già collegati vengono confrontati con i dati della sede. Verifica automaticamente le proposte senza creare nuovi clienti. Nessun indirizzo viene modificato prima della tua conferma.</p>
+              </div>
+              <button type="button" id="customer-maps-scan" class="button outline">Verifica i link già associati</button>
+            </div>
+            <p id="customer-maps-refresh-status" role="status" aria-live="polite">Premi Verifica link per controllare gli indirizzi ancora incompleti.</p>
+            <div id="customer-maps-preview" hidden>
+              <label class="customer-maps-select-label" for="customer-maps-select-all">
+                <input type="checkbox" id="customer-maps-select-all">
+                Seleziona tutte le proposte verificabili dopo averle controllate
+              </label>
+              <div id="customer-maps-results" class="customer-maps-results" aria-label="Risultati verifica dei collegamenti Google Maps"></div>
+              <button type="button" id="customer-maps-apply" class="button primary" disabled>Conferma e aggiorna gli indirizzi selezionati</button>
+              <p class="customer-maps-review-note">Le proposte con nomi, città o indirizzi non corrispondenti restano da verificare manualmente. Nessun prezzo o viaggio viene modificato. Il registro limita a 30 i salvataggi Google Maps per account al giorno.</p>
+            </div>
+          </details>
           <div class="customer-directory-listhead">
             <div><h3>Sedi e punti da verificare</h3><p id="customer-overview-matching">Nessun dato confermato</p></div>
             <label for="customer-overview-filter">Visualizza
@@ -848,7 +857,8 @@
         <label class="smart-search-label" for="smart-search">Ricerca rapida in autisti, clienti e viaggi
           <input id="smart-search" type="search" placeholder="Nome, telefono, cliente, container…" autocomplete="off" maxlength="120" aria-controls="smart-results">
         </label>
-        <div class="smart-quick-actions" aria-label="Azioni amministratore senza cambio pagina">
+        <details id="smart-quick-disclosure" class="smart-command-disclosure"><summary>Scorciatoie e comandi</summary>
+        <div class="smart-quick-actions" aria-label="Scorciatoie amministratore">
           <button type="button" class="smart-action primary" data-smart-action="invite">＋ Invita autista</button>
           <button type="button" class="smart-action" data-smart-action="restore">↺ Reinserisci autista</button>
           <button type="button" class="smart-action" data-smart-action="records">▤ Archivi e modifiche</button>
@@ -860,6 +870,7 @@
           <button type="button" class="smart-action" data-smart-action="alerts">⚑ Anomalie da verificare</button>
           <button type="button" class="smart-action" data-smart-action="exports">↓ Report PDF / Excel</button>
         </div>
+        </details>
         <div id="smart-context" aria-label="Riepilogo operativo dai dati caricati" aria-live="polite"></div>
         <div id="smart-results" class="smart-results" aria-live="polite"></div>
       </div>

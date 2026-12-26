@@ -78,6 +78,8 @@ try{
  assert.equal(await page.evaluate(()=>window.__ccQA.data.calls.at(-1).payload.status),'active');
  await page.locator('#cc-kpi-pendingApprovals').click();assert.equal(await page.evaluate(()=>window.__ccQA.data.calls.at(-1).action),'approvals');note('KPI click routes to existing guarded actions');
  for(const [id,action]of [['driversTotal','drivers'],['tripsToday','trips'],['tripsMonth','trips'],['faresMonthCents','analysis'],['companyCustomers','customers'],['anomalies','alerts']]){await page.locator('#cc-kpi-'+id).click();assert.equal(await page.evaluate(()=>window.__ccQA.data.calls.at(-1).action),action);}
+ assert.equal(await page.locator('#cc-home-insights').evaluate(n=>n.open),false);
+ await page.locator('#cc-home-insights > summary').click();
  await page.locator('#cc-global-search').fill('TEST0000044');
  await page.waitForFunction(()=>document.getElementById('cc-search-results').textContent.includes('TEST0000044'));
  assert.match(await page.locator('#cc-search-results').textContent(),/TEST0000044/);note('global search finds complete insights beyond loaded report page');
@@ -102,6 +104,8 @@ try{
  await page.waitForFunction(()=>document.getElementById('control-center-home').getAttribute('aria-busy')==='false');
  await page.locator('#cc-global-search').fill('');
  note('archive changes outside the loaded page refresh search even when all totals stay identical');
+ assert.equal(await page.locator('#cc-shortcut-disclosure').evaluate(n=>n.open),false);
+ await page.locator('#cc-shortcut-disclosure > summary').click();
  await page.locator('#cc-customize-actions summary').click();
  const row=page.locator('[data-editor-action="drivers"]');
  await row.locator('[data-action-move="down"]').click();

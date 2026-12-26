@@ -1,9 +1,9 @@
 /** Administrator reporting UI. Aggregates are authoritative only when returned by the API. */
 import {setupInsights} from './report-insights.mjs?v=20261111-control-center-v1';
-import {setupCustomerOverview} from './customer-overview.mjs?v=20261111-control-center-v1';
-import {setupCompanyRates} from './company-rates.mjs?v=20261110-atomic-v1';
+import {setupCustomerOverview} from './customer-overview.mjs?v=20261224-dashboard-clean-v1';
+import {setupCompanyRates} from './company-rates.mjs?v=20261224-dashboard-clean-v1';
 import {hasUnsubmittedTariffDraft} from './tariff-draft-guard.mjs?v=20261110-audit-v1';
-import {setupDriverRecords} from './driver-records.mjs?v=20261127-partial-v1';
+import {setupDriverRecords} from './driver-records.mjs?v=20261224-dashboard-actions-v2';
 import {setupCompanyExtras} from './company-extras.mjs?v=20261111-reefer-retired-v2';
 const el=id=>document.getElementById(id);
 function node(tag,className='',value=''){
@@ -177,7 +177,7 @@ export function setupReport(account){
   ['overview','overview-tab','Panoramica aziendale','Indicatori, andamento e anomalie dei viaggi sincronizzati.'],
   ['drivers','management-tab','Gestione autisti','Account, inviti, ripristino credenziali e autorizzazioni.'],
   ['trips','report-tab','Registro viaggi','Consulta gli inserimenti e ricerca i viaggi del periodo.'],
-  ['records','records-tab','Archivi autisti','Modifica i dati sincronizzati di ogni autista.'],
+  ['records','records-tab','Gestione dati autisti','Modifica i dati sincronizzati di ogni autista.'],
   ['rates','rates-tab','Tariffe aziendali','Gestione centralizzata delle tariffe per cliente e località.'],
   ['analysis','analysis-tab','Analisi e grafici','Confronti tra autisti, clienti, località e andamento storico.'],
   ['alerts','alerts-tab','Centro anomalie','Controlla le segnalazioni generate dai viaggi sincronizzati.'],

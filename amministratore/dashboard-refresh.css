@@ -233,3 +233,109 @@
     animation: none;
   }
 }
+
+/* Dashboard semplificata: una sola navigazione e una sola intestazione
+   visibile per area. Nessuna modifica alle condizioni di autorizzazione. */
+#dashboard > #workspace-bar, #dashboard #workspace-related {display:none!important;}
+#dashboard #report-panel > #maps-approvals,
+#dashboard[data-view="rates"] #report-panel > #maps-approvals {display:none!important;}
+#dashboard[data-view="overview"][data-home-section="approvals"] #report-panel > #maps-approvals {display:block!important;}
+#dashboard .admin-nav-group-label {margin:9px 10px 3px;padding:4px 0;border-top:1px solid #d5e5e9;color:#526d7a;font-size:10px;font-weight:800;letter-spacing:.065em;text-transform:uppercase;grid-column:1/-1;}
+#dashboard .admin-nav-group-label:first-child {margin-top:0;border-top:0;}
+#dashboard #control-center-home .cc-hero {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding:12px 15px;gap:8px;min-height:0;
+}
+#dashboard #control-center-home .cc-hero::before {opacity:.12;}
+#dashboard #control-center-home .cc-hero h1 {font-size:clamp(20px,2.1vw,27px);margin:0;line-height:1.2;}
+#dashboard #control-center-home .cc-hero-copy {flex:1 1 155px;}
+#dashboard #control-center-home .cc-hero .cc-hero-tools {flex:1 1 auto;justify-content:flex-end;margin:0;gap:6px;}
+#dashboard #control-center-home .cc-hero .cc-hero-tools .cc-sync {font-size:11px;line-height:1.3;padding:6px 9px;white-space:normal;}
+#dashboard #control-center-home .cc-hero-refresh {min-height:44px;padding:7px 10px;font-size:12px;}
+#dashboard #control-center-home .cc-kpi[data-tone] {min-height:88px;padding:10px;gap:5px;}
+#dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-top > svg {width:27px;height:27px;padding:5px;}
+#dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-label {line-height:1.22;}
+#dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-value {margin-top:1px;line-height:1.12;}
+#dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-hint {margin-top:1px;font-size:11px;}
+#dashboard #control-center-home .cc-disclosure,
+#dashboard .admin-disclosure {min-width:0;border:1px solid #d8e5e9;border-radius:12px;background:#fff;margin:0;padding:0 12px;}
+#dashboard #control-center-home .cc-disclosure > summary,
+#dashboard .admin-disclosure > summary {
+  min-height:44px;padding:11px 1px;cursor:pointer;color:#125665;
+  font-size:14px;line-height:1.4;font-weight:750;overflow-wrap:anywhere;
+}
+#dashboard #control-center-home .cc-disclosure > summary:focus-visible,
+#dashboard .admin-disclosure > summary:focus-visible {outline:3px solid #179f9e;outline-offset:3px;border-radius:6px;}
+#dashboard #control-center-home .cc-disclosure[open],#dashboard .admin-disclosure[open] {padding-bottom:12px;}
+#dashboard #control-center-home #cc-shortcut-disclosure .cc-quick-grid {margin:8px 0;}
+#dashboard #control-center-home #cc-home-insights .cc-toolbar {margin:8px 0 12px;}
+#dashboard #control-center-home #cc-home-insights .cc-chart-grid {gap:10px;}
+#dashboard #control-center-home .cc-operations {gap:10px;}
+#dashboard #customer-overview .customer-directory-heading h1 {font-size:clamp(22px,2.6vw,29px);line-height:1.2;margin:0 0 6px;color:#153c4c;}
+#dashboard #customer-overview .customer-directory-heading-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;width:auto;}
+#dashboard #customer-create-menu {padding:0 10px;border-color:#086d7e;background:#086d7e;}
+#dashboard #customer-create-menu > summary {color:#fff;}
+#dashboard #customer-create-menu .customer-create-options {display:grid;grid-template-columns:1fr;gap:6px;padding:0 0 9px;}
+#dashboard #customer-create-menu .customer-create-options .button {width:100%;min-height:44px;white-space:normal;background:#fff;}
+#dashboard #customer-overview-status {padding:7px 0 2px;margin:6px 0;font-size:12px;}
+#dashboard #customer-overview-sync-status {margin:5px 0 9px;}
+#dashboard #customer-overview .customer-directory-kpis {gap:7px;margin:9px 0;}
+#dashboard #customer-overview .customer-directory-kpi {padding:9px;gap:4px;}
+#dashboard #customer-overview .customer-directory-kpi span {font-size:11px;}
+#dashboard #customer-overview .customer-directory-kpi strong {font-size:clamp(20px,2.2vw,27px);}
+#dashboard #customer-overview .customer-directory-coverage {padding:10px 12px;margin-bottom:9px;}
+#dashboard #customer-maps-review {margin:8px 0;}
+#dashboard #customer-maps-review .customer-maps-review-head {padding:4px 0;}
+#dashboard #company-customer-editors {margin:0;}
+#dashboard #company-customer-editors .company-rates-editor {margin:8px 0;}
+#dashboard .driver-account-actions {margin:0;}
+#dashboard .driver-account-actions > .surface {margin:8px 0;}
+#dashboard .report-hero {min-height:0;padding-block:14px;}
+#dashboard .report-hero h1 {font-size:clamp(23px,2.5vw,30px);margin:2px 0 4px;}
+#dashboard .report-hero-tags {display:none;}
+#dashboard .report-filter-panel {padding:12px;}
+@media (min-width:1030px) {
+ #dashboard {grid-template-rows:auto;row-gap:0;}
+ #dashboard > .admin-switch {grid-row:1;}
+ #dashboard > :is(#management-panel,#report-panel,#admin-records-panel,#admin-payroll-panel) {grid-column:2;grid-row:1;min-width:0;}
+ #dashboard .admin-nav-group-label {color:#a7c5d0;border-color:#ffffff20;margin:10px 8px 2px;}
+}
+@media(max-width:1029px) {
+ #dashboard > .admin-switch > .admin-nav-more > .admin-nav-more-items {max-height: min(65dvh,460px);overscroll-behavior:contain;}
+ #dashboard .admin-nav-group-label {font-size:10px;}
+ #dashboard #control-center-home .cc-kpis {gap:7px;}
+ #dashboard #control-center-home .cc-kpi[data-tone] {min-height:88px;}
+ #dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-value {font-size:clamp(22px,6.1vw,29px);}
+ #dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-label {font-size:11px;}
+ #dashboard #control-center-home .cc-operations {padding:0;}
+ #dashboard #control-center-home .cc-hero .cc-hero-tools {justify-content:flex-start;}
+ #dashboard .driver-account-actions {padding-inline:9px;}
+}
+@media(max-width:430px) {
+ #dashboard #control-center-home .cc-hero {padding:12px;}
+ #dashboard #control-center-home .cc-hero .cc-hero-tools {flex-basis:100%;justify-content:space-between;}
+ #dashboard #control-center-home .cc-hero .cc-hero-tools .cc-sync {max-width:62%;}
+ #dashboard #customer-overview .customer-directory-heading-actions {width:100%;}
+ #dashboard #customer-overview .customer-directory-heading-actions > * {flex:1 1 125px;min-width:0;}
+}
+
+/* One action disclosure per record or driver; all original handlers stay mounted. */
+#dashboard .record-action-menu {min-width:0;margin-inline-start:auto;max-width:100%;}
+#dashboard .record-action-menu > summary,.smart-command-disclosure > summary {
+ display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;
+ font-size:14px;font-weight:750;color:#07596b;background:#e5f3f4;
+ border:1px solid #c6e0e3;border-radius:9px;cursor:pointer;list-style:none;
+}
+#dashboard .record-action-menu > summary::-webkit-details-marker {display:none;}
+#dashboard .record-action-menu > summary:focus-visible,.smart-command-disclosure > summary:focus-visible {outline:3px solid #179f9e;outline-offset:3px;}
+#dashboard .record-action-menu[open] {width:min(100%,360px);}
+#dashboard .record-action-options {display:grid;grid-template-columns:1fr;gap:6px;padding:9px 0 0;}
+#dashboard .record-action-options .button {width:100%;min-height:44px;white-space:normal;text-align:start;justify-content:flex-start;}
+#dashboard .record-action-options .records-danger {color:#a03846!important;}
+#dashboard .driver-actions {margin-top:8px;}
+#dashboard .records-card-actions[hidden] {display:none!important;}
+#dashboard #report-manage-records {display:none;}
+#dashboard[data-view="trips"] #report-manage-records {display:inline-flex;margin-top:8px;min-height:44px;}
+.smart-command-disclosure {margin-block:12px;}
+.smart-command-disclosure > summary {justify-content:flex-start;}
+.smart-command-disclosure[open] .smart-quick-actions {margin-top:8px;}

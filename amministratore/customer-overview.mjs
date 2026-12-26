@@ -132,7 +132,7 @@ export function setupCustomerOverview(account,onSetRate=null){
     '. Questo controllo NON rilegge Google Maps: per gli indirizzi segnaposto usa Verifica i link già associati.';
    const linked=validTariffs?tariffLinkedCustomerSites(records,tariffRows):null;
    syncStatus.textContent=linked?
-    'Clienti e tariffe aggiornati alle '+clock+' · '+linked.priced+' sedi con tariffa, '+
+    linked.priced+' sedi con tariffa, '+
     linked.unpriced+' senza tariffa su '+linked.total+'.':
     'Clienti aggiornati, ma le tariffe non sono state recuperate. I dati economici non sono confermati.';
   }else{

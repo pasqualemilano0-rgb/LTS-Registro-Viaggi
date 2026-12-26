@@ -1,6 +1,7 @@
 /** Audited driver records console. Never stores someone else's archive in localStorage.
  * All actions need a verified admin session/MFA and a server-side revision CAS.
  */
+import {createRecordActionMenu} from './record-action-menu.mjs?v=20261224-actions-v1';
 import {SERVICES,ACTIVE_SERVICES,formatMoney,toCents,buildTripAmountContext,tripAmounts,saturdayAllowanceStatus} from '../shared/domain.mjs';
 import {linkedCustomerTripCount} from '../shared/admin-record-operations.mjs?v=20261109-customer-trip-sync-v1';
 import {sharedMapsCustomers} from '../shared-maps-client.mjs';
@@ -699,22 +700,25 @@ export function setupDriverRecords(account){
      }
     }
    }else{
+    const actionMenu=createRecordActionMenu(list,(labels[category]||'elemento')+' '+summary(item)[0]);
+    actions.append(actionMenu.menu);
+    const options=actionMenu.body;
     const edit=make('button','button outline small','Modifica');
     edit.type='button';
     edit.setAttribute('aria-label','Modifica '+(labels[category]||'inserimento')+' '+summary(item)[0]);
     edit.addEventListener('click',()=>openEditor(item));
-    actions.append(edit);
+    options.append(edit);
     if(category==='customer'){
      const certify=make('button','button outline small records-card-certify','Certifica Maps');
      certify.type='button';
      certify.setAttribute('aria-label','Certifica con Google Maps '+item.name+' · '+item.city);
      certify.addEventListener('click',()=>openEditor(item,{focusCertification:true}));
-     actions.append(certify);
+     options.append(certify);
     }
     if(category!=='extra'){
      const remove=make('button','button outline small records-danger','Elimina');
      remove.type='button';remove.addEventListener('click',()=>openDeleteConfirmation(item,card,actions));
-     actions.append(remove);
+     options.append(remove);
     }
    }
    card.append(body,actions);list.append(card);
