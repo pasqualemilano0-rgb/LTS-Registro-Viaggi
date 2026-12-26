@@ -150,6 +150,19 @@ export const logout=async()=>({revoked:true});
 export const signOut=()=>{};
 export const companyReport=async({month,offset=0,limit=40,driverId=null})=>{
  (globalThis.__mockCompanyReportCalls??=[]).push({month,offset,limit,driverId});
+ if(globalThis.__mockEquityFixture===true){
+  const drivers=[
+   {id:'11111111-1111-4111-8111-111111111111',name:'QA Equità A',trips:1,days:1,totalCents:12000,missingTariffCount:0,active:true},
+   {id:'22222222-2222-4222-8222-222222222222',name:'QA Equità B',trips:2,days:2,totalCents:20000,missingTariffCount:0,active:true},
+   {id:'33333333-3333-4333-8333-333333333334',name:'QA Equità C',trips:1,days:1,totalCents:5000,missingTariffCount:1,active:true},
+   {id:'44444444-4444-4444-8444-444444444445',name:'QA Equità D',trips:0,days:0,totalCents:0,missingTariffCount:0,active:true}
+  ];
+  const all=drivers.flatMap(d=>Array.from({length:d.trips},(_,i)=>({id:d.id+'-'+i,driverId:d.id,driverName:d.name,date:month+'-0'+(i+1),container:'QA',client:'CLIENTE QA',city:'NAPOLI',secondClient:'',secondCity:'',services:[],adminNote:'',totalCents:d.totalCents/d.trips,missingTariff:d.missingTariffCount>0,updatedAt:month+'-04T08:00:00Z'})));
+  const selected=driverId?all.filter(t=>t.driverId===driverId):all;
+  const missing=selected.filter(t=>t.missingTariff).length;
+  return {month,reportedAt:new Date().toISOString(),incompleteArchives:globalThis.__mockEquityIncomplete?1:0,partial:missing>0,source:'Fixture sintetica equità, nessun archivio reale',summary:{drivers:new Set(selected.map(t=>t.driverId)).size,trips:selected.length,knownTotalCents:selected.reduce((sum,t)=>sum+t.totalCents,0),missingTariffCount:missing},drivers,
+   chart:[...new Set(selected.map(t=>t.date))].sort().map(date=>({date,count:selected.filter(t=>t.date===date).length,totalCents:selected.filter(t=>t.date===date).reduce((sum,t)=>sum+t.totalCents,0)})),trips:selected.slice(offset,offset+limit),pagination:{offset,limit,total:selected.length}};
+ }
  const drivers=[
  {id:'11111111-1111-4111-8111-111111111111',name:'Mario Rossi',trips:2,days:2,totalCents:25000,missingTariffCount:1,active:true},
  {id:'22222222-2222-4222-8222-222222222222',name:'Lucia Bianchi',trips:0,days:0,totalCents:0,missingTariffCount:0,active:false}
@@ -667,6 +680,49 @@ try{
  assert.equal(await page.locator('#report-rows tr').count(),2);
  assert.equal(await page.locator('#report-chart .report-bar-row').count(),2);
  assert.equal(await page.locator('#report-driver-chart .report-bar-row').count(),1);
+ // The comparison uses the already-authorized monthly report, not a new request.
+ await page.evaluate(()=>{globalThis.__mockEquityFixture=true;});
+ await page.locator('#report-refresh').click();
+ await page.waitForFunction(()=>document.querySelector('#report-count').textContent==='4');
+ const equityCalls=await page.evaluate(()=>globalThis.__mockCompanyReportCalls.length);
+ await page.locator('#driver-chart-equity').click();
+ assert.equal(await page.locator('#equity-panel').isVisible(),true);
+ assert.equal(await page.locator('#eq-count').textContent(),'2/4');
+ assert.match((await page.locator('#eq-ref').textContent()).replace(/\s/g,' '),/160,00/);
+ assert.equal(await page.locator('#eq-below').textContent(),'1');
+ assert.equal(await page.locator('#eq-rows .eq-row').count(),4);
+ assert.equal(await page.locator('#eq-rows .eq-muted').count()>0,true);
+ await page.locator('#eq-daily').click();
+ assert.match((await page.locator('#eq-ref').textContent()).replace(/\s/g,' '),/110,00/);
+ assert.equal(await page.locator('#eq-reference').isDisabled(),true);
+ await page.locator('#eq-month').click();
+ await page.locator('#eq-reference').selectOption('goal');
+ await page.locator('#eq-goal').fill('190');
+ assert.match((await page.locator('#eq-ref').textContent()).replace(/\s/g,' '),/190,00/);
+ assert.equal(await page.locator('#eq-below').textContent(),'1');
+ assert.equal(await page.evaluate(()=>globalThis.__mockCompanyReportCalls.length),equityCalls,'Display-only controls must not issue a report request');
+ if(process.env.LTS_BROWSER_SCREENSHOT_DIR){
+  await page.locator('#eq-reference').selectOption('mean');
+  await page.locator('#equity-panel').screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-equity-390.png')});
+  await page.setViewportSize({width:1280,height:900});
+  await page.locator('#equity-panel').screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-equity-1280.png')});
+  await page.setViewportSize({width:390,height:844});
+ }
+ await page.locator('#report-driver').selectOption('11111111-1111-4111-8111-111111111111');
+ await page.waitForFunction(()=>document.querySelector('#report-count').textContent==='1');
+ assert.equal(await page.locator('#eq-rows .eq-row').count(),0,'Individual scope must not display other drivers');
+ assert.match(await page.locator('#eq-status').textContent(),/Tutti gli autisti/);
+ await page.locator('#report-driver').selectOption('');
+ await page.waitForFunction(()=>document.querySelector('#report-count').textContent==='4');
+ await page.evaluate(()=>{globalThis.__mockEquityIncomplete=true;});
+ await page.locator('#report-refresh').click();
+ await page.waitForFunction(()=>document.querySelector('#eq-status').textContent.includes('archivi non sono leggibili'));
+ assert.equal(await page.locator('#eq-ref').textContent(),'—');
+ await page.evaluate(()=>{globalThis.__mockEquityFixture=false;globalThis.__mockEquityIncomplete=false;});
+ await page.locator('#report-refresh').click();
+ await page.waitForFunction(()=>document.querySelector('#report-count').textContent==='2');
+ await page.locator('#driver-chart-trips').click();
+ assert.equal(await page.locator('#report-driver-chart').isVisible(),true);
  // V3: automatically loaded 12-month insights, client/route rankings and anomaly center.
  await page.waitForFunction(()=>document.querySelector('#pro-record-count').textContent==='2 viaggi');
  assert.equal(await page.locator('#pro-trend-months button').count(),12);
@@ -1213,6 +1269,8 @@ try{
  assert.equal(await page.locator('#report-count').textContent(),'—');
  assert.equal(await page.locator('#report-rows tr').count(),0);
  assert.equal(await page.locator('#report-driver-cards .report-person-card').count(),0);
+ assert.equal(await page.locator('#eq-rows .eq-row').count(),0);
+ assert.equal(await page.locator('#eq-goal').inputValue(),'');
  assert.equal(await page.locator('#report-driver-profile').isVisible(),false);
  assert.equal(await page.locator('#report-amount-chart .report-bar-row').count(),0);
  assert.equal(await page.locator('#pro-records .pro-record').count(),0);

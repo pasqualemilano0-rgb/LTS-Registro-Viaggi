@@ -1,4 +1,5 @@
 /** Administrator reporting UI. Aggregates are authoritative only when returned by the API. */
+import {setupEquityChart} from './report-equity.mjs?v=20261226-equita-v1';
 import {setupInsights} from './report-insights.mjs?v=20261111-control-center-v1';
 import {setupCustomerOverview} from './customer-overview.mjs?v=20261111-control-center-v1';
 import {setupCompanyRates} from './company-rates.mjs?v=20261110-atomic-v1';
@@ -189,6 +190,13 @@ export function setupReport(account){
  month.value=currentMonth();
  let requestSeq=0,rows=[],page=null,loading=false,focusOnDriver=false;
  let pageDriverId=null,pendingInsightFilters=null,reportStale=false,resetInsightContext=false;
+ const equity=setupEquityChart(()=>account.isVerified()&&account.getRole()==='admin'&&!el('dashboard').hidden&&!el('dashboard').inert&&!report.hidden);
+ function renderEquity(){
+  if(!page){equity.clear();return;}
+  equity.setViewData({drivers:page.drivers,summary:page.summary,incompleteArchives:page.incompleteArchives,
+   wholeMonth:!driver.value&&!pageDriverId&&page.month===month.value&&el('dashboard').dataset.reportScope!=='filtered',stale:reportStale});
+ }
+
  const insights=setupInsights(account);
  const companyRates=setupCompanyRates(account);
  const companyExtras=setupCompanyExtras(account);
@@ -220,6 +228,7 @@ export function setupReport(account){
   return changed;
  }
  function loadCurrentInsights(drivers){
+  renderEquity();
   const context={month:month.value,driverId:driver.value||null,drivers,
    ...(pendingInsightFilters||{}),resetFilters:resetInsightContext};
   pendingInsightFilters=null;resetInsightContext=false;
@@ -265,7 +274,7 @@ export function setupReport(account){
  }
  function reset(){
   requestSeq++;rows=[];page=null;loading=false;pageDriverId=null;pendingInsightFilters=null;reportStale=false;resetInsightContext=false;delete el('dashboard').dataset.reportScope;
-  clearData();insights.reset();companyDirectory.reset();companyRates.reset();companyExtras.reset();records.reset();unmountPayroll();el('report-empty').hidden=true;el('report-status').textContent='';
+  clearData();equity.clear(true);insights.reset();companyDirectory.reset();companyRates.reset();companyExtras.reset();records.reset();unmountPayroll();el('report-empty').hidden=true;el('report-status').textContent='';
   el('report-error').hidden=true;el('report-next').disabled=false;
   updateDriverOptions([]);
   driverSearch.value='';
@@ -310,20 +319,20 @@ export function setupReport(account){
    el('secret-panel').hidden=true;
   }
   if(view==='payroll'){
-   requestSeq++;loading=false;rows=[];page=null;clearData();insights.reset();
+   requestSeq++;loading=false;rows=[];page=null;clearData();equity.clear();insights.reset();
    tabs(view);void mountPayroll();
   }else if(view==='records'){
-   requestSeq++;loading=false;rows=[];page=null;
+   requestSeq++;loading=false;rows=[];page=null;equity.clear();
    tabs(view);
    if(phone||recordKind==='customer')records.openForPhone(phone||'',recordKind);
    else void records.load();
   }else if(!showReport){
-   requestSeq++;loading=false;rows=[];page=null;clearData();insights.reset();
+   requestSeq++;loading=false;rows=[];page=null;clearData();equity.clear();insights.reset();
    tabs(view);
   }else{
    tabs(view);
    if(view==='rates'){
-    requestSeq++;loading=false;rows=[];page=null;
+    requestSeq++;loading=false;rows=[];page=null;equity.clear();
     void companyRates.load();void companyExtras.load();
    }else{
     if(view==='overview')void companyDirectory.load();
@@ -348,7 +357,7 @@ export function setupReport(account){
   const queryMonth=month.value,queryDriverId=driver.value||null;
   el('report-refresh').disabled=true;el('report-next').disabled=true;
   if(!append&&!silent){
-   clearData();insights.reset({keepPending:true});el('report-empty').hidden=true;
+   clearData();equity.clear();insights.reset({keepPending:true});el('report-empty').hidden=true;
   }
   if(!silent){
    el('report-error').hidden=true;
@@ -368,7 +377,7 @@ export function setupReport(account){
     result.summary,result.drivers,result.chart,result.trips,result.incompleteArchives
    ]);
    if(unchanged){
-    page={...page,reportedAt:result.reportedAt};reportStale=false;
+    page={...page,reportedAt:result.reportedAt};reportStale=false;renderEquity();
     el('report-status').textContent='Dati aziendali controllati alle '+
      new Date(result.reportedAt).toLocaleString('it-IT')+
      '. Nessuna variazione nei viaggi ricevuti.';
@@ -378,7 +387,7 @@ export function setupReport(account){
     return true;
    }
    rows=append?[...rows,...result.trips]:result.trips;
-   page=result;pageDriverId=queryDriverId;reportStale=false;
+   page=result;pageDriverId=queryDriverId;reportStale=false;renderEquity();
    window.dispatchEvent(new Event('lts-admin-data-refreshed'));
    el('report-error').hidden=true;
    updateDriverOptions(result.drivers);
@@ -418,13 +427,13 @@ export function setupReport(account){
   }catch(error){
    if(serial!==requestSeq)return false;
    if(silent&&page){
-    reportStale=true;window.dispatchEvent(new Event('lts-admin-data-refreshed'));
+    reportStale=true;renderEquity();window.dispatchEvent(new Event('lts-admin-data-refreshed'));
     el('report-error').textContent=error?.message||'Aggiornamento non riuscito.';
     el('report-error').hidden=false;
     el('report-status').textContent='Dati non aggiornati: mostrato l’ultimo report ricevuto.';
     return false;
    }
-   rows=[];page=null;clearData();
+   rows=[];page=null;clearData();equity.clear();
    el('report-empty').hidden=true;
    el('report-error').textContent=error?.message||'Impossibile caricare il report.';
    el('report-error').hidden=false;
@@ -489,7 +498,7 @@ export function setupReport(account){
  });
  el('report-show-all').addEventListener('click',()=>selectDriver(''));
  el('report-reset-filters').addEventListener('click',()=>{
-  clearReportScope();month.value=currentMonth();driver.value='';driverSearch.value='';rows=[];focusOnDriver=false;void load(false);
+  clearReportScope();equity.clear(true);month.value=currentMonth();driver.value='';driverSearch.value='';rows=[];focusOnDriver=false;void load(false);
  });
  el('report-next').addEventListener('click',()=>void load(true));
  function setReportFilters(filters={}){
