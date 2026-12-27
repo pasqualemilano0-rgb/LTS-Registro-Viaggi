@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-27T18:00:16.218Z",
+  "acquired_at": "2026-12-27T18:30:16.267Z",
   "rows": [
     {
       "vessel": "MEDKON PERLA",
@@ -13,8 +13,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OOCL KOBE",
-      "voyage": "649N",
+      "vessel": "NAAMA BORCHARD",
+      "voyage": "0141",
       "eta": "26/12/2026 00:00",
       "closing": "24/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -22,8 +22,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "NAAMA BORCHARD",
-      "voyage": "0141",
+      "vessel": "OOCL KOBE",
+      "voyage": "649N",
       "eta": "26/12/2026 00:00",
       "closing": "24/12/2026 12:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -94,24 +94,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "OYKU A",
-      "voyage": "539",
-      "eta": "29/12/2026 00:00",
-      "closing": "28/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "X-PRESS ANTLIA",
-      "voyage": "021W",
-      "eta": "29/12/2026 00:00",
-      "closing": "29/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "JAKARTA EXPRESS",
       "voyage": "15W01",
       "eta": "29/12/2026 00:00",
@@ -121,19 +103,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MIRIAM BORCHARD",
-      "voyage": "1048",
-      "eta": "30/12/2026 00:00",
-      "closing": "29/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
-      "eta": "30/12/2026 00:00",
-      "closing": "24/12/2026 12:00 CLOSED",
+      "vessel": "OYKU A",
+      "voyage": "539",
+      "eta": "29/12/2026 00:00",
+      "closing": "28/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -141,6 +114,15 @@
     {
       "vessel": "GREEN OCEAN",
       "voyage": "653W",
+      "eta": "30/12/2026 00:00",
+      "closing": "29/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MIRIAM BORCHARD",
+      "voyage": "1048",
       "eta": "30/12/2026 00:00",
       "closing": "29/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -157,10 +139,37 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MEDKON NLS",
+      "voyage": "327",
+      "eta": "30/12/2026 00:00",
+      "closing": "24/12/2026 12:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "X-PRESS ANTLIA",
+      "voyage": "021W",
+      "eta": "30/12/2026 00:00",
+      "closing": "29/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "JOANNA BORCHARD",
       "voyage": "1198",
       "eta": "30/12/2026 08:00",
       "closing": "29/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MARIO A",
+      "voyage": "MAS35E26",
+      "eta": "31/12/2026 00:00",
+      "closing": "30/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -175,28 +184,10 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MARIO A",
-      "voyage": "MAS35E26",
-      "eta": "31/12/2026 00:00",
-      "closing": "30/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MSC CORNELIA",
       "voyage": "CD652A",
       "eta": "01/01/2027 00:00",
       "closing": "02/01/2027 10:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MAERSK GATESHEAD",
-      "voyage": "652W",
-      "eta": "01/01/2027 00:00",
-      "closing": "31/12/2026 17:00",
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
@@ -211,6 +202,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-27T18:00:16.218Z",
-  "data_changed_at": "2026-12-27T12:45:16.205Z"
+  "updated_at": "2026-12-27T18:30:16.267Z",
+  "data_changed_at": "2026-12-27T18:30:16.267Z"
 }
