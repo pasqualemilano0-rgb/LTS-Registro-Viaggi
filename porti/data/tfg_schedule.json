@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-28T09:14:09.000Z",
-  "acquired_at": "2026-12-28T09:30:16.227Z",
+  "source_updated_at": "2026-12-28T09:51:55.000Z",
+  "acquired_at": "2026-12-28T10:00:16.230Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -70,23 +70,23 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "X PRESS SAGARMALA",
-      "arrival_voyage": "652E",
-      "departure_voyage": "653W",
-      "eta": "31/12/26",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
       "vessel": "SUNAID X",
       "arrival_voyage": "21",
       "departure_voyage": "21",
       "eta": "31/12/26",
       "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "custom_close_time": "30/12/26 15:00:00",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "X PRESS SAGARMALA",
+      "arrival_voyage": "652E",
+      "departure_voyage": "653W",
+      "eta": "02/01/27",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "31/12/26 10:00:00",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
@@ -95,19 +95,8 @@
       "vessel": "TBN MSC",
       "arrival_voyage": "YZ653R",
       "departure_voyage": "YZ653R",
-      "eta": "31/12/26",
+      "eta": "02/01/27",
       "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "ARGENTINIAN",
-      "arrival_voyage": "0HWLQE1MA",
-      "departure_voyage": "0HWLQE1MA",
-      "eta": "04/01/27",
-      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
@@ -153,6 +142,17 @@
       "eta": "05/01/27",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "04/01/27 15:00:00",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "ARGENTINIAN",
+      "arrival_voyage": "0HWLQE1MA",
+      "departure_voyage": "0HWLQE1MA",
+      "eta": "06/01/27",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
