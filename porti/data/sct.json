@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-28T17:30:16.278Z",
+  "acquired_at": "2026-12-28T18:00:16.266Z",
   "rows": [
     {
       "vessel": "MSC UBERTY VIII",
@@ -193,6 +193,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-28T17:30:16.278Z",
+  "updated_at": "2026-12-28T18:00:16.266Z",
   "data_changed_at": "2026-12-28T17:00:16.288Z"
 }

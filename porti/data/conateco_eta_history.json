@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
-  "generated_at": "2026-12-28T13:30:16.476Z",
+  "generated_at": "2026-12-28T18:00:16.266Z",
   "entries": [
     {
       "name": "ANTHEAY",
@@ -624,6 +624,16 @@
       "last_seen": "2026-12-28T13:30:16.476Z"
     },
     {
+      "name": "JOLLYORO",
+      "eta_day": "2027-01-06",
+      "ids": [
+        "202600419"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T17:30:16.278Z",
+      "last_seen": "2026-12-28T18:00:16.266Z"
+    },
+    {
       "name": "LIBERTASH",
       "eta_day": "2027-01-16",
       "ids": [
@@ -815,16 +825,6 @@
     },
     {
       "name": "MSCADONIS",
-      "eta_day": "2026-11-13",
-      "ids": [
-        "202600381"
-      ],
-      "conflict": false,
-      "first_seen": "2026-11-13T13:30:16.863Z",
-      "last_seen": "2026-11-13T14:30:17.805Z"
-    },
-    {
-      "name": "MSCADONIS",
       "eta_day": "2026-11-14",
       "ids": [
         "202600381"
@@ -922,6 +922,16 @@
       "conflict": false,
       "first_seen": "2026-12-11T16:00:16.258Z",
       "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2027-01-02",
+      "ids": [
+        "202700002"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T17:30:16.278Z",
+      "last_seen": "2026-12-28T18:00:16.266Z"
     },
     {
       "name": "MSCALDEBARANI",
@@ -1144,16 +1154,6 @@
       "conflict": false,
       "first_seen": "2026-11-13T13:30:16.863Z",
       "last_seen": "2026-11-19T06:30:16.738Z"
-    },
-    {
-      "name": "MSCCHARLESTON",
-      "eta_day": "2026-12-03",
-      "ids": [
-        "202600410"
-      ],
-      "conflict": false,
-      "first_seen": "2026-11-13T13:30:16.863Z",
-      "last_seen": "2026-11-13T15:00:16.623Z"
     },
     {
       "name": "MSCCHARLESTON",
@@ -1827,16 +1827,6 @@
       "last_seen": "2026-12-21T15:30:16.202Z"
     },
     {
-      "name": "MSCLUCY",
-      "eta_day": "2026-12-05",
-      "ids": [
-        "202600412"
-      ],
-      "conflict": false,
-      "first_seen": "2026-11-13T13:30:16.863Z",
-      "last_seen": "2026-11-13T15:00:16.623Z"
-    },
-    {
       "name": "MSCMARIAELENA",
       "eta_day": "2026-12-17",
       "ids": [
@@ -2075,16 +2065,6 @@
       "conflict": false,
       "first_seen": "2026-12-16T08:30:16.190Z",
       "last_seen": "2026-12-28T13:30:16.476Z"
-    },
-    {
-      "name": "MSCSARAELENA",
-      "eta_day": "2026-11-14",
-      "ids": [
-        "202600380"
-      ],
-      "conflict": false,
-      "first_seen": "2026-11-13T13:30:16.863Z",
-      "last_seen": "2026-11-13T14:30:17.805Z"
     },
     {
       "name": "MSCSARAELENA",
