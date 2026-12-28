@@ -4,7 +4,8 @@ import {parseTfgBookingResult} from './tfg.mjs?v=20261031-v41';
 import {validateBooking,bookingTerminal} from './booking_search.mjs?v=20261031-v41';
 import {lookupTfgBooking} from './tfg_booking.mjs?v=20261102-v63';
 import {getVerifiedAccessToken} from '../account-access.mjs';
-import {lookupConatecoBooking,matchConatecoBookingToSchedule,matchConatecoVesselToForecast} from './conateco_booking.mjs?v=20261102-v64';
+import {lookupConatecoBooking,matchConatecoBookingToSchedule} from './conateco_booking.mjs?v=20261102-v64';
+import {resolveConatecoWithHistory} from './conateco_eta_history.mjs?v=20261228-cnt-eta-history-v1';
 import {matchTfgVoyage,isTfgFeedFresh,evaluateTfgSchedule} from './tfg_schedule.mjs?v=20261102-v62';
 import {evaluateConateco,isConatecoRecent} from './conateco_rules.mjs?v=20261110-porti-freshcode-v2';
 import {selectConatecoFleet,isDepartedConateco} from './conateco_fleet.mjs?v=20261101-v50';
@@ -601,15 +602,17 @@ function renderConatecoDelivery(output,place){
   output.replaceChildren(panel);
   if(focused)nextSource?.querySelector('summary')?.focus({preventScroll:true});
 }
-function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput){
+function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput,history=null){
   output.replaceChildren();
-  const selected=matchConatecoVesselToForecast(data,feed);
+  const historical=resolveConatecoWithHistory(data,feed,history);
+  const selected=historical.kind==='match'?historical:{...historical,row:null};
+  // Historical mismatch never selects a different voyage by its acceptance flag.
   const vesselVerdict=selected.kind==='match'
     ?evaluateConateco(selected.row,feed)
     :{kind:'unknown',label:'ACCETTAZIONE DA VERIFICARE',
       reason:selected.kind==='ambiguous'
         ?'Più viaggi possibili per questa nave nel Berth Forecast: non posso scegliere lo stato corretto.'
-        :'La nave del booking non è individuabile nel Berth Forecast disponibile.'};
+        :'Non posso associare un viaggio univoco nella copia del Berth Forecast disponibile.'};
   renderConatecoAcceptance(acceptance,vesselVerdict,feed);
   if(selected.kind==='match'&&selected.basis==='vessel-name'){
     const warning=node('div','booking-voyage-warning',
@@ -618,7 +621,14 @@ function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput)
     acceptance.append(warning);
     acceptance.dataset.voyageMatch='vessel-only';
   }else{
-    acceptance.dataset.voyageMatch=selected.kind==='match'?'eta-day':'unverified';
+    acceptance.dataset.voyageMatch=selected.kind==='match'?selected.basis==='historical-voyage-id'?'historical-id':'eta-day':'unverified';
+  }
+  if(selected.kind==='match'&&selected.basis==='historical-voyage-id'){
+    const change=node('div','booking-voyage-warning','ETA RIPROGRAMMATA · Viaggio '+selected.row.voyage+
+      ' · ETA Booking Export: '+data.eta+' · ETA del programma: '+selected.row.eta+
+      ' · Cut-off indicato: '+(selected.row.closing||'Da verificare')+'. Associazione tramite storico del viaggio; non conferma il singolo booking.');
+    change.setAttribute('role','note');
+    acceptance.append(change);
   }
   const optionsRow=selected.kind==='match'&&!isDepartedConateco(selected.row)?selected.row:null;
   renderConatecoDelivery(deliveryOutput,conatecoForecastDelivery(optionsRow,feed));
@@ -629,7 +639,7 @@ function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput)
     if(selected.basis==='vessel-name')output.append(textBlock(
       'Corrispondenza per nome nave. Il viaggio del booking non è verificato.','booking-source'));
   }
-  const matched=matchConatecoBookingToSchedule(data,feed);
+  const matched=historical.kind==='match'?historical:matchConatecoBookingToSchedule(data,feed);
   if(matched.kind!=='match'){
     const explanation=matched.kind==='ambiguous'
       ?'Nel Berth Forecast compaiono più viaggi con la stessa nave e lo stesso giorno ETA: destinazione e accettazione da verificare.'
@@ -642,9 +652,24 @@ function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput)
   output.append(node('h4','booking-vessel-caption','PROGRAMMA NAVE · NON CONFERMA IL BOOKING'));
 }
 async function showConatecoVesselContext(data,requestId,output,acceptance,deliveryOutput){
-  let currentFeed=null;
+  let currentFeed=null,history=null,historyRequestedAt=null,historyResolvedAt=null;
   const active=()=>requestId===bookingLookupSeq&&selectedPort==='napoli'
     &&currentBookingTerminal()==='cnt'&&acceptance.isConnected;
+  const requestHistory=async()=>{
+    const acquired=currentFeed?.acquired_at;
+    if(!active()||!acquired||historyRequestedAt===acquired)return;
+    historyRequestedAt=acquired;
+    let loaded=null;
+    try{
+      // Public, same-origin archive; never send booking number or store it.
+      const r=await fetch('./data/conateco_eta_history.json',{cache:'no-store',credentials:'omit',
+        redirect:'error',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(7000):undefined});
+      if(r.ok){const body=await r.text();if(body.length<=500000)loaded=JSON.parse(body);}
+    }catch{/* Preserve the original unresolved state. */}
+    if(!active()||currentFeed?.acquired_at!==acquired)return;
+    history=loaded;historyResolvedAt=acquired;
+    renderConatecoVesselContext(data,currentFeed,output,acceptance,deliveryOutput,history);
+  };
   const refresh=next=>{
     if(!active())return;
     if(next===null){
@@ -660,13 +685,21 @@ async function showConatecoVesselContext(data,requestId,output,acceptance,delive
       ||Date.parse(next.acquired_at)>=Date.parse(currentFeed.acquired_at))){
       currentFeed=next;
     }
-    if(currentFeed)renderConatecoVesselContext(data,currentFeed,output,acceptance,deliveryOutput);
+    if(currentFeed){
+      if(historyResolvedAt!==currentFeed.acquired_at){
+        renderConatecoAcceptance(acceptance,{kind:'unknown',label:'CONTROLLO VIAGGIO E ACCETTAZIONE…'},currentFeed);
+        renderConatecoDelivery(deliveryOutput,conatecoForecastDelivery(null,currentFeed));
+        output.replaceChildren(textBlock('Verifico lo storico pubblico delle ETA.','note'));
+        void requestHistory();
+      }else renderConatecoVesselContext(data,currentFeed,output,acceptance,deliveryOutput,history);
+    }
   };
   cntBookingRefresh=refresh;
   // Reevaluate age and cut-off locally; only public schedules are refreshed.
   cntBookingTimer=setInterval(()=>refresh(),30000);
   try{
     refresh(await loadCntSnapshot());
+
   }catch{
     if(!active()||currentFeed)return;
     renderConatecoAcceptance(acceptance,{kind:'unknown',label:'ACCETTAZIONE DA VERIFICARE'});
@@ -1413,7 +1446,7 @@ async function loadCntSnapshot() {
       const at=Date.parse(data.acquired_at);
       if(!Number.isFinite(at)||at>Date.now()+300000)continue;
       if(at>bestTimestamp){
-        best={...data,copy_origin:data.mode==='github_verified_fallback'?'GitHub · riserva'
+        best={...data,refresh_failed:data.refresh_failed===true||data.mode==='github_verified_fallback',copy_origin:data.mode==='github_verified_fallback'?'GitHub · riserva'
           :src.startsWith(cloudflareTfgApiOrigin)?'Copia Cloudflare'
           :src.startsWith('https://raw.githubusercontent.com/')?'GitHub · riserva':'GitHub Pages · riserva'};
         bestTimestamp=at;

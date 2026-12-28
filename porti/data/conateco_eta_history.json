@@ -1,0 +1,2641 @@
+{
+  "version": 1,
+  "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
+  "generated_at": "2026-12-28T13:30:16.476Z",
+  "entries": [
+    {
+      "name": "ANTHEAY",
+      "eta_day": "2026-12-18",
+      "ids": [
+        "202600411"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-04T17:00:16.251Z"
+    },
+    {
+      "name": "ANTHEAY",
+      "eta_day": "2026-12-22",
+      "ids": [
+        "202600411"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-19T11:00:16.210Z"
+    },
+    {
+      "name": "ANTHEAY",
+      "eta_day": "2026-12-23",
+      "ids": [
+        "202600411"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-10T10:30:16.168Z",
+      "last_seen": "2026-12-11T15:30:16.252Z"
+    },
+    {
+      "name": "ANTHEAY",
+      "eta_day": "2026-12-24",
+      "ids": [
+        "202600411"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-19T11:30:16.198Z",
+      "last_seen": "2026-12-24T09:30:16.223Z"
+    },
+    {
+      "name": "ANTHEAY",
+      "eta_day": "2026-12-26",
+      "ids": [
+        "202600411"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T10:00:16.202Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "BGBLUE",
+      "eta_day": "2026-12-30",
+      "ids": [
+        "202600438"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-18T09:00:16.195Z",
+      "last_seen": "2026-12-23T07:00:16.269Z"
+    },
+    {
+      "name": "BGBLUE",
+      "eta_day": "2027-01-05",
+      "ids": [
+        "202600438"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T07:30:16.208Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "BGBLUE",
+      "eta_day": "2027-01-07",
+      "ids": [
+        "202600439"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-18T09:00:16.195Z",
+      "last_seen": "2026-12-23T07:30:16.208Z"
+    },
+    {
+      "name": "BGBLUE",
+      "eta_day": "2027-01-12",
+      "ids": [
+        "202600439"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T08:00:16.209Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "BILBAOTRADER",
+      "eta_day": "2026-12-07",
+      "ids": [
+        "202600412"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-05T08:00:16.229Z"
+    },
+    {
+      "name": "BILBAOTRADER",
+      "eta_day": "2026-12-08",
+      "ids": [
+        "202600412"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-05T08:30:16.187Z",
+      "last_seen": "2026-12-07T09:30:16.190Z"
+    },
+    {
+      "name": "BILBAOTRADER",
+      "eta_day": "2026-12-09",
+      "ids": [
+        "202600412"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T10:00:16.176Z",
+      "last_seen": "2026-12-11T06:30:16.220Z"
+    },
+    {
+      "name": "BREMEN",
+      "eta_day": "2026-12-29",
+      "ids": [
+        "202600430"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "CARLA",
+      "eta_day": "2026-11-08",
+      "ids": [
+        "202600393"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-16T22:30:16.600Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2026-11-10",
+      "ids": [
+        "202600383"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-18T22:30:16.778Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2026-12-07",
+      "ids": [
+        "202600408"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-26T14:00:16.385Z",
+      "last_seen": "2026-12-02T13:30:16.275Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600408"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-04T17:00:16.251Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2026-12-11",
+      "ids": [
+        "202600408"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-11-26T13:30:16.244Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2026-12-13",
+      "ids": [
+        "202600408"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-11T08:00:16.314Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2026-12-14",
+      "ids": [
+        "202600408"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-22T21:30:16.243Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2026-12-15",
+      "ids": [
+        "202600408"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T17:30:16.346Z",
+      "last_seen": "2026-12-09T13:00:16.339Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2026-12-31",
+      "ids": [
+        "202600433"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2027-01-01",
+      "ids": [
+        "202600433"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:00:16.139Z",
+      "last_seen": "2026-12-19T07:00:16.199Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2027-01-04",
+      "ids": [
+        "202600433"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-19T07:30:16.212Z",
+      "last_seen": "2026-12-28T07:00:16.272Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
+      "eta_day": "2027-01-05",
+      "ids": [
+        "202600433"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T08:30:16.218Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "JAN",
+      "eta_day": "2026-11-05",
+      "ids": [
+        "202600363"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-13T22:30:17.028Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-19T07:30:16.623Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-17",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T08:00:16.410Z",
+      "last_seen": "2026-11-28T07:30:16.228Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-20",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-28T08:00:16.228Z",
+      "last_seen": "2026-12-02T06:30:16.207Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-21",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T07:00:16.228Z",
+      "last_seen": "2026-12-03T07:00:16.278Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-23",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-03T07:30:16.261Z",
+      "last_seen": "2026-12-04T17:00:16.251Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-24",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-25",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T14:30:16.231Z",
+      "last_seen": "2026-12-11T09:00:16.292Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-28",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:00:16.139Z",
+      "last_seen": "2026-12-21T08:00:16.794Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-29",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-21T08:30:16.228Z",
+      "last_seen": "2026-12-21T14:30:16.697Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2026-12-30",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-21T15:00:16.334Z",
+      "last_seen": "2026-12-28T08:30:16.218Z"
+    },
+    {
+      "name": "JOLLYARGENTO",
+      "eta_day": "2027-01-02",
+      "ids": [
+        "202600407"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T09:00:16.225Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-11-06",
+      "ids": [
+        "202600378"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-14T22:30:16.719Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-11-13",
+      "ids": [
+        "202600384"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-21T22:30:16.875Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-11-19",
+      "ids": [
+        "202600391"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-27T22:30:16.240Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-11-26",
+      "ids": [
+        "202600399"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-25T09:00:16.819Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-11-27",
+      "ids": [
+        "202600399"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T09:30:16.704Z",
+      "last_seen": "2026-12-05T22:30:16.158Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-12-03",
+      "ids": [
+        "202600405"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-12-11T22:30:16.158Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600406"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-12-09T10:00:16.187Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-12-11",
+      "ids": [
+        "202600406"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T10:30:16.172Z",
+      "last_seen": "2026-12-19T22:30:16.234Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-12-17",
+      "ids": [
+        "202600413"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T08:00:16.410Z",
+      "last_seen": "2026-12-25T22:30:16.137Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-12-24",
+      "ids": [
+        "202600418"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T08:30:16.810Z",
+      "last_seen": "2026-12-03T07:00:16.278Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-12-27",
+      "ids": [
+        "202600418"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-03T07:30:16.261Z",
+      "last_seen": "2026-12-24T09:30:16.223Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2026-12-28",
+      "ids": [
+        "202600418"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T10:00:16.202Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2027-01-03",
+      "ids": [
+        "202700001"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2027-01-07",
+      "ids": [
+        "202700007"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T10:30:16.220Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2027-01-14",
+      "ids": [
+        "202700013"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T08:00:16.209Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "JOLLYCLIVIA",
+      "eta_day": "2026-11-27",
+      "ids": [
+        "202600400"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-20T08:30:16.633Z"
+    },
+    {
+      "name": "JOLLYCLIVIA",
+      "eta_day": "2026-11-28",
+      "ids": [
+        "202600400"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-21T18:00:17.107Z",
+      "last_seen": "2026-11-26T10:30:16.221Z"
+    },
+    {
+      "name": "JOLLYCLIVIA",
+      "eta_day": "2026-11-29",
+      "ids": [
+        "202600400"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-26T11:00:16.215Z",
+      "last_seen": "2026-11-28T08:00:16.228Z"
+    },
+    {
+      "name": "JOLLYCLIVIA",
+      "eta_day": "2026-11-30",
+      "ids": [
+        "202600400"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-28T08:30:16.193Z",
+      "last_seen": "2026-12-08T22:30:16.197Z"
+    },
+    {
+      "name": "JOLLYGIADA",
+      "eta_day": "2026-11-06",
+      "ids": [
+        "202600370"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-14T22:30:16.719Z"
+    },
+    {
+      "name": "JOLLYORO",
+      "eta_day": "2026-12-27",
+      "ids": [
+        "202600419"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-03T07:30:16.261Z",
+      "last_seen": "2026-12-04T17:00:16.251Z"
+    },
+    {
+      "name": "JOLLYORO",
+      "eta_day": "2026-12-28",
+      "ids": [
+        "202600419"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T08:30:16.810Z",
+      "last_seen": "2026-12-03T07:00:16.278Z"
+    },
+    {
+      "name": "JOLLYORO",
+      "eta_day": "2026-12-31",
+      "ids": [
+        "202600419"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-16T07:00:16.139Z"
+    },
+    {
+      "name": "JOLLYORO",
+      "eta_day": "2027-01-03",
+      "ids": [
+        "202600419"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:30:16.227Z",
+      "last_seen": "2026-12-23T07:30:16.208Z"
+    },
+    {
+      "name": "JOLLYORO",
+      "eta_day": "2027-01-05",
+      "ids": [
+        "202600419"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T08:00:16.209Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "LIBERTASH",
+      "eta_day": "2027-01-16",
+      "ids": [
+        "202700014"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T08:00:16.209Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MEDAYDIN",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T19:30:17.346Z",
+      "last_seen": "2026-11-25T10:30:16.841Z"
+    },
+    {
+      "name": "MEDAYDIN",
+      "eta_day": "2026-12-24",
+      "ids": [
+        "202600427"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-30T10:30:16.225Z",
+      "last_seen": "2026-12-02T14:00:16.216Z"
+    },
+    {
+      "name": "MEDAYDIN",
+      "eta_day": "2026-12-31",
+      "ids": [
+        "202600432"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T16:00:16.258Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "MEDAYDIN",
+      "eta_day": "2027-01-02",
+      "ids": [
+        "202600432"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MEDAYDIN",
+      "eta_day": "2027-01-05",
+      "ids": [
+        "202600432"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T11:00:16.245Z",
+      "last_seen": "2026-12-28T07:00:16.272Z"
+    },
+    {
+      "name": "MEDAYDIN",
+      "eta_day": "2027-01-06",
+      "ids": [
+        "202600432"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T08:30:16.218Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MICHIGAN",
+      "eta_day": "2026-12-15",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-10T09:00:16.557Z",
+      "last_seen": "2026-12-11T15:00:16.377Z"
+    },
+    {
+      "name": "MICHIGAN",
+      "eta_day": "2026-12-17",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T15:30:16.252Z",
+      "last_seen": "2026-12-14T10:30:16.153Z"
+    },
+    {
+      "name": "MICHIGAN",
+      "eta_day": "2026-12-19",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-14T11:00:16.234Z",
+      "last_seen": "2026-12-15T12:30:16.222Z"
+    },
+    {
+      "name": "MICHIGAN",
+      "eta_day": "2026-12-20",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-15T13:00:16.196Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "MICHIGAN",
+      "eta_day": "2026-12-21",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:00:16.139Z",
+      "last_seen": "2026-12-21T08:00:16.794Z"
+    },
+    {
+      "name": "MICHIGAN",
+      "eta_day": "2026-12-22",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-21T08:30:16.228Z",
+      "last_seen": "2026-12-21T10:30:16.224Z"
+    },
+    {
+      "name": "MICHIGAN",
+      "eta_day": "2026-12-23",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-21T11:00:16.229Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCABIDJAN",
+      "eta_day": "2026-11-25",
+      "ids": [
+        "202600394"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-18T12:30:16.515Z"
+    },
+    {
+      "name": "MSCABIDJAN",
+      "eta_day": "2026-11-26",
+      "ids": [
+        "202600394"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-18T13:00:16.838Z",
+      "last_seen": "2026-11-23T07:30:17.136Z"
+    },
+    {
+      "name": "MSCABIDJAN",
+      "eta_day": "2026-11-27",
+      "ids": [
+        "202600394"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-24T07:00:16.470Z",
+      "last_seen": "2026-12-05T22:30:16.158Z"
+    },
+    {
+      "name": "MSCABIDJAN",
+      "eta_day": "2027-01-09",
+      "ids": [
+        "202700005"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T16:00:16.258Z",
+      "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MSCABIDJAN",
+      "eta_day": "2027-01-11",
+      "ids": [
+        "202700005"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T11:00:16.245Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCADONIS",
+      "eta_day": "2026-11-13",
+      "ids": [
+        "202600381"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-13T14:30:17.805Z"
+    },
+    {
+      "name": "MSCADONIS",
+      "eta_day": "2026-11-14",
+      "ids": [
+        "202600381"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T15:00:16.623Z",
+      "last_seen": "2026-11-22T22:30:16.537Z"
+    },
+    {
+      "name": "MSCADRIANAII",
+      "eta_day": "2026-12-01",
+      "ids": [
+        "202600408"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-19T07:00:16.509Z"
+    },
+    {
+      "name": "MSCADRIANAII",
+      "eta_day": "2026-12-03",
+      "ids": [
+        "202600408"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T07:30:16.623Z",
+      "last_seen": "2026-11-25T10:30:16.841Z"
+    },
+    {
+      "name": "MSCADRIANAII",
+      "eta_day": "2026-12-23",
+      "ids": [
+        "202600427"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2026-12-17",
+      "ids": [
+        "202600434"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-10T10:00:16.160Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2026-12-20",
+      "ids": [
+        "202600434"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-05T11:30:16.195Z",
+      "last_seen": "2026-12-09T13:00:16.339Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2026-12-25",
+      "ids": [
+        "202600435"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-19T07:00:16.199Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2026-12-28",
+      "ids": [
+        "202600435"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-10T14:30:16.229Z",
+      "last_seen": "2026-12-11T15:30:16.252Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2026-12-29",
+      "ids": [
+        "202600435"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-05T11:30:16.195Z",
+      "last_seen": "2026-12-22T11:30:16.292Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2026-12-30",
+      "ids": [
+        "202600435"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T16:00:16.258Z",
+      "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2027-01-03",
+      "ids": [
+        "202700002"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2027-01-04",
+      "ids": [
+        "202700002"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T07:30:16.238Z",
+      "last_seen": "2026-12-11T15:30:16.252Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2027-01-06",
+      "ids": [
+        "202700002"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T16:00:16.258Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2027-01-07",
+      "ids": [
+        "202700002"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:00:16.139Z",
+      "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MSCALDEBARANI",
+      "eta_day": "2027-01-13",
+      "ids": [
+        "202700002",
+        "202700011"
+      ],
+      "conflict": true,
+      "first_seen": "2026-12-22T12:00:16.264Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCAMIHANF",
+      "eta_day": "2026-12-12",
+      "ids": [
+        "202600412"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T07:00:16.268Z",
+      "last_seen": "2026-12-20T22:30:16.239Z"
+    },
+    {
+      "name": "MSCANTWERPIII",
+      "eta_day": "2027-01-04",
+      "ids": [
+        "202700006"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T07:00:16.269Z",
+      "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MSCANTWERPIII",
+      "eta_day": "2027-01-11",
+      "ids": [
+        "202700006"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T11:00:16.245Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCARICA",
+      "eta_day": "2026-11-08",
+      "ids": [
+        "202600376"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-16T22:30:16.600Z"
+    },
+    {
+      "name": "MSCAZOV",
+      "eta_day": "2026-12-31",
+      "ids": [
+        "202600431"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-09T13:00:16.339Z"
+    },
+    {
+      "name": "MSCAZOV",
+      "eta_day": "2027-01-02",
+      "ids": [
+        "202600431"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-19T07:00:16.199Z"
+    },
+    {
+      "name": "MSCAZOV",
+      "eta_day": "2027-01-03",
+      "ids": [
+        "202600431"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T16:00:16.258Z",
+      "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MSCAZOV",
+      "eta_day": "2027-01-04",
+      "ids": [
+        "202600431"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T11:00:16.245Z",
+      "last_seen": "2026-12-28T07:00:16.272Z"
+    },
+    {
+      "name": "MSCAZOV",
+      "eta_day": "2027-01-05",
+      "ids": [
+        "202600431"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T08:30:16.218Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCBANUIII",
+      "eta_day": "2027-01-04",
+      "ids": [
+        "202700006"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:00:16.139Z",
+      "last_seen": "2026-12-22T11:30:16.292Z"
+    },
+    {
+      "name": "MSCBANUIII",
+      "eta_day": "2027-01-10",
+      "ids": [
+        "202700006",
+        "202700008"
+      ],
+      "conflict": true,
+      "first_seen": "2026-12-22T12:00:16.264Z",
+      "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MSCBEIJING",
+      "eta_day": "2026-12-15",
+      "ids": [
+        "202600434"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-12T10:30:16.436Z",
+      "last_seen": "2026-12-12T10:30:16.436Z"
+    },
+    {
+      "name": "MSCBEIJING",
+      "eta_day": "2026-12-24",
+      "ids": [
+        "202600424"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-12-15T12:30:16.222Z"
+    },
+    {
+      "name": "MSCBEIJINGVII",
+      "eta_day": "2026-12-15",
+      "ids": [
+        "202600434"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-12T11:00:16.192Z",
+      "last_seen": "2026-12-23T22:30:16.290Z"
+    },
+    {
+      "name": "MSCBEIJINGVII",
+      "eta_day": "2027-01-05",
+      "ids": [
+        "202700003"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:00:16.139Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCBRITTANY",
+      "eta_day": "2026-11-20",
+      "ids": [
+        "202600385"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T07:00:16.509Z",
+      "last_seen": "2026-11-28T22:30:16.191Z"
+    },
+    {
+      "name": "MSCBRITTANY",
+      "eta_day": "2026-11-21",
+      "ids": [
+        "202600385"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-19T06:30:16.738Z"
+    },
+    {
+      "name": "MSCCHARLESTON",
+      "eta_day": "2026-12-03",
+      "ids": [
+        "202600410"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-13T15:00:16.623Z"
+    },
+    {
+      "name": "MSCCHARLESTON",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600415"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T19:30:17.346Z",
+      "last_seen": "2026-12-18T22:30:16.210Z"
+    },
+    {
+      "name": "MSCCHARLESTON",
+      "eta_day": "2026-12-13",
+      "ids": [
+        "202600415"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-07T17:00:16.267Z"
+    },
+    {
+      "name": "MSCCHIARAX",
+      "eta_day": "2026-11-10",
+      "ids": [
+        "202600375"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-18T22:30:16.778Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-11-28",
+      "ids": [
+        "202600392"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-19T07:00:16.509Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-11-29",
+      "ids": [
+        "202600392"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T07:30:16.623Z",
+      "last_seen": "2026-11-25T10:00:16.696Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-12-03",
+      "ids": [
+        "202600392"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-11-26T13:30:16.244Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-12-04",
+      "ids": [
+        "202600392"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T10:30:16.841Z",
+      "last_seen": "2026-12-12T22:30:16.198Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-12-05",
+      "ids": [
+        "202600392"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-26T14:00:16.385Z",
+      "last_seen": "2026-11-27T14:30:16.325Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-12-20",
+      "ids": [
+        "202600414"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-11-26T13:30:16.244Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-12-23",
+      "ids": [
+        "202600414"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T16:00:16.258Z",
+      "last_seen": "2026-12-15T12:30:16.222Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-12-25",
+      "ids": [
+        "202600414",
+        "202600420"
+      ],
+      "conflict": true,
+      "first_seen": "2026-12-10T14:30:16.229Z",
+      "last_seen": "2026-12-19T07:00:16.199Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-12-26",
+      "ids": [
+        "202600420"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-10T14:00:16.348Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-12-29",
+      "ids": [
+        "202600414"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-19T07:30:16.212Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2026-12-30",
+      "ids": [
+        "202600414"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-22T12:00:16.264Z",
+      "last_seen": "2026-12-24T09:00:16.246Z"
+    },
+    {
+      "name": "MSCEDITHII",
+      "eta_day": "2027-01-14",
+      "ids": [
+        "202700010"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T07:30:16.208Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCESTHI",
+      "eta_day": "2026-11-19",
+      "ids": [
+        "202600386"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-16T16:00:16.919Z"
+    },
+    {
+      "name": "MSCESTHI",
+      "eta_day": "2026-11-20",
+      "ids": [
+        "202600386"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-16T16:30:16.643Z",
+      "last_seen": "2026-11-18T12:30:16.515Z"
+    },
+    {
+      "name": "MSCESTHI",
+      "eta_day": "2026-11-21",
+      "ids": [
+        "202600386"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-18T13:00:16.838Z",
+      "last_seen": "2026-11-20T08:30:16.633Z"
+    },
+    {
+      "name": "MSCESTHI",
+      "eta_day": "2026-11-23",
+      "ids": [
+        "202600386"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-21T18:00:17.107Z",
+      "last_seen": "2026-12-01T22:30:16.231Z"
+    },
+    {
+      "name": "MSCGIADAIII",
+      "eta_day": "2026-12-08",
+      "ids": [
+        "202600429"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-03T09:30:16.251Z",
+      "last_seen": "2026-12-04T09:00:16.193Z"
+    },
+    {
+      "name": "MSCGISELLE",
+      "eta_day": "2026-12-03",
+      "ids": [
+        "202600409"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-12-11T22:30:16.158Z"
+    },
+    {
+      "name": "MSCGISELLE",
+      "eta_day": "2026-12-04",
+      "ids": [
+        "202600409"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-25T10:30:16.841Z"
+    },
+    {
+      "name": "MSCGISELLE",
+      "eta_day": "2027-01-14",
+      "ids": [
+        "202700012"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T07:30:16.208Z",
+      "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MSCGISELLE",
+      "eta_day": "2027-01-16",
+      "ids": [
+        "202700012"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T11:00:16.245Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCGRETAIII",
+      "eta_day": "2026-11-05",
+      "ids": [
+        "202600358"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-13T22:30:17.028Z"
+    },
+    {
+      "name": "MSCGRETAIII",
+      "eta_day": "2026-12-04",
+      "ids": [
+        "202600411"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-19T07:00:16.509Z"
+    },
+    {
+      "name": "MSCGRETAIII",
+      "eta_day": "2026-12-05",
+      "ids": [
+        "202600411"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T07:30:16.623Z",
+      "last_seen": "2026-11-25T10:30:16.841Z"
+    },
+    {
+      "name": "MSCGRETAIII",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-27T15:00:16.214Z",
+      "last_seen": "2026-12-02T13:30:16.275Z"
+    },
+    {
+      "name": "MSCGRETAIII",
+      "eta_day": "2026-12-11",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-26T14:00:16.385Z",
+      "last_seen": "2026-11-27T14:30:16.325Z"
+    },
+    {
+      "name": "MSCGRETAIII",
+      "eta_day": "2026-12-13",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-11-26T13:30:16.244Z"
+    },
+    {
+      "name": "MSCHARMONYIII",
+      "eta_day": "2026-11-22",
+      "ids": [
+        "202600387"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-18T12:30:16.515Z"
+    },
+    {
+      "name": "MSCHARMONYIII",
+      "eta_day": "2026-11-25",
+      "ids": [
+        "202600387"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-18T13:00:16.838Z",
+      "last_seen": "2026-11-20T08:30:16.633Z"
+    },
+    {
+      "name": "MSCHARMONYIII",
+      "eta_day": "2026-11-26",
+      "ids": [
+        "202600387"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-21T18:00:17.107Z",
+      "last_seen": "2026-11-23T07:30:17.136Z"
+    },
+    {
+      "name": "MSCHARMONYIII",
+      "eta_day": "2026-11-28",
+      "ids": [
+        "202600387"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-24T07:00:16.470Z",
+      "last_seen": "2026-11-27T09:00:16.226Z"
+    },
+    {
+      "name": "MSCHARMONYIII",
+      "eta_day": "2026-11-29",
+      "ids": [
+        "202600387"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-27T09:30:16.236Z",
+      "last_seen": "2026-12-07T22:30:16.176Z"
+    },
+    {
+      "name": "MSCHELENAIII",
+      "eta_day": "2026-12-09",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-04T09:00:16.193Z"
+    },
+    {
+      "name": "MSCHELENAIII",
+      "eta_day": "2026-12-11",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-07T17:00:16.267Z"
+    },
+    {
+      "name": "MSCHELENAIII",
+      "eta_day": "2026-12-13",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T09:30:16.224Z",
+      "last_seen": "2026-12-04T17:00:16.251Z"
+    },
+    {
+      "name": "MSCHELENAIII",
+      "eta_day": "2026-12-16",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T17:30:16.346Z",
+      "last_seen": "2026-12-09T13:00:16.339Z"
+    },
+    {
+      "name": "MSCHELENAIII",
+      "eta_day": "2026-12-17",
+      "ids": [
+        "202600417"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-10T08:30:16.221Z"
+    },
+    {
+      "name": "MSCHELENAIII",
+      "eta_day": "2026-12-24",
+      "ids": [
+        "202600427"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-26T14:00:16.385Z",
+      "last_seen": "2026-11-30T10:00:16.217Z"
+    },
+    {
+      "name": "MSCJASPERVIII",
+      "eta_day": "2027-01-14",
+      "ids": [
+        "202700009"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T07:30:16.208Z",
+      "last_seen": "2026-12-24T10:30:16.221Z"
+    },
+    {
+      "name": "MSCKATALINII",
+      "eta_day": "2026-11-11",
+      "ids": [
+        "202600403"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-19T22:30:17.018Z"
+    },
+    {
+      "name": "MSCKATALINII",
+      "eta_day": "2026-12-11",
+      "ids": [
+        "202600436"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-19T22:30:16.234Z"
+    },
+    {
+      "name": "MSCKILIMANJARO",
+      "eta_day": "2026-12-03",
+      "ids": [
+        "202600426"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-26T10:00:16.304Z",
+      "last_seen": "2026-11-30T09:30:16.166Z"
+    },
+    {
+      "name": "MSCKILIMANJARO",
+      "eta_day": "2026-12-04",
+      "ids": [
+        "202600426"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-30T10:00:16.217Z",
+      "last_seen": "2026-12-02T13:30:16.275Z"
+    },
+    {
+      "name": "MSCKILIMANJARO",
+      "eta_day": "2026-12-05",
+      "ids": [
+        "202600426"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T07:00:16.228Z",
+      "last_seen": "2026-12-02T12:30:16.279Z"
+    },
+    {
+      "name": "MSCKILIMANJARO",
+      "eta_day": "2026-12-06",
+      "ids": [
+        "202600426"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-06T22:30:16.226Z"
+    },
+    {
+      "name": "MSCKILIMANJARO",
+      "eta_day": "2026-12-07",
+      "ids": [
+        "202600426"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T07:00:16.271Z",
+      "last_seen": "2026-12-15T22:30:16.439Z"
+    },
+    {
+      "name": "MSCLAGOSX",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600416"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T19:30:17.346Z",
+      "last_seen": "2026-12-02T13:30:16.275Z"
+    },
+    {
+      "name": "MSCLAGOSX",
+      "eta_day": "2026-12-13",
+      "ids": [
+        "202600416"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-07T17:00:16.267Z"
+    },
+    {
+      "name": "MSCLAGOSX",
+      "eta_day": "2026-12-16",
+      "ids": [
+        "202600416"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T17:30:16.346Z",
+      "last_seen": "2026-12-24T22:30:16.227Z"
+    },
+    {
+      "name": "MSCLEAII",
+      "eta_day": "2026-11-14",
+      "ids": [
+        "202600389"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-22T22:30:16.537Z"
+    },
+    {
+      "name": "MSCLEAII",
+      "eta_day": "2026-12-20",
+      "ids": [
+        "202600414"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-09T13:00:16.339Z"
+    },
+    {
+      "name": "MSCLEAII",
+      "eta_day": "2026-12-25",
+      "ids": [
+        "202600414"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-10T14:00:16.348Z"
+    },
+    {
+      "name": "MSCLEAII",
+      "eta_day": "2026-12-26",
+      "ids": [
+        "202600420"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-12-02T13:30:16.275Z"
+    },
+    {
+      "name": "MSCLEAII",
+      "eta_day": "2026-12-29",
+      "ids": [
+        "202600414"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-10T14:30:16.229Z",
+      "last_seen": "2026-12-11T15:30:16.252Z"
+    },
+    {
+      "name": "MSCLEAII",
+      "eta_day": "2027-01-01",
+      "ids": [
+        "202700004"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:00:16.139Z",
+      "last_seen": "2026-12-19T07:00:16.199Z"
+    },
+    {
+      "name": "MSCLEAII",
+      "eta_day": "2027-01-06",
+      "ids": [
+        "202700004"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T16:00:16.258Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "MSCLILAF",
+      "eta_day": "2026-11-11",
+      "ids": [
+        "202600402"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-19T22:30:17.018Z"
+    },
+    {
+      "name": "MSCLILY",
+      "eta_day": "2026-12-27",
+      "ids": [
+        "202600424"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-19T08:00:16.189Z",
+      "last_seen": "2026-12-23T09:00:16.254Z"
+    },
+    {
+      "name": "MSCLILY",
+      "eta_day": "2026-12-28",
+      "ids": [
+        "202600424"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T09:30:16.274Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCLUANDAVIII",
+      "eta_day": "2026-12-03",
+      "ids": [
+        "202600410"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T15:30:18.159Z",
+      "last_seen": "2026-11-25T10:30:16.841Z"
+    },
+    {
+      "name": "MSCLUANDAVIII",
+      "eta_day": "2026-12-07",
+      "ids": [
+        "202600410"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-26T14:00:16.385Z",
+      "last_seen": "2026-12-02T13:30:16.275Z"
+    },
+    {
+      "name": "MSCLUANDAVIII",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600410"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-12-09T07:00:16.160Z"
+    },
+    {
+      "name": "MSCLUANDAVIII",
+      "eta_day": "2026-12-12",
+      "ids": [
+        "202600410"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T07:30:16.419Z",
+      "last_seen": "2026-12-10T10:00:16.160Z"
+    },
+    {
+      "name": "MSCLUANDAVIII",
+      "eta_day": "2026-12-13",
+      "ids": [
+        "202600410"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-10T10:30:16.168Z",
+      "last_seen": "2026-12-21T15:30:16.202Z"
+    },
+    {
+      "name": "MSCLUCY",
+      "eta_day": "2026-12-05",
+      "ids": [
+        "202600412"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-13T15:00:16.623Z"
+    },
+    {
+      "name": "MSCMARIAELENA",
+      "eta_day": "2026-12-17",
+      "ids": [
+        "202600422"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-12-14T10:30:16.153Z"
+    },
+    {
+      "name": "MSCMARIAELENA",
+      "eta_day": "2026-12-18",
+      "ids": [
+        "202600422"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-14T11:00:16.234Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "MSCMARIAELENA",
+      "eta_day": "2026-12-19",
+      "ids": [
+        "202600422"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:00:16.139Z",
+      "last_seen": "2026-12-19T22:30:16.234Z"
+    },
+    {
+      "name": "MSCMARIAELENA",
+      "eta_day": "2026-12-20",
+      "ids": [
+        "202600422"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-21T07:00:16.175Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCMOMBASA",
+      "eta_day": "2026-11-26",
+      "ids": [
+        "202600395"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-20T08:30:16.633Z"
+    },
+    {
+      "name": "MSCMOMBASA",
+      "eta_day": "2026-11-28",
+      "ids": [
+        "202600395"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-21T18:00:17.107Z",
+      "last_seen": "2026-11-23T07:30:17.136Z"
+    },
+    {
+      "name": "MSCMOMBASA",
+      "eta_day": "2026-11-29",
+      "ids": [
+        "202600395"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-24T07:00:16.470Z",
+      "last_seen": "2026-11-25T10:00:16.696Z"
+    },
+    {
+      "name": "MSCMOMBASA",
+      "eta_day": "2026-12-02",
+      "ids": [
+        "202600395"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T10:30:16.841Z",
+      "last_seen": "2026-11-25T14:00:16.947Z"
+    },
+    {
+      "name": "MSCMOMBASA",
+      "eta_day": "2026-12-03",
+      "ids": [
+        "202600395"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T14:30:17.044Z",
+      "last_seen": "2026-11-30T09:30:16.166Z"
+    },
+    {
+      "name": "MSCMOMBASA",
+      "eta_day": "2026-12-04",
+      "ids": [
+        "202600395"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-30T10:00:16.217Z",
+      "last_seen": "2026-11-30T10:00:16.217Z"
+    },
+    {
+      "name": "MSCMOMBASA",
+      "eta_day": "2026-12-05",
+      "ids": [
+        "202600395"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-30T10:30:16.225Z",
+      "last_seen": "2026-12-02T06:30:16.207Z"
+    },
+    {
+      "name": "MSCMOMBASA",
+      "eta_day": "2026-12-06",
+      "ids": [
+        "202600395"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T07:00:16.228Z",
+      "last_seen": "2026-12-06T22:30:16.226Z"
+    },
+    {
+      "name": "MSCMOMBASA",
+      "eta_day": "2026-12-07",
+      "ids": [
+        "202600395"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T07:00:16.271Z",
+      "last_seen": "2026-12-15T22:30:16.439Z"
+    },
+    {
+      "name": "MSCNINAF",
+      "eta_day": "2026-12-23",
+      "ids": [
+        "202600427"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:30:16.319Z",
+      "last_seen": "2026-12-09T13:00:16.339Z"
+    },
+    {
+      "name": "MSCNIOVIVIII",
+      "eta_day": "2026-11-22",
+      "ids": [
+        "202600388"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-30T22:30:16.239Z"
+    },
+    {
+      "name": "MSCPAMIRAIII",
+      "eta_day": "2026-11-15",
+      "ids": [
+        "202600372"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-14T23:00:16.515Z",
+      "last_seen": "2026-11-23T07:30:17.136Z"
+    },
+    {
+      "name": "MSCPOTOMACF",
+      "eta_day": "2027-01-09",
+      "ids": [
+        "202700004"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T08:30:16.218Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCRICHIKAF",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600429"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T14:00:16.251Z",
+      "last_seen": "2026-12-18T22:30:16.210Z"
+    },
+    {
+      "name": "MSCROSSELLAII",
+      "eta_day": "2026-11-09",
+      "ids": [
+        "202600369"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-17T22:30:16.856Z"
+    },
+    {
+      "name": "MSCROSSELLAII",
+      "eta_day": "2026-12-18",
+      "ids": [
+        "202600421"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-12-02T13:30:16.275Z"
+    },
+    {
+      "name": "MSCROSSELLAII",
+      "eta_day": "2026-12-19",
+      "ids": [
+        "202600421"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-07T17:00:16.267Z"
+    },
+    {
+      "name": "MSCROSSELLAII",
+      "eta_day": "2026-12-20",
+      "ids": [
+        "202600421"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T17:30:16.346Z",
+      "last_seen": "2026-12-09T13:00:16.339Z"
+    },
+    {
+      "name": "MSCROSSELLAII",
+      "eta_day": "2026-12-21",
+      "ids": [
+        "202600421"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-09T13:30:16.328Z",
+      "last_seen": "2026-12-16T07:30:16.227Z"
+    },
+    {
+      "name": "MSCROSSELLAII",
+      "eta_day": "2026-12-23",
+      "ids": [
+        "202600421"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T08:30:16.190Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCSARAELENA",
+      "eta_day": "2026-11-14",
+      "ids": [
+        "202600380"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-13T14:30:17.805Z"
+    },
+    {
+      "name": "MSCSARAELENA",
+      "eta_day": "2026-11-15",
+      "ids": [
+        "202600380"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T15:00:16.623Z",
+      "last_seen": "2026-11-23T07:30:17.136Z"
+    },
+    {
+      "name": "MSCSARAELENA",
+      "eta_day": "2026-12-24",
+      "ids": [
+        "202600425"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-12-02T14:00:16.216Z"
+    },
+    {
+      "name": "MSCSARAELENA",
+      "eta_day": "2026-12-27",
+      "ids": [
+        "202600425"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:30:16.319Z",
+      "last_seen": "2026-12-10T14:00:16.348Z"
+    },
+    {
+      "name": "MSCSARAELENA",
+      "eta_day": "2026-12-28",
+      "ids": [
+        "202600425"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-10T14:30:16.229Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCSWEDENVI",
+      "eta_day": "2026-11-16",
+      "ids": [
+        "202600382"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-14T09:00:16.882Z"
+    },
+    {
+      "name": "MSCSWEDENVI",
+      "eta_day": "2026-11-17",
+      "ids": [
+        "202600382"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-14T09:30:16.602Z",
+      "last_seen": "2026-11-25T22:30:16.218Z"
+    },
+    {
+      "name": "MSCTIANPING",
+      "eta_day": "2026-12-16",
+      "ids": [
+        "202600437"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-14T15:30:16.290Z",
+      "last_seen": "2026-12-15T12:30:16.222Z"
+    },
+    {
+      "name": "MSCTIANPING",
+      "eta_day": "2026-12-17",
+      "ids": [
+        "202600437"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T16:30:16.224Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "MSCTIANPING",
+      "eta_day": "2026-12-18",
+      "ids": [
+        "202600437"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:00:16.139Z",
+      "last_seen": "2026-12-26T22:30:16.287Z"
+    },
+    {
+      "name": "MSCTOMOKO",
+      "eta_day": "2027-01-06",
+      "ids": [
+        "202700003"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-11T16:00:16.258Z",
+      "last_seen": "2026-12-16T06:30:16.247Z"
+    },
+    {
+      "name": "MSCTOMOKO",
+      "eta_day": "2027-01-12",
+      "ids": [
+        "202700009"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T11:00:16.245Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "MSCVITA",
+      "eta_day": "2026-12-17",
+      "ids": [
+        "202600423"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T11:00:16.577Z",
+      "last_seen": "2026-12-02T13:30:16.275Z"
+    },
+    {
+      "name": "MSCVITA",
+      "eta_day": "2026-12-20",
+      "ids": [
+        "202600423"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T14:00:16.216Z",
+      "last_seen": "2026-12-16T07:30:16.227Z"
+    },
+    {
+      "name": "MSCVITA",
+      "eta_day": "2026-12-21",
+      "ids": [
+        "202600423"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T08:30:16.190Z",
+      "last_seen": "2026-12-16T16:30:16.311Z"
+    },
+    {
+      "name": "MSCVITA",
+      "eta_day": "2026-12-22",
+      "ids": [
+        "202600423"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-10T10:30:16.168Z",
+      "last_seen": "2026-12-21T10:30:16.224Z"
+    },
+    {
+      "name": "MSCVITA",
+      "eta_day": "2026-12-23",
+      "ids": [
+        "202600423"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-21T11:00:16.229Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-11-16",
+      "ids": [
+        "202600377"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-14T07:00:16.950Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-11-17",
+      "ids": [
+        "202600377"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-14T07:30:17.020Z",
+      "last_seen": "2026-11-25T22:30:16.218Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-11-24",
+      "ids": [
+        "202600390"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-19T07:30:16.623Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-11-25",
+      "ids": [
+        "202600390"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T08:00:16.410Z",
+      "last_seen": "2026-11-20T08:30:16.633Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-11-26",
+      "ids": [
+        "202600390"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-21T18:00:17.107Z",
+      "last_seen": "2026-11-25T07:00:16.495Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-11-27",
+      "ids": [
+        "202600390"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T07:30:16.935Z",
+      "last_seen": "2026-12-05T22:30:16.158Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-02",
+      "ids": [
+        "202600398"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-11-20T08:30:16.633Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-03",
+      "ids": [
+        "202600398"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-21T18:00:17.107Z",
+      "last_seen": "2026-11-25T07:30:16.935Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-04",
+      "ids": [
+        "202600398"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T08:00:16.693Z",
+      "last_seen": "2026-11-29T08:00:16.216Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-06",
+      "ids": [
+        "202600398"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-29T08:30:16.221Z",
+      "last_seen": "2026-12-02T13:00:16.506Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-07",
+      "ids": [
+        "202600398",
+        "202600404"
+      ],
+      "conflict": true,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-12-05T11:30:16.195Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-08",
+      "ids": [
+        "202600398"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-05T12:00:16.153Z",
+      "last_seen": "2026-12-16T22:30:16.336Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-09",
+      "ids": [
+        "202600404"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T19:30:17.346Z",
+      "last_seen": "2026-11-20T08:30:16.633Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-10",
+      "ids": [
+        "202600404"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T08:00:16.410Z",
+      "last_seen": "2026-11-25T07:30:16.935Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-11",
+      "ids": [
+        "202600404"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-25T08:00:16.693Z",
+      "last_seen": "2026-11-29T08:00:16.216Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-13",
+      "ids": [
+        "202600404"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-29T08:30:16.221Z",
+      "last_seen": "2026-12-02T06:30:16.207Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-14",
+      "ids": [
+        "202600404"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T07:00:16.228Z",
+      "last_seen": "2026-12-03T07:00:16.278Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-15",
+      "ids": [
+        "202600404"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-03T07:30:16.261Z",
+      "last_seen": "2026-12-07T14:00:16.251Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-17",
+      "ids": [
+        "202600404"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T14:30:16.231Z",
+      "last_seen": "2026-12-14T08:00:16.204Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-18",
+      "ids": [
+        "202600404"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-14T08:30:16.246Z",
+      "last_seen": "2026-12-18T22:30:16.210Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-19",
+      "ids": [
+        "202600404"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-19T07:30:16.212Z",
+      "last_seen": "2026-12-27T22:30:16.224Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-21",
+      "ids": [
+        "202600428"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-02T07:00:16.228Z",
+      "last_seen": "2026-12-03T07:00:16.278Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-22",
+      "ids": [
+        "202600428"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-03T07:30:16.261Z",
+      "last_seen": "2026-12-07T14:00:16.251Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-24",
+      "ids": [
+        "202600428"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-07T14:30:16.231Z",
+      "last_seen": "2026-12-14T08:00:16.204Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-25",
+      "ids": [
+        "202600428"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-14T08:30:16.246Z",
+      "last_seen": "2026-12-14T10:00:16.178Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-26",
+      "ids": [
+        "202600428"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-14T10:30:16.153Z",
+      "last_seen": "2026-12-16T07:00:16.139Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-30",
+      "ids": [
+        "202600428"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-16T07:30:16.227Z",
+      "last_seen": "2026-12-28T07:00:16.272Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2026-12-31",
+      "ids": [
+        "202600428"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T08:30:16.218Z",
+      "last_seen": "2026-12-28T08:30:16.218Z"
+    },
+    {
+      "name": "RIJNBORG",
+      "eta_day": "2027-01-02",
+      "ids": [
+        "202600428"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T09:00:16.225Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "TBN",
+      "eta_day": "2026-11-29",
+      "ids": [
+        "202600396"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-12-07T22:30:16.176Z"
+    },
+    {
+      "name": "TBN",
+      "eta_day": "2026-12-07",
+      "ids": [
+        "202600414"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-19T19:30:17.346Z",
+      "last_seen": "2026-11-25T10:30:16.841Z"
+    },
+    {
+      "name": "TBN",
+      "eta_day": "2026-12-20",
+      "ids": [
+        "202600414"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-26T14:00:16.385Z",
+      "last_seen": "2026-12-02T13:30:16.275Z"
+    },
+    {
+      "name": "TBN",
+      "eta_day": "2026-12-31",
+      "ids": [
+        "202600432"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-04T17:30:16.235Z",
+      "last_seen": "2026-12-09T13:00:16.339Z"
+    },
+    {
+      "name": "TBN",
+      "eta_day": "2027-01-06",
+      "ids": [
+        "202700004"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-19T07:30:16.212Z",
+      "last_seen": "2026-12-28T07:00:16.272Z"
+    },
+    {
+      "name": "TBN",
+      "eta_day": "2027-01-14",
+      "ids": [
+        "202700008"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T11:00:16.245Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "USTORK",
+      "eta_day": "2026-12-30",
+      "ids": [
+        "202600430"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-23T07:30:16.208Z",
+      "last_seen": "2026-12-24T12:00:16.204Z"
+    },
+    {
+      "name": "USTORK",
+      "eta_day": "2026-12-31",
+      "ids": [
+        "202600430"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-24T12:30:16.219Z",
+      "last_seen": "2026-12-28T07:00:16.272Z"
+    },
+    {
+      "name": "USTORK",
+      "eta_day": "2027-01-02",
+      "ids": [
+        "202600430"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-28T08:30:16.218Z",
+      "last_seen": "2026-12-28T13:30:16.476Z"
+    },
+    {
+      "name": "VALUE",
+      "eta_day": "2026-11-28",
+      "ids": [
+        "202600397"
+      ],
+      "conflict": false,
+      "first_seen": "2026-11-13T13:30:16.863Z",
+      "last_seen": "2026-12-06T22:30:16.226Z"
+    }
+  ]
+}

@@ -66,7 +66,7 @@ try{
  });
  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,null,{timeout:45000});
  const oldCache='lts-iphone-pages-0aa8d087d02b-20261201-fast-startup-v3';
- const newCache='lts-iphone-pages-0aa8d087d02b-20261223-csv-guard-v2';
+ const newCache='lts-iphone-pages-0aa8d087d02b-20261228-cnt-eta-history-v1';
  const synthetic={owner:'account:qa-migration',pending:true,state:{trips:[{id:'qa-trip',note:'Synthetic offline trip'}],customers:[{id:'qa-customer'}]}};
  await page.evaluate(async record=>{
   const req=indexedDB.open('lts-registro-iphone-v1',1);
@@ -101,6 +101,14 @@ try{
   return {count:items.length,keys};
  });
  assert(cached.count>=45,'Offline worker must precache real files: '+JSON.stringify(cached));
+ const archiveCache=await page.evaluate(async()=>{
+  const path='/LTS-Registro-Viaggi/porti/data/conateco_eta_history.json';
+  const module='/LTS-Registro-Viaggi/porti/conateco_eta_history.mjs';
+  const r=await fetch(path,{cache:'no-store'});
+  return {status:r.status,archive:!!(await caches.match(path)),module:!!(await caches.match(module))};
+ });
+ assert.deepEqual(archiveCache,{status:200,archive:false,module:true},'Only static module may be cached, not ETA history');
+
  const privateOnline=await page.evaluate(async()=>{
   const response=await fetch('/LTS-Registro-Viaggi/api/qa-private-marker');
   return {status:response.status,body:await response.json()};
