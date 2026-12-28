@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-28T11:00:16.216Z",
+  "acquired_at": "2026-12-28T12:00:16.280Z",
   "rows": [
     {
       "vessel": "MSC MARIA ELENA",
@@ -303,10 +303,10 @@
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
-      "external_depot": "",
+      "external_depot": "S",
       "opening": "",
       "closing": "",
-      "notes": "",
+      "notes": "ACCETT.RETROPORTO 28/12 12:30",
       "source_conflict": false
     },
     {
@@ -351,12 +351,12 @@
       "category": "PREVISTE",
       "voyage_id": "202600432",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
       "stop_cargo": "",
       "external_depot": "",
-      "opening": "",
-      "closing": "",
+      "opening": "2026-12-28 13:00",
+      "closing": "2027-01-05 17:00",
       "notes": "",
       "source_conflict": false
     },
