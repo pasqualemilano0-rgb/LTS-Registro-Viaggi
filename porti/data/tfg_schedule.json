@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-28T08:42:26.000Z",
-  "acquired_at": "2026-12-28T09:00:16.225Z",
+  "source_updated_at": "2026-12-28T09:14:09.000Z",
+  "acquired_at": "2026-12-28T09:30:16.227Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -41,7 +41,7 @@
       "arrival_voyage": "AC652A",
       "departure_voyage": "AC652A",
       "eta": "23/12/26 06:00",
-      "acceptance": "ACCETTA CARICO",
+      "acceptance": "NAVE CHIUSA",
       "custom_close_time": "28/12/26 10:00:00",
       "fast_corridor_cut_off": "23/12/2614:00:00",
       "gate_cut_off": "",
@@ -55,17 +55,6 @@
       "acceptance": "NAVE CHIUSA",
       "custom_close_time": "23/12/26 15:00:00",
       "fast_corridor_cut_off": "23/12/2610:00:00",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "SUNAID X",
-      "arrival_voyage": "21",
-      "departure_voyage": "21",
-      "eta": "29/12/26",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
@@ -92,21 +81,21 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "TBN MSC",
-      "arrival_voyage": "YZ653R",
-      "departure_voyage": "YZ653R",
+      "vessel": "SUNAID X",
+      "arrival_voyage": "21",
+      "departure_voyage": "21",
       "eta": "31/12/26",
-      "acceptance": "NON ACCETTA CARICO",
+      "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "U STORK",
-      "arrival_voyage": "001",
-      "departure_voyage": "001",
-      "eta": "01/01/27",
+      "vessel": "TBN MSC",
+      "arrival_voyage": "YZ653R",
+      "departure_voyage": "YZ653R",
+      "eta": "31/12/26",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -153,6 +142,17 @@
       "eta": "05/01/27",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "U STORK",
+      "arrival_voyage": "001",
+      "departure_voyage": "001",
+      "eta": "05/01/27",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "04/01/27 15:00:00",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
