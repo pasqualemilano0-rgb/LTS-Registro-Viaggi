@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-28T05:30:16.233Z",
+  "acquired_at": "2026-12-28T06:30:16.224Z",
   "rows": [
     {
       "vessel": "MSC UBERTY VIII",
@@ -28,7 +28,7 @@
       "closing": "26/12/2026 10:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "ARRIVED"
+      "status": "DEPARTED"
     },
     {
       "vessel": "AMILCAR",
@@ -184,6 +184,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-28T05:30:16.233Z",
-  "data_changed_at": "2026-12-28T05:00:16.241Z"
+  "updated_at": "2026-12-28T06:30:16.224Z",
+  "data_changed_at": "2026-12-28T06:30:16.224Z"
 }
