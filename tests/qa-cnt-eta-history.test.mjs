@@ -136,7 +136,7 @@ test('preview history is read-only and no real booking query',async()=>{
 test('PWA caches code but never archive JSON; preload and module revision agree',()=>{
  const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8'),page=readFileSync(new URL('../porti/index.html',import.meta.url),'utf8'),app=readFileSync(new URL('../porti/app.js',import.meta.url),'utf8');
  assert.match(sw,/porti\/conateco_eta_history\.mjs/);assert.doesNotMatch(sw,/conateco_eta_history\.json/);assert.match(sw,/PORT_BASE \+ 'data\/'/);
- assert.match(page,/conateco_eta_history\.mjs\?v=20261228-cnt-eta-history-v1/);assert.match(app,/conateco_eta_history\.mjs\?v=20261228-cnt-eta-history-v1/);assert.match(app,/fetch\('\.\/data\/conateco_eta_history\.json'/);
+ assert.match(page,/conateco_eta_history\.mjs\?v=20261228-porti-uniform-v1/);assert.match(app,/conateco_eta_history\.mjs\?v=20261228-porti-uniform-v1/);assert.match(app,/fetch\('\.\/data\/conateco_eta_history\.json'/);
 });
 
 test('direct day match cannot override a known historic identity conflict',()=>{
