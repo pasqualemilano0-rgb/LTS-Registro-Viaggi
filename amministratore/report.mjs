@@ -1,10 +1,10 @@
 /** Administrator reporting UI. Aggregates are authoritative only when returned by the API. */
 import {setupEquityChart} from './report-equity.mjs?v=20261226-equita-v1';
 import {setupInsights} from './report-insights.mjs?v=20261111-control-center-v1';
-import {setupCustomerOverview} from './customer-overview.mjs?v=20261111-control-center-v1';
+import {setupCustomerOverview} from './customer-overview.mjs?v=20261228-admin-review-v1';
 import {setupCompanyRates} from './company-rates.mjs?v=20261110-atomic-v1';
 import {hasUnsubmittedTariffDraft} from './tariff-draft-guard.mjs?v=20261110-audit-v1';
-import {setupDriverRecords} from './driver-records.mjs?v=20261127-partial-v1';
+import {setupDriverRecords} from './driver-records.mjs?v=20261228-admin-review-v1';
 import {setupCompanyExtras} from './company-extras.mjs?v=20261111-reefer-retired-v2';
 const el=id=>document.getElementById(id);
 function node(tag,className='',value=''){
@@ -297,7 +297,7 @@ export function setupReport(account){
   const stop=payrollUnmount;payrollUnmount=null;
   if(stop)stop();
  }
- function open(view,phone=null,recordKind='trip',filters=null){
+ function open(view,phone=null,recordKind='trip',filters=null,targetTrip=null){
   if(!account.isVerified()||account.getRole()!=='admin')return;
   if(!views.some(v=>v[0]===view))return;
   const lastView=el('dashboard').dataset.view;
@@ -324,7 +324,8 @@ export function setupReport(account){
   }else if(view==='records'){
    requestSeq++;loading=false;rows=[];page=null;equity.clear();
    tabs(view);
-   if(phone||recordKind==='customer')records.openForPhone(phone||'',recordKind);
+   if(targetTrip)records.openForTrip(targetTrip);
+   else if(phone||recordKind==='customer')records.openForPhone(phone||'',recordKind);
    else void records.load();
   }else if(!showReport){
    requestSeq++;loading=false;rows=[];page=null;clearData();equity.clear();insights.reset();
@@ -542,5 +543,7 @@ export function setupReport(account){
   openManualCustomer(){if(!account.isVerified()||account.getRole()!=='admin')return;
    open('rates');if(el('dashboard').dataset.view==='rates')companyRates.focusManual();},
   openRecordsForPhone(phone,kind='trip'){open('records',phone,kind);},
+  openTripForId(row){if(typeof row?.id!=='string'||!row.id||typeof row?.driverId!=='string'||!row.driverId)return false;
+   open('records',null,'trip',null,{id:row.id,driverId:row.driverId});},
   openPrivateCustomers(){open('records',null,'customer');}};
 }

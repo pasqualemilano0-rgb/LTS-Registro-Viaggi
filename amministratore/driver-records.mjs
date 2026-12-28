@@ -726,7 +726,7 @@ export function setupDriverRecords(account){
    list.append(more);
   }
  }
- async function load({silent=false}={}){
+ async function load({silent=false,targetTrip=null}={}){
   if(!authorized()||busy||loading||(silent&&editing))return false;
   if(editing&&!canLeave())return false;
   if(editing)clearEditor();
@@ -739,6 +739,15 @@ export function setupDriverRecords(account){
    // Ignore a list refresh started before the user opened an editor.
    if(silent&&editing)return false;
    drivers=results.drivers;
+   if(targetTrip){
+    if(account.getAccountId()!==targetTrip.owner||$('dashboard').inert)return false;
+    if(!drivers.some(x=>x.id===targetTrip.driverId)){
+     selectedId='';state=null;revision=null;audit=[];options();render();
+     notice('L’autista richiesto non è disponibile. Nessun altro archivio è stato aperto.',true);
+     return false;
+    }
+    selectedId=targetTrip.driverId;
+   }
    if(desiredPhone){
     const requested=desiredPhone;
     desiredPhone='';
@@ -754,19 +763,28 @@ export function setupDriverRecords(account){
    if(selectedId&&!drivers.some(x=>x.id===selectedId))selectedId=drivers[0]?.id||'';
    if(!selectedId&&drivers.length)selectedId=drivers[0].id;
    options();
-   if(selectedId)await readSelected({silent,token});
+   if(selectedId)await readSelected({silent,token,expectedOwner:targetTrip?.owner});
    else{state=null;revision=null;render();notice('Non ci sono archivi autisti disponibili.');}
+   if(targetTrip){
+    if(token!==epoch||!authorized()||account.getAccountId()!==targetTrip.owner||$('dashboard').inert||selectedId!==targetTrip.driverId||category!=='trip')return false;
+    const matches=(state?.trips||[]).filter(row=>row.id===targetTrip.id);
+    if(matches.length!==1){
+     notice('Il viaggio richiesto non è più disponibile nell’archivio aggiornato. Nessun altro viaggio è stato aperto.',true);
+     return false;
+    }
+    openEditor(matches[0]);
+   }
    return true;
   }catch(error){
    if(token===epoch)notice(error?.message||'Archivi non disponibili.',true);
    return false;
   }finally{if(token===epoch){loading=false;refresh.disabled=false;}}
  }
- async function readSelected({silent=false,token=epoch}={}){
-  if(!selectedId||!authorized())return;
+ async function readSelected({silent=false,token=epoch,expectedOwner=null}={}){
+  if(!selectedId||!authorized()||(expectedOwner&&(account.getAccountId()!==expectedOwner||$('dashboard').inert)))return;
   const id=selectedId;
   const result=await account.adminRecords('read',{driverId:id});
-  if(token!==epoch||selectedId!==id||!authorized())return;
+  if(token!==epoch||selectedId!==id||!authorized()||(expectedOwner&&(account.getAccountId()!==expectedOwner||$('dashboard').inert)))return;
   // Ignore a stale background read while a user is editing an archive.
   if(silent&&editing)return;
   const record=result?.archive;
@@ -1154,6 +1172,18 @@ export function setupDriverRecords(account){
   list.replaceChildren();metrics();void load();
   return true;
  }
+ function openForTrip(target){
+  if(!authorized()||$('dashboard').inert||!canLeave()||typeof target?.driverId!=='string'||!target.driverId||
+     typeof target.id!=='string'||!target.id)return false;
+  const owner=account.getAccountId();
+  if(typeof owner!=='string'||!owner)return false;
+  epoch++;loading=false;refresh.disabled=false;clearEditor();choose.replaceChildren();
+  desiredPhone='';selectedId='';state=null;revision=null;audit=[];invalidateDerived();visibleLimit=35;
+  sharedSeq++;sharedSites=null;sharedCheckedAt='';sharedError=false;sharedLoading=false;quickFilter='all';
+  filter.value='';category='';setCategory('trip');list.replaceChildren();metrics();
+  void load({targetTrip:{driverId:target.driverId,id:target.id,owner}});
+  return true;
+ }
  choose.addEventListener('change',()=>void selectDriver());
  refresh.addEventListener('click',()=>void load());
  filter.addEventListener('input',()=>{visibleLimit=35;render({keepEditor:true});});
@@ -1165,7 +1195,7 @@ export function setupDriverRecords(account){
   b.addEventListener('click',()=>setCategory(key));tabsRoot.append(b);
  }
  reset();
- return {load,reset,openForPhone,canLeave,refreshActive(){
+ return {load,reset,openForPhone,openForTrip,canLeave,refreshActive(){
   if(busy||loading||editing||document.activeElement?.matches?.('input,select,textarea'))return false;
   void load({silent:true});return true;
  }};

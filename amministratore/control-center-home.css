@@ -576,3 +576,16 @@
   #dashboard > .admin-switch > .admin-switch-button,
   #dashboard > .admin-switch > .admin-nav-more > summary { font-size: 11px; }
 }
+
+/* Administrative corrections reuse the existing Home worklist. */
+#dashboard #control-center-home .cc-review-controls { display:grid;gap:6px;margin-bottom:12px; }
+#dashboard #control-center-home .cc-review-controls label { display:grid;gap:4px;font-size:12px;font-weight:700;color:#355a6c; }
+#dashboard #control-center-home .cc-review-controls select { max-width:100%; min-width:0;width:100%; }
+#dashboard #control-center-home .cc-review-row { display:grid;gap:8px;min-width:0;padding:13px;border:1px solid #ecd7ad;border-radius:13px;background:#fffcf5;color:#193d50;overflow-wrap:anywhere; }
+#dashboard #control-center-home .cc-review-title { display:grid;gap:3px; }
+#dashboard #control-center-home .cc-review-title strong { font-size:14px; }
+#dashboard #control-center-home .cc-review-title small { font-size:11px;color:#627d89; }
+#dashboard #control-center-home .cc-review-reasons { margin:0;padding-left:17px;font-size:12px;color:#795318;display:grid;gap:3px; }
+#dashboard #control-center-home .cc-review-open { justify-self:start;min-height:44px;max-width:100%; }
+#dashboard #control-center-home .cc-review-open:disabled { opacity:.55;cursor:not-allowed; }
+#dashboard #control-center-home .cc-other-alerts { font-size:13px;margin:6px 0; }
