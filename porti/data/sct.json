@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-28T04:30:16.224Z",
+  "acquired_at": "2026-12-28T05:00:16.241Z",
   "rows": [
     {
       "vessel": "MSC UBERTY VIII",
@@ -67,6 +67,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "JOANNA BORCHARD",
+      "voyage": "1198",
+      "eta": "28/12/2026 05:00",
+      "closing": "26/12/2026 10:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "ARRIVED"
+    },
+    {
       "vessel": "OYKU A",
       "voyage": "539",
       "eta": "29/12/2026 00:00",
@@ -85,8 +94,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "XIN NAN TONG",
-      "voyage": "650N",
+      "vessel": "X-PRESS ANTLIA",
+      "voyage": "021W",
       "eta": "30/12/2026 00:00",
       "closing": "29/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -103,15 +112,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "GREEN OCEAN",
-      "voyage": "653W",
-      "eta": "30/12/2026 00:00",
-      "closing": "29/12/2026 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MIRIAM BORCHARD",
       "voyage": "1048",
       "eta": "30/12/2026 00:00",
@@ -121,8 +121,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "X-PRESS ANTLIA",
-      "voyage": "021W",
+      "vessel": "GREEN OCEAN",
+      "voyage": "653W",
       "eta": "30/12/2026 00:00",
       "closing": "29/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -130,9 +130,9 @@
       "status": "PENDING"
     },
     {
-      "vessel": "JOANNA BORCHARD",
-      "voyage": "1198",
-      "eta": "30/12/2026 08:00",
+      "vessel": "XIN NAN TONG",
+      "voyage": "650N",
+      "eta": "30/12/2026 00:00",
       "closing": "29/12/2026 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
@@ -184,6 +184,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-28T04:30:16.224Z",
-  "data_changed_at": "2026-12-27T23:00:16.274Z"
+  "updated_at": "2026-12-28T05:00:16.241Z",
+  "data_changed_at": "2026-12-28T05:00:16.241Z"
 }
