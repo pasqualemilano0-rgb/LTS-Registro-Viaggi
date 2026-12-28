@@ -41,7 +41,7 @@ let mockExtras=['facchinaggioBilico','facchinaggioReefer','reefer','adr',
  serviceKey,cents:serviceKey==='preOrario'?0:null,revision:1,updatedAt:new Date().toISOString()
 }));
 export const companyTariffs=async(action,data={})=>{
- if(action==='list')return {tariffs:structuredClone(mockRates),extraRates:structuredClone(mockExtras)};
+ if(action==='list'){if(globalThis.__mockTariffsOffline)throw Error('Tariffario mock indisponibile');return {tariffs:structuredClone(mockRates),extraRates:structuredClone(mockExtras)};}
  if(action==='extra-save'){
   const i=mockExtras.findIndex(x=>x.serviceKey===data.serviceKey);
   if(i<0||mockExtras[i].revision!==data.expectedRevision)throw Error('Extra conflict');
@@ -76,6 +76,8 @@ let adminArchive={
  extraRates:{adr:null,reefer:null,pernotto:null,preOrario:0,
   sabatoPorto:null,sabatoTrasferta:null,facchinaggioBilico:null,facchinaggioReefer:null}
 };
+export const mockReviewTrip=(patch)=>{adminArchive.trips[0]={...adminArchive.trips[0],...patch};};
+export const mockReviewSnapshot=()=>({revision:adminArchiveRevision,trip:structuredClone(adminArchive.trips[0]),rates:structuredClone(mockRates)});
 export const adminRecords=async(action,data={})=>{
  if(action==='list')return {drivers:[{id:'11111111-1111-4111-8111-111111111111',
   name:'Mario Rossi',phone:'+393331111111',status:'active',revision:adminArchiveRevision,
@@ -355,7 +357,7 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  const mobileMore=page.locator('#admin-nav-more');
  async function openAdminTab(id){
-  if(['records-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab'].includes(id)&&
+  if(['records-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab','payroll-tab','approvals-tab'].includes(id)&&
      !(await mobileMore.evaluate(details=>details.open))){
    await mobileMore.locator('summary').click();
   }
@@ -397,7 +399,7 @@ try{
   return {navHeight:box('#dashboard>.admin-switch').height,
    heroTop:box('#control-center-home .cc-hero').top,
    kpiTop:box('#control-center-home .cc-kpis').top,
-   actionsTop:box('#cc-quick-actions').top,
+   actionsTop:box('#cc-shortcuts').top,
    viewport:innerWidth,documentWidth:document.documentElement.scrollWidth};
  });
  assert(mobileLayout.navHeight<=90,'Five-item mobile navigation should stay compact');
@@ -409,6 +411,12 @@ try{
  assert.equal(await page.locator('#dashboard').getAttribute('data-home-section'),'approvals');
  assert.equal(await page.locator('#maps-approvals').isVisible(),true,
   'The real Maps approval form opens from its KPI card');
+ assert.equal(await page.locator('#approvals-tab').getAttribute('aria-current'),'page');
+ await page.locator('#overview-tab').click();
+ assert.equal(await page.locator('#control-center-home').isVisible(),true);
+ await openAdminTab('approvals-tab');
+ assert.equal(await page.locator('#dashboard').getAttribute('data-home-section'),'approvals');
+ assert.equal(await page.locator('#maps-approvals').isVisible(),true);
  await page.locator('#overview-tab').click();
  assert.equal(await page.locator('#control-center-home').isVisible(),true);
  await page.waitForFunction(()=>document.querySelector('#customer-overview-priced').textContent==='1');
@@ -897,12 +905,14 @@ try{
  await page.waitForFunction(()=>document.querySelector('#records-trips').textContent==='1');
  assert.equal(await page.locator('#records-customers').textContent(),'2');
  assert.match(await page.locator('#records-list').textContent(),/NOTA INIZIALE/);
+ await page.locator('#records-list .records-manage summary').first().click();
  await page.locator('#records-list .records-card-actions button').first().click();
  // Two overlapping owner reads must not freeze the refresh button.
  await page.locator('#records-driver').dispatchEvent('change');
  await page.locator('#records-driver').dispatchEvent('change');
  await page.waitForFunction(()=>!document.querySelector('#records-refresh').disabled);
  assert.equal(await page.locator('#records-revision').textContent(),'3');
+ await page.locator('#records-list .records-manage summary').first().click();
  await page.locator('#records-list .records-card-actions button').first().click();
  // Shared company list is the default, with an explicit personal-customer switch.
  const primarySite=page.locator('#records-editor .records-site-picker').first();
@@ -964,11 +974,13 @@ try{
  assert.match(await page.locator('#records-list').textContent(),/UPDATE/);
  // Edit a driver's personal customer using the direct roster link.
  await openAdminTab('management-tab');
+ await page.locator('#roster .driver-manage summary').first().click();
  await page.locator('#roster .driver-actions button').filter({hasText:'Clienti personali'}).first().click();
  await page.waitForFunction(()=>document.querySelector('#dashboard').dataset.view==='records');
  assert.equal(await page.locator('#records-tabs button[data-kind="customer"]').getAttribute('aria-pressed'),'true');
  await page.waitForFunction(()=>document.querySelector('#records-list').textContent.includes('CLIENTE AUTISTA'));
  assert.match(await page.locator('#records-list').textContent(),/CLIENTE AUTISTA/);
+ await page.locator('#records-list .records-card').filter({hasText:'CLIENTE AUTISTA'}).locator('.records-manage summary').click();
  await page.locator('#records-list .records-card')
   .filter({hasText:'CLIENTE AUTISTA'}).locator('button[aria-label^="Modifica"]').click();
  assert.match(await page.locator('#records-editor .records-private-note').textContent(),
@@ -1052,6 +1064,7 @@ try{
  assert.equal(await page.locator('#records-customers').textContent(),'2');
  // Home shortcut opens the same category without sharing a private record.
  await openAdminTab('overview-tab');
+ if(!(await page.locator('#cc-shortcuts').evaluate(n=>n.open)))await page.locator('#cc-shortcuts > summary').click();
  await page.locator('#cc-quick-actions [data-action="records"]').click();
  await page.waitForFunction(()=>document.querySelector('#dashboard').dataset.view==='records');
  await page.locator('#records-tabs button[data-kind="customer"]').click();
@@ -1062,6 +1075,7 @@ try{
  // The mobile delete control must open an in-card audited confirmation.
  await page.waitForFunction(()=>document.querySelector('#records-shared-status').textContent.includes('verificato'));
  const personalCard=page.locator('#records-list .records-card').filter({hasText:'CLIENTE AUTISTA CORRETTO'});
+ await personalCard.locator('.records-manage summary').click();
  await personalCard.locator('button.records-danger').click();
  assert.equal(await personalCard.locator('.records-delete-confirm').isVisible(),true);
  await personalCard.locator('.records-delete-actions button').filter({hasText:'Annulla'}).click();
@@ -1070,6 +1084,7 @@ try{
   'Cancelling deletion must leave all personal records unchanged');
  // A matching Google Maps destination must be verified before removing only the personal duplicate.
  const duplicate=page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'});
+ await duplicate.locator('.records-manage summary').click();
  await duplicate.locator('button.records-card-certify').click();
  await page.locator('#records-editor .records-certify-label input[type=url]').fill('https://maps.app.goo.gl/exampleA');
  await page.locator('#records-editor .records-certify-read').click();
@@ -1103,6 +1118,7 @@ try{
  // Updating a personal customer must NEVER mutate journeys by default.
  // Explicit opt-in synchronizes exactly matching historical customer locations.
  const oldRevision=Number(await page.locator('#records-revision').textContent());
+ await page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'}).locator('.records-manage summary').click();
  await page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'})
   .locator('button[aria-label^="Modifica"]').click();
  const corporate=page.locator('#records-editor .records-company-picker');
@@ -1171,9 +1187,9 @@ try{
  const saveGeometry=await page.evaluate(()=>{
   const button=document.querySelector('#company-maps-save').getBoundingClientRect();
   const nav=document.querySelector('#dashboard>.admin-switch').getBoundingClientRect();
-  return {bottom:button.bottom,navTop:nav.top};
+  return {top:button.top,bottom:button.bottom,navTop:nav.top,navBottom:nav.bottom,viewport:innerHeight};
  });
- assert(saveGeometry.bottom<=saveGeometry.navTop+1,'Maps save button must clear fixed navigation');
+ assert(saveGeometry.bottom<=saveGeometry.viewport+1&&saveGeometry.top>=-1&&(saveGeometry.bottom<=saveGeometry.navTop+1||saveGeometry.top>=saveGeometry.navBottom-1),'Maps save button must be visible and clear both sticky top and fixed bottom navigation: '+JSON.stringify(saveGeometry));
  await page.locator('#company-maps-city').fill('CASERTA');
  await page.locator('#company-maps-address').fill('VIA PORTO 8, CASERTA');
  await page.locator('#company-maps-address').fill('');
@@ -1327,7 +1343,12 @@ try{
  assert(workspaceBox&&workspaceBox.x>navBox.x+navBox.width&&workspaceBox.y>=contentBox.y,
   'The new Home welcome sits in the authorized content beside the desktop sidebar');
  assert.equal(await desktop.locator('.admin-nav-brand').isVisible(),true);
- assert.equal(await nav.locator('button').count(),11);
+ assert.equal(await nav.locator('button').count(),12);
+ assert.deepEqual(await nav.locator('.admin-nav-category-title').allTextContents(),['Operatività','Anagrafiche','Controllo','Amministrazione']);
+ assert.equal(await desktop.locator('#admin-nav-more').isVisible(),false);
+ for(const id of ['overview-tab','management-tab','report-tab','customers-tab','records-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab','payroll-tab','approvals-tab']){
+  assert.equal(await desktop.locator('#'+id).count(),1);assert.equal(await desktop.locator('#'+id).isVisible(),true);
+ }
  assert.equal(await desktop.locator('#dashboard').getAttribute('data-view'),'overview');
  if(process.env.LTS_BROWSER_SCREENSHOT_DIR){await desktop.setViewportSize({width:1280,height:900});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280.png')});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280-full.png'),fullPage:true});}
  await desktop.locator('#report-tab').click();
@@ -1336,6 +1357,110 @@ try{
  assert.equal(await desktop.locator('#management-panel').isVisible(),false);
  assert.equal(desktopErrors.length,0,desktopErrors.join(';'));
  await desktop.close();
+ // Guided correction: separate historical fare and company tariff, exact return.
+ const review=await newFixturePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+ const reviewErrors=[];review.on('pageerror',e=>reviewErrors.push(String(e)));
+ await review.goto(origin+'/amministratore/',{waitUntil:'networkidle',timeout:20000});
+ await review.locator('#dashboard').waitFor({state:'visible'});
+ await review.evaluate(async()=>{
+  const mock=await import('/account-access.mjs?v=20261107-realtime-v1');
+  mock.mockReviewTrip({client:'CLIENTE QA NUOVO',city:'NOLA',fareCents:null});
+ });
+ async function editReviewTrip(){
+  await review.locator('#admin-nav-more summary').click();await review.locator('#records-tab').click();
+  await review.waitForFunction(()=>document.querySelector('#records-trips').textContent==='1');
+  await review.locator('#records-list .records-manage summary').first().click();
+  await review.locator('#records-list .records-card-actions button').first().click();
+  await review.waitForFunction(()=>!document.querySelector('.records-site-picker input[type=search]').disabled);
+ }
+ await editReviewTrip();
+ const sourceTask=review.locator('.records-site-picker').first().locator('.records-site-rate-task');
+ await sourceTask.waitFor({state:'visible'});
+ assert.equal(await review.locator('#records-editor [name="fareCents"]').inputValue(),'');
+ await review.locator('#records-editor [name="adminNote"]').fill('MODIFICA DA NON PERDERE');
+ await sourceTask.click();
+ assert.equal(await review.locator('#dashboard').getAttribute('data-view'),'records');
+ assert.equal(await review.locator('#records-editor [name="adminNote"]').inputValue(),'MODIFICA DA NON PERDERE');
+ await review.locator('#records-editor [name="adminNote"]').fill('NOTA INIZIALE');
+ await sourceTask.click();
+ await review.waitForFunction(()=>document.getElementById('company-rate-review-status').textContent.includes('precompilati'));
+ assert.equal(await review.locator('#company-rate-client').inputValue(),'CLIENTE QA NUOVO');
+ assert.equal(await review.locator('#company-rate-city').inputValue(),'NOLA');
+ assert.equal(await review.locator('#company-rate-amount').inputValue(),'');
+ const snapshot=()=>review.evaluate(async()=> (await import('/account-access.mjs?v=20261107-realtime-v1')).mockReviewSnapshot());
+ assert.equal((await snapshot()).revision,3);assert.equal((await snapshot()).trip.fareCents,null);
+ if(process.env.LTS_BROWSER_SCREENSHOT_DIR){
+  await review.locator('#company-rates-editor').screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-F3-rate-android.png')});
+  await review.setViewportSize({width:1280,height:960});
+  await review.locator('#company-rates-editor').screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-F3-rate-pc.png')});
+  await review.setViewportSize({width:390,height:844});
+ }
+ await review.locator('#company-rate-amount').fill('45,00');
+ review.once('dialog',d=>d.dismiss());
+ await review.locator('#company-rate-review-return').click();
+ assert.equal(await review.locator('#dashboard').getAttribute('data-view'),'rates');
+ assert.equal(await review.locator('#company-rate-amount').inputValue(),'45,00');
+ await review.locator('#company-rate-submit').click();
+ await review.waitForFunction(()=>document.querySelector('#company-rates-status').textContent.includes('Tariffa salvata'));
+ assert.equal((await snapshot()).revision,3);assert.equal((await snapshot()).trip.fareCents,null);
+ assert.equal((await snapshot()).rates.find(x=>x.client==='CLIENTE QA NUOVO'&&x.city==='NOLA').cents,4500);
+ await review.locator('#company-rate-review-return').click();
+ await review.waitForFunction(()=>document.querySelector('#records-editor form [name=client]')?.value==='CLIENTE QA NUOVO');
+ assert.equal(await review.locator('#records-editor [name=fareCents]').inputValue(),'');
+ assert.equal(await review.locator('#records-editor [name=container]').inputValue(),'ABCD1234567');
+ const explicit=review.locator('.records-site-picker').first().locator('.records-site-apply-fare');
+ await explicit.waitFor({state:'visible'});assert.match(await explicit.textContent(),/45,00/);
+ if(process.env.LTS_BROWSER_SCREENSHOT_DIR){
+  await review.locator('.records-site-picker').first().screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-F3-return-android.png')});
+ }
+ await explicit.click();assert.equal(await review.locator('#records-editor [name=fareCents]').inputValue(),'45,00');
+ assert.equal((await snapshot()).trip.fareCents,null);
+ await review.locator('#records-editor button[type=submit]').click();
+ await review.waitForFunction(()=>document.querySelector('#records-revision').textContent==='4');
+ assert.equal((await snapshot()).trip.fareCents,4500);
+ // A concurrent tariff appears before reopening; no automatic change to that tariff or history.
+ await review.locator('#overview-tab').click();
+ await review.evaluate(async()=> (await import('/account-access.mjs?v=20261107-realtime-v1')).mockReviewTrip({client:'CLIENTE QA CONCORRENTE',city:'ROMA',fareCents:1900}));
+ await editReviewTrip();
+ await review.locator('.records-site-picker').first().locator('.records-site-rate-task').waitFor({state:'visible'});
+ await review.evaluate(()=>globalThis.__mockCompanyRates.push({id:'qa-race',client:'CLIENTE QA CONCORRENTE',city:'ROMA',cents:22200,revision:1}));
+ await review.locator('.records-site-picker').first().locator('.records-site-rate-task').click();
+ await review.waitForFunction(()=>document.getElementById('company-rate-review-status').textContent.includes('esiste già'));
+ assert.equal(await review.locator('#company-rate-amount').inputValue(),'');assert.equal(await review.locator('#company-rate-client').inputValue(),'');
+ await review.locator('#company-rate-review-return').click();
+ await review.waitForFunction(()=>document.querySelector('#records-editor [name=client]')?.value==='CLIENTE QA CONCORRENTE');
+ assert.equal(await review.locator('#records-editor [name=fareCents]').inputValue(),'19,00');
+ assert.equal((await snapshot()).revision,4);
+ // Second pickup uses its own exact company key. Offline cannot open a
+ // prefilled price; retry uses the newly verified catalog. No history write.
+ await review.locator('#overview-tab').click();
+ await review.evaluate(async()=> (await import('/account-access.mjs?v=20261107-realtime-v1')).mockReviewTrip({
+  client:'CLIENTE ALFA',city:'NAPOLI',fareCents:1900,
+  secondClient:'QA SECONDA PRESA',secondCity:'BARI',secondFareCents:null,sumPickupFares:true
+ }));
+ await editReviewTrip();
+ const secondTask=review.locator('.records-site-picker').nth(1).locator('.records-site-rate-task');
+ await secondTask.waitFor({state:'visible'});
+ assert.equal(await review.locator('.records-site-picker').first().locator('.records-site-rate-task').isVisible(),false);
+ await review.evaluate(()=>globalThis.__mockTariffsOffline=true);
+ await secondTask.click();
+ await review.waitForFunction(()=>document.getElementById('company-rate-review-status').textContent.includes('non verificabili'));
+ assert.equal(await review.locator('#company-rate-client').inputValue(),'');
+ assert.equal(await review.locator('#company-rate-amount').inputValue(),'');
+ await review.evaluate(()=>globalThis.__mockTariffsOffline=false);
+ await review.locator('#company-rate-review-retry').click();
+ await review.waitForFunction(()=>document.getElementById('company-rate-review-status').textContent.includes('precompilati'));
+ assert.equal(await review.locator('#company-rate-client').inputValue(),'QA SECONDA PRESA');
+ assert.equal(await review.locator('#company-rate-city').inputValue(),'BARI');
+ assert.match(await review.locator('#company-rate-review-site').textContent(),/Seconda presa/);
+ review.once('dialog',d=>d.accept());await review.locator('#company-rate-review-return').click();
+ await review.waitForFunction(()=>document.querySelector('#records-editor [name=secondClient]')?.value==='QA SECONDA PRESA');
+ assert.equal(await review.locator('#records-editor [name=fareCents]').inputValue(),'19,00');
+ assert.equal(await review.locator('#records-editor [name=secondFareCents]').inputValue(),'');
+ assert.equal((await snapshot()).revision,4);
+ assert.equal(reviewErrors.length,0,reviewErrors.join(';'));
+ await review.close();
+ console.log('PASS guided company tariff from trip, dirty guard, atomic company save, exact return, explicit historical correction, concurrent rate guard, second pickup and offline retry');
  // Idle expiry is enforced before any interaction after a long pause (mobile background).
  for(const mode of ['return','tap','active']){
   const idle=await newFixturePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});

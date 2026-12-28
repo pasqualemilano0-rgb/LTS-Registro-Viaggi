@@ -210,3 +210,44 @@ test('malformed catalog and roster snapshots do not crash or create replacement 
  const result=deriveControlCenter({today,roster:[null],customerStats:{customers:[null]}});
  assert.equal(result.kpis.driversTotal,null);assert.equal(result.kpis.companyCustomers,null);
 });
+
+test('operational review joins exact name and locality, never a similar name, and keeps one row per trip',()=>{
+ const data=insights([
+  trip('first',driverA,today,1000,{client:'ALFA',city:'NAPOLI',missingTariff:true,secondClient:'BETA',secondCity:'ROMA'}),
+  trip('second',driverB,today,0,{client:'ALFA',city:'ROMA',missingTariff:true}),
+  trip('complete',driverA,today,1000,{client:'  Alfa ',city:'napoli',missingTariff:false}),
+  trip('same-id',driverA,today,0,{client:'SOCIETÀ',city:'NOLA',missingTariff:true}),
+  trip('same-id',driverB,today,1000,{client:'ALFA',city:'NAPOLI',missingTariff:false})]);
+ const catalog={verified:true,tariffSites:[],customers:[{name:'ALFA',city:'NAPOLI'},{name:'SOCIETA',city:'NOLA'}]};
+ const before=JSON.stringify(data);freeze(data);freeze(catalog);
+ const r=deriveControlCenter({insights:data,customerStats:catalog,today}).review;
+ assert.equal(r.known,true);assert.equal(r.catalogKnown,true);assert.equal(r.partialCount,3);assert.equal(r.unlistedCount,3);
+ assert.equal(r.rows.length,3);assert.equal(r.coverageIncomplete,false);
+ const first=r.rows.find(x=>x.trip.id==='first');assert.deepEqual(first.unmatched,[{name:'BETA',city:'ROMA',position:'Seconda presa'}]);
+ assert.equal(first.missingAmount,true);assert.equal(r.rows.find(x=>x.trip.id==='same-id').trip.driverId,driverA);
+ assert.equal(JSON.stringify(data),before);assert(!('note' in first.trip));assert(!('amountCents' in first.trip));
+});
+test('review does not infer a missing company customer from a stale or unavailable catalog',()=>{
+ const data=insights([trip('t',driverA,today,0,{missingTariff:true})]);
+ for(const customerStats of [null,{verified:false,customers:[]},{customers:[]},{verified:true,customers:[{name:'INVALID'}]}]){
+  const r=deriveControlCenter({insights:data,customerStats,today}).review;
+  assert.equal(r.catalogKnown,false);assert.equal(r.unlistedCount,null);assert.equal(r.rows.length,1);assert.deepEqual(r.rows[0].unmatched,[]);
+ }
+});
+test('review refuses incomplete identity sets and labels unavailable coverage',()=>{
+ const data=insights([trip('t',driverA,today,0,{missingTariff:true})],{incompleteArchives:2});
+ assert.equal(deriveControlCenter({insights:data,today}).review.coverageIncomplete,true);
+ const invalid={...data,records:[...data.records,...data.records],summary:{trips:2}};
+ const r=deriveControlCenter({insights:invalid,today,customerStats:{verified:true,tariffSites:[],customers:[]}}).review;
+ assert.equal(r.known,false);assert.equal(r.partialCount,null);assert.equal(r.unlistedCount,null);assert.deepEqual(r.rows,[]);
+ const unknown=insights([trip('x',driverA,today,1000)]);
+ assert.equal(deriveControlCenter({insights:unknown,today}).review.partialCount,null);
+});
+test('a company tariff site is valid even without a shared Maps entry; a capped list stays unknown',()=>{
+ const data=insights([trip('t',driverA,today,2000,{client:'ALFA',city:'NAPOLI',missingTariff:false})]);
+ const r=deriveControlCenter({insights:data,customerStats:{verified:true,customers:[],tariffSites:[{name:'ALFA',city:'NAPOLI'}]},today}).review;
+ assert.equal(r.catalogKnown,true);assert.equal(r.rows.length,0);assert.equal(r.unlistedCount,0);
+ const capped=Array.from({length:500},(_,i)=>({name:'ALTRO '+i,city:'ROMA'}));
+ const limited=deriveControlCenter({insights:data,customerStats:{verified:true,customers:capped,tariffSites:[]},today}).review;
+ assert.equal(limited.catalogKnown,false);assert.equal(limited.unlistedCount,null);assert.equal(limited.rows.length,0);
+});

@@ -14,12 +14,13 @@ import {setupControlCenter} from '/amministratore/control-center-home.mjs';
 const today='2026-11-11',day=(offset)=>new Date(Date.parse(today+'T12:00:00Z')+offset*86400000).toISOString().slice(0,10);
 const D1='11111111-1111-4111-8111-111111111111',D2='22222222-2222-4222-8222-222222222222';
 const records=Array.from({length:45},(_,i)=>({id:'trip-'+i,driverId:i%2?D2:D1,driverName:i%2?'Lucia Bianchi':'Mario Rossi',date:day(-(i%30)),container:'TEST'+String(i).padStart(7,'0'),client:i===42?'<img src=x onerror=alert(1)>':i%3?'CLIENTE ALFA':'CLIENTE BETA',city:i%2?'ROMA':'NAPOLI',amountCents:1000+i,totalCents:1000+i,missingTariff:i===3,updatedAt:day(-(i%30))+'T08:00:00Z',services:[],note:'NOTA RISERVATA'}));
+records[3].secondClient='SEDE DA VERIFICARE';records[3].secondCity='NOLA';
 const sum=items=>({trips:items.length,days:new Set(items.map(x=>x.date)).size,drivers:new Set(items.map(x=>x.driverId)).size,totalCents:items.reduce((n,x)=>n+x.amountCents,0),missingTariffCount:items.filter(x=>x.missingTariff).length});
 const monthItems=records.filter(x=>x.date.startsWith('2026-11-'));
 const chart=items=>[...new Set(items.map(x=>x.date))].sort().map(date=>({date,count:items.filter(x=>x.date===date).length,totalCents:sum(items.filter(x=>x.date===date)).totalCents}));
 const report={month:'2026-11',reportedAt:'2026-11-11T10:00:00Z',summary:{...sum(monthItems),knownTotalCents:sum(monthItems).totalCents},drivers:[{id:D1,name:'Mario Rossi',active:true,trips:10,days:10,totalCents:10000},{id:D2,name:'Lucia Bianchi',active:false,trips:8,days:8,totalCents:8000}],chart:chart(monthItems),trips:monthItems.slice(0,2),incompleteArchives:0};
 const roster=[{phone:'+393331111111',firstName:'Mario',lastName:'Rossi',status:'active'},{phone:'+393332222222',firstName:'Lucia',lastName:'Bianchi',status:'disabled'}];
-const customers={customers:[{id:'site1',name:'CLIENTE ALFA',city:'NAPOLI',address:'VIA TEST 1',updatedAt:'2026-11-11T08:00:00Z'},{id:'site2',name:'CLIENTE BETA',city:'ROMA',address:'VIA TEST 2'}],unpriced:0};
+const customers={customers:[{id:'site1',name:'CLIENTE ALFA',city:'NAPOLI',address:'VIA TEST 1',updatedAt:'2026-11-11T08:00:00Z'},{id:'site2',name:'CLIENTE BETA',city:'ROMA',address:'VIA TEST 2'}],verified:true,tariffSites:[{name:'CLIENTE ALFA',city:'ROMA'},{name:'CLIENTE BETA',city:'NAPOLI'}],unpriced:0};
 const approvals=[{id:'approval1',name:'CLIENTE PROPOSTO',city:'CASERTA',driver:'Mario Rossi',submittedAt:'2026-11-11T09:00:00Z'}];
 const data={owner:'account:33333333-3333-4333-8333-333333333333',authorized:true,role:'admin',report,roster,customers,approvals,calls:[],requests:[],pending:[],defer:false,offline:false};
 const account={getAccountId:()=>data.owner,isVerified:()=>data.authorized,getRole:()=>data.role,hasSession:()=>true,companyInsights:async q=>{
@@ -33,19 +34,40 @@ const account={getAccountId:()=>data.owner,isVerified:()=>data.authorized,getRol
  await new Promise(r=>setTimeout(r,25));return result;
 }};
 const capture=(action,payload)=>data.calls.push({action,payload:payload??null});
-const home=setupControlCenter({account,authorized:()=>data.authorized&&data.role==='admin'&&!document.getElementById('dashboard').hidden&&!document.getElementById('dashboard').inert,getRoster:()=>data.roster,getReport:()=>data.report,getCustomers:()=>data.customers,getApprovals:()=>data.approvals,openView:(view,filters)=>capture(view,filters),openTrip:row=>capture('trip',row),openCustomer:row=>capture('customer',row),openApprovals:id=>capture('approvals',id),setReportFilters:filters=>{capture('reportFilters',filters);const month=filters.month||data.report?.month||report.month,driverId=filters.driverId||null,items=records.filter(x=>x.date.startsWith(month)&&(!driverId||x.driverId===driverId));data.report={...report,month,driverId,summary:{...sum(items),knownTotalCents:sum(items).totalCents},chart:chart(items),trips:items.slice(0,2)};}});
+const home=setupControlCenter({account,authorized:()=>data.authorized&&data.role==='admin'&&!document.getElementById('dashboard').hidden&&!document.getElementById('dashboard').inert,getRoster:()=>data.roster,getReport:()=>data.report,getCustomers:()=>data.customers,getApprovals:()=>data.approvals,openView:(view,filters)=>capture(view,filters),openTrip:row=>capture('trip',row),openTripReview:row=>capture('review',row),openCustomer:row=>capture('customer',row),openApprovals:id=>capture('approvals',id),setReportFilters:filters=>{capture('reportFilters',filters);const month=filters.month||data.report?.month||report.month,driverId=filters.driverId||null,items=records.filter(x=>x.date.startsWith(month)&&(!driverId||x.driverId===driverId));data.report={...report,month,driverId,summary:{...sum(items),knownTotalCents:sum(items).totalCents},chart:chart(items),trips:items.slice(0,2)};}});
 window.__ccQA={data,home,records,monthItems,sum,report,roster,customers,approvals};
 home.refresh();
 window.__ccReady=true;
 `;
 const shell=`<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/amministratore/admin.css"><link rel="stylesheet" href="/amministratore/control-center-home.css"><link rel="stylesheet" href="/amministratore/dashboard-refresh.css"></head><body><main class="container"><div id="dashboard" data-view="overview"><section id="report-panel"><section id="control-center-home"></section></section></div></main><script type="module" src="/fixture.mjs"></script></body></html>`;
+const adminHTML=await readFile(resolve(root,'amministratore/index.html'),'utf8');
+const recordsPanel=adminHTML.slice(adminHTML.indexOf('<section id="admin-records-panel"'),adminHTML.indexOf('<section id="report-panel"')).replace(' aria-labelledby="records-title" hidden',' aria-labelledby="records-title"');
+const recordShell='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><div id="dashboard" data-view="records">'+recordsPanel+'</div><script type="module" src="/review-records.mjs"></script>';
+const recordFixture=String.raw`
+import {setupDriverRecords} from '/amministratore/driver-records.mjs';
+import {emptyState,createTrip} from '/shared/domain.mjs';
+const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222';
+const makeArchive=(client,container)=>{const state=emptyState();state.trips=[createTrip({id:'same-trip',date:'2026-11-11',client,city:'NOLA',container,services:[]},state)];return {state,revision:7,updatedAt:'2026-11-11T09:00:00Z'};};
+const archives={[a]:makeArchive('CLIENTE A','CONTAINER A'),[b]:makeArchive('CLIENTE B','CONTAINER B')};
+const q={owner:'admin-demo',role:'admin',calls:[],defer:false,pending:[]};
+const account={isVerified:()=>q.role==='admin',getRole:()=>q.role,getAccountId:()=>q.owner,
+ adminRecords:async(action,args)=>{q.calls.push([action,args]);
+  if(action==='list')return {drivers:[{id:a,name:'Autista demo'},{id:b,name:'Autista demo'}]};
+  if(action==='read'){const result={archive:archives[args.driverId],audit:[]};
+   if(q.defer)return new Promise(resolve=>q.pending.push(()=>resolve(result)));return result;}
+  throw Error('Unexpected mutation');
+ },companyTariffs:async()=>({tariffs:[]})};
+const records=setupDriverRecords(account);window.__reviewRecords={records,q,a,b};
+`;
 const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 let outside=0;
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(path==='/fixture'){res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'}).end(shell);return;}
  if(path==='/fixture.mjs'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(fixture);return;}
- const target=resolve(root,path.slice(1));if(!target.startsWith(root+sep)){res.writeHead(403).end();return;}
+ if(path==='/review-records'){res.writeHead(200,{'Content-Type':'text/html'}).end(recordShell);return;}
+ if(path==='/review-records.mjs'){res.writeHead(200,{'Content-Type':'text/javascript'}).end(recordFixture);return;}
+ const target=resolve(root,path.replace(/^\/LTS-Registro-Viaggi\//,'/').slice(1));if(!target.startsWith(root+sep)){res.writeHead(403).end();return;}
  try{const body=await readFile(target);res.writeHead(200,{'Content-Type':mime[extname(target)]||'application/octet-stream','Cache-Control':'no-store'}).end(body);}catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -72,6 +94,20 @@ try{
  assert.equal(await page.locator('#cc-kpi-tripsMonth .cc-kpi-value').textContent(),String(expectedMonthly.trips));
  assert.equal(await page.locator('#cc-kpi-faresMonthCents .cc-kpi-value').textContent(),expectedMonthly.money);
  assert.equal(await page.locator('#cc-kpi-anomalies .cc-kpi-value').textContent(),'2');
+ await page.locator('#cc-review-filter').selectOption('amount');
+ assert.equal(await page.locator('.cc-review-row').count(),1);
+ assert.match(await page.locator('.cc-review-row').textContent(),/Importo parziale/);
+ assert.match(await page.locator('.cc-review-row').textContent(),/SEDE DA VERIFICARE/);
+ await page.locator('.cc-review-open').click();
+ const chosen=await page.evaluate(()=>window.__ccQA.data.calls.at(-1));
+ assert.equal(chosen.action,'review');assert.equal(chosen.payload.id,'trip-3');
+ assert.equal(chosen.payload.driverId,'22222222-2222-4222-8222-222222222222');
+ await page.locator('#cc-review-filter').selectOption('customer');
+ assert.equal(await page.locator('.cc-review-row').count(),2);
+ assert(!await page.locator('.cc-review-row img').count());
+ await page.locator('#cc-review-filter').selectOption('all');
+ note('worklist consolidates issues, filters correctly, routes exact driver and trip identity without writes');
+
  assert.match(await page.locator('.cc-value-note').textContent(),/non sono fatture emesse o importi incassati/);
  assert.equal(await page.locator('#control-center-home img[src=x]').count(),0);assert.equal(dialogs,0);note('untrusted names remain text, never HTML');
  await page.locator('#cc-kpi-driversActive').click();assert.equal(await page.evaluate(()=>window.__ccQA.data.calls.at(-1).action),'drivers');
@@ -102,6 +138,8 @@ try{
  await page.waitForFunction(()=>document.getElementById('control-center-home').getAttribute('aria-busy')==='false');
  await page.locator('#cc-global-search').fill('');
  note('archive changes outside the loaded page refresh search even when all totals stay identical');
+ assert.equal(await page.locator('#cc-shortcuts').getAttribute('open'),null);
+ await page.locator('#cc-shortcuts > summary').click();
  await page.locator('#cc-customize-actions summary').click();
  const row=page.locator('[data-editor-action="drivers"]');
  await row.locator('[data-action-move="down"]').click();
@@ -186,12 +224,55 @@ try{
  await page.evaluate(()=>{const q=window.__ccQA;q.data.role='driver';window.dispatchEvent(new Event('lts-admin-data-refreshed'));});
  await page.waitForFunction(()=>[...document.querySelectorAll('.cc-kpi-value')].every(node=>node.textContent==='—'));
  assert(!/Mario Rossi|CLIENTE ALFA|TEST000/.test(await page.locator('#control-center-home').textContent()));
+ await page.locator('#cc-shortcuts').evaluate(node=>node.open=true);
  await page.locator('#cc-quick-actions button').first().click();assert.equal(await page.evaluate(()=>window.__ccQA.data.calls.length),beforeDemotion);
  note('role demotion clears private data and blocks administrative actions');
  await page.evaluate(()=>{const q=window.__ccQA;q.data.role='admin';q.home.refresh();});
  await page.waitForFunction(()=>document.querySelector('#cc-kpi-anomalies .cc-kpi-value').textContent==='2');
  await page.evaluate(()=>{const q=window.__ccQA;q.data.authorized=false;q.home.reset();});
  assert(!/Mario Rossi|CLIENTE ALFA|TEST000/.test(await page.locator('#control-center-home').textContent()));note('reset removes private data after authorization loss');
+ assert.equal(errors.length,0,errors.join('; '));assert.equal(outside,0);
+ if(process.env.LTS_REVIEW_PREVIEW){
+  await page.evaluate(()=>{const q=window.__ccQA;q.data.authorized=true;q.data.role='admin';q.home.refresh();});
+  await page.waitForFunction(()=>document.querySelector('.cc-review-open'));
+  await page.locator('#cc-review-filter').selectOption('amount');
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#cc-review-card').scrollIntoViewIfNeeded();
+  await page.locator('#cc-review-card').screenshot({path:process.env.LTS_REVIEW_PREVIEW+'-Android.png'});
+  await page.setViewportSize({width:1280,height:960});
+  await page.locator('#cc-review-card').scrollIntoViewIfNeeded();
+  await page.locator('.cc-operations').screenshot({path:process.env.LTS_REVIEW_PREVIEW+'-PC.png'});
+ }
+ await page.goto(origin+'/review-records',{waitUntil:'networkidle'});
+ await page.waitForFunction(()=>window.__reviewRecords);
+ await page.evaluate(()=>{const {records,b}=window.__reviewRecords;records.openForTrip({driverId:b,id:'same-trip'});});
+ await page.waitForFunction(()=>!document.getElementById('records-editor').hidden);
+ assert.equal(await page.locator('#records-editor [name="client"]').inputValue(),'CLIENTE B');
+ assert.equal(await page.locator('#records-editor [name="container"]').inputValue(),'CONTAINER B');
+ assert.equal(await page.evaluate(()=>window.__reviewRecords.q.calls.filter(x=>x[0]==='read').at(-1)[1].driverId),'22222222-2222-4222-8222-222222222222');
+ await page.evaluate(()=>{const {records,a}=window.__reviewRecords;records.openForTrip({driverId:a,id:'deleted'});});
+ await page.waitForFunction(()=>document.getElementById('records-status').textContent.includes('non è più disponibile'));
+ assert.equal(await page.locator('#records-editor').isVisible(),false);
+ await page.evaluate(()=>window.__reviewRecords.records.openForTrip({driverId:'absent',id:'same-trip'}));
+ await page.waitForFunction(()=>document.getElementById('records-status').textContent.includes('Nessun altro archivio'));
+ assert.equal(await page.locator('#records-driver').inputValue(),'');
+ assert.equal(await page.locator('#records-editor').isVisible(),false);
+ await page.evaluate(()=>{const {records,q,a,b}=window.__reviewRecords;q.defer=true;records.openForTrip({driverId:a,id:'same-trip'});});
+ await page.waitForFunction(()=>window.__reviewRecords.q.pending.length===1);
+ await page.evaluate(()=>{const {records,q,b}=window.__reviewRecords;q.defer=false;records.openForTrip({driverId:b,id:'same-trip'});q.pending.shift()();});
+ await page.waitForFunction(()=>document.querySelector('#records-editor [name="client"]')?.value==='CLIENTE B');
+ assert.equal(await page.locator('#records-editor [name="container"]').inputValue(),'CONTAINER B');
+ await page.evaluate(()=>{const {records,q,a}=window.__reviewRecords;q.defer=true;records.openForTrip({driverId:a,id:'same-trip'});});
+ await page.waitForFunction(()=>window.__reviewRecords.q.pending.length===1);
+ await page.evaluate(()=>{const {q}=window.__reviewRecords;q.owner='another-admin';q.defer=false;q.pending.shift()();});
+ await page.waitForTimeout(100);
+ assert.equal(await page.locator('#records-editor').isVisible(),false);
+ await page.evaluate(()=>{const {records,q,b}=window.__reviewRecords;q.owner='admin-demo';records.openForTrip({driverId:b,id:'same-trip'});});
+ await page.waitForFunction(()=>document.querySelector('#records-editor [name="client"]')?.value==='CLIENTE B');
+ assert.deepEqual(await page.evaluate(()=>window.__reviewRecords.q.calls.map(x=>x[0]).filter(x=>!['list','read'].includes(x))),[]);
+ await page.evaluate(()=>{const {records,q,a}=window.__reviewRecords;q.role='driver';records.openForTrip({driverId:a,id:'same-trip'});});
+ assert.equal(await page.locator('#records-editor [name="client"]').inputValue(),'CLIENTE B');
+ note('real archive editor opens only requested driver and exact trip, handles deletion, missing driver, stale response and demotion without mutation');
  assert.equal(errors.length,0,errors.join('; '));assert.equal(outside,0);
  const report={engine,passed:passed.length,scenarios:passed,page_errors:errors,production_network_requests:outside,physical_android_iphone_tested:false};
  const output=process.env.LTS_CONTROL_REPORT;if(output){await mkdir(resolve(output,'..'),{recursive:true});await writeFile(output,JSON.stringify(report,null,2)+'\n');}

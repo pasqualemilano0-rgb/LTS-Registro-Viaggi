@@ -163,6 +163,38 @@ function uniqueOptions(values){
  return [...new Set(values.filter(value=>typeof value==='string'&&value.trim().length>0))].sort(compare);
 }
 
+/** Worklist over the same already-authorized period. A name/city absent from
+ * the loaded shared directory is a review hint, not proof of an invalid site.
+ * Historical partial amounts are never recalculated here. */
+export function deriveTripReview(insights,customerStats){
+ const recordsKnown=hasCompleteInsightRecords(insights);
+ const key=(name,city)=>JSON.stringify([name,city].map(v=>String(v??'').normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleUpperCase('it-IT')));
+ const validSites=rows=>Array.isArray(rows)&&rows.every(c=>typeof c?.name==='string'&&c.name.trim()&&typeof c.city==='string'&&c.city.trim());
+ const catalogKnown=customerStats?.verified===true&&validSites(customerStats.customers)&&customerStats.customers.length<500
+  &&validSites(customerStats.tariffSites);
+ const sites=catalogKnown?new Set([...customerStats.customers,...customerStats.tariffSites].map(c=>key(c.name,c.city))):null;
+ if(!recordsKnown)return {known:false,catalogKnown,coverageIncomplete:true,rows:[],partialCount:null,unlistedCount:null};
+ const rows=[];let partialCount=0,unlistedCount=0;
+ for(const trip of insights.records){
+  const missingAmount=trip.missingTariff===true;
+  const unmatched=[];
+  const check=(name,city,position)=>{
+   if(!sites||typeof name!=='string'||!name.trim()||typeof city!=='string'||!city.trim())return;
+   if(!sites.has(key(name,city)))unmatched.push({name,city,position});
+  };
+  check(trip.client,trip.city,'Prima presa');check(trip.secondClient,trip.secondCity,'Seconda presa');
+  if(missingAmount)partialCount++;
+  if(unmatched.length)unlistedCount++;
+  if(missingAmount||unmatched.length)rows.push({trip:{id:trip.id,driverId:trip.driverId,date:trip.date,
+   driverName:text(trip.driverName),client:text(trip.client),city:text(trip.city),container:text(trip.container)},
+   missingAmount,unmatched});
+ }
+ rows.sort((a,b)=>Number(b.missingAmount)-Number(a.missingAmount)||b.trip.date.localeCompare(a.trip.date)||compare(a.trip.driverId,b.trip.driverId)||compare(a.trip.id,b.trip.id));
+ return {known:true,catalogKnown,coverageIncomplete:insights.incompleteArchives!==0,rows,
+  partialCount:insights.records.every(t=>typeof t.missingTariff==='boolean')?partialCount:null,
+  unlistedCount:catalogKnown?unlistedCount:null};
+}
+
 /** No identity joins by name: roster phones and report UUIDs remain separate. */
 export function deriveControlCenter({roster=null,report=null,insights=null,customerStats=null,
  approvals=null,today=romeDate()}={}){
@@ -186,6 +218,7 @@ export function deriveControlCenter({roster=null,report=null,insights=null,custo
    tripsToday:todayTrips(report,today),tripsMonth:reportMonthKnown?integer(report?.summary?.trips):null,
    faresMonthCents:monthCents,companyCustomers:customers?customers.length:null,
    anomalies:totalAlerts,pendingApprovals:pending?pending.length:null},
+  review:deriveTripReview(insights,customerStats),
   month,today,monthPartial,partial:insights?.partial===true||(missing!==null&&missing>0)||(unreadable!==null&&unreadable>0),
   missingTariffCount:missing,incompleteArchives:unreadable,
   reportedAt:typeof report?.reportedAt==='string'?report.reportedAt:null,

@@ -1,6 +1,6 @@
 /** Administrative Home. Read-only views over existing, MFA-protected APIs. */
 import {ADMIN_ACTIONS,normalizeActionPreferences,deriveControlCenter,searchAuthorized,
- isCalendarDay,romeDate} from './control-center-model.mjs?v=20261111-control-center-v1';
+ isCalendarDay,romeDate} from './control-center-model.mjs?v=20261228-admin-review-v1';
 
 const byId=id=>document.getElementById(id);
 const text=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=String(value);return n;};
@@ -29,13 +29,13 @@ const noop=()=>{};
 
 export function setupControlCenter({account,authorized=()=>false,getRoster=()=>null,getReport=()=>null,
  getCustomers=()=>null,getApprovals=()=>null,openView=noop,openTrip=noop,openCustomer=noop,
- openApprovals=noop,setReportFilters=noop}={}){
+ openApprovals=noop,setReportFilters=noop,openTripReview=noop}={}){
  const host=byId('control-center-home'),dashboard=byId('dashboard');
  if(!host||!dashboard)return {refresh:noop,reset:noop,openCustomers:noop};
  const nodes={},signatures=new Map(),requests=new Map();
  let owner=null,insights=null,insightQuery=null,insightKey=null,desiredKey=null,requestSeq=0,queue=false,selectedTrendDay=29;
  let loadedReportStamp=null,lastFetchAt=0,error='',loading=false,preferences=normalizeActionPreferences();
- let model=deriveControlCenter(),mounted=false,changingFilters=false;
+ let model=deriveControlCenter(),mounted=false,changingFilters=false,reviewFilter='all',reviewLimit=6;
  const originalToday=()=>romeDate()||new Date().toISOString().slice(0,10);
  const ownerId=()=>typeof account?.getAccountId==='function'?account.getAccountId():null;
  const verified=()=>account?.isVerified?.()===true&&account?.getRole?.()==='admin';
@@ -81,13 +81,27 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
   nodes.kpis={};
   for(const [id,label,kind,tone,handler]of specifications){const card=button('',act(handler),'cc-kpi');card.id='cc-kpi-'+id;card.dataset.tone=tone;const top=text('span','cc-kpi-top');top.append(icon(kind),text('span','cc-kpi-label',label));const value=text('strong','cc-kpi-value','—'),hint=text('span','cc-kpi-hint','In attesa dei dati');card.append(top,value,hint);nodes.kpis[id]={card,value,hint};kpis.append(card);}
   host.append(kpis,text('p','cc-value-note','Valori delle tariffe registrate nei viaggi: non sono fatture emesse o importi incassati.'));
-  const quick=section('Azioni rapide','Scegli le attività da tenere a portata di mano.');quick.classList.add('cc-quick');
+  const quick=document.createElement('details');quick.className='cc-chart-card cc-quick';quick.id='cc-shortcuts';
+  const quickSummary=text('summary','cc-shortcuts-summary','Scorciatoie personalizzabili');quick.append(quickSummary);
+  quick.append(text('p','cc-chart-caption','I comandi principali sono nel menu. Qui puoi tenere soltanto quelli che usi più spesso.'));
   const editor=document.createElement('details');editor.id='cc-customize-actions';editor.className='cc-action-editor';editor.append(text('summary','','Personalizza azioni'));nodes.editorBody=text('div','cc-action-editor-body');editor.append(nodes.editorBody);nodes.actions=text('div','cc-quick-grid');nodes.actions.id='cc-quick-actions';quick.append(nodes.actions,editor);host.append(quick,toolbar);
   const charts=text('section','cc-chart-grid');charts.setAttribute('aria-label','Grafici interattivi');
   const chartSpecs=[['daily','Viaggi negli ultimi 30 giorni','Tocca un giorno per aprire i viaggi registrati.'],['drivers','Viaggi per autista','Dati del periodo e dei filtri selezionati.'],['monthly','Confronto tra mesi','Mesi completi: si applica il filtro autista, non cliente o località.'],['client-values','Valore tariffe per cliente','Somma degli importi registrati nel periodo selezionato.'],['clients','Clienti più utilizzati','Numero di viaggi nel periodo selezionato.'],['cities','Località più frequenti','Numero di viaggi nel periodo selezionato.'],['anomalies','Anomalie e dati incompleti','Segnalazioni restituite dal sistema, da verificare.']];
   for(const [id,title,subtitle]of chartSpecs){const box=section(title,subtitle,null);box.dataset.chart=id;const content=text('div',id==='daily'?'cc-day-chart':'cc-chart-bars');content.id='cc-chart-'+id;nodes[content.id]=content;box.append(content);charts.append(box);}
   const operations=text('section','cc-operations');operations.setAttribute('aria-label','Centro operativo');
-  operations.append(listSection('Ultimi viaggi','cc-recent-trips','Apri il singolo inserimento per controllarne i dettagli.'),listSection('Richieste clienti','cc-pending-approvals','Proposte in attesa della verifica amministrativa.'),listSection('Da verificare','cc-alerts','Anomalie e archivi segnalati dal sistema.'),listSection('Ultimi aggiornamenti','cc-company-updates','Date di aggiornamento presenti nei record caricati.'));
+  const review=listSection('Da verificare','cc-alerts','Clienti, importi e altre segnalazioni dei viaggi del periodo.');review.id='cc-review-card';
+  const reviewControls=text('div','cc-review-controls');
+  const reviewLabel=text('label','','Mostra');reviewLabel.htmlFor='cc-review-filter';
+  const reviewSelect=document.createElement('select');reviewSelect.id='cc-review-filter';
+  for(const [key,label]of [['all','Tutti i viaggi da verificare'],['customer','Cliente non trovato nel catalogo'],['amount','Importo parziale']]){
+   const opt=text('option','',label);opt.value=key;reviewSelect.append(opt);
+  }
+  reviewSelect.addEventListener('change',()=>{if(!canAct())return;reviewFilter=reviewSelect.value;reviewLimit=6;renderReview();});
+  nodes.reviewSelect=reviewSelect;reviewLabel.append(reviewSelect);
+  nodes.reviewStatus=text('p','cc-status-note','Verifica dei dati in corso.');nodes.reviewStatus.setAttribute('role','status');
+  reviewControls.append(reviewLabel,nodes.reviewStatus);
+  review.insertBefore(reviewControls,nodes['cc-alerts']);
+  operations.append(review,listSection('Ultimi viaggi','cc-recent-trips','Apri il singolo inserimento per controllarne i dettagli.'),listSection('Richieste clienti','cc-pending-approvals','Proposte in attesa della verifica amministrativa.'),listSection('Ultimi aggiornamenti','cc-company-updates','Date di aggiornamento presenti nei record caricati.'));
   host.append(operations,charts);search.addEventListener('input',renderSearch);setDefaultFilters();renderActions();
  }
  function setDefaultFilters(){const today=originalToday();nodes['cc-month'].value=today.slice(0,7);nodes['cc-from'].value=shift(today,-29);nodes['cc-to'].value=today;for(const idof of ['cc-driver','cc-client','cc-city'])nodes[idof].value='';changingFilters=false;}
@@ -209,10 +223,51 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
  }
  function operation(id,rows,render,emptyLabel){patch(id,rows,()=>{const root=nodes[id];root.replaceChildren();if(!rows.length){root.append(text('p','cc-chart-empty',emptyLabel));return;}for(const row of rows)root.append(render(row));});}
  function operationButton(title,details,handler){const b=button('',act(handler),'cc-operation');const copy=text('span','cc-operation-copy');copy.append(text('strong','',title),text('small','',details));b.append(copy,icon('arrow'));return b;}
+ function renderReview(){
+  const target=nodes['cc-alerts'],review=model.review;
+  const stale=showingPreviousScope()||Boolean(error)||loading;
+  const filtered=review.rows.filter(row=>reviewFilter==='all'||(reviewFilter==='customer'?row.unmatched.length>0:row.missingAmount));
+  const identities=new Set(review.rows.filter(r=>r.missingAmount).map(r=>JSON.stringify([r.trip.driverId,r.trip.id])));
+  const other=model.operations.alerts.filter(alert=>!(alert.type==='tariff'&&identities.has(JSON.stringify([alert.driverId,alert.tripId]))));
+  const count=review.known?review.rows.length+' viaggi da verificare nei dati caricati':'Viaggi non ancora verificabili';
+  nodes.reviewStatus.textContent=count+' · '+(review.catalogKnown?'Catalogo e tariffe aziendali confrontati':'Catalogo non disponibile o da aggiornare')+
+   (review.coverageIncomplete?' · Copertura archivi non completa':'')+(review.partialCount===null?' · Stato importi non interamente disponibile':'')+(stale?' · Ultimi dati disponibili':'')+
+   '. Il confronto riguarda solo il periodo e i filtri visualizzati.';
+  patch('cc-alerts',{filtered,other,reviewFilter,reviewLimit,stale,known:review.known,scope:model.scope.alertsTruncated},()=>{
+   target.replaceChildren();
+   for(const row of filtered.slice(0,reviewLimit)){
+    const trip=row.trip;
+    const card=text('article','cc-review-row');
+    const top=text('div','cc-review-title');
+    top.append(text('strong','',trip.client+' · '+trip.city),text('small','',trip.driverName+' · '+dateLabel(trip.date)+' · '+trip.container));
+    const reasons=text('ul','cc-review-reasons');
+    if(row.missingAmount)reasons.append(text('li','','Importo parziale · tariffa o extra da completare'));
+    for(const entry of row.unmatched)reasons.append(text('li','',entry.position+': '+entry.name+' · '+entry.city+' non trovata nel catalogo caricato'));
+    const action=button('Apri correzione',act(()=>{if(!showingPreviousScope()&&!loading&&!error)openTripReview(trip);}),'button outline cc-review-open');
+    action.setAttribute('aria-label','Apri correzione '+trip.container+' · '+trip.driverName+' · '+dateLabel(trip.date));
+    action.disabled=stale;
+    card.append(top,reasons,action);target.append(card);
+   }
+   if(!filtered.length)target.append(text('p','cc-chart-empty',review.known?'Nessun viaggio corrisponde a questo filtro nei dati caricati.':'Attendi il caricamento del periodo.'));
+   if(filtered.length>reviewLimit){
+    const more=button('Mostra altri '+(filtered.length-reviewLimit),act(()=>{reviewLimit+=6;renderReview();}),'button outline');target.append(more);
+   }
+   if(reviewFilter==='all'){
+    if(other.length)target.append(text('h3','cc-other-alerts','Altre segnalazioni'));
+    for(const row of other){
+     target.append(operationButton(row.detail||'Segnalazione da verificare',row.type==='sync'?'Archivio senza aggiornamenti recenti; non indica la coda del telefono.':row.date?dateLabel(row.date):'Controlla i dati sincronizzati.',()=>{
+      const record=row.driverId&&row.tripId&&model.scope.recordsComplete?insights.records.find(item=>item.driverId===row.driverId&&item.id===row.tripId):null;
+      if(record)openTrip(record);else route('alerts',{...shownQuery(),driverId:row.driverId||null,alertType:row.type,fromDate:row.date||shownQuery().fromDate,toDate:row.date||shownQuery().toDate});
+     }));
+    }
+    if(model.scope.alertsTruncated)target.append(text('p','cc-status-note','Altre segnalazioni disponibili nel Centro anomalie.'));
+   }
+  });
+ }
  function renderOperations(){
   operation('cc-recent-trips',model.recentTrips,row=>operationButton(row.container||'Viaggio registrato',dateLabel(row.date)+' · '+(row.client||'Cliente non indicato')+' · '+(row.driverName||''),()=>openTrip(row)),model.scope.tripSearch==='unavailable'?'Viaggi non ancora disponibili.':'Nessun viaggio nel periodo selezionato.');
   operation('cc-pending-approvals',model.operations.approvals,row=>operationButton(row.name||'Richiesta cliente',(row.city||'Località non indicata')+(row.submittedAt&&stamp(row.submittedAt)?' · '+stamp(row.submittedAt):''),()=>openApprovals(row.id)),model.kpis.pendingApprovals===null?'Richieste non ancora verificate.':'Nessuna richiesta in attesa.');
-  operation('cc-alerts',model.operations.alerts,row=>operationButton(row.detail||'Segnalazione da verificare',row.type==='sync'?'Archivio senza aggiornamenti recenti; non indica la coda del telefono.':row.date?dateLabel(row.date):'Controlla i dati sincronizzati.',()=>{const record=row.driverId&&row.tripId&&model.scope.recordsComplete?insights.records.find(item=>item.driverId===row.driverId&&item.id===row.tripId):null;if(record)openTrip(record);else route('alerts',{...shownQuery(),driverId:row.driverId||null,alertType:row.type,fromDate:row.date||shownQuery().fromDate,toDate:row.date||shownQuery().toDate});}),model.kpis.anomalies===0?'Nessuna anomalia nei dati controllati.':'Segnalazioni non ancora disponibili.');
+  renderReview();
   operation('cc-company-updates',model.operations.updates,row=>operationButton(row.label,stamp(row.at)||'Data non disponibile',()=>row.kind==='trip'?openTrip(row.row):openCustomer(row.row)),'Nessuna data di aggiornamento disponibile nei record caricati.');
  }
  function renderSearch(){
@@ -237,7 +292,7 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
   if(!force&&key===insightKey&&insights)return true;
   const current=requests.get(key);
   if(current){await current;return key===insightKey;}
-  const sequence=requestSeq;loading=true;error='';renderStatus();
+  const sequence=requestSeq;loading=true;error='';renderStatus();renderReview();
   const work=(async()=>{
    try{
     const result=await Promise.resolve().then(()=>account.companyInsights(value));
@@ -248,7 +303,7 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
     insights=result;insightQuery={...value};insightKey=key;lastFetchAt=Date.now();loading=false;changingFilters=false;error='';renderSnapshots();return true;
    }catch(err){
     if(!verified()||dashboard.hidden||ownerId()!==expectedOwner||expectedOwner!==owner||sequence!==requestSeq||desiredKey!==key)return false;
-    loading=false;error=err?.message||'Analisi non disponibili. Riprova senza cambiare schermata.';renderStatus();return false;
+    loading=false;error=err?.message||'Analisi non disponibili. Riprova senza cambiare schermata.';renderStatus();renderReview();return false;
    }finally{if(requests.get(key)===work)requests.delete(key);}
   })();
   requests.set(key,work);return work;
@@ -269,9 +324,9 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
   else if(forceInsights||!insights||changed&&reportIsNewer)void loadInsights({force:forceInsights||changed});
  }
  function reset(){
-  requestSeq++;requests.clear();owner=null;insights=null;insightQuery=null;insightKey=null;selectedTrendDay=29;desiredKey=null;loadedReportStamp=null;lastFetchAt=0;error='';loading=false;changingFilters=false;model=deriveControlCenter();preferences=normalizeActionPreferences();signatures.clear();
+  requestSeq++;requests.clear();owner=null;insights=null;insightQuery=null;insightKey=null;selectedTrendDay=29;desiredKey=null;loadedReportStamp=null;lastFetchAt=0;error='';loading=false;changingFilters=false;model=deriveControlCenter();preferences=normalizeActionPreferences();reviewFilter='all';reviewLimit=6;signatures.clear();
   if(!mounted)return;
-  nodes.search.value='';nodes.searchResults.replaceChildren();nodes.searchResults.hidden=true;setDefaultFilters();
+  nodes.search.value='';byId('cc-shortcuts').open=false;nodes.reviewSelect.value='all';nodes.reviewStatus.textContent='Verifica dei dati in corso.';nodes.searchResults.replaceChildren();nodes.searchResults.hidden=true;setDefaultFilters();
   for(const itemof of Object.values(nodes.kpis)){itemof.value.textContent='—';itemof.hint.textContent='In attesa dei dati';}
   for(const id of ['cc-driver','cc-client','cc-city']){nodes[id].replaceChildren();const option=text('option','','Tutti');option.value='';nodes[id].append(option);}
   for(const id of ['cc-chart-daily','cc-chart-drivers','cc-chart-monthly','cc-chart-client-values','cc-chart-clients','cc-chart-cities','cc-chart-anomalies','cc-recent-trips','cc-pending-approvals','cc-alerts','cc-company-updates'])nodes[id].replaceChildren();
