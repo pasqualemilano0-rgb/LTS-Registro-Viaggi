@@ -221,6 +221,8 @@ jobs:
           LTS_CONTROL_REPORT="$PWD/browser-evidence/control-center-chromium.json" node tests/control-center-browser.mjs
           node tests/qa-register-browser.mjs
           node tests/qa-cnt-browser.mjs
+          node tests/qa-tfg-uniform-refresh-browser.mjs
+          node tests/qa-sct-uniform-browser.mjs
           node tests/qa-offline-worker-browser.mjs
           node tests/qa-admin-installable-browser.mjs
           node tests/qa-offline-store-browser.mjs

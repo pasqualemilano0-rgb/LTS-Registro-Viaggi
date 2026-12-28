@@ -61,9 +61,8 @@ input.addEventListener('keydown',event=>{
   }
 });
 button.addEventListener('click',()=>{
-  const entries=[...get('sct-vessel-list').querySelectorAll('button[data-vessel-index]')];
-  const count=get('sct-vessel-count').textContent;
-  if(input.value.trim() && entries.length===1 && count.startsWith('1 ')){
+  const entries=[...get('sct-vessel-list').querySelectorAll('button[data-sct-exact=true]')];
+  if(input.value.trim() && entries.length===1){
     entries[0].click();
   }else{
     found.scrollIntoView({behavior:'smooth',block:'start'});

@@ -80,8 +80,8 @@ if(MAINTENANCE_ENABLED){
   if(isPortiSundayInRome()){closed=true;clearTimeout(timeout);showMaintenance('sunday');notifyParent('lts-porti-rendered');return;}
   authorized=true;clearTimeout(timeout);
   try{
-   await import('./porti/app.js?v=20261228-cnt-eta-history-v1');
-   await import('./porti/driver-ui.mjs?v=20261031-v44');
+   await import('./porti/app.js?v=20261228-porti-uniform-v1');
+   await import('./porti/driver-ui.mjs?v=20261228-porti-uniform-v1');
    document.body.hidden=false;
    notifyParent('lts-porti-rendered');
   }catch{
