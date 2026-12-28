@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-28T15:30:16.291Z",
+  "acquired_at": "2026-12-28T16:00:16.221Z",
   "rows": [
     {
       "vessel": "MSC MARIA ELENA",
@@ -215,23 +215,6 @@
       "category": "PREVISTE",
       "voyage_id": "202600428",
       "carrier": "X-PRESS CONTAINER LINE",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "",
-      "closing": "",
-      "notes": "ONLY DISCHARGE",
-      "source_conflict": false
-    },
-    {
-      "vessel": "U STORK",
-      "voyage": "001",
-      "eta": "2027-01-02 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600430",
-      "carrier": "UNITED FEEDER SERVICES",
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
