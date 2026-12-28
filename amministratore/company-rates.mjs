@@ -88,6 +88,17 @@ export function setupCompanyRates(account){
   get('company-rates-editor').scrollIntoView({block:'start',behavior:'smooth'});
   amount.focus({preventScroll:true});
  }
+ /** Prepare without a write, only after the existing verified company read.
+  * A concurrent rate creation is a reason to return to the historical trip,
+  * not to preselect an edit that could alter a company-wide tariff. */
+ function prepareMissingSite(site){
+  if(!authorized()||get('dashboard').inert||busy||!ratesLoaded||!sitesLoaded||
+     typeof site?.name!=='string'||typeof site?.city!=='string'||
+     site.name.trim().length<2||site.name.length>500||site.city.trim().length<2||site.city.length>500)return 'unavailable';
+  if(rateForSite(site))return 'existing';
+  if(client.value.trim()||city.value.trim()||amount.value.trim()||editing)return 'draft';
+  prefillSite(site);return 'prepared';
+ }
  function renderRates(term){
   const visible=rows.filter(rate=>clean(rate.client+' '+rate.city).includes(term));
   count.textContent=rows.length+' tariffe aziendali · '+visible.length+' visualizzate';
@@ -245,5 +256,5 @@ export function setupCompanyRates(account){
   }
  });
  reset();
- return {load,reset,prefillSite,focusMaps(){maps.focus();},focusManual(){manual.focus();}};
+ return {load,reset,prefillSite,prepareMissingSite,isSaving:()=>busy,focusMaps(){maps.focus();},focusManual(){manual.focus();}};
 }

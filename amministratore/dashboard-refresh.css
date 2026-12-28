@@ -291,3 +291,11 @@
   scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom,0px));
  }
 }
+
+/* Guided tariff task uses the existing editor and a session-only return link. */
+#dashboard .company-rate-review{display:grid;gap:8px;padding:13px;border:1px solid #d5e4e9;border-radius:12px;background:#eaf5f6;margin-bottom:15px;overflow-wrap:anywhere}
+#dashboard .company-rate-review[hidden],#dashboard .records-site-rate-task[hidden],#dashboard #company-rate-review-retry[hidden]{display:none!important}
+#dashboard .company-rate-review strong{font-size:15px;color:#174b5c}
+#dashboard .company-rate-review p{margin:0;font-size:12px;color:#315b69}
+#dashboard .company-rate-review-actions{display:flex;flex-wrap:wrap;gap:8px}
+#dashboard .records-site-rate-task{min-height:44px;width:100%;margin-top:5px}
