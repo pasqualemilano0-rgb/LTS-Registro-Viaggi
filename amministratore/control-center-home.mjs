@@ -81,7 +81,9 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
   nodes.kpis={};
   for(const [id,label,kind,tone,handler]of specifications){const card=button('',act(handler),'cc-kpi');card.id='cc-kpi-'+id;card.dataset.tone=tone;const top=text('span','cc-kpi-top');top.append(icon(kind),text('span','cc-kpi-label',label));const value=text('strong','cc-kpi-value','—'),hint=text('span','cc-kpi-hint','In attesa dei dati');card.append(top,value,hint);nodes.kpis[id]={card,value,hint};kpis.append(card);}
   host.append(kpis,text('p','cc-value-note','Valori delle tariffe registrate nei viaggi: non sono fatture emesse o importi incassati.'));
-  const quick=section('Azioni rapide','Scegli le attività da tenere a portata di mano.');quick.classList.add('cc-quick');
+  const quick=document.createElement('details');quick.className='cc-chart-card cc-quick';quick.id='cc-shortcuts';
+  const quickSummary=text('summary','cc-shortcuts-summary','Scorciatoie personalizzabili');quick.append(quickSummary);
+  quick.append(text('p','cc-chart-caption','I comandi principali sono nel menu. Qui puoi tenere soltanto quelli che usi più spesso.'));
   const editor=document.createElement('details');editor.id='cc-customize-actions';editor.className='cc-action-editor';editor.append(text('summary','','Personalizza azioni'));nodes.editorBody=text('div','cc-action-editor-body');editor.append(nodes.editorBody);nodes.actions=text('div','cc-quick-grid');nodes.actions.id='cc-quick-actions';quick.append(nodes.actions,editor);host.append(quick,toolbar);
   const charts=text('section','cc-chart-grid');charts.setAttribute('aria-label','Grafici interattivi');
   const chartSpecs=[['daily','Viaggi negli ultimi 30 giorni','Tocca un giorno per aprire i viaggi registrati.'],['drivers','Viaggi per autista','Dati del periodo e dei filtri selezionati.'],['monthly','Confronto tra mesi','Mesi completi: si applica il filtro autista, non cliente o località.'],['client-values','Valore tariffe per cliente','Somma degli importi registrati nel periodo selezionato.'],['clients','Clienti più utilizzati','Numero di viaggi nel periodo selezionato.'],['cities','Località più frequenti','Numero di viaggi nel periodo selezionato.'],['anomalies','Anomalie e dati incompleti','Segnalazioni restituite dal sistema, da verificare.']];
@@ -324,7 +326,7 @@ export function setupControlCenter({account,authorized=()=>false,getRoster=()=>n
  function reset(){
   requestSeq++;requests.clear();owner=null;insights=null;insightQuery=null;insightKey=null;selectedTrendDay=29;desiredKey=null;loadedReportStamp=null;lastFetchAt=0;error='';loading=false;changingFilters=false;model=deriveControlCenter();preferences=normalizeActionPreferences();reviewFilter='all';reviewLimit=6;signatures.clear();
   if(!mounted)return;
-  nodes.search.value='';nodes.reviewSelect.value='all';nodes.reviewStatus.textContent='Verifica dei dati in corso.';nodes.searchResults.replaceChildren();nodes.searchResults.hidden=true;setDefaultFilters();
+  nodes.search.value='';byId('cc-shortcuts').open=false;nodes.reviewSelect.value='all';nodes.reviewStatus.textContent='Verifica dei dati in corso.';nodes.searchResults.replaceChildren();nodes.searchResults.hidden=true;setDefaultFilters();
   for(const itemof of Object.values(nodes.kpis)){itemof.value.textContent='—';itemof.hint.textContent='In attesa dei dati';}
   for(const id of ['cc-driver','cc-client','cc-city']){nodes[id].replaceChildren();const option=text('option','','Tutti');option.value='';nodes[id].append(option);}
   for(const id of ['cc-chart-daily','cc-chart-drivers','cc-chart-monthly','cc-chart-client-values','cc-chart-clients','cc-chart-cities','cc-chart-anomalies','cc-recent-trips','cc-pending-approvals','cc-alerts','cc-company-updates'])nodes[id].replaceChildren();

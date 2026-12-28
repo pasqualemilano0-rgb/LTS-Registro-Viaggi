@@ -14,3 +14,11 @@ La Home conserva indicatori, grafici, azioni, filtri, richieste Maps e aggiornam
 5. Analisi ed equità: distinguere importi parziali, dati sincronizzati e disponibilità. Conservare grafico #301.
 6. Documenti, paghe e sicurezza: verifiche di regressione e accessibilità; nessun ampliamento permessi.
 7. Collaudi completi e decisione di rilascio separata.
+
+## Fase 2: struttura generale (bozza)
+Quattro gruppi nel menu PC: Operatività (Home, viaggi, anomalie), Anagrafiche (autisti, archivi, clienti aziendali, tariffe, approvazioni), Controllo (analisi, PDF/Excel), Amministrazione (documenti paghe e sicurezza). Android conserva quattro voci dirette e Altro con gli stessi gruppi. Le destinazioni sono le stesse istanze DOM, non copie: permessi e handler rimangono originali. Approvazioni clienti riceve una voce diretta che apre la vista già esistente; selezione Paghe è evidenziata anche nel menu mobile.
+- Home: KPI compatti su telefono, scorciatoie personalizzabili raccolte in una sola sezione richiudibile. Ricerca e comando rapido globale conservati: un solo avvio del Centro comandi visibile.
+- Autisti: accesso ai viaggi diretto; clienti personali, inviti, recupero, blocco/revoca e rimozione in Gestisci autista. Conferme originali invariate.
+- Archivi: Gestisci per singolo viaggio/cliente/tariffa, modifiche, certificazione, eliminazione auditata intatte; ripristino storico rimane diretto.
+- Registro, Clienti, Tariffe, Analisi, Anomalie, Report, Paghe, Sicurezza: accesso univoco a tutte le sezioni; rimosse le ripetizioni dei link del menu nel titolo, conservato il passaggio utile anagrafica ↔ tariffario. Nessuna modifica delle formule, ruoli, trasferimenti o procedure paghe.
+- Prossimo approfondimento operativo: verifica cliente non censito → registrazione aziendale → correzione del singolo viaggio, poi analisi/report e documenti. Non applicare correzioni automatiche: i dati storici e le decisioni amministrative restano intatti.

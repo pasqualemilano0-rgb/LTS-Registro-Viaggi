@@ -589,3 +589,8 @@
 #dashboard #control-center-home .cc-review-open { justify-self:start;min-height:44px;max-width:100%; }
 #dashboard #control-center-home .cc-review-open:disabled { opacity:.55;cursor:not-allowed; }
 #dashboard #control-center-home .cc-other-alerts { font-size:13px;margin:6px 0; }
+
+#dashboard #control-center-home #cc-shortcuts{padding:12px 16px}
+#dashboard #control-center-home .cc-shortcuts-summary{font-size:14px;font-weight:800;cursor:pointer;color:#173b4a;padding:4px 0}
+#dashboard #control-center-home .cc-shortcuts-summary:focus-visible{outline:3px solid #197b92;outline-offset:3px}
+#dashboard #control-center-home #cc-shortcuts:not([open]) > :not(summary){display:none}

@@ -355,7 +355,7 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  const mobileMore=page.locator('#admin-nav-more');
  async function openAdminTab(id){
-  if(['records-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab'].includes(id)&&
+  if(['records-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab','payroll-tab','approvals-tab'].includes(id)&&
      !(await mobileMore.evaluate(details=>details.open))){
    await mobileMore.locator('summary').click();
   }
@@ -397,7 +397,7 @@ try{
   return {navHeight:box('#dashboard>.admin-switch').height,
    heroTop:box('#control-center-home .cc-hero').top,
    kpiTop:box('#control-center-home .cc-kpis').top,
-   actionsTop:box('#cc-quick-actions').top,
+   actionsTop:box('#cc-shortcuts').top,
    viewport:innerWidth,documentWidth:document.documentElement.scrollWidth};
  });
  assert(mobileLayout.navHeight<=90,'Five-item mobile navigation should stay compact');
@@ -409,6 +409,12 @@ try{
  assert.equal(await page.locator('#dashboard').getAttribute('data-home-section'),'approvals');
  assert.equal(await page.locator('#maps-approvals').isVisible(),true,
   'The real Maps approval form opens from its KPI card');
+ assert.equal(await page.locator('#approvals-tab').getAttribute('aria-current'),'page');
+ await page.locator('#overview-tab').click();
+ assert.equal(await page.locator('#control-center-home').isVisible(),true);
+ await openAdminTab('approvals-tab');
+ assert.equal(await page.locator('#dashboard').getAttribute('data-home-section'),'approvals');
+ assert.equal(await page.locator('#maps-approvals').isVisible(),true);
  await page.locator('#overview-tab').click();
  assert.equal(await page.locator('#control-center-home').isVisible(),true);
  await page.waitForFunction(()=>document.querySelector('#customer-overview-priced').textContent==='1');
@@ -897,12 +903,14 @@ try{
  await page.waitForFunction(()=>document.querySelector('#records-trips').textContent==='1');
  assert.equal(await page.locator('#records-customers').textContent(),'2');
  assert.match(await page.locator('#records-list').textContent(),/NOTA INIZIALE/);
+ await page.locator('#records-list .records-manage summary').first().click();
  await page.locator('#records-list .records-card-actions button').first().click();
  // Two overlapping owner reads must not freeze the refresh button.
  await page.locator('#records-driver').dispatchEvent('change');
  await page.locator('#records-driver').dispatchEvent('change');
  await page.waitForFunction(()=>!document.querySelector('#records-refresh').disabled);
  assert.equal(await page.locator('#records-revision').textContent(),'3');
+ await page.locator('#records-list .records-manage summary').first().click();
  await page.locator('#records-list .records-card-actions button').first().click();
  // Shared company list is the default, with an explicit personal-customer switch.
  const primarySite=page.locator('#records-editor .records-site-picker').first();
@@ -964,11 +972,13 @@ try{
  assert.match(await page.locator('#records-list').textContent(),/UPDATE/);
  // Edit a driver's personal customer using the direct roster link.
  await openAdminTab('management-tab');
+ await page.locator('#roster .driver-manage summary').first().click();
  await page.locator('#roster .driver-actions button').filter({hasText:'Clienti personali'}).first().click();
  await page.waitForFunction(()=>document.querySelector('#dashboard').dataset.view==='records');
  assert.equal(await page.locator('#records-tabs button[data-kind="customer"]').getAttribute('aria-pressed'),'true');
  await page.waitForFunction(()=>document.querySelector('#records-list').textContent.includes('CLIENTE AUTISTA'));
  assert.match(await page.locator('#records-list').textContent(),/CLIENTE AUTISTA/);
+ await page.locator('#records-list .records-card').filter({hasText:'CLIENTE AUTISTA'}).locator('.records-manage summary').click();
  await page.locator('#records-list .records-card')
   .filter({hasText:'CLIENTE AUTISTA'}).locator('button[aria-label^="Modifica"]').click();
  assert.match(await page.locator('#records-editor .records-private-note').textContent(),
@@ -1052,6 +1062,7 @@ try{
  assert.equal(await page.locator('#records-customers').textContent(),'2');
  // Home shortcut opens the same category without sharing a private record.
  await openAdminTab('overview-tab');
+ if(!(await page.locator('#cc-shortcuts').evaluate(n=>n.open)))await page.locator('#cc-shortcuts > summary').click();
  await page.locator('#cc-quick-actions [data-action="records"]').click();
  await page.waitForFunction(()=>document.querySelector('#dashboard').dataset.view==='records');
  await page.locator('#records-tabs button[data-kind="customer"]').click();
@@ -1062,6 +1073,7 @@ try{
  // The mobile delete control must open an in-card audited confirmation.
  await page.waitForFunction(()=>document.querySelector('#records-shared-status').textContent.includes('verificato'));
  const personalCard=page.locator('#records-list .records-card').filter({hasText:'CLIENTE AUTISTA CORRETTO'});
+ await personalCard.locator('.records-manage summary').click();
  await personalCard.locator('button.records-danger').click();
  assert.equal(await personalCard.locator('.records-delete-confirm').isVisible(),true);
  await personalCard.locator('.records-delete-actions button').filter({hasText:'Annulla'}).click();
@@ -1070,6 +1082,7 @@ try{
   'Cancelling deletion must leave all personal records unchanged');
  // A matching Google Maps destination must be verified before removing only the personal duplicate.
  const duplicate=page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'});
+ await duplicate.locator('.records-manage summary').click();
  await duplicate.locator('button.records-card-certify').click();
  await page.locator('#records-editor .records-certify-label input[type=url]').fill('https://maps.app.goo.gl/exampleA');
  await page.locator('#records-editor .records-certify-read').click();
@@ -1103,6 +1116,7 @@ try{
  // Updating a personal customer must NEVER mutate journeys by default.
  // Explicit opt-in synchronizes exactly matching historical customer locations.
  const oldRevision=Number(await page.locator('#records-revision').textContent());
+ await page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'}).locator('.records-manage summary').click();
  await page.locator('#records-list .records-card').filter({hasText:'CLIENTE ALFA'})
   .locator('button[aria-label^="Modifica"]').click();
  const corporate=page.locator('#records-editor .records-company-picker');
@@ -1171,9 +1185,9 @@ try{
  const saveGeometry=await page.evaluate(()=>{
   const button=document.querySelector('#company-maps-save').getBoundingClientRect();
   const nav=document.querySelector('#dashboard>.admin-switch').getBoundingClientRect();
-  return {bottom:button.bottom,navTop:nav.top};
+  return {top:button.top,bottom:button.bottom,navTop:nav.top,navBottom:nav.bottom,viewport:innerHeight};
  });
- assert(saveGeometry.bottom<=saveGeometry.navTop+1,'Maps save button must clear fixed navigation');
+ assert(saveGeometry.bottom<=saveGeometry.viewport+1&&saveGeometry.top>=-1&&(saveGeometry.bottom<=saveGeometry.navTop+1||saveGeometry.top>=saveGeometry.navBottom-1),'Maps save button must be visible and clear both sticky top and fixed bottom navigation: '+JSON.stringify(saveGeometry));
  await page.locator('#company-maps-city').fill('CASERTA');
  await page.locator('#company-maps-address').fill('VIA PORTO 8, CASERTA');
  await page.locator('#company-maps-address').fill('');
@@ -1327,7 +1341,12 @@ try{
  assert(workspaceBox&&workspaceBox.x>navBox.x+navBox.width&&workspaceBox.y>=contentBox.y,
   'The new Home welcome sits in the authorized content beside the desktop sidebar');
  assert.equal(await desktop.locator('.admin-nav-brand').isVisible(),true);
- assert.equal(await nav.locator('button').count(),11);
+ assert.equal(await nav.locator('button').count(),12);
+ assert.deepEqual(await nav.locator('.admin-nav-category-title').allTextContents(),['Operatività','Anagrafiche','Controllo','Amministrazione']);
+ assert.equal(await desktop.locator('#admin-nav-more').isVisible(),false);
+ for(const id of ['overview-tab','management-tab','report-tab','customers-tab','records-tab','rates-tab','analysis-tab','alerts-tab','exports-tab','security-tab','payroll-tab','approvals-tab']){
+  assert.equal(await desktop.locator('#'+id).count(),1);assert.equal(await desktop.locator('#'+id).isVisible(),true);
+ }
  assert.equal(await desktop.locator('#dashboard').getAttribute('data-view'),'overview');
  if(process.env.LTS_BROWSER_SCREENSHOT_DIR){await desktop.setViewportSize({width:1280,height:900});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280.png')});await desktop.screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-admin-home-1280-full.png'),fullPage:true});}
  await desktop.locator('#report-tab').click();

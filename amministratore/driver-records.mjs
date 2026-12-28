@@ -717,6 +717,13 @@ export function setupDriverRecords(account){
      actions.append(remove);
     }
    }
+   if(category!=='history'&&actions.childNodes.length){
+    const manage=make('details','records-manage');
+    const label=make('summary','','Gestisci');
+    label.setAttribute('aria-label','Gestisci '+(labels[category]||'elemento')+' '+summary(item)[0]);
+    const options=make('div','records-manage-options');options.append(...actions.childNodes);
+    manage.append(label,options);actions.append(manage);
+   }
    card.append(body,actions);list.append(card);
   }
   if(matched.length>visibleLimit){

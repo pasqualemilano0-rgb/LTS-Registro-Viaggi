@@ -138,6 +138,8 @@ try{
  await page.waitForFunction(()=>document.getElementById('control-center-home').getAttribute('aria-busy')==='false');
  await page.locator('#cc-global-search').fill('');
  note('archive changes outside the loaded page refresh search even when all totals stay identical');
+ assert.equal(await page.locator('#cc-shortcuts').getAttribute('open'),null);
+ await page.locator('#cc-shortcuts > summary').click();
  await page.locator('#cc-customize-actions summary').click();
  const row=page.locator('[data-editor-action="drivers"]');
  await row.locator('[data-action-move="down"]').click();
@@ -222,6 +224,7 @@ try{
  await page.evaluate(()=>{const q=window.__ccQA;q.data.role='driver';window.dispatchEvent(new Event('lts-admin-data-refreshed'));});
  await page.waitForFunction(()=>[...document.querySelectorAll('.cc-kpi-value')].every(node=>node.textContent==='—'));
  assert(!/Mario Rossi|CLIENTE ALFA|TEST000/.test(await page.locator('#control-center-home').textContent()));
+ await page.locator('#cc-shortcuts').evaluate(node=>node.open=true);
  await page.locator('#cc-quick-actions button').first().click();assert.equal(await page.evaluate(()=>window.__ccQA.data.calls.length),beforeDemotion);
  note('role demotion clears private data and blocks administrative actions');
  await page.evaluate(()=>{const q=window.__ccQA;q.data.role='admin';q.home.refresh();});
