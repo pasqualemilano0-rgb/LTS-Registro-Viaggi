@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-29T16:00:16.200Z",
+  "acquired_at": "2026-12-29T17:00:16.361Z",
   "rows": [
     {
       "vessel": "MICHIGAN",
@@ -147,9 +147,9 @@
       "category": "PREVISTE",
       "voyage_id": "202600414",
       "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
+      "acceptance_flag": "0",
+      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "stop_cargo": "S",
       "external_depot": "",
       "opening": "2026-12-16 06:30",
       "closing": "2026-12-29 17:00",
@@ -253,8 +253,8 @@
       "acceptance_icon": "",
       "stop_cargo": "",
       "external_depot": "",
-      "opening": "",
-      "closing": "",
+      "opening": "2026-12-31 06:30",
+      "closing": "2027-01-04 17:00",
       "notes": "",
       "source_conflict": false
     },
@@ -338,8 +338,8 @@
       "acceptance_icon": "",
       "stop_cargo": "",
       "external_depot": "",
-      "opening": "",
-      "closing": "",
+      "opening": "2027-01-04 12:00",
+      "closing": "2027-01-07 12:00",
       "notes": "",
       "source_conflict": false
     },
