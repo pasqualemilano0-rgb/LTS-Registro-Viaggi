@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-28T14:43:14.000Z",
-  "acquired_at": "2026-12-29T09:00:16.257Z",
+  "source_updated_at": "2026-12-29T09:22:28.000Z",
+  "acquired_at": "2026-12-29T09:30:16.204Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -151,8 +151,8 @@
       "arrival_voyage": "0HWLQE1MA",
       "departure_voyage": "0HWLQE1MA",
       "eta": "06/01/27",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "ANNULLATA",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
