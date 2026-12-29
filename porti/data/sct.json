@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-29T08:00:16.172Z",
+  "acquired_at": "2026-12-29T08:30:16.217Z",
   "rows": [
     {
       "vessel": "BELITAKI",
@@ -112,15 +112,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC CORNELIA",
-      "voyage": "CD652A",
-      "eta": "01/01/2027 00:00",
-      "closing": "02/01/2027 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "TONAL",
       "voyage": "010127",
       "eta": "01/01/2027 00:00",
@@ -143,6 +134,15 @@
       "voyage": "96E",
       "eta": "02/01/2027 00:00",
       "closing": "01/01/2027 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MSC CORNELIA",
+      "voyage": "CD652A",
+      "eta": "03/01/2027 00:00",
+      "closing": "02/01/2027 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -175,6 +175,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-29T08:00:16.172Z",
-  "data_changed_at": "2026-12-28T23:00:16.191Z"
+  "updated_at": "2026-12-29T08:30:16.217Z",
+  "data_changed_at": "2026-12-29T08:15:16.208Z"
 }
