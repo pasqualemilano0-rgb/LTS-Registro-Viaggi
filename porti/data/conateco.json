@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-29T17:00:16.361Z",
+  "acquired_at": "2026-12-29T18:30:16.231Z",
   "rows": [
     {
       "vessel": "MICHIGAN",
