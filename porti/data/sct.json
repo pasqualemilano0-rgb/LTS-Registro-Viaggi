@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-29T19:30:16.273Z",
+  "acquired_at": "2026-12-29T20:00:16.246Z",
   "rows": [
     {
       "vessel": "BELITAKI",
@@ -175,6 +175,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-29T19:30:16.273Z",
+  "updated_at": "2026-12-29T20:00:16.246Z",
   "data_changed_at": "2026-12-29T16:00:16.200Z"
 }
