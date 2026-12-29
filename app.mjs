@@ -1218,9 +1218,9 @@ function renderRegister(main){
  const searchWrap=el('div',{class:'register-search-wrap'},icon('search'));
  let registerSearchInput=null;
  const search=el('input',{id:'register-search',type:'search',value:registerQuery,
-  placeholder:'Container, cliente, località, data o nota',
+  placeholder:'Cerca nei viaggi',
   maxlength:120,autocapitalize:'characters',autocomplete:'off',
-  'aria-label':'Cerca tra i viaggi del mese',
+  'aria-label':'Cerca tra i viaggi del mese: container, cliente, località, data o nota',
   on:{input:event=>{registerQuery=event.target.value;registerLimit=REGISTER_PAGE_SIZE;updateRegisterList();}}});
  registerSearchInput=search;
  const clear=el('button',{type:'button',class:'register-clear',hidden:!registerQuery,
