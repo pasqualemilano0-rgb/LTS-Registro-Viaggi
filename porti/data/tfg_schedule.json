@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-29T09:56:40.000Z",
-  "acquired_at": "2026-12-29T10:00:16.193Z",
+  "source_updated_at": "2026-12-29T10:10:37.000Z",
+  "acquired_at": "2026-12-29T11:30:16.224Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -81,28 +81,6 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "TBN MSC",
-      "arrival_voyage": "YZ653R",
-      "departure_voyage": "YZ653R",
-      "eta": "02/01/27",
-      "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
-      "vessel": "U STORK",
-      "arrival_voyage": "001",
-      "departure_voyage": "001",
-      "eta": "02/01/27",
-      "acceptance": "ACCETTA CARICO",
-      "custom_close_time": "31/01/27 10:00:00",
-      "fast_corridor_cut_off": "",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
-    {
       "vessel": "X PRESS SAGARMALA",
       "arrival_voyage": "652E",
       "departure_voyage": "653W",
@@ -112,6 +90,28 @@
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "U STORK",
+      "arrival_voyage": "001",
+      "departure_voyage": "001",
+      "eta": "02/01/27 14:00",
+      "acceptance": "ACCETTA CARICO",
+      "custom_close_time": "31/01/27 10:00:00",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "MSC ALDEBARAN III",
+      "arrival_voyage": "YZ653R",
+      "departure_voyage": "YZ653R",
+      "eta": "02/01/27 20:00",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "SOLO IMPORTAZIONE"
     },
     {
       "vessel": "CHRISTINA",
@@ -136,10 +136,21 @@
       "destination": "INTERNO PORTO"
     },
     {
+      "vessel": "ARGENTINIAN",
+      "arrival_voyage": "0HWLQE1MA",
+      "departure_voyage": "0HWLQE1MA",
+      "eta": "06/01/27",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "ANNULLATA",
+      "fast_corridor_cut_off": "",
+      "gate_cut_off": "",
+      "destination": "INTERNO PORTO"
+    },
+    {
       "vessel": "X PRESS SALWEEN",
       "arrival_voyage": "653E",
       "departure_voyage": "701W",
-      "eta": "05/01/27",
+      "eta": "08/01/27",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
@@ -147,12 +158,12 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "ARGENTINIAN",
-      "arrival_voyage": "0HWLQE1MA",
-      "departure_voyage": "0HWLQE1MA",
-      "eta": "06/01/27",
+      "vessel": "ADRASTOS",
+      "arrival_voyage": "0HWLUE1MA",
+      "departure_voyage": "0HWLUE1MA",
+      "eta": "12/01/27",
       "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "ANNULLATA",
+      "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
