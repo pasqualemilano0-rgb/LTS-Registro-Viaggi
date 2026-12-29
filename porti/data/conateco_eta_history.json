@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
-  "generated_at": "2026-12-28T23:30:16.178Z",
+  "generated_at": "2026-12-29T00:00:16.215Z",
   "entries": [
     {
       "name": "ANTHEAY",
@@ -51,7 +51,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-24T10:00:16.202Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "BGBLUE",
@@ -71,7 +71,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-23T07:30:16.208Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "BGBLUE",
@@ -91,7 +91,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-23T08:00:16.209Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "BILBAOTRADER",
@@ -251,7 +251,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-28T08:30:16.218Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "JOLLYARGENTO",
@@ -361,7 +361,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-28T09:00:16.225Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "JOLLYBLUE",
@@ -481,7 +481,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-24T10:00:16.202Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "JOLLYBLUE",
@@ -491,7 +491,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-04T17:30:16.235Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "JOLLYBLUE",
@@ -501,7 +501,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-16T10:30:16.220Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "JOLLYBLUE",
@@ -511,7 +511,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-23T08:00:16.209Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "JOLLYCLIVIA",
@@ -621,7 +621,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-28T17:30:16.278Z",
-      "last_seen": "2026-12-28T18:00:16.266Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "LIBERTASH",
@@ -631,7 +631,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-23T08:00:16.209Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MEDAYDIN",
@@ -691,7 +691,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-28T08:30:16.218Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MICHIGAN",
@@ -761,7 +761,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-21T11:00:16.229Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCABIDJAN",
@@ -811,7 +811,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-24T11:00:16.245Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCADONIS",
@@ -851,7 +851,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-09T13:30:16.328Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCALDEBARANI",
@@ -921,7 +921,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-28T17:30:16.278Z",
-      "last_seen": "2026-12-28T18:00:16.266Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCALDEBARANI",
@@ -972,7 +972,7 @@
       ],
       "conflict": true,
       "first_seen": "2026-12-22T12:00:16.264Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCAMIHANF",
@@ -1002,7 +1002,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-24T11:00:16.245Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCARICA",
@@ -1062,7 +1062,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-28T08:30:16.218Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCBANUIII",
@@ -1123,7 +1123,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-16T07:00:16.139Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCBRITTANY",
@@ -1274,7 +1274,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-19T07:30:16.212Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCEDITHII",
@@ -1294,7 +1294,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-23T07:30:16.208Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCESTHI",
@@ -1384,7 +1384,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-24T11:00:16.245Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCGRETAIII",
@@ -1754,7 +1754,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-23T09:30:16.274Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCLUANDAVIII",
@@ -1974,7 +1974,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-28T08:30:16.218Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCRICHIKAF",
@@ -2044,7 +2044,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-16T08:30:16.190Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCSARAELENA",
@@ -2084,7 +2084,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-10T14:30:16.229Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCSWEDENVI",
@@ -2154,7 +2154,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-24T11:00:16.245Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "MSCVITA",
@@ -2204,7 +2204,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-21T11:00:16.229Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "RIJNBORG",
@@ -2495,7 +2495,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-28T09:00:16.225Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "TBN",
@@ -2555,7 +2555,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-24T11:00:16.245Z",
-      "last_seen": "2026-12-28T13:30:16.476Z"
+      "last_seen": "2026-12-29T00:00:16.215Z"
     },
     {
       "name": "USTORK",
