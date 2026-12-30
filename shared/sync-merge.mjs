@@ -30,13 +30,42 @@ function mergeValue(base, local, remote, path, conflicts, prefer = null) {
   if (prefer === 'remote') return clone(remote);
   conflicts.push(path); return clone(remote);
 }
+// A pickup's selected client, destination and recorded fare form one business
+// value. Combining fields from different edits could create an unpriced route
+// neither device ever saved. Independent notes, dates and the other pickup
+// still merge normally; deletions retain the original three-way semantics.
+const PICKUP_GROUPS = [
+  ['client', 'city', 'fareCents'],
+  ['secondClient', 'secondCity', 'secondFareCents', 'sumPickupFares','extraPickups'],
+];
+function mergeTrip(base, local, remote, path, conflicts, prefer) {
+  if (![base, local, remote].every(object))
+    return mergeValue(base, local, remote, path, conflicts, prefer);
+  const fields = PICKUP_GROUPS.flat();
+  const rest = row => Object.fromEntries(Object.entries(row).filter(([key]) => !fields.includes(key)));
+  const result = mergeValue(rest(base), rest(local), rest(remote), path, conflicts, prefer);
+  for (const keys of PICKUP_GROUPS) {
+    const tuple = row => keys.map(key => row[key]);
+    const b = tuple(base), l = tuple(local), r = tuple(remote);
+    const groupConflicts = [];
+    const selected = mergeValue(b, l, r, path, groupConflicts, prefer);
+    if (groupConflicts.length) {
+      // Use actual field paths so the existing comparison UI can show all
+      // differing values in the pickup, including the amount.
+      for (const key of keys) if (!equal(local[key], remote[key])) conflicts.push(path + '.' + key);
+    }
+    keys.forEach((key, index) => { result[key] = selected[index]; });
+  }
+  return result;
+}
 function mergeRows(base, local, remote, name, conflicts, prefer) {
   const bases = new Map(base.map(row => [row.id, row]));
   const locals = new Map(local.map(row => [row.id, row]));
   const remotes = new Map(remote.map(row => [row.id, row]));
   const result = [];
   for (const id of new Set([...remotes.keys(), ...locals.keys(), ...bases.keys()])) {
-    const value = mergeValue(bases.get(id), locals.get(id), remotes.get(id), `${name}[${id}]`, conflicts, prefer);
+    const merge = name === 'trips' ? mergeTrip : mergeValue;
+    const value = merge(bases.get(id), locals.get(id), remotes.get(id), `${name}[${id}]`, conflicts, prefer);
     if (value !== undefined) result.push(value);
   }
   return result;
@@ -88,6 +117,7 @@ function rebaseCustomerReferences(base, local, remote, customers) {
       trips: source.trips.map(row => ({ ...row,
         client: reference(row.client, `trips[${row.id}].client`),
         secondClient: reference(row.secondClient, `trips[${row.id}].secondClient`),
+        ...(row.extraPickups?.length?{extraPickups:row.extraPickups.map(p=>({...p,client:reference(p.client,`trips[${row.id}].extraPickups`)}))}:{}),
       })),
     };
   });
@@ -104,7 +134,7 @@ function resolveLogicalCollisions(state, preferred) {
   for (const [name, rows] of customerGroups) {
     const chosen = rows.find(row => preferredCustomers.get(row.id)?.name === name) ?? rows[0];
     const customer = { ...chosen };
-    for (const field of ['city', 'address', 'vat']) if (!customer[field]) customer[field] = rows.find(row => row[field])?.[field] ?? '';
+    for (const field of ['city', 'address', 'vat', 'phone']) if (!customer[field]) customer[field] = rows.find(row => row[field])?.[field] ?? '';
     for (const row of rows) customerIds.set(row.id, customer.id);
     customers.push(customer);
   }
@@ -155,7 +185,7 @@ export function mergeStates(baseInput, localInput, remoteInput, { prefer = null 
   conflicts.push(...customerConflicts);
   const [rebasedBase, rebasedLocal, rebasedRemote] = customerConflicts.length ? [base, local, remote] : rebaseCustomerReferences(base, local, remote, customers);
   const result = {
-    schemaVersion: remote.schemaVersion,
+    schemaVersion: Math.max(base.schemaVersion,local.schemaVersion,remote.schemaVersion),
     profile,
     extraRates,
     customers,
@@ -206,7 +236,7 @@ export function mergeLinkedStates(localInput, remoteInput, { prefer = null, choi
     const index = customerByName.get(row.name);
     if (index !== undefined) {
       const target = customers[index]; localCustomerIds.set(row.id, target.id);
-      for (const field of ['city', 'address', 'vat']) target[field] = choose(row[field], target[field], `customers[${row.name}].${field}`);
+      for (const field of ['city', 'address', 'vat', 'phone']) target[field] = choose(row[field], target[field], `customers[${row.name}].${field}`);
     } else {
       const id = customerIds.has(row.id) ? freshId(row.id, customerIds) : row.id;
       customerIds.add(id); localCustomerIds.set(row.id, id);
@@ -254,7 +284,7 @@ export function mergeLinkedStates(localInput, remoteInput, { prefer = null, choi
     }
   }
   if (conflicts.length) throw new SyncConflictError(conflicts);
-  return reconcileTripTariffs(validateState({ schemaVersion: remote.schemaVersion, profile, extraRates, customers, tariffs, trips }));
+  return reconcileTripTariffs(validateState({ schemaVersion: Math.max(local.schemaVersion,remote.schemaVersion), profile, extraRates, customers, tariffs, trips }));
 }
 
 // Target/remote is the archive represented by the code; source/local is this device.

@@ -103,6 +103,7 @@ function exportTables(state) {
 /** Full logical backup with notes, readable by LTS Android v11 and later. Does not change browser data. */
 export async function exportAndroidBackup(input, { createdAt = Date.now(), remindersEnabled = false } = {}) {
   const state = validateState(input);
+  if(state.trips.some(t=>t.extraPickups?.length))throw new Error('Il vecchio formato Android supporta solo due prese. Usa il backup JSON completo: nessun dato è stato esportato.');
   if (!state.profile.firstName || !state.profile.lastName) throw new Error('Completa nome e cognome prima di esportare per Android.');
   if (!Number.isSafeInteger(createdAt) || createdAt <= 0 || createdAt > 8640000000000000 || typeof remindersEnabled !== 'boolean') throw new Error('Opzioni backup Android non valide.');
   if (!globalThis.crypto?.subtle) throw new Error('Apri il sito tramite HTTPS per esportare il backup Android.');

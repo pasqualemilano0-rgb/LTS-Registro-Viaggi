@@ -26,12 +26,13 @@
   
   <link rel="stylesheet" href="./control-center-v10.css?v=20261110-maps-approval-v1">
   <link rel="stylesheet" href="./dashboard-unified-v11.css?v=20261110-rates-visibility-v2">
-  <link rel="stylesheet" href="./control-center-home.css?v=20261111-control-center-v1">
+  <link rel="stylesheet" href="./control-center-home.css?v=20261228-admin-structure-v2">
   <link rel="stylesheet" href="./control-center-integration.css?v=20261124-dashboard-flow-v1">
   <link rel="stylesheet" href="../documenti/documents-embedded.css?v=20261204-embed-v1">
   <link rel="stylesheet" href="./admin-area-choice.css?v=20261127-unified-login-v1">
-  <link rel="stylesheet" href="./dashboard-refresh.css?v=20261124-admin-refresh-v1">
-  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261128-role-navigation-v1 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261124-dashboard-flow-v1"></script>
+  <link rel="stylesheet" href="./dashboard-refresh.css?v=20261230-admin-multipresa-v2">
+  <link rel="stylesheet" href="./report-equity.css?v=20261226-equita-v1">
+  <script type="module" src="../origin-loader.mjs?v=20261130-anti-clone-v1" data-origin-modules="./admin.mjs?v=20261230-admin-multipresa-v2 ./admin-area-choice.mjs?v=20261127-unified-login-v1 ./install-pwa.mjs?v=20261108-admin-pwa-v1 ./dashboard-mobile-nav.mjs?v=20261228-admin-structure-v2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -175,6 +176,7 @@
 <button type="button" id="analysis-tab" class="admin-switch-button" aria-label="Analisi e grafici" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg></span><span class="admin-nav-label-full">Analisi e grafici</span><span class="admin-nav-label-short" aria-hidden="true">Analisi</span></button>
             <button type="button" id="records-tab" class="admin-switch-button" aria-label="Archivi autisti e modifiche" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">▤</span><span class="admin-nav-label-full">Archivi autisti</span></button>
             <button type="button" id="rates-tab" class="admin-switch-button" aria-label="Tariffe aziendali" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v11H4z"/><path d="M4 11h16M15 15h3"/><circle cx="8" cy="15" r="1"/></svg></span><span class="admin-nav-label-full">Tariffe aziendali</span></button>
+            <button type="button" id="approvals-tab" class="admin-switch-button" aria-label="Approvazioni clienti Google Maps" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true">✓</span><span class="admin-nav-label-full">Approvazioni clienti</span></button>
             <button type="button" id="alerts-tab" class="admin-switch-button" aria-label="Anomalie" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 18H2L12 3z"/><path d="M12 9v5M12 18h.01"/></svg></span><span class="admin-nav-label-full">Anomalie</span></button>
             <button type="button" id="exports-tab" class="admin-switch-button" aria-label="Report PDF e Excel" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v5h5M12 11v7m-3-3 3 3 3-3"/></svg></span><span class="admin-nav-label-full">Report PDF e Excel</span></button>
             <button type="button" id="security-tab" class="admin-switch-button" aria-label="Sicurezza e accessi" aria-pressed="false"><span class="admin-nav-icon"><svg class="admin-nav-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="admin-nav-label-full">Sicurezza e accessi</span></button>
@@ -505,6 +507,15 @@
             <p id="company-manual-status" role="status" aria-live="polite">Compila il cliente per condividerlo con gli autisti.</p>
           </section>
           <section id="company-rates-editor" class="company-rates-editor" aria-labelledby="company-rates-form-title">
+            <section id="company-rate-review" class="company-rate-review" hidden aria-label="Correzione di un viaggio registrato">
+              <strong>Dal viaggio al tariffario aziendale</strong>
+              <p id="company-rate-review-site"></p>
+              <p id="company-rate-review-status" role="status" aria-live="polite"></p>
+              <div class="company-rate-review-actions">
+                <button type="button" class="button outline" id="company-rate-review-return">Torna al viaggio</button>
+                <button type="button" class="button outline" id="company-rate-review-retry" hidden>Riprova preparazione</button>
+              </div>
+            </section>
             <h2 id="company-rates-form-title">Nuova tariffa</h2>
             <p class="company-rates-note">Scegli una sede condivisa o digita un nuovo cliente: quando salvi una nuova tariffa, il cliente viene condiviso automaticamente con tutti gli autisti. Per un cliente senza tariffa usa invece “Aggiungi cliente personalizzato”.</p>
             <form id="company-rates-form" autocomplete="off">
@@ -703,8 +714,36 @@
             <div id="report-amount-chart" class="report-bars" aria-label="Grafico valori giornalieri"></div>
           </section>
           <section class="surface report-graph-card report-wide-chart" aria-labelledby="report-driver-title">
-            <div class="section-head"><div><p class="eyebrow">ATTIVITÀ</p><h2 id="report-driver-title">Viaggi per autista</h2></div><span class="pill">Confronto mensile</span></div>
+            <div class="section-head"><div><p class="eyebrow">CONFRONTO AUTISTI</p><h2 id="report-driver-title">Viaggi per autista</h2></div>
+              <div class="eq-toggle" role="group" aria-label="Tipo di confronto autisti">
+                <button type="button" id="driver-chart-trips" aria-pressed="true" aria-controls="report-driver-chart">Viaggi</button>
+                <button type="button" id="driver-chart-equity" aria-pressed="false" aria-controls="equity-panel">Equilibrio guadagni</button>
+              </div></div>
             <div id="report-driver-chart" class="report-bars" aria-label="Grafico confronto autisti"></div>
+            <div id="equity-panel" hidden>
+              <p>Confronta gli importi registrati nel mese selezionato. Nessun compenso o viaggio viene modificato.</p>
+              <div class="eq-controls">
+                <label>Riferimento <select id="eq-reference"><option value="mean">Media del gruppo</option><option value="goal">Obiettivo mensile</option></select></label>
+                <label id="eq-goal-wrap" hidden>Obiettivo (€) <input id="eq-goal" type="number" min="0" max="99999.99" step="0.01" inputmode="decimal" autocomplete="off"></label>
+                <div class="eq-mode" role="group" aria-label="Vista guadagni">
+                  <button type="button" id="eq-month" aria-pressed="true">Totale mese</button>
+                  <button type="button" id="eq-daily" aria-pressed="false">Media/giorno</button>
+                </div>
+              </div>
+              <div class="eq-kpis" aria-label="Indicatori equilibrio guadagni">
+                <div><span>Autisti confrontabili</span><strong id="eq-count">—</strong><small>Attivi, attività e dati completi</small></div>
+                <div><span id="eq-reference-label">Media del gruppo</span><strong id="eq-ref">—</strong><small>Riferimento del confronto</small></div>
+                <div><span>Sotto il riferimento</span><strong id="eq-below">—</strong><small>Da valutare, non penalizzare</small></div>
+                <div><span>Differenza max/min</span><strong id="eq-spread">—</strong><small>Solo confrontabili</small></div>
+              </div>
+              <p id="eq-status" class="eq-status" role="status" aria-live="polite">Nessun report mensile confermato.</p>
+              <div class="eq-legend" aria-label="Legenda">
+                <span><i aria-hidden="true"></i>In linea / sopra</span><span><i class="below" aria-hidden="true"></i>Sotto</span><span><i class="partial" aria-hidden="true"></i>Non confrontabile</span><span><i class="reference" aria-hidden="true"></i>Riferimento</span>
+              </div>
+              <div class="eq-head" aria-hidden="true"><span>Autista</span><span>Confronto</span><span id="eq-value-label">Registrato</span><span>Scostamento</span><span id="eq-secondary-label">Media/giorno</span></div>
+              <div id="eq-rows" aria-label="Compensi registrati per autista"></div>
+              <p class="eq-note">Non sono stipendi netti o presenze certificate. Media/giorno: sole date con viaggi sincronizzati. Le tariffe mancanti e gli autisti senza attività non sono confrontati come reddito zero. L'obiettivo è modificabile in questa sessione e non altera tariffe o storico.</p>
+            </div>
           </section>
         </div>
         <section class="surface report-directory" aria-labelledby="report-directory-title">

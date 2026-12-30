@@ -133,6 +133,7 @@ function renderRecords(data,visible){
   body.append(dom('span','',safeTitle(r.container)+' · '+safeTitle(r.client)+' / '+safeTitle(r.city)),
    dom('b','',money(r.amountCents)));
   box.append(head,body);
+  for(const [i,p] of [...(r.secondClient?[{client:r.secondClient,city:r.secondCity}]:[]),...(r.extraPickups||[])].entries())box.append(dom('span','pro-record-body','Presa '+(i+2)+': '+safeTitle(p.client)+' / '+safeTitle(p.city)));
   if(r.missingTariff)box.append(dom('span','pro-record-warning','Tariffa da completare · importo parziale'));
   host.append(box);
  }

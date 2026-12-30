@@ -1,0 +1,89 @@
+/* Driver-only presentation layer. The admin and embedded payroll pages do not load this file. */
+.driver-documents-page{--ink:#153847;--accent:#006f89;--deep:#064d60;--line:#dfe9ed;--muted:#526e79;--bg:#f2f6f7;background:var(--bg)}
+.driver-documents-page .lts-header{background:#006f89;border:0;min-height:74px;padding-top:calc(10px + env(safe-area-inset-top,0px));gap:14px;color:#fff;box-shadow:none}
+.driver-documents-page .lts-brand{flex:1;justify-content:space-between}
+.driver-documents-page .lts-brand img{order:2;width:76px;height:46px;padding:5px;border-radius:11px;background:white}
+.driver-documents-page .brand-copy{color:white;white-space:normal;overflow-wrap:anywhere;letter-spacing:.045em;font-size:12px}
+.driver-documents-page .lts-brand small{color:#d8f4f7;font-size:12px}
+.driver-documents-page .back{order:-1;background:#167e94;border:1px solid #ffffff36;color:white;min-height:44px;min-width:44px}
+.driver-documents-page .back:hover{background:#005b72;color:white}
+.driver-documents-page .back:focus-visible{outline:3px solid white;outline-offset:2px}
+.driver-documents-page .shell{max-width:880px;padding:23px max(18px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.driver-documents-page .heading{gap:12px;margin:0 0 19px;align-items:center}
+.driver-documents-page .heading h1{font-size:clamp(23px,5.9vw,33px);letter-spacing:-.035em;color:#153847}
+.driver-documents-page .heading .eyebrow{color:#006f89!important;font-size:10px!important;letter-spacing:.08em}
+.driver-documents-page .heading-copy>p:last-child{color:#526e79;font-size:13px}
+.driver-documents-page .heading-actions{margin-top:0;gap:7px;align-self:center}
+.driver-documents-page #refresh,.driver-documents-page #notif-settings{background:white;border:1px solid #dfe9ed;color:#006f89;border-radius:12px;min-height:44px}
+.driver-documents-page .category-nav{display:flex;gap:8px;padding:0;border-radius:0;background:transparent;margin:0 0 18px}
+.driver-documents-page .category{flex:1 1 0;min-width:0;min-height:46px;background:#fff;border:1px solid #dfe9ed;color:#153847;font-size:13px;font-weight:750;border-radius:13px;overflow-wrap:anywhere;padding:10px 6px}
+.driver-documents-page .category.selected{background:#006f89;border-color:#006f89;color:white;box-shadow:0 3px 9px #006f891e}
+.driver-documents-page .category.selected:hover{background:#005b72;color:#fff}
+.driver-documents-page .category:not(.selected):hover{background:#e4f3f6}
+.driver-documents-page .archive-toolbar{background:#fff;border:1px solid #dfe9ed;border-radius:15px;padding:12px 14px;gap:12px;margin-bottom:16px}
+.driver-documents-page .archive-caption{font-size:11px;color:#526e79}
+.driver-documents-page .archive-description{color:#153847;font-size:13px;font-weight:700}
+.driver-documents-page .filters select{min-height:44px;border-radius:11px;color:#153847}
+.driver-documents-page .documents-panel{background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 22px}
+.driver-documents-page .documents-panel-heading{margin:0 0 13px}
+.driver-documents-page .documents-panel-heading h2{color:#153847;font-size:17px}
+.driver-documents-page .private-label{background:#e4f3f6;color:#00657f;white-space:normal}
+.driver-documents-page .confirmation-note{background:#fff0d9;border:1px solid #f1d9b2;border-radius:15px;padding:13px 15px}
+.driver-documents-page .confirmation-icon{background:#f7d6a9;border:0;color:#855013}
+.driver-documents-page .confirmation-content>p,.driver-documents-page .confirmation-content summary,.driver-documents-page .confirmation-content .hint{color:#704318}
+.driver-documents-page .confirmation-content strong{color:#8e5015}
+.driver-documents-page .document-list{gap:12px}
+.driver-documents-page .document-row{background:white;border:1px solid #dfe9ed;border-radius:16px;padding:14px;min-width:0;box-shadow:none}
+.driver-documents-page .document-row strong{font-size:15px;color:#153847}
+.driver-documents-page .document-row small{color:#526e79;font-size:12px;overflow-wrap:anywhere}
+.driver-documents-page #documents .document-row>div:first-child{position:relative;min-width:0;padding-left:52px}
+.driver-documents-page #documents .document-row>div:first-child::before{content:"PDF";display:grid;place-items:center;position:absolute;left:0;top:0;width:40px;height:44px;background:#e4f3f6;color:#006f89;border-radius:11px;font-size:11px;font-weight:850;letter-spacing:.04em}
+.driver-documents-page #documents .document-row .receipt-status{display:inline-block;width:fit-content;max-width:100%;border-radius:8px;padding:5px 8px;background:#e6f5ed;color:#176a42;font-weight:700}
+.driver-documents-page #documents .document-row .receipt-status.is-required{background:#fff0d9;color:#855013}
+.driver-documents-page .actions button{min-height:44px;border-radius:11px;font-size:13px}
+.driver-documents-page #documents .document-row .actions button{background:#006f89;color:white;border:1px solid #006f89;font-size:14px;font-weight:800}
+.driver-documents-page #documents .document-row .actions button:hover{background:#005b72}
+.driver-documents-page .personal-panel>.hint{border:1px solid #dfe9ed;border-radius:14px;background:white;padding:13px;margin:0 0 14px;color:#526e79}
+.driver-documents-page .personal-subnav{border:1px solid #dfe9ed;background:white;border-radius:14px}
+.driver-documents-page .personal-subtab{font-size:14px;color:#526e79}
+.driver-documents-page .personal-subtab.selected{color:#006f89;background:#e4f3f6;box-shadow:none}
+.driver-documents-page .expiry-summary{background:white;border:1px solid #dfe9ed;border-radius:16px;padding:12px}
+.driver-documents-page .expiry-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.driver-documents-page button.expiry-chip{width:100%;min-height:48px;justify-content:center;white-space:normal;text-align:center;border-radius:11px;font-size:12px;font-weight:780;line-height:1.35}
+.driver-documents-page .expiry-chip.level-green:not(.selected){color:#176a42;background:#e6f5ed}
+.driver-documents-page .expiry-chip.level-orange:not(.selected){color:#855013;background:#fff0d9}
+.driver-documents-page .expiry-chip.level-red:not(.selected){color:#a12727;background:#fdece9}
+.driver-documents-page .expiry-toolbar{gap:8px;align-items:center}
+.driver-documents-page #expiry-add,.driver-documents-page #personal-submit{background:#006f89;border-radius:12px;min-height:46px;font-weight:800}
+.driver-documents-page #expiry-add{flex:1;min-width:0}
+.driver-documents-page .expiry-toolbar .text-button{min-height:44px}
+.driver-documents-page .expiry-card{border:1px solid #dfe9ed;border-radius:16px;background:white;box-shadow:none}
+.driver-documents-page .expiry-card-toggle{min-height:44px}
+.driver-documents-page .personal-upload{background:#fff;border:1px solid #dfe9ed;border-radius:16px;padding:15px;gap:8px}
+.driver-documents-page .personal-upload input[type=file]{background:#e4f3f6;border:1px dashed #91c2cc;color:#153847}
+.driver-documents-page .personal-toolbar{background:#fff;border:1px solid #dfe9ed;border-radius:13px;padding:12px;gap:9px}
+.driver-documents-page .personal-row .actions button{min-height:44px}
+.driver-documents-page .notif-sheet{background:#f2f6f7}
+.driver-documents-page .notif-sheet .push-box,.driver-documents-page .notif-sheet .notice-row{background:white;border-color:#dfe9ed}
+@media(max-width:620px){
+ .driver-documents-page .heading{align-items:flex-start}
+ .driver-documents-page .heading-actions{align-self:flex-start;gap:6px}
+ .driver-documents-page .heading-actions #refresh{width:44px;padding:0}
+ .driver-documents-page .heading-actions #refresh span{display:none}
+ .driver-documents-page .category-nav{gap:6px}
+ .driver-documents-page .category{font-size:12px;padding:7px 4px;min-height:44px}
+ .driver-documents-page #documents .document-row{display:block}
+ .driver-documents-page #documents .document-row .actions{margin-top:14px}
+ .driver-documents-page #documents .document-row .actions button{width:100%}
+ .driver-documents-page .archive-toolbar{padding:10px 12px}
+ .driver-documents-page .document-preview,.driver-documents-page .personal-edit,.driver-documents-page .expiry-editor{max-width:calc(100vw - 24px)}
+}
+@media(max-width:360px){
+ .driver-documents-page .shell{padding-right:12px;padding-left:12px}
+ .driver-documents-page .heading h1{font-size:23px}
+ .driver-documents-page .category{font-size:11px}
+ .driver-documents-page .lts-header{gap:8px}
+ .driver-documents-page .lts-brand img{width:59px;height:40px}
+ .driver-documents-page .brand-copy{font-size:10px}
+ .driver-documents-page .expiry-chip{font-size:11px}
+}

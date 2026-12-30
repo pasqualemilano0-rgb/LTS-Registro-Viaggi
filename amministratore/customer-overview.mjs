@@ -14,7 +14,7 @@ export function setupCustomerOverview(account,onSetRate=null){
   syncStatus=el('customer-overview-sync-status');
  const filter=el('customer-overview-filter'),list=el('customer-overview-list');
  const more=el('customer-overview-more'),refresh=el('customer-overview-refresh');
- let generation=0,records=null,tariffRows=null,expanded=false;
+ let generation=0,records=null,tariffRows=null,expanded=false,verified=false;
  const mapsRefresh=setupMapsAddressRefresh(account,{onChanged:async()=>{await load();}});
  const active=()=>account.isVerified()&&account.getRole()==='admin'&&
   !el('dashboard').hidden&&!el('report-panel').hidden&&
@@ -27,7 +27,7 @@ export function setupCustomerOverview(account,onSetRate=null){
  }
  function reset(){
   mapsRefresh.reset();
-  generation++;loadFlight=null;records=null;tariffRows=null;expanded=false;
+  generation++;loadFlight=null;records=null;tariffRows=null;expanded=false;verified=false;
   filter.value='incomplete';list.replaceChildren();clearMetrics();
   el('customer-overview-caption').textContent='La presenza di un indirizzo non ne certifica la validità su Google Maps.';
   status.textContent='Apri la panoramica per aggiornare il catalogo condiviso.';
@@ -124,7 +124,7 @@ export function setupCustomerOverview(account,onSetRate=null){
    const rates=validTariffs?ratesResult.value.tariffs:null;
    const changed=JSON.stringify(records)!==JSON.stringify(next)||
     JSON.stringify(tariffRows)!==JSON.stringify(rates);
-   records=next;tariffRows=rates;
+   records=next;tariffRows=rates;verified=validTariffs;
    window.dispatchEvent(new Event('lts-admin-data-refreshed'));
    if(changed||!silent)render();
    const clock=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
@@ -136,6 +136,8 @@ export function setupCustomerOverview(account,onSetRate=null){
     linked.unpriced+' senza tariffa su '+linked.total+'.':
     'Clienti aggiornati, ma le tariffe non sono state recuperate. I dati economici non sono confermati.';
   }else{
+   verified=false;
+   window.dispatchEvent(new Event('lts-admin-data-refreshed'));
    // A failed background refresh must not erase the last verified customer list.
    if(!silent||!records){records=null;tariffRows=null;list.replaceChildren();clearMetrics();}
    status.textContent=records?
@@ -153,6 +155,6 @@ export function setupCustomerOverview(account,onSetRate=null){
  return {load,reset,peek(){
   if(!records)return null;
   const links=tariffRows?tariffLinkedCustomerSites(records,tariffRows):null;
-  return {customers:records,unpriced:links?.unpriced??null};
+  return {customers:records,verified,tariffSites:tariffRows?.map(r=>({name:r.client,city:r.city}))??null,unpriced:links?.unpriced??null};
  }};
 }

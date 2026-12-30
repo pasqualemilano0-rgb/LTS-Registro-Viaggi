@@ -4,7 +4,7 @@ import {browserRelevant,shouldRunBrowser} from '../scripts/ci-browser-change-gat
 
 test('snapshot-only Porti commits do not request medium browser Docker',()=>{
   for(const p of [
-    'porti/data/conateco.json','porti/data/sct.json','porti/data/tfg_schedule.json',
+    'porti/data/conateco.json','porti/data/sct.json','porti/data/tfg_schedule.json','porti/data/conateco_eta_history.json',
     'docs/porti/FASE3_CLOUDFLARE_PUBLISHER.md','README.md','docs/architecture/notes.md'
   ]) assert.equal(browserRelevant(p),false,p);
   assert.equal(shouldRunBrowser(['porti/data/conateco.json','porti/data/sct.json'],{branch:'docs/snapshot-only'}),false);

@@ -233,3 +233,69 @@
     animation: none;
   }
 }
+
+/* V2: grouped navigation, original route controls, no cloned sidebar. */
+#dashboard > .admin-switch > .admin-nav-more[hidden]{display:none!important}
+#dashboard .admin-nav-category{display:grid;min-width:0;gap:2px}
+#dashboard .admin-nav-category-title{margin:8px 11px 3px;color:#527584;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+@media(min-width:1030px){
+ #dashboard > .admin-switch > .admin-nav-caption{display:none}
+ #dashboard .admin-nav-category-title{color:#b4d3de;margin:10px 12px 3px}
+ #dashboard > .admin-switch .admin-nav-category .admin-switch-button{min-height:44px;margin:0;padding:8px 10px}
+ #dashboard > .admin-switch .admin-nav-brand{margin-bottom:5px}
+}
+@media(max-width:1029px){
+ #dashboard > .admin-switch > .admin-nav-more .admin-nav-category-title{margin:9px 10px 3px}
+ #dashboard > .admin-switch > .admin-nav-more .admin-nav-category{gap:2px}
+ #dashboard > .admin-switch > .admin-nav-more > .admin-nav-more-items{max-height:min(65dvh,510px)}
+ #dashboard #workspace-related{grid-template-columns:1fr}
+}
+
+/* The topbar command palette is the single always-visible launcher. */
+#dashboard .workspace-search{display:none!important}
+
+/* Account and archive row actions use one disclosure; original confirmations remain. */
+#dashboard .driver-main-action{margin-top:12px}
+#dashboard .driver-manage,#dashboard .records-manage{width:100%;min-width:0}
+#dashboard .driver-manage{margin-top:9px}
+#dashboard .driver-manage summary,#dashboard .records-manage summary{cursor:pointer;min-height:44px;padding:11px 12px;border:1px solid #cddfe5;border-radius:10px;font-size:13px;font-weight:700;color:#205465;background:#f8fbfc}
+#dashboard .driver-manage summary:focus-visible,#dashboard .records-manage summary:focus-visible{outline:3px solid #13879c;outline-offset:3px}
+#dashboard .driver-manage .driver-actions{margin-top:9px}
+#dashboard .records-manage-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:flex-end}
+#dashboard .records-card-actions[hidden]{display:none!important}
+#dashboard .driver-manage:not([open]) .driver-actions,#dashboard .records-manage:not([open]) .records-manage-options{display:none}
+@media(max-width:630px){#dashboard .driver-main-action .button{width:100%}#dashboard .records-manage-options button{flex:1}}
+/* Compact phone overview: see more real indicators before scrolling to worklists. */
+@media(max-width:600px){
+ #dashboard #control-center-home .cc-hero{padding:12px;gap:8px}
+ #dashboard #control-center-home .cc-hero h1{font-size:20px;line-height:1.15;margin-bottom:3px}
+ #dashboard #control-center-home .cc-hero .cc-avatar{width:37px;height:37px;font-size:13px;border-radius:9px}
+ #dashboard #control-center-home .cc-hero .cc-eyebrow{font-size:9px;margin-bottom:4px}
+ #dashboard #control-center-home .cc-hero .cc-subtitle{font-size:11px;line-height:1.3}
+ #dashboard #control-center-home .cc-kpi[data-tone]{min-height:84px;padding:9px;gap:4px}
+ #dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-top{gap:6px}
+ #dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-top > svg{width:26px;height:26px;padding:4px;border-radius:7px}
+ #dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-value{font-size:24px;margin-top:3px}
+ #dashboard #control-center-home #cc-kpi-faresMonthCents .cc-kpi-value{font-size:20px}
+ #dashboard #control-center-home .cc-kpi[data-tone] .cc-kpi-hint{margin-top:2px;font-size:10px}
+}
+@media(max-width:1029px){
+ #dashboard > .admin-switch > .admin-nav-more .admin-nav-category-title{margin:5px 10px 1px;line-height:1.2}
+ #dashboard > .admin-switch > .admin-nav-more .admin-nav-more-items .admin-switch-button{min-height:44px;padding:8px 11px}
+}
+/* Avoid controls being aligned under the fixed bottom menu, also on focused
+   form fields when the native browser/keyboard does not honor scroll padding. */
+@media(max-width:1029px){
+ #dashboard:not([hidden]){padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+ #dashboard :is(#management-panel,#report-panel,#admin-records-panel,#admin-payroll-panel) :is(button,input,select,textarea,summary){
+  scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom,0px));
+ }
+}
+
+/* Guided tariff task uses the existing editor and a session-only return link. */
+#dashboard .company-rate-review{display:grid;gap:8px;padding:13px;border:1px solid #d5e4e9;border-radius:12px;background:#eaf5f6;margin-bottom:15px;overflow-wrap:anywhere}
+#dashboard .company-rate-review[hidden],#dashboard .records-site-rate-task[hidden],#dashboard #company-rate-review-retry[hidden]{display:none!important}
+#dashboard .company-rate-review strong{font-size:15px;color:#174b5c}
+#dashboard .company-rate-review p{margin:0;font-size:12px;color:#315b69}
+#dashboard .company-rate-review-actions{display:flex;flex-wrap:wrap;gap:8px}
+#dashboard .records-site-rate-task{min-height:44px;width:100%;margin-top:5px}

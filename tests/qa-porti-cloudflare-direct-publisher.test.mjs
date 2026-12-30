@@ -314,3 +314,45 @@ test('other publisher failures retain original generic errors without health det
     {error:(...args)=>unrelated.push(args.join(' '))});
   assert.deepEqual(unrelated,['PUBLIC_PORTI_PUBLISH_ERROR UNEXPECTED_FAILURE']);
 });
+
+test('atomic mode vets one record per terminal without reading legacy keys',async()=>{
+ const f=fixture(),calls=[];
+ const store={get:async k=>{
+   calls.push(k);
+   const t=k.split(':').at(-1);
+   return {version:2,terminal:t,schedule:f.snapshots[t],status:f.statuses[t]};
+ },list:kv(f).list};
+ const out=await readAll({SCHEDULES_KV:store,KV_MONITOR_MODE:'atomic_v2'},NOW,f.previous);
+ assert.deepEqual(calls,['monitor:v2:cnt','monitor:v2:tfg','monitor:v2:sct']);
+ assert.equal(Object.keys(out).length,3);
+});
+test('atomic mode never falls back to fresh legacy data when v2 is absent or invalid',async()=>{
+ const f=fixture(),store=kv(f),calls=[];
+ const get=store.get;
+ store.get=async k=>{calls.push(k);return k.startsWith('monitor:v2:')?null:get(k)};
+ await assert.rejects(readAll({SCHEDULES_KV:store,KV_MONITOR_MODE:'atomic_v2'},NOW),/INVALID_MONITOR_RECORD/);
+ assert.ok(calls.every(k=>k.startsWith('monitor:v2:')));
+ await assert.rejects(readAll({SCHEDULES_KV:store,KV_MONITOR_MODE:'typo'},NOW),/INVALID_MONITOR_MODE/);
+});
+test('atomic mode retains every existing freshness, matching, source, error and backup gate',async()=>{
+ const f=fixture();
+ const store={get:async k=>{
+   const t=k.split(':').at(-1);
+   return {version:2,terminal:t,schedule:f.snapshots[t],status:f.statuses[t]};
+ },list:kv(f).list};
+ const env={SCHEDULES_KV:store,KV_MONITOR_MODE:'atomic_v2'};
+ f.statuses.cnt.last_success_at=OLD;
+ await assert.rejects(readAll(env,NOW),/MONITOR_MISMATCH/);
+ f.statuses.cnt.last_success_at=NEW;
+ f.snapshots.cnt.acquired_at=OLD;f.statuses.cnt.last_success_at=OLD;
+ await assert.rejects(readAll(env,NOW),/STALE_OR_FUTURE/);
+ f.snapshots.cnt.acquired_at=NEW;f.statuses.cnt.last_success_at=NEW;
+ f.snapshots.cnt.monitor_origin='github_verified_fallback';
+ await assert.rejects(readAll(env,NOW),/UNVERIFIED_SOURCE/);
+ f.snapshots.cnt.monitor_origin='cloudflare_official_read';
+ f.statuses.cnt.state='error';f.statuses.cnt.last_error_code='SOURCE_HTTP';
+ await assert.rejects(readAll(env,NOW),/UNHEALTHY_TERMINAL/);
+ f.statuses.cnt.state='ok';f.statuses.cnt.last_error_code=null;
+ store.list=kv(f,{backups:false}).list;
+ await assert.rejects(readAll(env,NOW),/RECOVERY_POINT_MISSING/);
+});

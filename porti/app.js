@@ -1,10 +1,11 @@
 import {tfgScheduleDelivery,conatecoForecastDelivery,conatecoDepotAcceptance} from './delivery_location.mjs?v=20261127-cnt-v2';
-import {normalizeName,parseItalianDate,findSctVessels,evaluateSct,evaluateSctType,isSnapshotRecent,isSctFeedRecent,listSctVoyages,describeVesselStatus,describeClosing} from './rules.mjs?v=20261102-v65';
+import {normalizeName,parseItalianDate,sctVoyageIdentity,resolveSctIdentity,exactSctSearch,evaluateSct,evaluateSctType,isSnapshotRecent,isSctFeedRecent,listSctVoyages,describeVesselStatus,describeClosing} from './rules.mjs?v=20261228-porti-uniform-v1';
 import {parseTfgBookingResult} from './tfg.mjs?v=20261031-v41';
 import {validateBooking,bookingTerminal} from './booking_search.mjs?v=20261031-v41';
 import {lookupTfgBooking} from './tfg_booking.mjs?v=20261102-v63';
 import {getVerifiedAccessToken} from '../account-access.mjs';
-import {lookupConatecoBooking,matchConatecoBookingToSchedule,matchConatecoVesselToForecast} from './conateco_booking.mjs?v=20261102-v64';
+import {lookupConatecoBooking,matchConatecoBookingToSchedule} from './conateco_booking.mjs?v=20261102-v64';
+import {resolveConatecoWithHistory} from './conateco_eta_history.mjs?v=20261228-porti-uniform-v1';
 import {matchTfgVoyage,isTfgFeedFresh,evaluateTfgSchedule} from './tfg_schedule.mjs?v=20261102-v62';
 import {evaluateConateco,isConatecoRecent} from './conateco_rules.mjs?v=20261110-porti-freshcode-v2';
 import {selectConatecoFleet,isDepartedConateco} from './conateco_fleet.mjs?v=20261101-v50';
@@ -100,9 +101,13 @@ let bookingLookupSeq=0;
 let bookingLookupAbort=null;
 let cntBookingRefresh=null;
 let cntBookingTimer=null;
+let tfgBookingRefresh=null;
+let tfgBookingTimer=null;
 function cancelBookingLookup(){
   ++bookingLookupSeq;
   cntBookingRefresh=null;
+  tfgBookingRefresh=null;
+  if(tfgBookingTimer!==null){clearInterval(tfgBookingTimer);tfgBookingTimer=null;}
   if(cntBookingTimer!==null){clearInterval(cntBookingTimer);cntBookingTimer=null;}
   if(bookingLookupAbort){bookingLookupAbort.abort();bookingLookupAbort=null;}
 }
@@ -110,6 +115,10 @@ let sctCache=null;
 let sctChoices=[];
 let sctFiltered=[];
 let chosenSctIndex=null;
+let sctSelection=null;
+let sctReading=false;
+let sctSelectionTimer=null;
+function clearSctSelection(){sctSelection=null;chosenSctIndex=null;if(sctSelectionTimer!==null){clearInterval(sctSelectionTimer);sctSelectionTimer=null;}}
 let sctRequestId=0;
 let sctDetailSeq=0; // Invalida esiti asincroni dopo modifiche a nave o filtro.
 let sctVisibleLimit=8;
@@ -305,7 +314,7 @@ function updateMode(){
   const salerno=selectedPort==='salerno';
   ++sctRequestId; // Ignora risposte arrivate dopo il cambio di porto.
   ++sctDetailSeq;
-  chosenSctIndex=null;
+  clearSctSelection();
   sctChoices=[];
   sctFiltered=[];
   sctVisibleLimit=8;
@@ -357,9 +366,20 @@ sctVesselList.addEventListener('click',event=>{
   const rowIndex=Number(button.dataset.vesselIndex);
   const choice=sctFiltered.find(item=>item.index===rowIndex);
   if(!choice)return;
+  const identity=sctVoyageIdentity(choice.row);
+  if(!identity){
+    clearSctSelection();
+    openResults('Programma nave · SCT','ACCETTAZIONE DA VERIFICARE','unknown',
+      'Riferimento viaggio non disponibile o non interpretabile. Controlla il programma ufficiale.');
+    results.append(link('Apri programma navi ufficiale ↗',urls.sctSchedule));
+    return;
+  }
+  clearSctSelection();
+  sctSelection={identity,eta:choice.row.eta,acquired:sctCache?.acquired_at??sctCache?.updated_at,invalidated:false};
   chosenSctIndex=choice.index;
   renderPickerOptions();
-  void renderSct(choice.row.vessel,chosenSctIndex);
+  renderSctSelection();
+  sctSelectionTimer=setInterval(renderSctSelection,30000);
 });
 sctShowMore.addEventListener('click',()=>{
   sctVisibleLimit+=8;
@@ -367,14 +387,14 @@ sctShowMore.addEventListener('click',()=>{
 });
 sctFilter.addEventListener('input',()=>{
   ++sctDetailSeq;
-  chosenSctIndex=null;
+  clearSctSelection();
   sctVisibleLimit=8;
   results.hidden=true;
   renderPickerOptions();
 });
 sctOnlyOpen.addEventListener('change',()=>{
   ++sctDetailSeq;
-  chosenSctIndex=null;
+  clearSctSelection();
   results.hidden=true;
   sctVisibleLimit=8;
   renderPickerOptions();
@@ -383,22 +403,11 @@ sctType.addEventListener('change',()=>{
   ++sctDetailSeq;
   sctVisibleLimit=8;
   renderPickerOptions();
-  if(chosenSctIndex!==null){
-    const selected=sctFiltered.find(choice=>choice.index===chosenSctIndex);
-    if(selected)void renderSct(selected.row.vessel,chosenSctIndex);
-    else{
-      chosenSctIndex=null;
-      results.hidden=true;
-      renderPickerOptions();
-    }
-  }
+  if(sctSelection)renderSctSelection();
 });
 byId('reload-sct').addEventListener('click',()=>{
   if(selectedPort!=='salerno')return;
-  ++sctDetailSeq;
-  chosenSctIndex=null;
   sctVisibleLimit=8;
-  results.hidden=true;
   void refreshSctPicker(true);
 });
 byId('search-form').addEventListener('submit',(event)=>{
@@ -601,15 +610,17 @@ function renderConatecoDelivery(output,place){
   output.replaceChildren(panel);
   if(focused)nextSource?.querySelector('summary')?.focus({preventScroll:true});
 }
-function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput){
+function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput,history=null){
   output.replaceChildren();
-  const selected=matchConatecoVesselToForecast(data,feed);
+  const historical=resolveConatecoWithHistory(data,feed,history);
+  const selected=historical.kind==='match'?historical:{...historical,row:null};
+  // Historical mismatch never selects a different voyage by its acceptance flag.
   const vesselVerdict=selected.kind==='match'
     ?evaluateConateco(selected.row,feed)
     :{kind:'unknown',label:'ACCETTAZIONE DA VERIFICARE',
       reason:selected.kind==='ambiguous'
         ?'Più viaggi possibili per questa nave nel Berth Forecast: non posso scegliere lo stato corretto.'
-        :'La nave del booking non è individuabile nel Berth Forecast disponibile.'};
+        :'Non posso associare un viaggio univoco nella copia del Berth Forecast disponibile.'};
   renderConatecoAcceptance(acceptance,vesselVerdict,feed);
   if(selected.kind==='match'&&selected.basis==='vessel-name'){
     const warning=node('div','booking-voyage-warning',
@@ -618,7 +629,14 @@ function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput)
     acceptance.append(warning);
     acceptance.dataset.voyageMatch='vessel-only';
   }else{
-    acceptance.dataset.voyageMatch=selected.kind==='match'?'eta-day':'unverified';
+    acceptance.dataset.voyageMatch=selected.kind==='match'?selected.basis==='historical-voyage-id'?'historical-id':'eta-day':'unverified';
+  }
+  if(selected.kind==='match'&&selected.basis==='historical-voyage-id'){
+    const change=node('div','booking-voyage-warning','ETA RIPROGRAMMATA · Viaggio '+selected.row.voyage+
+      ' · ETA Booking Export: '+data.eta+' · ETA del programma: '+selected.row.eta+
+      ' · Cut-off indicato: '+(selected.row.closing||'Da verificare')+'. Associazione tramite storico del viaggio; non conferma il singolo booking.');
+    change.setAttribute('role','note');
+    acceptance.append(change);
   }
   const optionsRow=selected.kind==='match'&&!isDepartedConateco(selected.row)?selected.row:null;
   renderConatecoDelivery(deliveryOutput,conatecoForecastDelivery(optionsRow,feed));
@@ -629,7 +647,7 @@ function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput)
     if(selected.basis==='vessel-name')output.append(textBlock(
       'Corrispondenza per nome nave. Il viaggio del booking non è verificato.','booking-source'));
   }
-  const matched=matchConatecoBookingToSchedule(data,feed);
+  const matched=historical.kind==='match'?historical:matchConatecoBookingToSchedule(data,feed);
   if(matched.kind!=='match'){
     const explanation=matched.kind==='ambiguous'
       ?'Nel Berth Forecast compaiono più viaggi con la stessa nave e lo stesso giorno ETA: destinazione e accettazione da verificare.'
@@ -642,9 +660,24 @@ function renderConatecoVesselContext(data,feed,output,acceptance,deliveryOutput)
   output.append(node('h4','booking-vessel-caption','PROGRAMMA NAVE · NON CONFERMA IL BOOKING'));
 }
 async function showConatecoVesselContext(data,requestId,output,acceptance,deliveryOutput){
-  let currentFeed=null;
+  let currentFeed=null,history=null,historyRequestedAt=null,historyResolvedAt=null;
   const active=()=>requestId===bookingLookupSeq&&selectedPort==='napoli'
     &&currentBookingTerminal()==='cnt'&&acceptance.isConnected;
+  const requestHistory=async()=>{
+    const acquired=currentFeed?.acquired_at;
+    if(!active()||!acquired||historyRequestedAt===acquired)return;
+    historyRequestedAt=acquired;
+    let loaded=null;
+    try{
+      // Public, same-origin archive; never send booking number or store it.
+      const r=await fetch('./data/conateco_eta_history.json',{cache:'no-store',credentials:'omit',
+        redirect:'error',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(7000):undefined});
+      if(r.ok){const body=await r.text();if(body.length<=500000)loaded=JSON.parse(body);}
+    }catch{/* Preserve the original unresolved state. */}
+    if(!active()||currentFeed?.acquired_at!==acquired)return;
+    history=loaded;historyResolvedAt=acquired;
+    renderConatecoVesselContext(data,currentFeed,output,acceptance,deliveryOutput,history);
+  };
   const refresh=next=>{
     if(!active())return;
     if(next===null){
@@ -660,13 +693,21 @@ async function showConatecoVesselContext(data,requestId,output,acceptance,delive
       ||Date.parse(next.acquired_at)>=Date.parse(currentFeed.acquired_at))){
       currentFeed=next;
     }
-    if(currentFeed)renderConatecoVesselContext(data,currentFeed,output,acceptance,deliveryOutput);
+    if(currentFeed){
+      if(historyResolvedAt!==currentFeed.acquired_at){
+        renderConatecoAcceptance(acceptance,{kind:'unknown',label:'CONTROLLO VIAGGIO E ACCETTAZIONE…'},currentFeed);
+        renderConatecoDelivery(deliveryOutput,conatecoForecastDelivery(null,currentFeed));
+        output.replaceChildren(textBlock('Verifico lo storico pubblico delle ETA.','note'));
+        void requestHistory();
+      }else renderConatecoVesselContext(data,currentFeed,output,acceptance,deliveryOutput,history);
+    }
   };
   cntBookingRefresh=refresh;
   // Reevaluate age and cut-off locally; only public schedules are refreshed.
   cntBookingTimer=setInterval(()=>refresh(),30000);
   try{
     refresh(await loadCntSnapshot());
+
   }catch{
     if(!active()||currentFeed)return;
     renderConatecoAcceptance(acceptance,{kind:'unknown',label:'ACCETTAZIONE DA VERIFICARE'});
@@ -771,27 +812,59 @@ function submitTfgOfficialForm(booking){
  * A positive official booking record is NOT a cargo acceptance guarantee.
  */
 async function showTfgVesselContext(data,requestId,output=results,details=output){
-  try{
-    const feed=tfgFeed?.rows?.length?tfgFeed:await loadTfgSnapshot();
-    if(requestId!==bookingLookupSeq||selectedPort!=='napoli'||currentBookingTerminal()!=='tfg')return;
-    const candidate=matchTfgVoyage({usable:true,vessel:data.vessel,voyage:data.voyage},feed);
-    if(candidate.kind!=='match'){
-      output.append(textBlock(candidate.kind==='ambiguous'
-        ?'Il programma TFG contiene più righe per la stessa nave/viaggio: non posso assegnare il terminal.'
-        :'Nave e viaggio non incrociabili con certezza con il programma TFG: luogo di consegna da verificare.','note'));
-      return;
-    }
-    const verdict=evaluateTfgSchedule(candidate.row,feed);
+  // The official booking identifies the voyage; only public schedules are rechecked.
+  // Never reuse a previous positive status during a failed/pending acquisition.
+  const active=()=>requestId===bookingLookupSeq&&selectedPort==='napoli'
+    &&currentBookingTerminal()==='tfg'&&output.isConnected&&!results.hidden;
+  let currentFeed=null,pending=false;
+  const explanation=node('div','booking-tfg-refresh-note');
+  details.append(explanation);
+  const render=()=>{
+    if(!active())return;
+    const candidate=!pending&&currentFeed
+      ?matchTfgVoyage({usable:true,vessel:data.vessel,voyage:data.voyage},currentFeed)
+      :{kind:'unavailable',row:null};
+    const verdict=pending?{kind:'unknown',label:'VERIFICA IN CORSO',reason:'Aggiornamento del programma TFG.'}
+      :candidate.kind==='match'?evaluateTfgSchedule(candidate.row,currentFeed)
+      :{kind:'unknown',label:'ACCETTAZIONE DA VERIFICARE',reason:
+        candidate.kind==='ambiguous'?'Più righe per la stessa nave/viaggio: nessuna associazione certa.'
+        :'Nave e viaggio non incrociabili con un programma TFG verificabile.'};
     const status=node('div','booking-tfg-status');
     status.dataset.state=verdict.kind;
     status.append(node('span','booking-vessel-label','STATO DELLA NAVE'),badge(verdict.label,verdict.kind));
-    output.append(status,deliveryPanel(tfgScheduleDelivery(candidate.row,feed)));
-    details.append(textBlock(verdict.reason,'note'));
-    if(feed?.live!==true)details.append(textBlock(
+    output.replaceChildren(status);
+    if(candidate.kind==='match'&&!pending){
+      output.append(facts([['ETA pubblicata',candidate.row.eta||'Non indicata'],
+        ['Cut-off generale pubblicato',candidate.row.gate_cut_off||'Da verificare al terminal']]),
+        deliveryPanel(tfgScheduleDelivery(candidate.row,currentFeed)));
+    }
+    explanation.replaceChildren(textBlock(verdict.reason,'note'));
+    if(candidate.kind==='match'&&currentFeed?.live!==true)explanation.append(textBlock(
       'Dati da copia pubblica del programma, non una lettura in diretta. Ricontrolla TERMINAL DI CONSEGNA sul sito TFG.','note'));
-  }catch{
-    if(requestId===bookingLookupSeq)output.append(textBlock(
-      'Programma navi TFG non disponibile: luogo di consegna e accettazione da verificare.','note'));
+  };
+  const refresh=(next)=>{
+    if(!active())return;
+    if(next===undefined){render();return;}
+    if(next==='pending'){pending=true;render();return;}
+    pending=false;
+    if(next===null)currentFeed=null;
+    else if(!currentFeed||Date.parse(next.acquired_at)>=Date.parse(currentFeed.acquired_at))currentFeed=next;
+    else currentFeed={...currentFeed,live:false,live_failed:true};
+    render();
+  };
+  tfgBookingRefresh=refresh;
+  tfgBookingTimer=setInterval(()=>refresh(),30000);
+  const epoch=tfgRequest;
+  if(tfgReading){
+    refresh('pending');
+  }else if(tfgFeed?.rows?.length){
+    refresh(tfgFeed);
+  }else{
+    refresh('pending');
+    try{
+      const feed=await loadTfgSnapshot();
+      if(active()&&epoch===tfgRequest)refresh(feed);
+    }catch{if(active()&&epoch===tfgRequest)refresh(null);}
   }
 }
 async function renderTfgBooking(booking){
@@ -1032,6 +1105,7 @@ function updateSctAlert(data) {
 function renderPickerOptions(){
   if(!sctCache || selectedPort!=='salerno')return;
   const filter=normalizeName(sctFilter.value);
+  const exactIndex=exactSctSearch(sctCache.rows,sctFilter.value);
   const onlyOpen=sctOnlyOpen.checked;
   sctFiltered=sctChoices.filter(choice=>{
     if(filter && !normalizeName(choice.row.vessel).includes(filter)
@@ -1063,6 +1137,7 @@ function renderPickerOptions(){
     const button=node('button','vessel-row');
     button.type='button';
     button.dataset.vesselIndex=String(choice.index);
+    if(exactIndex===choice.index)button.dataset.sctExact='true';
     if(choice.index===chosenSctIndex){
       button.classList.add('selected');
       button.setAttribute('aria-current','true');
@@ -1096,10 +1171,10 @@ async function refreshSctPicker(force=false){
   // Try the actual endpoint: navigator.onLine may be false on working mobile connections.
   const previous=sctCache?.rows?.length?sctCache:null;
   ++sctDetailSeq;
-  // Reconciliation by voyage ID is not available for the SCT feed: never
-  // keep a previously selected row index across a full schedule refresh.
-  chosenSctIndex=null;
-  results.hidden=true;
+  // Re-resolve the exact vessel/ voyage in each acquisition; never reuse an index.
+  sctReading=true;chosenSctIndex=null;
+  if(previous){sctCache={...previous,refresh_failed:true};renderPickerOptions();}
+  if(sctSelection)renderSctSelection();else results.hidden=true;
   if(!previous){
     sctChoices=[];
     sctFiltered=[];
@@ -1110,14 +1185,19 @@ async function refreshSctPicker(force=false){
   sctAlert.dataset.state='loading';
   sctAlert.textContent='Lettura del programma navi…';
   try{
-    const data=await getSchedule(force);
+    const data=!force&&previous?previous:await getSchedule(true);
     if(requestId!==sctRequestId || selectedPort!=='salerno')return;
-    sctCache=data;
-    sctChoices=listSctVoyages(data.rows);
-    updateSctAlert(data);
+    sctReading=false;
+    const oldTime=Date.parse(previous?.acquired_at??previous?.updated_at);
+    const newTime=Date.parse(data.acquired_at??data.updated_at);
+    sctCache=Number.isFinite(oldTime)&&newTime<oldTime?{...previous,refresh_failed:true}:data;
+    sctChoices=listSctVoyages(sctCache.rows);
+    updateSctAlert(sctCache);
+    if(sctSelection)renderSctSelection();
     renderPickerOptions();
   }catch{
     if(requestId!==sctRequestId || selectedPort!=='salerno')return;
+    sctReading=false;
     if(previous){
       sctCache={...previous,refresh_failed:true};
       sctChoices=listSctVoyages(sctCache.rows);
@@ -1132,75 +1212,59 @@ async function refreshSctPicker(force=false){
       sctVesselCount.textContent='Nessun dato';
       sctStatus.textContent='';
     }
+    if(sctSelection)renderSctSelection();
   }
 }
 
-function renderVoyage(rowData,schedule){
-  const r=node('article','voyage');
-  const type=sctType.value;
-  const verdict=type==='all'
-    ?evaluateSct(rowData,schedule)
-    :evaluateSctType(rowData,schedule,type);
-  const dry=evaluateSctType(rowData,schedule,'dry');
-  const reef=evaluateSctType(rowData,schedule,'reefer');
-  r.append(
-    badge(verdict.label,verdict.kind),
-    node('h4','',rowData.vessel||'Nave'),
-    facts([
-      ['Viaggio',rowData.voyage],
-      ['Arrivo previsto (ETA)',rowData.eta],
-      ['Chiusura accettazione',describeClosing(rowData.closing)],
-      ['Container standard',dry.label],
-      ['Container refrigerati',reef.label],
-      ['Stato della nave',describeVesselStatus(rowData.status)]
-    ]),
-    textBlock(verdict.reason,'note')
-  );
-  return r;
-}
-async function renderSct(name,specificIndex=null){
-  const requestId=sctRequestId;
-  const detailId=++sctDetailSeq;
-  openResults('Stato della nave','CONTROLLO IN CORSO','neutral','Verifica per '+name);
-  try{
-    const data=await getSchedule();
-    if(selectedPort!=='salerno'||requestId!==sctRequestId||detailId!==sctDetailSeq)return;
-    const chosen=Number.isInteger(specificIndex)?data.rows[specificIndex]:null;
-    const rows=chosen?[chosen]:findSctVessels(data.rows,name);
-    const recent=isSctFeedRecent(data);
-    const hdr=results.querySelector('.result-label');
-    hdr.className='result-label '+(recent?'neutral':'unknown');
-    hdr.lastChild.textContent=recent?'COPIA RECENTE':'DATI NON AGGIORNATI';
-    results.querySelector('.result-notice').textContent=
-      'Nave: '+name+(chosen?' · viaggio '+(chosen.voyage||'non disponibile'):'')+
-      '. Ultima lettura del programma: '+formatUpdated(data.acquired_at??data.updated_at)+
-      '. Aggiornamento ufficiale SCT: '+formatUpdated(data.source_updated_at)+
-      '. Le informazioni non sono in tempo reale.';
-    if(!rows.length){
-      results.append(node('div','empty',data.rows.length
-        ?'Nave non trovata nel programma salvato. Controlla il sito ufficiale o una variante del nome.'
-        :'Non sono presenti dati di Salerno. Consulta il sito ufficiale.'));
-    }else{
-      rows.forEach(row=>results.append(renderVoyage(row,data)));
-    }
-    const actions=node('div','actions');
-    actions.classList.add('result-actions');
-    actions.append(link('Apri programma navi ufficiale ↗',urls.sctSchedule));
-    results.append(actions,textBlock(
-      'Un esito positivo riguarda la nave e la tipologia di container. Non è un’autorizzazione a consegnare uno specifico booking.','note'
-    ));
-  }catch{
-    if(selectedPort!=='salerno'||requestId!==sctRequestId||detailId!==sctDetailSeq)return;
-    const hdr=results.querySelector('.result-label');
-    hdr.className='result-label unknown';
-    hdr.lastChild.textContent='DATI NON DISPONIBILI';
-    results.append(
-      node('div','empty','Non riesco a leggere la copia del programma navi. Non è possibile confermare l’accettazione.'),
-      link('Apri programma navi ufficiale ↗',urls.sctSchedule)
-    );
+function renderSctSelection(){
+  if(selectedPort!=='salerno'||!sctSelection)return;
+  const previous=results.querySelector('.sct-public-context');
+  const match=sctReading?{kind:'pending'}:resolveSctIdentity(sctCache?.rows,sctSelection.identity);
+  const recent=isSctFeedRecent(sctCache);
+  const acquired=sctCache?.acquired_at??sctCache?.updated_at;
+  // A vanished/ambiguous voyage in a fresh feed breaks identity continuity.
+  // Never silently reattach the card if that textual voyage appears again.
+  if(recent&&!sctReading&&(match.kind==='ambiguous'||match.kind==='not-found'))sctSelection.invalidated=true;
+  if(match.kind==='match'&&recent&&!sctReading){
+    const gap=Date.parse(acquired)-Date.parse(sctSelection.acquired);
+    if((!Number.isFinite(gap)||gap>90*60000)&&match.row.eta!==sctSelection.eta)sctSelection.invalidated=true;
+    if(!sctSelection.invalidated)sctSelection.acquired=acquired;
   }
+  const valid=match.kind==='match'&&recent&&!sctSelection.invalidated;
+  chosenSctIndex=valid?match.index:null;
+  const verdict=valid?selectedTypeVerdict(match.row,sctCache):{kind:'unknown',label:'ACCETTAZIONE DA VERIFICARE'};
+  const title='Programma nave · SCT';
+  const notice='Fonte: programma pubblico SCT. Il numero booking non è stato verificato.';
+  if(!previous)openResults(title,'PROGRAMMA PUBBLICO','neutral',notice);
+  const wrap=node('section','sct-public-context');
+  const overview=node('div','booking-vessel-result');
+  const voyage=node('div','booking-voyage');
+  voyage.append(node('span','','VIAGGIO'),node('strong','',sctSelection.identity.voyage));
+  overview.append(node('span','booking-vessel-label','NAVE NEL PROGRAMMA PUBBLICO'),
+    node('strong','booking-vessel-name',sctSelection.identity.vessel),voyage);
+  const status=node('div','booking-tfg-status sct-current-status');
+  status.dataset.state=verdict.kind;
+  status.append(node('span','booking-vessel-label','STATO DELLA NAVE'),
+    badge(match.kind==='pending'?'VERIFICA IN CORSO':verdict.label,verdict.kind));
+  wrap.append(overview,status);
+  if(match.kind==='match'){
+    wrap.append(facts([['ETA pubblicata',match.row.eta||'Non indicata'],
+      ['Cut-off pubblicato',describeClosing(match.row.closing)],
+      ['Container standard',evaluateSctType(match.row,sctCache,'dry').label],
+      ['Container refrigerati',evaluateSctType(match.row,sctCache,'reefer').label],
+      ['Stato nave',describeVesselStatus(match.row.status)],
+      ['Lettura effettuata',formatUpdated(sctCache.acquired_at??sctCache.updated_at)]]));
+    if(match.row.eta!==sctSelection.eta)wrap.append(textBlock('ETA variata per la stessa nave e viaggio pubblicati. Verifica prima di partire.','note'));
+    if(valid)wrap.append(textBlock(verdict.reason,'note'));
+    else wrap.append(textBlock(sctSelection.invalidated?'Seleziona nuovamente il viaggio: la continuità non è verificabile.':'Copia non riconfermata: accettazione attuale non verificabile.','note'));
+  }else if(match.kind!=='pending'){
+    wrap.append(textBlock(match.kind==='ambiguous'?'Più righe con la stessa nave e viaggio: selezione da riconfermare.':
+      'Nave e viaggio non identificabili univocamente nel programma aggiornato.','note'));
+  }
+  wrap.append(link('Apri programma navi ufficiale ↗',urls.sctSchedule),
+    textBlock('L’accettazione riguarda nave e tipologia container, non un’autorizzazione sul singolo booking.','note'));
+  if(previous)previous.replaceWith(wrap);else results.append(wrap);
 }
-
 
 // Code updates belong to LTS; this section never resets its service worker or caches.
 
@@ -1217,6 +1281,7 @@ const tfgMore=byId('tfg-show-more');
 let tfgFeed=null;
 let tfgVisibleCount=8;
 let tfgRequest=0;
+let tfgReading=false;
 let tfgCurrentRows=[];
 
 function tfgTextDate(value) {
@@ -1227,6 +1292,7 @@ function tfgTextDate(value) {
   }).format(new Date(timestamp));
 }
 function showTfgShipDetails(row,feed) {
+  cancelBookingLookup();
   openResults('Nave TFG','PROGRAMMA PUBBLICO','neutral',
     'Informazioni del programma TFG, non verifica del singolo booking.');
   const assessment=evaluateTfgSchedule(row,feed);
@@ -1299,6 +1365,10 @@ async function refreshTfgShips(force=false) {
   if(selectedPort!=='napoli')return;
   // Try the actual endpoint: navigator.onLine may be false on working mobile connections.
   const previous=tfgFeed?.rows?.length?tfgFeed:null;
+  tfgReading=true;
+  if(tfgBookingRefresh)tfgBookingRefresh('pending');
+  if(previous){tfgFeed={...previous,live:false,live_failed:true};renderTfgFleet();}
+  if(!tfgBookingRefresh&&!results.hidden&&results.querySelector('.rheader h3')?.textContent==='Nave TFG')results.hidden=true;
   tfgAlert.dataset.state=previous?'warning':'loading';
   tfgAlert.textContent=previous
     ?'Aggiornamento TFG in corso: elenco precedente, accettazioni da riconfermare.'
@@ -1309,12 +1379,15 @@ async function refreshTfgShips(force=false) {
     tfgMore.hidden=true;
   }
   try {
-    let next=tfgFeed;
+    let next=previous;
     if(force||!next){
       next=await loadTfgSnapshot();
     }
-    if(current!==tfgRequest||selectedPort!=='napoli')return;
+    if(current!==tfgRequest)return;
+    tfgReading=false;
+    if(selectedPort!=='napoli')return;
     tfgFeed=next; // Older overlapping requests cannot replace the newer feed.
+    if(tfgBookingRefresh)tfgBookingRefresh(tfgFeed);
     const fresh=isTfgFeedFresh(tfgFeed);
     tfgAlert.dataset.state=fresh&&!tfgFeed.live_failed?'info':'warning';
     tfgAlert.textContent=!tfgFeed.rows.length
@@ -1338,8 +1411,11 @@ async function refreshTfgShips(force=false) {
       ' · Aggiornamento dichiarato dal terminal: '+tfgTextDate(tfgFeed.source_updated_at);
     renderTfgFleet();
   } catch {
-    if(current!==tfgRequest||selectedPort!=='napoli')return;
-    results.hidden=true; // An earlier live detail is no longer confirmed.
+    if(current!==tfgRequest)return;
+    tfgReading=false;
+    if(selectedPort!=='napoli')return;
+    if(tfgBookingRefresh)tfgBookingRefresh(null);
+    else results.hidden=true; // An earlier live detail is no longer confirmed.
     tfgAlert.dataset.state='warning';
     if(previous){
       tfgFeed={...previous,live:false,live_failed:true};
@@ -1413,7 +1489,7 @@ async function loadCntSnapshot() {
       const at=Date.parse(data.acquired_at);
       if(!Number.isFinite(at)||at>Date.now()+300000)continue;
       if(at>bestTimestamp){
-        best={...data,copy_origin:data.mode==='github_verified_fallback'?'GitHub · riserva'
+        best={...data,refresh_failed:data.refresh_failed===true||data.mode==='github_verified_fallback',copy_origin:data.mode==='github_verified_fallback'?'GitHub · riserva'
           :src.startsWith(cloudflareTfgApiOrigin)?'Copia Cloudflare'
           :src.startsWith('https://raw.githubusercontent.com/')?'GitHub · riserva':'GitHub Pages · riserva'};
         bestTimestamp=at;
@@ -1500,6 +1576,9 @@ async function refreshCntShips(force=false){
   if(selectedPort!=='napoli')return;
   // Try the actual endpoint: navigator.onLine may be false on working mobile connections.
   const previous=cntFeed?.rows?.length?cntFeed:null;
+  if(previous){cntFeed={...previous,refresh_failed:true};renderCntFleet();}
+  if(cntBookingRefresh)cntBookingRefresh(previous?{...previous,refresh_failed:true}:null);
+  else if(!results.hidden&&results.querySelector('.rheader h3')?.textContent==='Nave CO.NA.TE.CO.')results.hidden=true;
   cntAlert.dataset.state=previous?'warning':'loading';
   cntAlert.textContent=previous
     ?'Aggiornamento CNT in corso. La copia precedente non conferma variazioni recenti.'
@@ -1510,7 +1589,7 @@ async function refreshCntShips(force=false){
     cntMore.hidden=true;
   }
   try{
-    const next=(force||!cntFeed)?await loadCntSnapshot():cntFeed;
+    const next=(force||!previous)?await loadCntSnapshot():previous;
     if(seq!==cntRequest||selectedPort!=='napoli')return;
     cntFeed=next; // Ignore stale overlapping HTTP completions.
     if(cntBookingRefresh)cntBookingRefresh(next);
@@ -1597,7 +1676,7 @@ const autoLastRead={tfg:0,cnt:0,sct:0};
 function markOfflineTerminal(term){
   if(term==='sct'){
     ++sctDetailSeq;
-    results.hidden=true; // A previously opened vessel card cannot retain an old green.
+    if(!sctSelection)results.hidden=true; // A previously opened vessel card cannot retain an old green.
     if(sctCache?.rows?.length){
       sctCache={...sctCache,refresh_failed:true};
       sctChoices=listSctVoyages(sctCache.rows);
@@ -1607,6 +1686,7 @@ function markOfflineTerminal(term){
       sctVesselCount.textContent='Dati assenti';
       sctStatus.textContent='';
     }
+    if(sctSelection)renderSctSelection();
     sctAlert.dataset.state='warning';
     sctAlert.textContent='⚠ Nessuna connessione. SCT: copia non riconfermata. Controlla il sito ufficiale quando torna la rete.';
   }else if(term==='cnt'){
@@ -1625,7 +1705,8 @@ function markOfflineTerminal(term){
     cntAlert.dataset.state='warning';
     cntAlert.textContent='⚠ Nessuna connessione. CNT: dati non riconfermati, nessuna accettazione attuale confermata.';
   }else if(term==='tfg'){
-    results.hidden=true; // Hide an old live detail result while disconnected.
+    if(tfgBookingRefresh)tfgBookingRefresh(null);
+    else results.hidden=true; // Hide an old live detail result while disconnected.
     if(tfgFeed?.rows?.length){
       tfgFeed={...tfgFeed,live:false,live_failed:true};
       renderTfgFleet();

@@ -75,3 +75,6 @@ try{
   console.log('PASS CNT '+engine+' '+width+'px: sixteen real fleet/detail states, no duplicate panels or horizontal overflow; screenshots saved');
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}
+
+// ETA change regression using immutable public evidence and synthetic booking.
+await import("./qa-cnt-eta-history-browser.mjs");

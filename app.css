@@ -360,16 +360,18 @@ h1,h2,h3{letter-spacing:-.035em}
 /* Automatic suggestions directly under the Client field, usable on mobile. */
 .trip-client-autocomplete{position:relative;min-width:0}
 .trip-client-autocomplete .trip-field{margin:0}
-.trip-client-suggestions{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:30;
- max-height:min(320px,45dvh);overflow-y:auto;overscroll-behavior:contain;background:#fff;
- border:1px solid #bad7df;border-radius:12px;box-shadow:0 10px 28px #193f5733;padding:5px}
+.trip-client-suggestions{position:relative;margin:4px 0 0;max-height:min(240px,34dvh);
+ overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#fff;
+ border:1px solid #bad7df;border-radius:12px;box-shadow:0 4px 14px #193f5718;padding:3px}
 .trip-client-suggestions[hidden]{display:none}
-.trip-client-suggestion{display:grid;gap:3px;width:100%;min-height:48px;text-align:left;
- background:transparent;border:0;border-radius:9px;padding:10px 12px;color:var(--ink)}
+.trip-client-suggestion{display:grid;gap:2px;width:100%;min-height:54px;text-align:left;touch-action:pan-y;
+ background:transparent;border:0;border-radius:8px;padding:7px 10px;color:var(--ink);min-width:0}
 .trip-client-suggestion+.trip-client-suggestion{border-top:1px solid #edf3f5}
-.trip-client-suggestion strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
-.trip-client-suggestion span{font-size:12px;color:#447183;line-height:1.35}
-.trip-client-suggestion small{font-size:11px;color:#6a8390;overflow-wrap:anywhere;line-height:1.35}
+.trip-client-suggestion strong{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.trip-client-suggestion span{font-size:12px;color:#447183;line-height:1.25;overflow-wrap:anywhere}
+.trip-client-suggestion small{font-size:11px;color:#566f7d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.trip-client-suggestion .trip-client-ambiguous{white-space:normal;color:#84521c}
+@media(max-width:560px){.trip-client-suggestions{max-height:min(190px,32dvh)}}
 .trip-client-suggestion:hover,.trip-client-suggestion.active,.trip-client-suggestion:focus-visible{background:#e9f6fa}
 .company-customer-error{color:#945a21;font-size:12px;line-height:1.5;margin-bottom:10px}
 .company-customer-error[hidden]{display:none}
@@ -702,7 +704,9 @@ h1,h2,h3{letter-spacing:-.035em}
 .register-month-arrow{display:grid;place-items:center;width:44px;min-width:44px;height:48px;border:1px solid #d7e8ee;border-radius:10px;background:#fff;color:var(--teal);font-size:28px;font-weight:700;cursor:pointer}
 .register-month-arrow:disabled{opacity:.4;cursor:not-allowed}
 .register-month-field{flex:1;min-width:0;color:#fff;text-align:center}
-.register-month-field .month-caption{display:block;color:#fff;font-size:12px;font-weight:800;line-height:1.5;margin-bottom:4px}
+/* The native month input is already labelled and displays its value.
+   Do not inherit the old absolute full-inset caption from .month-control. */
+.register-month-field .month-caption{display:none}
 .register-month-field input{display:block;width:100%;min-width:0;min-height:44px;padding:8px;border:0;border-radius:10px;background:#fff;color:#006f89;font-size:15px;font-weight:700}
 .register-overview{margin-bottom:12px}
 .register-alert-action{display:flex;align-items:center;gap:9px;min-height:49px;width:100%;margin:0 0 12px;padding:10px 12px;border:1px solid #e9c582;background:#fff9ec;border-radius:11px;color:#785419;text-align:left;font-size:12px;font-weight:750;cursor:pointer}
@@ -965,3 +969,86 @@ body.lts-driver-session-blocked dialog[open]{visibility:hidden!important;pointer
 @media(prefers-reduced-motion:reduce){.doc-expiry-panel,.doc-expiry-toggle,.doc-expiry-row{transition:none}}
 .sync-retry-button{margin-left:auto;min-height:36px;padding:0 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:600}
 .sync-retry-button:disabled{opacity:.5}
+
+/* Cappello natalizio: solo il logo superiore; nessun ingombro né interazione. */
+.brand-logo--christmas{position:relative;display:inline-flex;flex:0 0 auto}
+.brand-logo--christmas::after{content:'';position:absolute;left:40%;top:-27%;width:30%;aspect-ratio:64/58;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2058%22%3E%3Cpath%20d%3D%22M7%2039C9%2025%2017%2010%2030%205c12-5%2025%205%2028%2017l-9%205C42%2017%2037%2019%2034%2031l-2%209Z%22%20fill%3D%22%23d9102e%22%20stroke%3D%22%238c1426%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23%2015c7-8%2017-11%2025-2%22%20stroke%3D%22%23ff6673%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2227%22%20r%3D%228%22%20fill%3D%22%23fff%22%20stroke%3D%22%23ced5d8%22%20stroke-width%3D%221.8%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2235%22%20width%3D%2238%22%20height%3D%2213%22%20rx%3D%226.5%22%20transform%3D%22rotate%28-9%2022%2042%29%22%20fill%3D%22%23fff%22%20stroke%3D%22%23bfcbd0%22%20stroke-width%3D%221.8%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;pointer-events:none}
+.brand-holiday-greeting{margin-top:2px;color:#b21934;font-size:10px;font-weight:700;line-height:1.2}
+
+/* Profilo personale 2026-12-23: layout dedicato, nessuna modifica alle azioni. */
+.dialog.profile-restyle-dialog{padding:0;width:min(100%,560px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden;background:#f2f6f7;border:1px solid #dfe9ed;color:#153847}
+/* Keep exactly one vertical scroll owner: the bounded inner panel. A native
+   dialog with a second overflow container can trap touch scrolling on mobile. */
+.dialog.profile-restyle-dialog .dialog-inner{padding:0 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 26px);min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y pinch-zoom}
+.profile-restyle-dialog .dialog-header{display:grid;grid-template-columns:44px minmax(0,1fr) 70px;align-items:center;gap:8px 12px;position:sticky;z-index:2;top:0;margin:0 -18px 18px;padding:16px 18px;background:#006f89;color:#fff;border:0}
+.profile-restyle-dialog .dialog-header h2{grid-column:2;grid-row:1;color:#fff;font-size:clamp(20px,5.5vw,25px);letter-spacing:-.035em;line-height:1.15;min-width:0;margin:0}
+.profile-restyle-dialog .dialog-header h2::before{content:"REGISTRO VIAGGI";display:block;font:750 10px/1.3 "DM Sans",sans-serif;letter-spacing:.07em;color:#d4f1f5;margin-bottom:4px}
+.profile-restyle-dialog .dialog-close{grid-column:1;grid-row:1;width:44px;height:44px;min-width:44px;background:#167e94;color:white;border:1px solid #ffffff36;outline-offset:2px}
+.profile-restyle-dialog .dialog-close:focus-visible{outline:3px solid white}
+.profile-restyle-dialog .profile-restyle-logo{grid-column:3;grid-row:1;width:70px;height:45px;padding:5px;object-fit:contain;background:white;border-radius:11px}
+.profile-restyle-dialog .profile-restyle-subtitle{grid-column:1/-1;color:#e0f6fa;font-size:12px;line-height:1.45}
+.profile-restyle-dialog .profile-hero{display:flex;align-items:center;gap:14px;padding:17px;margin:0;border-radius:18px 18px 0 0;background:white;border:1px solid #dfe9ed;border-bottom:0}
+.profile-restyle-dialog .profile-hero>div:last-child{min-width:0;flex:1}
+.profile-restyle-dialog .profile-avatar{width:63px;height:63px;flex:0 0 63px;background:#e4f3f6;color:#006f89;font-size:22px;border-radius:17px}
+.profile-restyle-dialog .profile-hero .profile-description{color:#647e88;font-size:11px;font-weight:750;line-height:1.35}
+.profile-restyle-dialog .profile-hero .catalog-title{font-size:clamp(16px,4.7vw,21px);line-height:1.3;letter-spacing:-.025em;color:#153847;overflow-wrap:anywhere}
+.profile-restyle-dialog .profile-edit-disclosure{background:white;border:1px solid #dfe9ed;border-radius:0 0 18px 18px;border-top:0;padding:0 15px 14px;overflow:visible}
+.profile-restyle-dialog .profile-edit-disclosure>summary{background:#e4f3f6;color:#006f89;border-radius:11px;width:max-content;max-width:100%;min-height:44px;font-size:13px;font-weight:800}
+.profile-restyle-dialog .profile-edit-disclosure form{padding:12px 0 0;margin-top:12px;border-top:1px solid #dfe9ed}
+.profile-restyle-dialog .profile-separator{margin:0;height:0}
+.profile-restyle-dialog .profile-action-group{margin-top:19px}
+.profile-restyle-dialog .profile-group-heading{padding:0 0 8px;gap:4px}
+.profile-restyle-dialog .profile-group-heading h3{font-size:16px;color:#153847;letter-spacing:-.02em}
+.profile-restyle-dialog .profile-group-heading p{font-size:12px;color:#526e79;line-height:1.45}
+.profile-restyle-dialog .profile-menu-rows{border-radius:16px;border-color:#dfe9ed;box-shadow:none}
+.profile-restyle-dialog .profile-action-group .menu-button{font-size:14px;font-weight:800;padding:11px 12px;gap:12px;min-height:63px;color:#153847}
+.profile-restyle-dialog .profile-action-group .menu-button small{font-size:12px;color:#526e79;font-weight:500;line-height:1.38}
+.profile-restyle-dialog .profile-action-group .menu-button>.icon{box-sizing:content-box;width:21px;height:21px;padding:9px;background:#e4f3f6;border-radius:11px;color:#006f89;flex-shrink:0}
+.profile-restyle-dialog .profile-action-group .menu-button .menu-arrow{color:#647e88}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"]{background:#006f89;color:white;min-height:86px;padding:14px;font-size:17px;font-weight:800}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"] small{color:#e0f5f8}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"]>.icon{background:#167e94;color:white;width:24px;height:24px;padding:10px}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"] .menu-arrow{color:white}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"]:active{background:#005b72}
+.profile-restyle-dialog .profile-action-group [data-profile-action="I MIEI DOCUMENTI"]:focus-visible{outline:3px solid white;outline-offset:-5px}
+.profile-restyle-dialog .profile-action-group .menu-button-logout{color:#a52e40;background:#fffafb}
+.profile-restyle-dialog .profile-action-group .menu-button-logout>.icon{background:#fdece9;color:#a52e40}
+.profile-restyle-dialog .profile-action-group .menu-button-logout small{color:#80515a}
+@media(max-width:620px){
+ .dialog.profile-restyle-dialog{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;overscroll-behavior:contain}
+ .profile-restyle-dialog .dialog-header{padding-top:calc(13px + env(safe-area-inset-top,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+ .dialog.profile-restyle-dialog .dialog-inner{height:100%;max-height:100%;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:360px){
+ .profile-restyle-dialog .dialog-header{grid-template-columns:44px minmax(0,1fr) 54px;gap:8px}
+ .profile-restyle-dialog .profile-restyle-logo{width:54px;height:38px}
+ .profile-restyle-dialog .profile-avatar{width:52px;height:52px;flex-basis:52px}
+ .profile-restyle-dialog .profile-action-group .menu-button{gap:9px;padding:10px;overflow-wrap:anywhere}
+ .profile-restyle-dialog .profile-action-group .menu-button>.icon{padding:7px}
+}
+
+/* Registro mensile V1: controls remain readable on narrow displays.
+   No trip, amount, search or navigation logic changes. */
+.app-frame .topbar .brand-copy .eyebrow{font-family:Arial,system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:0;line-height:1.35;color:#44616e;white-space:normal;overflow-wrap:anywhere;text-transform:none}
+.view-register .register-search-wrap input{padding-right:12px}
+.view-register .register-search-wrap:has(.register-clear:not([hidden])) input{padding-right:72px}
+.view-register .register-search-wrap input::placeholder{color:#5f7987;opacity:1}
+.view-register .register-filter-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;overflow:visible;padding-bottom:0}
+.view-register .register-filter{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.view-register .register-header-actions .secondary-button,.view-register .register-header-actions .pdf-button{min-height:44px}
+@media(max-width:540px){
+ .view-register .section-hero{padding-block:12px;row-gap:8px;min-height:0;margin-bottom:10px}
+ .view-register .section-hero .eyebrow{margin-bottom:3px}
+ .view-register .section-hero .subtitle{margin-top:4px;line-height:1.4}
+ .view-register .register-overview{padding:11px 14px;margin-bottom:8px}
+ .view-register .register-overview .overview-amount{font-size:clamp(25px,7vw,31px);line-height:1.15;overflow-wrap:anywhere}
+ .view-register .register-overview .overview-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px;padding-top:9px;gap:12px}
+ .view-register .register-overview .overview-bottom strong{margin-top:3px;overflow-wrap:anywhere}
+ .view-register .register-overview .overview-top>div{min-width:0}
+ .view-register .register-filter-row{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:8px}
+ .view-register .register-filter{padding:7px 5px}
+ .view-register .register-header-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .view-register .register-header-actions .secondary-button,.view-register .register-header-actions .pdf-button{height:48px;min-width:0;width:100%;margin:0;padding:7px 5px;text-align:center;white-space:normal}
+ .view-register .register-month-row{margin-block:14px 8px;gap:8px}
+ .view-register .register-tools{margin-block:8px 10px;padding:10px}
+}

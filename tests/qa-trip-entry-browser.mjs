@@ -38,7 +38,7 @@ const ok=body=>({status:200,headers:{...cors,'content-type':'application/json'},
 const cors2=cors;
 const serverState={state:{...emptyState(),profile:{firstName:'QA',lastName:'LTS'}},revision:1,writes:0};
 async function open(browser){
- const context=await browser.newContext({...devices[engine===webkit?'iPhone 13':'Pixel 7'],serviceWorkers:'block'});
+ const context=await browser.newContext({...devices[process.env.LTS_QA_DEVICE||(engine===webkit?'iPhone 13':'Pixel 7')],serviceWorkers:'block'});
  const page=await context.newPage();
  await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  await context.routeWebSocket('**/*',socket=>socket.close());
@@ -104,12 +104,24 @@ try{
  assert.equal(await page.locator('button[data-save]').count(),0,'back on the Registro, not the form');
  assert.equal(trips().length,2);
  assert.ok(has('ABCD0000000'));
+ // Reload an existing edit: the scratchpad must preserve the return target.
+ await page.getByRole('button',{name:/^Modifica viaggio ABCD000000[.]?0/}).click();
+ await page.locator('button[data-save]',{hasText:'Salva modifiche'}).waitFor();
+ await fill(page,{container:'ABCD1111111'});
+ await page.waitForFunction(async()=>{const store=await import('/LTS-Registro-Viaggi/client-store.mjs');const snapshot=await store.readTripEditorDraft();return snapshot?.draft?.container?.replace(/[^A-Z0-9]/gi,'')==='ABCD1111111'&&snapshot.editFromRegister===true;});
+ await page.reload();
+ await page.locator('button[data-save]',{hasText:'Salva modifiche'}).waitFor({timeout:30000});
+ assert.equal(norm(await val(page,'container')),'ABCD1111111');
+ await save(page);
+ await page.getByRole('button',{name:/^Modifica viaggio ABCD111111[.]?1/}).waitFor({timeout:10000});
+ assert.equal(await page.locator('button[data-save]').count(),0,'recovered edit returns to Registro');
+ assert.ok(has('ABCD1111111'));assert.equal(trips().length,2);
  // 3. repeat from the Registro again: route copied, original untouched
  await page.locator('.trip-repeat-action').first().click();
  await page.locator('button[data-save]',{hasText:'Salva viaggio'}).waitFor();
  assert.equal(await val(page,'container'),'');
  assert.ok(['ACME QA'].includes(await val(page,'client')));
  assert.equal(trips().length,2,'no write until Save');
- console.log('ok - insert without card, repeat from Registro, edit-from-Registro returns to Registro (writes '+serverState.writes+')');
+ console.log('ok - insert without card, repeat from Registro, edit-from-Registro including reload returns to Registro (writes '+serverState.writes+')');
  await context.close();
 }finally{await browser.close();server.close();}

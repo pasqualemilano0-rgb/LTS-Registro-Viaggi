@@ -1,4 +1,4 @@
-import { monthlyTrips, SERVICES, formatMonth } from './domain.mjs';
+import { monthlyTrips, SERVICES, formatMonth, tripPickupRows } from './domain.mjs';
 
 const SERVICE_LABELS = Object.fromEntries(SERVICES.map(service => [service.key, service.label]));
 let logoPromise, enginePromise;
@@ -53,8 +53,8 @@ export function reportRows(state, month) {
     || String(a.createdAt ?? '').localeCompare(String(b.createdAt ?? ''))).map(trip => [
     displayDate(trip.date),
     trip.container,
-    trip.secondCity ? `1. ${trip.city}\n2. ${trip.secondCity}` : trip.city,
-    trip.secondClient ? `1. ${trip.client}\n2. ${trip.secondClient}` : trip.client,
+    trip.secondCity ? tripPickupRows(trip).map((p,i)=>`${i+1}. ${p.city}`).join('\n') : trip.city,
+    trip.secondClient ? tripPickupRows(trip).map((p,i)=>`${i+1}. ${p.client}`).join('\n') : trip.client,
     trip.services.map(service => SERVICE_LABELS[service]).filter(Boolean).join('\n') || '—',
   ]);
 }
@@ -475,8 +475,8 @@ export function generateMonthlyPdf({ state, month, logoDataUrl, jsPDF = globalTh
     .sort((a, b) => a.date.localeCompare(b.date) || String(a.createdAt ?? '').localeCompare(String(b.createdAt ?? '')))
     .map(trip => ({
       date: displayDate(trip.date), container: trip.container,
-      city: trip.secondCity ? `${trip.city} / ${trip.secondCity}` : trip.city,
-      client: trip.secondClient ? `${trip.client} / ${trip.secondClient}` : trip.client,
+      city:tripPickupRows(trip).map(p=>p.city).join(' / '),
+      client:tripPickupRows(trip).map(p=>p.client).join(' / '),
       note: trip.adminNote,
     }));
   const ctx = {

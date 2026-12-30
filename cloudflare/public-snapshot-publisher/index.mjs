@@ -9,6 +9,84 @@ export const FEEDS=Object.freeze({
   sct:{filename:'sct.json',source:'https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php',
     fields:['vessel','voyage','eta','closing','acceptance_dry','acceptance_reef','status']}
 });
+// BEGIN GENERATED CNT ETA HISTORY BUILDER (from porti/conateco_eta_history.mjs).
+const {advanceEtaArchive}=(()=>{
+const SOURCE='https://api.conateco.it/ConatecoServicesApi/BerthForecast';
+const MAX_AGE=45*86400000, MAX_ENTRIES=2000, MAX_HISTORY_LAG=36*3600000;
+const vesselKey=v=>typeof v==='string'&&v.length<=90?v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,''):'';
+const idKey=v=>typeof v==='string'&&/^[0-9]{6,20}$/.test(v)?v:'';
+function day(v){
+  if(typeof v!=='string')return '';
+  const c=v.match(/^(\d{4})(\d{2})(\d{2})(?:\d{6})$/);
+  let p=c?[c[1],c[2],c[3],v.slice(8,10),v.slice(10,12),v.slice(12,14)]:null;
+  if(!p){
+    const i=v.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    const l=v.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ ,]+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if(i)p=i.slice(1);else if(l)p=[l[3],l[2],l[1],l[4],l[5],l[6]];
+  }
+  if(!p)return '';
+  const [y,m,d,h,mi,s]=p,t=new Date(Date.UTC(+y,+m-1,+d));
+  return t.getUTCFullYear()===+y&&t.getUTCMonth()===+m-1&&t.getUTCDate()===+d
+    &&(h===undefined||+h<24)&&(mi===undefined||+mi<60)&&(s===undefined||+s<60)?y+'-'+m+'-'+d:'';
+}
+const at=v=>typeof v==='string'&&/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v?Date.parse(v):NaN;
+const key=(name,date)=>name+'|'+date;
+const exactKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join(',')===keys;
+function validArchive(a){
+  return exactKeys(a,'entries,generated_at,source,version')&&a?.version===1&&a.source===SOURCE&&Number.isFinite(at(a.generated_at))&&Array.isArray(a.entries)&&a.entries.length<=MAX_ENTRIES
+    &&new Set(a.entries.map(e=>e&&key(e.name,e.eta_day))).size===a.entries.length
+    &&a.entries.every(e=>exactKeys(e,'conflict,eta_day,first_seen,ids,last_seen,name')&&typeof e.name==='string'&&e.name===vesselKey(e.name)&&e.name&&day(e.eta_day)===e.eta_day
+      &&Array.isArray(e.ids)&&e.ids.length<=10&&new Set(e.ids).size===e.ids.length&&e.ids.every(id=>idKey(id)===id)&&(e.ids.length===1||e.conflict===true)
+      &&typeof e.conflict==='boolean'&&Number.isFinite(at(e.first_seen))&&Number.isFinite(at(e.last_seen))
+      &&at(e.first_seen)<=at(e.last_seen)&&at(e.last_seen)<=at(a.generated_at));
+}
+// Aggregate aliases with source observation times; only vessel/day/id. Current acceptance
+// flags are intentionally never included. No persistent user booking data.
+function buildEtaArchive(snapshots,{previous=null,now}={}){
+  const n=at(now);if(!Number.isFinite(n))throw Error('INVALID_GENERATED_AT');
+  if(previous!==null&&(!validArchive(previous)||at(previous.generated_at)>n))throw Error('INVALID_PREVIOUS_HISTORY');
+  const map=new Map();
+  function add(name,date,ids,conflict,first,last){
+    if(!name||!date||at(last)<n-MAX_AGE)return;
+    const k=key(name,date);const old=map.get(k);
+    const merged=[...new Set([...(old?.ids??[]),...ids])].sort();
+    map.set(k,{name,eta_day:date,ids:merged.slice(0,10),conflict:!!conflict||!!old?.conflict||merged.length>1,
+      first_seen:old&&at(old.first_seen)<at(first)?old.first_seen:first,last_seen:old&&at(old.last_seen)>at(last)?old.last_seen:last});
+  }
+  for(const e of previous?.entries??[])add(e.name,e.eta_day,e.ids,e.conflict,e.first_seen,e.last_seen);
+  for(const snap of snapshots){
+    if(snap?.source!==SOURCE||!Array.isArray(snap.rows)||!Number.isFinite(at(snap.acquired_at))||at(snap.acquired_at)>n||at(snap.acquired_at)<n-MAX_AGE)throw Error('INVALID_PUBLIC_SNAPSHOT');
+    for(const row of snap.rows){
+      const name=vesselKey(row?.vessel),date=day(row?.eta),id=idKey(row?.voyage_id);
+      if(name&&date)add(name,date,id?[id]:[],!id||row.source_conflict===true,snap.acquired_at,snap.acquired_at);
+    }
+  }
+  const entries=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.eta_day.localeCompare(b.eta_day));
+  if(entries.length>MAX_ENTRIES)throw Error('HISTORY_LIMIT'); // never silently truncate ambiguity
+  return {version:1,source:SOURCE,generated_at:now,entries};
+}
+// Existing publisher already has previous and validated current forecast snapshots.
+ // Preserve immediate new/conflicting identities and the second observation;
+ // later unchanged observations refresh at most once per UTC day.
+function advanceEtaArchive(previous,snapshots,{now}){
+  if(!validArchive(previous))throw Error('INVALID_PREVIOUS_HISTORY');
+  const next=buildEtaArchive(snapshots,{previous,now});
+  const old=new Map(previous.entries.map(e=>[key(e.name,e.eta_day),e]));
+  for(const entry of next.entries){
+    const was=old.get(key(entry.name,entry.eta_day));
+    if(was&&was.conflict===entry.conflict&&JSON.stringify(was.ids)===JSON.stringify(entry.ids)
+      &&was.first_seen!==was.last_seen&&was.last_seen.slice(0,10)===entry.last_seen.slice(0,10))
+      entry.last_seen=was.last_seen;
+  }
+  if(JSON.stringify(previous.entries)===JSON.stringify(next.entries))return {changed:false,archive:previous};
+  return {changed:true,archive:next};
+}
+return {advanceEtaArchive};
+})();
+export {advanceEtaArchive};
+// END GENERATED CNT ETA HISTORY BUILDER.
+const CNT_HISTORY_PATH='porti/data/conateco_eta_history.json';
+const CNT_HISTORY_LAG=36*3600000;
 export const BASE='https://api.github.com/repos/pasqualemilano0-rgb/LTS-Registro-Viaggi';
 const MAX_BYTES=500000,MAX_AGE_MS=45*60000,MAX_FUTURE_MS=5*60000;
 const ROOT=new Set(['source','acquired_at','source_updated_at','rows','updated_at','data_changed_at','monitor_origin','live','booking_verified']);
@@ -132,13 +210,28 @@ export async function hasRecoveryPoint(kv,terminal){
   }
   throw new PublishRejected('RECOVERY_POINT_LIST_INCOMPLETE_'+terminal);
 }
+// Versioned single-key mode is opt-in. Never silently fall back to legacy
+// records on missing/invalid v2 state, and retain every existing vet/backup gate.
+async function monitorPair(env,terminal){
+  const mode=env.KV_MONITOR_MODE;
+  if(mode===undefined||mode==='legacy')return Promise.all([
+    env.SCHEDULES_KV.get('schedule:'+terminal,'json'),
+    env.SCHEDULES_KV.get('status:'+terminal,'json')
+  ]);
+  requireTrue(mode==='atomic_v2','INVALID_MONITOR_MODE');
+  const record=await env.SCHEDULES_KV.get('monitor:v2:'+terminal,'json');
+  requireTrue(record&&typeof record==='object'&&!Array.isArray(record)
+    &&record.version===2&&record.terminal===terminal
+    &&Object.keys(record).sort().join(',')==='schedule,status,terminal,version',
+    'INVALID_MONITOR_RECORD');
+  return [record.schedule,record.status];
+}
 export async function readAll(env,now=Date.now(),previous={}){
   requireTrue(env&&env.SCHEDULES_KV&&typeof env.SCHEDULES_KV.get==='function'&&typeof env.SCHEDULES_KV.list==='function','KV_UNAVAILABLE');
   const output={};
   for(const terminal of Object.keys(FEEDS)){
-    const [snapshot,status,backupPresent]=await Promise.all([
-      env.SCHEDULES_KV.get('schedule:'+terminal,'json'),
-      env.SCHEDULES_KV.get('status:'+terminal,'json'),
+    const [[snapshot,status],backupPresent]=await Promise.all([
+      monitorPair(env,terminal),
       hasRecoveryPoint(env.SCHEDULES_KV,terminal)
     ]);
     requireTrue(backupPresent,'RECOVERY_POINT_MISSING_'+terminal);
@@ -275,10 +368,28 @@ async function readBaseline(fetcher,token){
   }
   return{parent,treeSha:commit.tree.sha,old};
 }
+// Optional history never relaxes the baseline gate and is isolated from the
+// three public feed blobs. No extra KV I/O; no writes when feature is OFF.
+async function prepareEtaHistory(env,vetted,old,parent,{token,fetcher}){
+  if(env?.CNT_ETA_HISTORY_MODE!=='enabled')return null;
+  if(!vetted.cnt?.changed)return {status:'unchanged'};
+  try{
+    const previous=decodeBlob(await github('/contents/'+CNT_HISTORY_PATH+'?ref='+parent,{token,fetcher}));
+    const latest=JSON.parse(vetted.cnt.body);
+    requireTrue(Number.isFinite(Date.parse(previous.generated_at))&&vetted.cnt.acquired-Date.parse(previous.generated_at)<=CNT_HISTORY_LAG,'HISTORY_REQUIRES_BACKFILL');
+    const prior=(old.cnt&&Date.parse(old.cnt.acquired_at)>=vetted.cnt.acquired-45*86400000)?[old.cnt]:[];
+    const next=advanceEtaArchive(previous,[...prior,latest],{now:latest.acquired_at});
+    if(!next.changed)return {status:'unchanged'};
+    const body=JSON.stringify(next.archive,null,2)+'\n';
+    requireTrue(new TextEncoder().encode(body).length<=MAX_BYTES,'HISTORY_OVERSIZED');
+    return {status:'ready',body};
+  }catch{return {status:'unavailable'};}
+}
 export async function preview(env,{now=Date.now(),fetcher=fetch}={}){
   const {parent,old}=await readBaseline(fetcher);
   const vetted=await readAll(env,now,old);
-  return{status:'ready',mode:'read_only',parent,updated:Object.keys(vetted).filter(t=>vetted[t].changed),
+  const history=await prepareEtaHistory(env,vetted,old,parent,{fetcher});
+  return{status:'ready',mode:'read_only',parent,updated:Object.keys(vetted).filter(t=>vetted[t].changed),...(history?{eta_history:history.status}:{}),
     terminals:Object.fromEntries(Object.entries(vetted).map(([t,v])=>[t,{rows:v.rows,acquired_at:new Date(v.acquired).toISOString()}]))};
 }
 export async function publish(env,{now=Date.now(),fetcher=fetch}={}){
@@ -291,11 +402,20 @@ export async function publish(env,{now=Date.now(),fetcher=fetch}={}){
   const vetted=await readAll(env,now,old); // validate ALL before creating any Git object
   const updated=Object.keys(vetted).filter(t=>vetted[t].changed);
   if(!updated.length)return{status:'unchanged',updated:[],parent};
+  const history=await prepareEtaHistory(env,vetted,old,parent,{token,fetcher});
   const tree=[];
   for(const terminal of updated){
     const r=await github('/git/blobs',{method:'POST',body:{content:vetted[terminal].body,encoding:'utf-8'},token,fetcher});
     requireTrue(SHA.test(r?.sha),'INVALID_GIT_BLOB');
     tree.push({path:'porti/data/'+FEEDS[terminal].filename,mode:'100644',type:'blob',sha:r.sha});
+  }
+  if(history?.status==='ready'){
+    try{
+      const r=await github('/git/blobs',{method:'POST',body:{content:history.body,encoding:'utf-8'},token,fetcher});
+      requireTrue(SHA.test(r?.sha),'INVALID_HISTORY_BLOB');
+      tree.push({path:CNT_HISTORY_PATH,mode:'100644',type:'blob',sha:r.sha});
+      history.status='published';
+    }catch{history.status='unavailable';}
   }
   const newTree=await github('/git/trees',{method:'POST',body:{base_tree:treeSha,tree},token,fetcher});
   requireTrue(SHA.test(newTree?.sha),'INVALID_GIT_TREE');
@@ -303,7 +423,7 @@ export async function publish(env,{now=Date.now(),fetcher=fetch}={}){
   const next=await github('/git/commits',{method:'POST',body:{message,tree:newTree.sha,parents:[parent]},token,fetcher});
   requireTrue(SHA.test(next?.sha),'INVALID_GIT_COMMIT');
   await github('/git/refs/heads/main',{method:'PATCH',body:{sha:next.sha,force:false},token,fetcher});
-  return{status:'published',updated,parent,commit:next.sha};
+  return{status:'published',updated,parent,commit:next.sha,...(history?{eta_history:history.status}:{})};
 }
 // Preserve failed scheduled execution without handing an arbitrary exception to runtime logging.
 export function safeScheduledFailure(error){
@@ -324,7 +444,7 @@ export default{
       {status:503,headers:{'content-type':'application/json','cache-control':'no-store'}});}
   },
   async scheduled(_event,env,ctx){
-    ctx.waitUntil(publish(env).then(result=>console.log(JSON.stringify({event:'PUBLIC_PORTI_PUBLISH',status:result.status,terminals:result.updated})))
+    ctx.waitUntil(publish(env).then(result=>console.log(JSON.stringify({event:'PUBLIC_PORTI_PUBLISH',status:result.status,terminals:result.updated,...(result.eta_history?{eta_history:result.eta_history}:{})})))
       .catch(error=>{reportPublishError(error);throw safeScheduledFailure(error);}));
   }
 };

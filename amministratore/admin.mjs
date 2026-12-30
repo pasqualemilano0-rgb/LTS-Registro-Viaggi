@@ -2,12 +2,12 @@ import * as account from '../account-access.mjs?v=20261107-realtime-v1';
 import realtimeConfig from '../runtime-config.mjs';
 import {createLtsRealtime} from '../realtime-client.mjs?v=20261107-roster-realtime-v1';
 import {STATUS_LABELS,driverSummary,filterDrivers,driverInitial} from './model.mjs?v=20261109-alpha-v1';
-import {setupReport} from './report.mjs?v=20261127-partial-v1';
+import {setupReport} from './report.mjs?v=20261230-admin-multipresa-v2';
 import {mustRevalidateOnReturn} from '../shared/foreground-resume.mjs';
 import {adminIdleExpired} from '../shared/admin-idle.mjs';
 import {setupSmartConsole} from './smart-console.mjs?v=20261111-control-center-v1';
 import {setupAdminStatus} from './admin-status.mjs';
-import {setupControlCenter} from './control-center-home.mjs?v=20261124-dashboard-flow-v1';
+import {setupControlCenter} from './control-center-home.mjs?v=20261228-admin-structure-v2';
 import {setupMapsApprovals} from './maps-approvals.mjs?v=20261111-control-center-v1';
 import {rememberPosition,readPosition,clearPosition} from './admin-position.mjs?v=20261110-audit-v1';
 import {setupSecurityCenter} from './security-center.mjs?v=20261130-anti-clone-v1';
@@ -82,11 +82,15 @@ function openControlApprovals(id=null){
  });
  return true;
 }
+byId('approvals-tab')?.addEventListener('click',()=>{
+ if(account.isVerified()&&account.getRole()==='admin'&&!dashboard.hidden&&!dashboard.inert&&
+    byId('mfa-panel').hidden&&byId('admin-resume-guard').hidden)openControlApprovals();
+});
 const controlCenter=setupControlCenter({account,
  authorized:()=>account.isVerified()&&account.getRole()==='admin'&&!dashboard.hidden&&!dashboard.inert&&!adminInlineResumeActive&&byId('mfa-panel').hidden&&byId('admin-resume-guard').hidden,
  getRoster:()=>rosterLoaded?drivers:null,getReport:()=>companyView.peek(),
  getCustomers:()=>companyView.peekCustomers(),getApprovals:()=>mapsApprovals.peek(),
- openView:openControlView,openTrip:row=>smartConsole.openTrip(row),
+ openView:openControlView,openTrip:row=>smartConsole.openTrip(row),openTripReview:row=>companyView.openTripForId(row),
  openCustomer:site=>companyView.openRateForSite(site),openApprovals:openControlApprovals,
  setReportFilters:filters=>{
   const ok=companyView.setReportFilters(filters);
@@ -466,6 +470,8 @@ function renderRoster(){
    const status=make('span','status status-'+entry.status,STATUS_LABELS[entry.status]||'Da verificare');
    top.append(identity,status);item.append(top);
    const actions=make('div','driver-actions');
+   const primaryActions=make('div','driver-main-action');
+
    const addAction=(caption,action,parameters,confirmation)=>{
      const button=make('button','button small outline',caption);button.type='button';
      button.addEventListener('click',()=>runAction(button,action,parameters,confirmation));
@@ -513,9 +519,15 @@ function renderRoster(){
     const openData=make('button','button small primary','Apri dati e viaggi');
     openData.type='button';
     openData.addEventListener('click',()=>companyView.openRecordsForPhone(entry.phone));
-    actions.prepend(openData,openCustomers);
+    primaryActions.append(openData);actions.prepend(openCustomers);
    }
-   if(actions.childNodes.length)item.append(actions);
+   if(primaryActions.childNodes.length)item.append(primaryActions);
+   if(actions.childNodes.length){
+    const manage=make('details','driver-manage');
+    const summary=make('summary','','Gestisci autista');
+    summary.setAttribute('aria-label','Gestisci autista '+[entry.firstName,entry.lastName].filter(Boolean).join(' '));
+    manage.append(summary,actions);item.append(manage);
+   }
    roster.append(item);
  }
 }

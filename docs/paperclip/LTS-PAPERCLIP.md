@@ -1,5 +1,5 @@
 # Paperclip per LTS
-Avvio (Node 24.11+, utente non root): npx paperclipai@latest onboard --yes
+Stato: proposta documentale, non installato né attivato. Prima di un eventuale avvio, verificare versione e integrità del pacchetto, requisiti Node, costo e permessi; usare una versione fissata, non avvio automatico. Installazione e configurazione richiedono approvazione separata del titolare.
 Clone locale: git clone https://github.com/pasqualemilano0-rgb/LTS-Registro-Viaggi.git ~/lts-pubblico
 Company goal: mantenere sicurezza, stabilità e prestazioni di LTS Registro Viaggi senza costi aggiuntivi, con modifiche incrementali, test e rollback.
 Workspace: progetto "LTS pubblico" su ~/lts-pubblico con adapter Claude Code o Codex; AGENTS.md e CLAUDE.md del repo restano la fonte delle regole.

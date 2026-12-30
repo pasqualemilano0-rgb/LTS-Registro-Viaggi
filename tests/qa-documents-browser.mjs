@@ -87,7 +87,7 @@ async function routeApi(context,api){
  });
 }
 async function openPage(browser,{role='driver',verified=true}={}){
- const context=await browser.newContext({...devices['Pixel 7'],serviceWorkers:'block'});
+ const context=await browser.newContext({...devices[process.env.LTS_DOCUMENTS_DEVICE||'Pixel 7'],serviceWorkers:'block'});
  const api=mockApi();
  await routeApi(context,api);
  await context.addInitScript(([id,r,v])=>{window.__qaAccount={id,role:r,verified:v};},[DRIVER,role,verified]);
@@ -100,7 +100,7 @@ const rows=page=>page.locator('#documents .document-row strong').allTextContents
 let browser,passed=0;
 const step=async(name,fn)=>{await fn();passed++;console.log('ok - '+name);};
 try{
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({headless:true,executablePath:process.env.LTS_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});
  const {context,page,api,errors}=await openPage(browser);
  await step('Android profile renders the driver archive with cedolini first',async()=>{
   await page.waitForSelector('#content:not([hidden]) .document-row');
@@ -192,7 +192,7 @@ try{
   assert.equal(x.api.calls.length,0,'no payroll request for a non-driver session');
   await x.context.close();
  });
- console.log(`LTS documenti browser (Chromium, Android Pixel 7): ${passed}/11 passed`);
+ console.log(`LTS documenti browser (Chromium, ${process.env.LTS_DOCUMENTS_DEVICE||'Pixel 7'}): ${passed}/11 passed`);
  assert.equal(passed,11);
 }finally{
  await browser?.close();

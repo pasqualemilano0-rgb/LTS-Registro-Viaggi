@@ -1,6 +1,6 @@
 const BASE = "/LTS-Registro-Viaggi/";
 const PREFIX = "lts-iphone-pages-0aa8d087d02b-";
-const CACHE = PREFIX + '20261201-fast-startup-v3';
+const CACHE = PREFIX + '20261230-suggestions-multipresa-v1';
 const CORE = [
   "/LTS-Registro-Viaggi/account-access.mjs",
   "/LTS-Registro-Viaggi/app.css",
@@ -45,6 +45,7 @@ const CORE = [
   "/LTS-Registro-Viaggi/porti/assets/terminal-logos/tfg-portal.png",
   "/LTS-Registro-Viaggi/porti/booking_search.mjs",
   "/LTS-Registro-Viaggi/porti/conateco_booking.mjs",
+  "/LTS-Registro-Viaggi/porti/conateco_eta_history.mjs",
   "/LTS-Registro-Viaggi/porti/conateco_fleet.mjs",
   "/LTS-Registro-Viaggi/porti/conateco_rules.mjs",
   "/LTS-Registro-Viaggi/porti/delivery_location.mjs",
