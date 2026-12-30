@@ -355,6 +355,16 @@ try{
  const FIXTURE_NOW=new Date('2026-11-20T09:00:00Z');
  const newFixturePage=async options=>{const opened=await browser.newPage(options);await opened.clock.setFixedTime(FIXTURE_NOW);return opened;};
  const page=await newFixturePage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ // The production pane has a legitimate 10 s polling timer. Isolate that
+ // timer only while measuring display-only equity switches, not the network
+ // mock or the switches themselves. All other checks keep real polling.
+ await page.addInitScript(()=>{
+  const nativeSetInterval=window.setInterval.bind(window);
+  window.setInterval=(callback,delay,...args)=>nativeSetInterval(
+   delay===10000&&typeof callback==='function'?function(...values){
+    if(!globalThis.__qaPauseReportPoll)return callback.apply(this,values);
+   }:callback,delay,...args);
+ });
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  const mobileMore=page.locator('#admin-nav-more');
  async function openAdminTab(id){
@@ -690,9 +700,10 @@ try{
  assert.equal(await page.locator('#report-chart .report-bar-row').count(),2);
  assert.equal(await page.locator('#report-driver-chart .report-bar-row').count(),1);
  // The comparison uses the already-authorized monthly report, not a new request.
- await page.evaluate(()=>{globalThis.__mockEquityFixture=true;});
+ await page.evaluate(()=>{globalThis.__qaPauseReportPoll=true;globalThis.__mockEquityFixture=true;});
+ await page.waitForFunction(()=>!document.querySelector('#report-refresh').disabled);
  await page.locator('#report-refresh').click();
- await page.waitForFunction(()=>document.querySelector('#report-count').textContent==='4');
+ await page.waitForFunction(()=>document.querySelector('#report-count').textContent==='4'&&!document.querySelector('#report-refresh').disabled);
  const equityCalls=await page.evaluate(()=>globalThis.__mockCompanyReportCalls.length);
  await page.locator('#driver-chart-equity').click();
  assert.equal(await page.locator('#equity-panel').isVisible(),true);
@@ -710,6 +721,7 @@ try{
  assert.match((await page.locator('#eq-ref').textContent()).replace(/\s/g,' '),/190,00/);
  assert.equal(await page.locator('#eq-below').textContent(),'1');
  assert.equal(await page.evaluate(()=>globalThis.__mockCompanyReportCalls.length),equityCalls,'Display-only controls must not issue a report request');
+ await page.evaluate(()=>{globalThis.__qaPauseReportPoll=false;});
  if(process.env.LTS_BROWSER_SCREENSHOT_DIR){
   await page.locator('#eq-reference').selectOption('mean');
   await page.locator('#equity-panel').screenshot({path:resolve(process.env.LTS_BROWSER_SCREENSHOT_DIR,engine+'-equity-390.png')});
