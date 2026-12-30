@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-30T09:30:16.350Z",
+  "acquired_at": "2026-12-30T10:00:16.261Z",
   "rows": [
     {
       "vessel": "OYKU A",
@@ -26,15 +26,6 @@
       "voyage": "327",
       "eta": "29/12/2026 13:00",
       "closing": "29/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "XIN NAN TONG",
-      "voyage": "650N",
-      "eta": "30/12/2026 00:00",
-      "closing": "29/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -98,6 +89,15 @@
       "voyage": "GRA0127",
       "eta": "01/01/2027 08:00",
       "closing": "31/12/2026 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "XIN NAN TONG",
+      "voyage": "650N",
+      "eta": "01/01/2027 13:00",
+      "closing": "29/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -175,6 +175,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-30T09:30:16.350Z",
-  "data_changed_at": "2026-12-29T23:00:16.210Z"
+  "updated_at": "2026-12-30T10:00:16.261Z",
+  "data_changed_at": "2026-12-30T09:45:16.304Z"
 }

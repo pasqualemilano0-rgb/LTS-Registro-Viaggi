@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-30T09:30:16.350Z",
+  "acquired_at": "2026-12-30T10:00:16.261Z",
   "rows": [
     {
       "vessel": "MICHIGAN",
@@ -227,7 +227,7 @@
     {
       "vessel": "MSC ALDEBARAN I",
       "voyage": "YZ653R",
-      "eta": "2027-01-03 00:00",
+      "eta": "2027-01-04 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202700002",
@@ -237,7 +237,7 @@
       "stop_cargo": "",
       "external_depot": "",
       "opening": "2026-12-29 13:00",
-      "closing": "",
+      "closing": "2026-12-31 10:00",
       "notes": "",
       "source_conflict": false
     },

@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-29T12:40:26.000Z",
-  "acquired_at": "2026-12-30T09:30:16.350Z",
+  "source_updated_at": "2026-12-30T09:58:22.000Z",
+  "acquired_at": "2026-12-30T10:00:16.261Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -87,7 +87,7 @@
       "eta": "02/01/27 06:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "31/12/26 10:00:00",
-      "fast_corridor_cut_off": "30/12/2710:00:00",
+      "fast_corridor_cut_off": "30/12/2610:00:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
@@ -98,7 +98,7 @@
       "eta": "02/01/27 14:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "31/01/27 10:00:00",
-      "fast_corridor_cut_off": "",
+      "fast_corridor_cut_off": "30/12/2610:45:00",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
     },
