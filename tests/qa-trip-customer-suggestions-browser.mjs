@@ -24,12 +24,12 @@ try {
     const datalist=(id,vs)=>el('datalist',{id},vs.map(value=>el('option',{value})));
     const unique=a=>[...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it'));
     let cities=datalist(cityListId,[]);
-    const client=field('Cliente','client'),city=field('Località','city'),second=field('Cliente seconda presa','secondClient'),secondCity=field('Località seconda presa','secondCity');
+    const client=field('Cliente','client'),city=field('Località','city'),second=field('Cliente seconda presa','secondClient'),secondCity=field('Località seconda presa','secondCity'),third=field('Cliente terza presa','extraClient3'),thirdCity=field('Località terza presa','extraCity3');
     let updates=0,keeps=0;const updateEstimate=()=>updates++,keepEditorScratchpad=()=>keeps++;
     ${cityFns}
     ${section}
-    form.append(el('div',{class:'trip-fields'},tripCustomerAutocomplete(client,city),city.wrap),cities,el('section',{class:'second-pickup'},tripCustomerAutocomplete(second,secondCity,true),secondCity.wrap,datalist('second-cities',[])));
-    client.input.addEventListener('change',()=>autofillCity(client.input,city.input));second.input.addEventListener('change',()=>autofillCity(second.input,secondCity.input));
+    form.append(el('div',{class:'trip-fields'},tripCustomerAutocomplete(client,city),city.wrap),cities,el('section',{class:'second-pickup'},tripCustomerAutocomplete(second,secondCity,true),secondCity.wrap,datalist('second-cities',[])),el('section',{class:'second-pickup'},tripCustomerAutocomplete(third,thirdCity,'pickup-cities-3'),thirdCity.wrap,datalist('pickup-cities-3',[])));
+    client.input.addEventListener('change',()=>autofillCity(client.input,city.input));second.input.addEventListener('change',()=>autofillCity(second.input,secondCity.input));third.input.addEventListener('change',()=>autofillCity(third.input,thirdCity.input));
     `;
     new Function('D','M',code)(D,M);
    },{section,cityFns,cache});
@@ -49,6 +49,7 @@ try {
    await input.fill('G');await input.press('ArrowUp');await ck(input.getAttribute('aria-activedescendant').then(v=>v?.endsWith('-6')),'arrow up from none -> last');await input.press('Escape');await ck(menu.isHidden(),'escape closes');
    await input.fill('');await ck(menu.getAttribute('aria-label').then(v=>v.includes('recent')),'empty input only history');await ck(options.count().then(n=>n===1),'no unrequested directory list');
    const s=p.locator('input[name=secondClient]'),sc=p.locator('input[name=secondCity]');await s.fill('BETA DEMO');await s.blur();await ck(sc.inputValue().then(v=>v==='AVERSA'),'second pickup autofill');await s.fill('MULTISEDE DEMO');await s.blur();await ck(sc.inputValue().then(v=>v===''),'second pickup also clears old location');
+   const third=p.locator('input[name=extraClient3]'),tc=p.locator('input[name=extraCity3]'),tm=p.locator('#trip-client-suggestions-pickup-cities-3');await third.fill('BETA DEMO');await third.blur();await ck(tc.inputValue().then(v=>v==='AVERSA'),'third pickup autofill');await third.fill('GAMMA DEMO');await ck(tc.inputValue().then(v=>v===''),'third pickup clears old locality');await tm.locator('[role=option]').first().click();await ck(tc.inputValue().then(v=>v==='CASERTA'),'third pickup chooses correct locality');await ck(p.locator('#pickup-cities-3 option').first().getAttribute('value').then(v=>v==='CASERTA'),'third pickup updates its own locality list');
    await input.fill('');await city.fill('POMPEI');await input.click();await input.pressSequentially('BETA NUOVO');await ck(city.inputValue().then(v=>v==='POMPEI'),'locality typed before the client is kept');
    await city.fill('');await input.fill('G');await menu.waitFor();const below=await s.boundingBox();await p.mouse.move(below.x+20,below.y+10);await p.mouse.down();await ck(menu.isVisible(),'list does not collapse under a pressed control');await p.mouse.up();await menu.waitFor({state:'hidden'});await ck(s.evaluate(e=>e===document.activeElement),'pressed control receives focus');
    await ck(p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');await ck(errors.length===0,'no page error '+JSON.stringify(errors));

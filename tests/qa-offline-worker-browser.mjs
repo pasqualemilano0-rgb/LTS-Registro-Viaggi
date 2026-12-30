@@ -51,7 +51,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 let browser;
 try{
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({headless:true,...(process.env.LTS_BROWSER_EXECUTABLE?{executablePath:process.env.LTS_BROWSER_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage','--no-zygote','--single-process']}:{args:['--no-sandbox']})});
  const context=await browser.newContext({serviceWorkers:'allow'});
  const page=await context.newPage();
  await page.goto(origin+prefix+'qa-worker.html',{waitUntil:'load'});
@@ -66,7 +66,7 @@ try{
  });
  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,null,{timeout:45000});
  const oldCache='lts-iphone-pages-0aa8d087d02b-20261201-fast-startup-v3';
- const newCache='lts-iphone-pages-0aa8d087d02b-20261227-customer-suggestions-v1';
+ const newCache='lts-iphone-pages-0aa8d087d02b-20261230-suggestions-multipresa-v1';
  const synthetic={owner:'account:qa-migration',pending:true,state:{trips:[{id:'qa-trip',note:'Synthetic offline trip'}],customers:[{id:'qa-customer'}]}};
  await page.evaluate(async record=>{
   const req=indexedDB.open('lts-registro-iphone-v1',1);
@@ -101,6 +101,14 @@ try{
   return {count:items.length,keys};
  });
  assert(cached.count>=45,'Offline worker must precache real files: '+JSON.stringify(cached));
+ const archiveCache=await page.evaluate(async()=>{
+  const path='/LTS-Registro-Viaggi/porti/data/conateco_eta_history.json';
+  const module='/LTS-Registro-Viaggi/porti/conateco_eta_history.mjs';
+  const r=await fetch(path,{cache:'no-store'});
+  return {status:r.status,archive:!!(await caches.match(path)),module:!!(await caches.match(module))};
+ });
+ assert.deepEqual(archiveCache,{status:200,archive:false,module:true},'Only static module may be cached, not ETA history');
+
  const privateOnline=await page.evaluate(async()=>{
   const response=await fetch('/LTS-Registro-Viaggi/api/qa-private-marker');
   return {status:response.status,body:await response.json()};

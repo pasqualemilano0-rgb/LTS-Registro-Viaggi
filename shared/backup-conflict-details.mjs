@@ -11,6 +11,7 @@ const tripText = trip => {
     trip.secondClient ? 'Seconda presa: ' + trip.secondClient + ' / ' + trip.secondCity +
       ' · ' + (trip.sumPickupFares === false ? 'tariffa unica' : 'due tariffe') +
       ' · Seconda trasferta ' + money(trip.secondFareCents) : '',
+    ...(trip.extraPickups||[]).map((p,i)=>'Presa '+(i+3)+': '+p.client+' / '+p.city+' · '+money(p.fareCents)),
     'Note viaggio: ' + show(trip.note), 'Note amministrazione: ' + show(trip.adminNote)].filter(Boolean).join(' · ');
 };
 

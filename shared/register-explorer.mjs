@@ -1,6 +1,6 @@
 /** Pure, read-only browsing helpers for the driver's monthly register.
  * No writes, no re-pricing of stored snapshots, and no account identifiers. */
-import {tripAmounts,SERVICES} from './domain.mjs';
+import {tripAmounts,SERVICES,extraPickupRows} from './domain.mjs';
 
 export const REGISTER_PAGE_SIZE=24;
 export const REGISTER_FILTERS=Object.freeze(['all','unpriced','second','extras']);
@@ -17,7 +17,7 @@ function matchesText(trip,query){
  const labels=(Array.isArray(trip.services)?trip.services:[])
   .map(key=>SERVICES.find(service=>service.key===key)?.label||key);
  const fields=[date,european,trip.container,compact(trip.container),trip.client,trip.city,
-  trip.secondClient,trip.secondCity,trip.note,...labels];
+  trip.secondClient,trip.secondCity,...extraPickupRows(trip).flatMap(p=>[p.client,p.city]),trip.note,...labels];
  const haystack=' '+normalize(fields.join(' '))+' ';
  const condensed=compact(fields.join(' '));
  return tokens.every(token=>haystack.includes(token)||condensed.includes(compact(token)));

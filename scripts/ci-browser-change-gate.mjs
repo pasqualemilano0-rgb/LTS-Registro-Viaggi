@@ -9,7 +9,7 @@ import {pathToFileURL} from 'node:url';
 export function browserRelevant(path) {
   if (typeof path !== 'string' || !path || path.includes('\0')) return true;
   const p=path.replaceAll('\\','/');
-  if (/^porti\/data\/(?:conateco|sct|tfg_schedule)\.json$/u.test(p)) return false;
+  if (/^porti\/data\/(?:conateco|sct|tfg_schedule|conateco_eta_history)\.json$/u.test(p)) return false;
   if (/^docs\//u.test(p)) return false;
   if (/\.md$/iu.test(p)) return false;
   if (/^(?:LICENSE(?:\..*)?|\.gitignore|\.editorconfig)$/u.test(p)) return false;

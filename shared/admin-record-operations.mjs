@@ -6,7 +6,7 @@ const TYPES={trip:'trips',customer:'customers',tariff:'tariffs'};
 const EXTRA_KEYS=new Set(SERVICES.map(s=>s.key));
 const KEYS={
  trip:new Set(['date','client','city','container','secondClient','secondCity','adminNote','services',
-  'fareCents','secondFareCents','sumPickupFares','extraCents']),
+  'fareCents','secondFareCents','sumPickupFares','extraCents','extraPickups']),
  customer:new Set(['name','city','address','phone','vat']),
  tariff:new Set(['cents'])
 };
@@ -67,7 +67,7 @@ export function linkedCustomerTripCount(state,customer){
  const name=normalizeText(customer.name),city=normalizeText(customer.city);
  return (Array.isArray(state?.trips)?state.trips:[]).filter(t=>
   (normalizeText(t.client)===name&&normalizeText(t.city)===city)||
-  (normalizeText(t.secondClient)===name&&normalizeText(t.secondCity)===city)).length;
+  (normalizeText(t.secondClient)===name&&normalizeText(t.secondCity)===city)||(t.extraPickups||[]).some(p=>normalizeText(p.client)===name&&normalizeText(p.city)===city)).length;
 }
 
 export function applyAdminRecordEdit(raw,{action,category,id,patch={},restoreRecord=null,updateLinkedTrips=false}={},now=new Date().toISOString()){
@@ -137,7 +137,9 @@ export function applyAdminRecordEdit(raw,{action,category,id,patch={},restoreRec
     state.trips=state.trips.map(trip=>{
      const first=normalizeText(trip.client)===oldName&&normalizeText(trip.city)===oldCity;
      const second=normalizeText(trip.secondClient)===oldName&&normalizeText(trip.secondCity)===oldCity;
-     return first||second?{...trip,
+     const more=(trip.extraPickups||[]).some(p=>normalizeText(p.client)===oldName&&normalizeText(p.city)===oldCity);
+     return first||second||more?{...trip,
+      ...(more?{extraPickups:trip.extraPickups.map(p=>normalizeText(p.client)===oldName&&normalizeText(p.city)===oldCity?{...p,client:nextName,city:nextCity}:p)}:{}),
       ...(first?{client:nextName,city:nextCity}:{}),
       ...(second?{secondClient:nextName,secondCity:nextCity}:{}),
       // Preserve fare snapshots, dates, containers, notes and service amounts.

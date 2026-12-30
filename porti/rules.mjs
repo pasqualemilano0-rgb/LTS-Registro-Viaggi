@@ -31,7 +31,7 @@ export function isSnapshotRecent(updatedAt, now = new Date(), limitMinutes = 90)
  * When SCT starts publishing a timestamp, require it to be recent as well.
  */
 export function isSctFeedRecent(feed, now=new Date()) {
-  if(!feed || typeof feed!=='object'||feed.refresh_failed===true) return false;
+  if(!feed || typeof feed!=='object'||(feed.refresh_failed===true||feed.mode==='github_verified_fallback')) return false;
   const acquired=feed.acquired_at ?? feed.updated_at;
   if(!isSnapshotRecent(acquired,now))return false;
   if(feed.source_updated_at !== undefined && feed.source_updated_at !== null) {
@@ -150,6 +150,28 @@ export function findSctVessels(rows, query) {
   });
 }
 
+/** SCT publishes a textual voyage, not a durable terminal voyage ID.
+ * Strict equality in the current programme; never infer a changed voyage. */
+function sctExact(value){return typeof value==='string'?value.trim().toUpperCase().replace(/\s+/g,' '):'';}
+export function sctVoyageIdentity(row){
+  const vessel=sctExact(row?.vessel),voyage=sctExact(row?.voyage);
+  return vessel.length>=3&&voyage&&/^[A-Z0-9][A-Z0-9./-]{0,39}$/.test(voyage)?{vessel,voyage}:null;
+}
+export function resolveSctIdentity(rows,identity){
+  const wanted=sctVoyageIdentity(identity);
+  if(!wanted||!Array.isArray(rows))return {kind:'unavailable'};
+  const matches=rows.map((row,index)=>({row,index,key:sctVoyageIdentity(row)}))
+    .filter(x=>x.key?.vessel===wanted.vessel&&x.key?.voyage===wanted.voyage);
+  return matches.length===1?{kind:'match',row:matches[0].row,index:matches[0].index}
+    :{kind:matches.length?'ambiguous':'not-found'};
+}
+export function exactSctSearch(rows,query){
+  const value=sctExact(query);
+  if(!value||!Array.isArray(rows))return null;
+  const matches=rows.map((row,index)=>({row,index,key:sctVoyageIdentity(row)}))
+    .filter(x=>x.key&&(x.key.vessel===value||x.key.voyage===value));
+  return matches.length===1?matches[0].index:null;
+}
 /** Each scheduled voyage stays selectable separately, even for repeated vessel names. */
 export function listSctVoyages(rows) {
   if (!Array.isArray(rows)) return [];

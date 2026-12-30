@@ -97,3 +97,10 @@ test('large synthetic PDF and Excel exports retain every journey and correct pag
  assert.equal(pdf.slice(offset,offset+4),'xref','PDF table offset wrong');
  console.log('PASS long exports: '+count+' trips, '+pages+' PDF pages, '+xlsx.byteLength+' XLSX bytes');
 });
+
+test('multi-pickup export keeps all extra locations, one row and one amount',()=>{
+ const record={...sample.records[0],secondClient:'DEMO B',secondCity:'CASERTA',extraPickups:[{client:'DEMO C',city:'AVELLINO'},{client:'DEMO D',city:'SALERNO'}]};
+ const d={...sample,records:[record]};const sheet=zipNames(makeXlsx(d)).find(x=>x.name==='xl/worksheets/sheet2.xml').body;
+ assert.match(sheet,/Presa 4/);assert.match(sheet,/DEMO D \/ SALERNO/);assert.match(sheet,/autoFilter ref="A1:J2"/);
+ const pdf=new TextDecoder().decode(makePdf(d));assert.match(pdf,/Presa 4: DEMO D \/ SALERNO/);
+});

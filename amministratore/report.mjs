@@ -1,10 +1,10 @@
 /** Administrator reporting UI. Aggregates are authoritative only when returned by the API. */
 import {setupEquityChart} from './report-equity.mjs?v=20261226-equita-v1';
 import {setupInsights} from './report-insights.mjs?v=20261111-control-center-v1';
-import {setupCustomerOverview} from './customer-overview.mjs?v=20261111-control-center-v1';
-import {setupCompanyRates} from './company-rates.mjs?v=20261110-atomic-v1';
+import {setupCustomerOverview} from './customer-overview.mjs?v=20261228-admin-review-v1';
+import {setupCompanyRates} from './company-rates.mjs?v=20261230-admin-multipresa-v2';
 import {hasUnsubmittedTariffDraft} from './tariff-draft-guard.mjs?v=20261110-audit-v1';
-import {setupDriverRecords} from './driver-records.mjs?v=20261127-partial-v1';
+import {setupDriverRecords} from './driver-records.mjs?v=20261230-admin-multipresa-v2';
 import {setupCompanyExtras} from './company-extras.mjs?v=20261111-reefer-retired-v2';
 const el=id=>document.getElementById(id);
 function node(tag,className='',value=''){
@@ -149,6 +149,7 @@ function tableRow(trip){
  const text=node('div','report-row-details');
  const fields=[
   ['Seconda presa',trip.secondClient?(trip.secondClient+' · '+trip.secondCity):'Non presente'],
+  ...(trip.extraPickups||[]).map((p,i)=>['Presa '+(i+3),p.client+' · '+p.city]),
   ['Servizi',trip.services?.length?trip.services.join(', '):'Nessuno'],
   ['Nota amministrativa',trip.adminNote||'Nessuna'],
   ['Ultima modifica',trip.updatedAt?new Date(trip.updatedAt).toLocaleString('it-IT'):'—'],
@@ -200,7 +201,56 @@ export function setupReport(account){
  const insights=setupInsights(account);
  const companyRates=setupCompanyRates(account);
  const companyExtras=setupCompanyExtras(account);
- const records=setupDriverRecords(account);
+ const records=setupDriverRecords(account,{onRateTask:startRateTask});
+ let rateReview=null,rateReviewSeq=0;
+ const rateReviewPanel=el('company-rate-review'),rateReviewStatus=el('company-rate-review-status');
+ function clearRateReview(){
+  rateReviewSeq++;rateReview=null;rateReviewPanel.hidden=true;rateReviewStatus.textContent='';
+  el('company-rate-review-site').textContent='';el('company-rate-review-retry').hidden=true;
+ }
+ function reviewActive(task){
+  return rateReview===task&&account.isVerified()&&account.getRole()==='admin'&&
+   !el('dashboard').hidden&&!el('dashboard').inert&&el('dashboard').dataset.view==='rates'&&account.getAccountId()===task.owner;
+ }
+ async function prepareRateReview(task,pending){
+  const token=++rateReviewSeq;el('company-rate-review-retry').hidden=true;
+  rateReviewStatus.textContent='Verifica del listino aziendale in corso…';
+  let ok=false;try{ok=await pending;}catch{}
+  if(token!==rateReviewSeq||!reviewActive(task))return;
+  if(!ok){rateReviewStatus.textContent='Listino o catalogo non verificabili. Nessuna precompilazione effettuata.';
+   el('company-rate-review-retry').hidden=false;return;}
+  if(hasUnsubmittedTariffDraft(document)){
+   rateReviewStatus.textContent='Hai già iniziato un’altra compilazione. Nessun campo è stato sovrascritto.';return;
+  }
+  const result=companyRates.prepareMissingSite({name:task.name,city:task.city});
+  if(result==='existing')rateReviewStatus.textContent='La tariffa aziendale esiste già. Torna al viaggio per verificare l’importo storico.';
+  else if(result==='prepared')rateReviewStatus.textContent='Cliente e località precompilati. Controlla la sede, inserisci l’importo e salva. Il viaggio storico non cambia.';
+  else{rateReviewStatus.textContent='Precompilazione non disponibile. Nessun dato sostituito.';el('company-rate-review-retry').hidden=false;}
+ }
+ function startRateTask(target){
+  if(!account.isVerified()||account.getRole()!=='admin'||el('dashboard').hidden||el('dashboard').inert||
+     el('dashboard').dataset.view!=='records'||typeof target?.id!=='string'||!target.id||
+     typeof target.driverId!=='string'||!target.driverId||!(['first','second'].includes(target.side)||(typeof target.side==='string'&&target.side.startsWith('extra:')&&target.side.length>6&&target.side.length<=134))||
+     typeof target.name!=='string'||target.name.trim().length<2||target.name.length>500||
+     typeof target.city!=='string'||target.city.trim().length<2||target.city.length>500)return false;
+  const owner=account.getAccountId();if(typeof owner!=='string'||!owner)return false;
+  const pending=open('rates');if(!pending||el('dashboard').dataset.view!=='rates')return false;
+  const task={owner,id:target.id,driverId:target.driverId,side:target.side,name:target.name,city:target.city};
+  rateReview=task;rateReviewPanel.hidden=false;
+  el('company-rate-review-site').textContent=(task.side==='first'?'Prima presa':task.side==='second'?'Seconda presa':'Presa aggiuntiva')+' · '+task.name+' · '+task.city;
+  void prepareRateReview(task,Promise.resolve(pending));return true;
+ }
+ el('company-rate-review-retry').addEventListener('click',()=>{
+  const task=rateReview;if(!task||!reviewActive(task)||companyRates.isSaving())return;
+  if(hasUnsubmittedTariffDraft(document)){rateReviewStatus.textContent='Salva o annulla la compilazione corrente prima di riprovare.';return;}
+  void prepareRateReview(task,companyRates.load());
+ });
+ el('company-rate-review-return').addEventListener('click',()=>{
+  const task=rateReview;if(!task||!reviewActive(task))return;
+  if(companyRates.isSaving()){rateReviewStatus.textContent='Attendi la conclusione del salvataggio prima di tornare.';return;}
+  open('records',null,'trip',null,{id:task.id,driverId:task.driverId});
+ });
+
  const companyDirectory=setupCustomerOverview(account,site=>{
   open('rates');companyRates.prefillSite(site);
  });
@@ -273,7 +323,7 @@ export function setupReport(account){
   }
  }
  function reset(){
-  requestSeq++;rows=[];page=null;loading=false;pageDriverId=null;pendingInsightFilters=null;reportStale=false;resetInsightContext=false;delete el('dashboard').dataset.reportScope;
+  clearRateReview();requestSeq++;rows=[];page=null;loading=false;pageDriverId=null;pendingInsightFilters=null;reportStale=false;resetInsightContext=false;delete el('dashboard').dataset.reportScope;
   clearData();equity.clear(true);insights.reset();companyDirectory.reset();companyRates.reset();companyExtras.reset();records.reset();unmountPayroll();el('report-empty').hidden=true;el('report-status').textContent='';
   el('report-error').hidden=true;el('report-next').disabled=false;
   updateDriverOptions([]);
@@ -297,14 +347,16 @@ export function setupReport(account){
   const stop=payrollUnmount;payrollUnmount=null;
   if(stop)stop();
  }
- function open(view,phone=null,recordKind='trip',filters=null){
-  if(!account.isVerified()||account.getRole()!=='admin')return;
+ function open(view,phone=null,recordKind='trip',filters=null,targetTrip=null){
+  if(!account.isVerified()||account.getRole()!=='admin'||el('dashboard').inert)return;
   if(!views.some(v=>v[0]===view))return;
   const lastView=el('dashboard').dataset.view;
   // Never navigate away from an unsaved private-customer/trip form.
   if(lastView==='records'&&view!=='records'&&!records.canLeave())return;
   if(lastView==='rates'&&view!=='rates'&&hasUnsubmittedTariffDraft(document)&&
      !window.confirm('Ci sono modifiche alle tariffe non ancora salvate. Uscire e scartarle?'))return;
+  if(view!=='rates')clearRateReview();
+  let ratePending=null;
   const hasContext=filters&&typeof filters==='object'&&!Array.isArray(filters)&&['overview','trips','analysis','alerts','exports'].includes(view);
   const contextChanged=hasContext?applyReportContext(filters):false;
   const wasReport=!report.hidden,showReport=!['drivers','security','records','payroll'].includes(view);
@@ -324,7 +376,8 @@ export function setupReport(account){
   }else if(view==='records'){
    requestSeq++;loading=false;rows=[];page=null;equity.clear();
    tabs(view);
-   if(phone||recordKind==='customer')records.openForPhone(phone||'',recordKind);
+   if(targetTrip)records.openForTrip(targetTrip);
+   else if(phone||recordKind==='customer')records.openForPhone(phone||'',recordKind);
    else void records.load();
   }else if(!showReport){
    requestSeq++;loading=false;rows=[];page=null;clearData();equity.clear();insights.reset();
@@ -333,7 +386,7 @@ export function setupReport(account){
    tabs(view);
    if(view==='rates'){
     requestSeq++;loading=false;rows=[];page=null;equity.clear();
-    void companyRates.load();void companyExtras.load();
+    ratePending=companyRates.load();void companyExtras.load();
    }else{
     if(view==='overview')void companyDirectory.load();
     const matchingPage=page&&page.month===month.value&&(pageDriverId||'')===(driver.value||'');
@@ -344,6 +397,7 @@ export function setupReport(account){
    }
   }
   window.scrollTo({top:0,behavior:'instant'});
+  return ratePending||true;
  }
  async function load(append=false,{silent=false}={}){
   if(report.hidden)return false;
@@ -542,5 +596,7 @@ export function setupReport(account){
   openManualCustomer(){if(!account.isVerified()||account.getRole()!=='admin')return;
    open('rates');if(el('dashboard').dataset.view==='rates')companyRates.focusManual();},
   openRecordsForPhone(phone,kind='trip'){open('records',phone,kind);},
+  openTripForId(row){if(typeof row?.id!=='string'||!row.id||typeof row?.driverId!=='string'||!row.driverId)return false;
+   open('records',null,'trip',null,{id:row.id,driverId:row.driverId});},
   openPrivateCustomers(){open('records',null,'customer');}};
 }

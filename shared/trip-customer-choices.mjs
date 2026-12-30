@@ -24,7 +24,8 @@ export function combinedTripCustomerChoices({personal=[],trips=[],shared=[]}={})
  for(const entry of personal)add(entry,'personal');
  for(const trip of trips){
   const first=add(trip,'trip','client','city'),second=add(trip,'trip','secondClient','secondCity');
-  for(const entry of new Set([first,second].filter(Boolean))){entry.usageCount++;entry.lastUsed=Math.max(entry.lastUsed,useDate(trip));}
+  const extra=(Array.isArray(trip.extraPickups)?trip.extraPickups:[]).map(row=>add(row,'trip','client','city'));
+  for(const entry of new Set([first,second,...extra].filter(Boolean))){entry.usageCount++;entry.lastUsed=Math.max(entry.lastUsed,useDate(trip));}
  }
  for(const entry of shared)add(entry,'shared');
  return [...result.values()].map(({addressKeys,...row})=>({...row,addressConflict:addressKeys.size>1,address:addressKeys.size>1?'':row.address})).sort(alphabet);

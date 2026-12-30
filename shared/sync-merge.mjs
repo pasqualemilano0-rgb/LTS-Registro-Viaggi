@@ -36,7 +36,7 @@ function mergeValue(base, local, remote, path, conflicts, prefer = null) {
 // still merge normally; deletions retain the original three-way semantics.
 const PICKUP_GROUPS = [
   ['client', 'city', 'fareCents'],
-  ['secondClient', 'secondCity', 'secondFareCents', 'sumPickupFares'],
+  ['secondClient', 'secondCity', 'secondFareCents', 'sumPickupFares','extraPickups'],
 ];
 function mergeTrip(base, local, remote, path, conflicts, prefer) {
   if (![base, local, remote].every(object))
@@ -117,6 +117,7 @@ function rebaseCustomerReferences(base, local, remote, customers) {
       trips: source.trips.map(row => ({ ...row,
         client: reference(row.client, `trips[${row.id}].client`),
         secondClient: reference(row.secondClient, `trips[${row.id}].secondClient`),
+        ...(row.extraPickups?.length?{extraPickups:row.extraPickups.map(p=>({...p,client:reference(p.client,`trips[${row.id}].extraPickups`)}))}:{}),
       })),
     };
   });
@@ -184,7 +185,7 @@ export function mergeStates(baseInput, localInput, remoteInput, { prefer = null 
   conflicts.push(...customerConflicts);
   const [rebasedBase, rebasedLocal, rebasedRemote] = customerConflicts.length ? [base, local, remote] : rebaseCustomerReferences(base, local, remote, customers);
   const result = {
-    schemaVersion: remote.schemaVersion,
+    schemaVersion: Math.max(base.schemaVersion,local.schemaVersion,remote.schemaVersion),
     profile,
     extraRates,
     customers,
@@ -283,7 +284,7 @@ export function mergeLinkedStates(localInput, remoteInput, { prefer = null, choi
     }
   }
   if (conflicts.length) throw new SyncConflictError(conflicts);
-  return reconcileTripTariffs(validateState({ schemaVersion: remote.schemaVersion, profile, extraRates, customers, tariffs, trips }));
+  return reconcileTripTariffs(validateState({ schemaVersion: Math.max(local.schemaVersion,remote.schemaVersion), profile, extraRates, customers, tariffs, trips }));
 }
 
 // Target/remote is the archive represented by the code; source/local is this device.

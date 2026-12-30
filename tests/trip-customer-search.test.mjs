@@ -65,6 +65,12 @@ test('second pickup counts, same customer-city in both pickups counts once per t
  assert.equal(all.find(x=>x.name==='DEMO'&&x.city==='SALERNO').usageCount,1);
  assert.equal(suggestTripCustomerChoices(all,'DEMO')[0].city,'SALERNO');
 });
+test('third and later pickups are searchable and repeated customer-site counts once per trip',()=>{
+ const all=combinedTripCustomerChoices({trips:[{client:'DEMO',city:'NAPOLI',secondClient:'ALTRO',secondCity:'CASERTA',extraPickups:[{id:'p3',client:'TERZO DEMO',city:'SALERNO'},{id:'p4',client:'DEMO',city:'NAPOLI'},{id:'p5',client:'TERZO DEMO',city:'SALERNO'}],date:'2026-12-30'}]});
+ assert.equal(all.find(x=>x.name==='DEMO').usageCount,1);
+ assert.equal(all.find(x=>x.name==='TERZO DEMO').usageCount,1);
+ assert.equal(suggestTripCustomerChoices(all,'TERZ')[0].city,'SALERNO');
+});
 test('name + city filters multi-site, single city alone cannot suggest unrelated clients; abbreviations',()=>{
  const all=combinedTripCustomerChoices({shared:[{name:'G. R. S. DEMO',city:'NAPOLI'},{name:'GAMMA DEMO',city:'NAPOLI'},{name:'GAMMA DEMO',city:'CASERTA'},{name:'ALFA DEMO',city:'NAPOLI'}]});
  assert.equal(suggestTripCustomerChoices(all,'GRS')[0].name,'G. R. S. DEMO');

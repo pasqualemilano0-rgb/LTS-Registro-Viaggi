@@ -15,6 +15,8 @@ let session=null;
 let refreshing=null;
 let bookingSessionVerification=null;
 let verified=false;
+let multipickupOwner=null;
+export function supportsMultipickup(){return verified&&multipickupOwner!==null&&multipickupOwner===getAccountId();}
 let restoring=null,generation=0;
 let vaultQueue=Promise.resolve();
 function enqueueVault(task){
@@ -134,7 +136,7 @@ export function pendingAdminMfaInfo(){
 export function chooseDeviceArchive(){throw new Error('Accesso senza credenziali disattivato. Accedi con il tuo account per recuperare i vecchi viaggi.');}
 export function signOut(){
  generation++;
- session=null;verified=false;refreshing=null;
+ session=null;verified=false;refreshing=null;multipickupOwner=null;
  try{sessionStorage.removeItem(SESSION_KEY);}catch{}
  forgetPendingAdminMfa();
  try{localStorage.setItem(MODE_KEY,'account');}catch{}
@@ -441,7 +443,7 @@ export async function getRealtimeCredentials(){
 }
 export async function archiveRequest(method,body){
  if(!verified||!readStored())throw new Error('Effettua l’accesso per consultare il registro.');
- const payload=method==='GET'?{action:'read'}:{action:'write',...body};
+ const payload=method==='GET'?{action:'read',clientSchemaVersion:2}:{action:'write',...body,clientSchemaVersion:2};
  const result=await withSessionRetry(
   ()=>api('archiveEndpoint',payload,readStored()?.access_token),
   ()=>verifySession());
@@ -449,6 +451,7 @@ export async function archiveRequest(method,body){
     !Number.isSafeInteger(result.revision)){
    revoke();throw new Error('Il servizio ha restituito un archivio appartenente a un altro account.');
  }
+ multipickupOwner=result.multipickupSchema===2?getAccountId():null;
  return result;
 }
 
@@ -594,8 +597,11 @@ export async function adminRecords(action,data={}){
   throw new Error('Operazione amministrativa non consentita.');
  if(data===null||typeof data!=='object'||Array.isArray(data))
   throw new Error('Dati richiesta non validi.');
- return withSessionRetry(
-  ()=>api('adminRecordsEndpoint',{action,...data},readStored()?.access_token),
+ const owner=getAccountId();
+ const result=await withSessionRetry(
+  ()=>api('adminRecordsEndpoint',{action,...data,clientSchemaVersion:2},readStored()?.access_token),
   async()=>{await verifySession();if(getRole()!=='admin')
    throw new Error('Permesso amministratore non confermato.');});
+ if(getAccountId()===owner&&action==='read')multipickupOwner=result?.multipickupSchema===2?owner:null;
+ return result;
 }

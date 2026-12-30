@@ -17,7 +17,7 @@ import {companyFareSnapshot} from '/LTS-Registro-Viaggi/shared/company-fares.mjs
 import {companyExtraSnapshot} from '/LTS-Registro-Viaggi/shared/company-extras.mjs';
 import {mapsLinkForCompanySync,filterSharedCustomers} from '/LTS-Registro-Viaggi/shared/maps-company-routing.mjs';
 import {dedupedCustomerDirectory,matchingSharedCustomer,canonicalPersonalCustomer} from '/LTS-Registro-Viaggi/shared/customer-site-matches.mjs';
-import {combinedTripCustomerChoices,suggestTripCustomerChoices,uniqueTripCity} from '/LTS-Registro-Viaggi/shared/trip-customer-choices.mjs?v=20261227-customer-suggestions-v1';
+import {combinedTripCustomerChoices,suggestTripCustomerChoices,uniqueTripCity} from '/LTS-Registro-Viaggi/shared/trip-customer-choices.mjs?v=20261230-suggestions-multipresa-v1';
 import { parseCustomerCsv, mergeCustomerCsv, exportCustomerCsv, MAX_CUSTOMER_CSV_BYTES } from '/LTS-Registro-Viaggi/shared/customer-csv.mjs';
 import {restoreDeletedPersonalCustomer,customerCsvChanges} from '/LTS-Registro-Viaggi/shared/customer-quality.mjs';
 import {createSecurityClient} from '/LTS-Registro-Viaggi/security-client.mjs';
@@ -236,7 +236,7 @@ function tripEditVersion(trip) {
  if(!trip)return null;
  // Prices and timestamps may change as linked tariffs refresh. Only the
  // journey's editable/business fields invalidate an already open edit form.
- return JSON.stringify([trip.date,trip.container,trip.client,trip.city,trip.secondClient,trip.secondCity,trip.sumPickupFares,D.SERVICES.filter(service=>trip.services.includes(service.key)).map(service=>service.key),trip.note||'',trip.adminNote||'']);
+ return JSON.stringify([trip.date,trip.container,trip.client,trip.city,trip.secondClient,trip.secondCity,trip.sumPickupFares,D.extraPickupRows(trip).map(({id,client,city})=>({id,client,city})),D.SERVICES.filter(service=>trip.services.includes(service.key)).map(service=>service.key),trip.note||'',trip.adminNote||'']);
 }
 function el(tag, attrs={}, ...children) {
   const node=document.createElement(tag);
@@ -339,7 +339,7 @@ async function persist(nextState){
 }
 function refreshDraftCustomers(previous,next){
  const nextById=new Map(next.customers.map(customer=>[customer.id,customer]));
- for(const customer of previous.customers){const current=nextById.get(customer.id);if(current&&customer.name!==current.name)for(const field of ['client','secondClient'])if(D.normalizeText(draft[field])===customer.name)draft[field]=current.name;}
+ for(const customer of previous.customers){const current=nextById.get(customer.id);if(current&&customer.name!==current.name){for(const field of ['client','secondClient'])if(D.normalizeText(draft[field])===customer.name)draft[field]=current.name;for(const p of D.extraPickupRows(draft))if(D.normalizeText(p.client)===customer.name)p.client=current.name;}}
 }
 function clearPortiStartupTimer(){
  if(portiStartupTimer!==null){clearTimeout(portiStartupTimer);portiStartupTimer=null;}
@@ -467,7 +467,7 @@ function renderPorti(main){
   );
   return;
  }
- const url=(runtimeConfig.basePath??'/')+'porti/index.html?v=20261127-cnt-v2';
+ const url=(runtimeConfig.basePath??'/')+'porti/index.html?v=20261228-porti-uniform-v1';
  portiStartupPanel=el('section',{class:'porti-startup',hidden:true,role:'status','aria-live':'polite','aria-busy':'true'},
   el('span',{class:'porti-loading-spinner','aria-hidden':'true'}),
   el('h2',{},'Caricamento Porti'),el('p',{},'Connessione ai servizi portuali'));
@@ -767,16 +767,28 @@ function renderInsert(main){
  const getTripChoices=()=>{if(!tripChoicesCache||tripChoicesCache.personal!==state.customers||tripChoicesCache.trips!==state.trips||tripChoicesCache.shared!==companyCustomers)tripChoicesCache={personal:state.customers,trips:state.trips,shared:companyCustomers,all:combinedTripCustomerChoices({personal:state.customers,trips:state.trips,shared:companyCustomers})};return tripChoicesCache.all;};
  form.append(el('div',{class:'trip-fields'},container.wrap,tripCustomerAutocomplete(client,city),city.wrap),datalist(customerListId,[...state.customers.map(c=>c.name),...state.trips.map(t=>t.client),...companyCustomers.map(c=>c.name)]));
  let cities=datalist(cityListId,citySuggestions(draft.client));form.append(cities);
- const add=el('button',{type:'button',class:'add-pickup trip-option','aria-label':draft.second?'Rimuovi seconda presa':'Aggiungi una seconda presa','aria-expanded':String(Boolean(draft.second)),on:{click:()=>{collect();draft.second=!draft.second;draft.sumPickupFares=draft.second;if(!draft.second){draft.secondClient='';draft.secondCity='';}keepEditorScratchpad();render();}}},icon('pin'),el('span',{class:'tile-label'},'Seconda presa'),el('span',{class:'plus-disc','aria-hidden':'true'},draft.second?'−':'+'));
+ const add=el('button',{type:'button',class:'add-pickup trip-option','aria-label':draft.second?'Rimuovi seconda presa':'Aggiungi una seconda presa','aria-expanded':String(Boolean(draft.second)),on:{click:()=>{collect();if(draft.second&&D.extraPickupRows(draft).length){toast('Rimuovi prima le prese aggiuntive.',true);return;}draft.second=!draft.second;draft.sumPickupFares=draft.second;if(!draft.second){draft.secondClient='';draft.secondCity='';draft.extraPickups=[];}keepEditorScratchpad();render();}}},icon('pin'),el('span',{class:'tile-label'},'Seconda presa'),el('span',{class:'plus-disc','aria-hidden':'true'},draft.second?'−':'+'));
  const options=el('div',{class:'trip-options','aria-label':'Opzioni del viaggio'},add);form.append(options);
- let secondClient=null,secondCity=null, fareMode=null;
+ let secondClient=null,secondCity=null, fareMode=null;const extraFields=[];
  if(draft.second){
   secondClient=field('Cliente','secondClient',draft.secondClient,{placeholder:'Cliente seconda presa',required:true,maxlength:500});
   secondCity=field('Località','secondCity',draft.secondCity,{placeholder:'Città seconda presa',list:'second-cities',required:true,maxlength:500});
   form.append(el('section',{class:'second-pickup'},el('div',{class:'pickup-heading'},'Seconda presa · stesso container'),tripCustomerAutocomplete(secondClient,secondCity,true),secondCity.wrap,datalist('second-cities',citySuggestions(draft.secondClient))));
-  fareMode=el('select',{id:'pickup-fare-mode',name:'sumPickupFares','aria-label':'Numero tariffe del viaggio'},
-   el('option',{value:'one'},'Una tariffa · due clienti'),
-   el('option',{value:'two'},'Due tariffe · due clienti'));
+  D.extraPickupRows(draft).forEach((row,index)=>{
+   const n=index+3, listId='pickup-cities-'+n;
+   const c=field('Cliente','extraClient'+n,row.client,{placeholder:'Cliente presa '+n,required:true,maxlength:500});
+   const loc=field('Località','extraCity'+n,row.city,{placeholder:'Località presa '+n,list:listId,required:true,maxlength:500});
+   extraFields.push({id:row.id,client:c,city:loc,listId});
+   const remove=button('Rimuovi presa '+n,'secondary',()=>{collect();confirmAction('Rimuovere la presa '+n+'?','Le altre prese e il container restano invariati.',async()=>{draft.extraPickups=draft.extraPickups.filter(p=>p.id!==row.id);keepEditorScratchpad();render();},'Rimuovi presa');});
+   form.append(el('section',{class:'second-pickup'},el('div',{class:'pickup-heading'},'Presa '+n+' · stesso container'),tripCustomerAutocomplete(c,loc,listId),loc.wrap,datalist(listId,citySuggestions(row.client)),remove));
+   c.input.addEventListener('change',()=>{autofillCity(c.input,loc.input);updateEstimate();});
+  });
+  if((accountAccess.supportsMultipickup?.()||state.schemaVersion===2)&&extraFields.length<D.MAX_PICKUPS-2)form.append(button('Aggiungi presa '+(extraFields.length+3),'secondary',()=>{
+   collect();draft.extraPickups=[...D.extraPickupRows(draft),{id:crypto.randomUUID(),client:'',city:''}];keepEditorScratchpad();render();document.querySelector('[name="extraClient'+(extraFields.length+3)+'"]')?.focus();
+  },'plus'));
+  fareMode=el('select' ,{id:'pickup-fare-mode',name:'sumPickupFares','aria-label':'Numero tariffe del viaggio'},
+   el('option',{value:'one'},extraFields.length?'Una tariffa · prima presa':'Una tariffa · due clienti'),
+   el('option',{value:'two'},extraFields.length?'Somma tutte le tariffe':'Due tariffe · due clienti'));
   fareMode.value=draft.sumPickupFares===false?'one':'two';
   form.append(el('label',{class:'field'},el('span',{class:'field-label'},'Tariffe del viaggio'),fareMode,
    el('span',{class:'field-hint'},'Gli importi sono stabiliti dall’amministrazione. Con una tariffa viene conteggiata solo la prima presa.')));
@@ -787,7 +799,7 @@ function renderInsert(main){
   * scrolling on a touchscreen is never mistaken for a tap. */
  function tripCustomerAutocomplete(clientField,cityField,second=false){
   const input=clientField.input;
-  const menu=el('div',{class:'trip-client-suggestions',id:second?'trip-client-suggestions-second':'trip-client-suggestions-main',role:'listbox','aria-label':'Clienti memorizzati',hidden:true});
+  const menu=el('div',{class:'trip-client-suggestions',id:second===true?'trip-client-suggestions-second':second?'trip-client-suggestions-'+second:'trip-client-suggestions-main',role:'listbox','aria-label':'Clienti memorizzati',hidden:true});
   const holder=el('div',{class:'trip-client-autocomplete'},clientField.wrap,menu);
   input.setAttribute('autocomplete','off');input.setAttribute('role','combobox');
   input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',menu.id);input.setAttribute('aria-expanded','false');
@@ -796,7 +808,7 @@ function renderInsert(main){
   let cityOwner=cityField.input.value.trim()?D.normalizeText(input.value):'';
   function hide(){clearTimeout(cleanup);press=null;redrawPending=false;menu.hidden=true;active=-1;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}
   function updateCities(name){
-   if(second){form.querySelector('#second-cities')?.replaceWith(datalist('second-cities',citySuggestions(name)));}
+   if(second){const listId=second===true?'second-cities':second;form.querySelector('#'+listId)?.replaceWith(datalist(listId,citySuggestions(name)));}
    else{const updated=datalist(cityListId,citySuggestions(name));cities.replaceWith(updated);cities=updated;}
   }
   function pick(customer){
@@ -928,7 +940,11 @@ function renderInsert(main){
  const draftStatus=el('p',{id:'trip-draft-state',class:'trip-draft-state',role:'status','aria-live':'polite'},'Le modifiche vengono conservate sul dispositivo durante la compilazione.');
  const syncDetail=el('p',{id:'trip-save-hint',class:'trip-save-hint',role:'status','aria-live':'polite'});
  form.append(save,draftStatus,syncDetail,el('p',{class:'privacy-footnote'},icon('lock'),'Le note viaggio restano private; solo le note per amministrazione sono riportate nel PDF.'));
- function collect(){draft={date:date.input.value,container:container.input.value,client:client.input.value,city:city.input.value,secondClient:secondClient?.input.value||'',secondCity:secondCity?.input.value||'',services:[...form.querySelectorAll('[name=service]:checked')].map(n=>n.value).concat(retiredReeferInEdit?['reefer']:[]),second:draft.second,sumPickupFares:Boolean(draft.second&&fareMode?.value==='two'),note:noteInput.value,adminNote:adminNoteInput.value,noteOpen:Boolean(draft.noteOpen),servicesOpen:Boolean(draft.servicesOpen)};}
+ function collect(){draft={date:date.input.value,container:container.input.value,client:client.input.value,city:city.input.value,secondClient:secondClient?.input.value||'',secondCity:secondCity?.input.value||'',...(extraFields.length?{extraPickups:extraFields.map(p=>({id:p.id,client:p.client.input.value,city:p.city.input.value}))}:{}),services:[...form.querySelectorAll('[name=service]:checked')].map(n=>n.value).concat(retiredReeferInEdit?['reefer']:[]),second:draft.second,sumPickupFares:Boolean(draft.second&&fareMode?.value==='two'),note:noteInput.value,adminNote:adminNoteInput.value,noteOpen:Boolean(draft.noteOpen),servicesOpen:Boolean(draft.servicesOpen)};}
+ function extraSnapshots(rows,existing){return rows.map(row=>{
+  const prior=D.extraPickupRows(existing).find(p=>p.id===row.id&&D.normalizeText(p.client)===D.normalizeText(row.client)&&D.normalizeText(p.city)===D.normalizeText(row.city));
+  return {...row,fareCents:row.client&&row.city?companyFareSnapshot(companyRates,companyRatesLoaded,row.client,row.city,{unchanged:Boolean(prior),previous:prior?.fareCents}):null};
+ });}
  let missingEstimateTariffs=false;
  function updateEstimate(){
   collect();
@@ -946,7 +962,7 @@ function renderInsert(main){
   const candidate={...draft,id:estimateId,createdAt:existing?.createdAt||estimateCreatedAt,
    fareCents:companyFareSnapshot(companyRates,companyRatesLoaded,draft.client,draft.city,{unchanged:Boolean(sameFirst),previous:existing?.fareCents}),
    secondFareCents:draft.second&&draft.secondCity?companyFareSnapshot(companyRates,companyRatesLoaded,draft.secondClient,draft.secondCity,{unchanged:Boolean(sameSecond),previous:existing?.secondFareCents}):null,
-   sumPickupFares:Boolean(draft.second&&draft.secondCity&&draft.sumPickupFares),extraCents};
+   sumPickupFares:Boolean(draft.second&&draft.secondCity&&draft.sumPickupFares),extraPickups:extraSnapshots(D.extraPickupRows(draft),existing),extraCents};
   const previewContext=D.buildTripAmountContext([...state.trips.filter(trip=>trip.id!==editingId),candidate]);
   const amount=D.tripAmounts(candidate,previewContext);const saturday=D.saturdayAllowanceStatus(candidate,previewContext);
   hint.textContent=firstTariff?`Tariffa aziendale · ${D.formatMoney(firstTariff.cents)}`:'';
@@ -954,15 +970,16 @@ function renderInsert(main){
   estimateBreakdown.replaceChildren(
    el('div',{},el('span',{},'Prima presa'),el('strong',{},draft.client&&draft.city?D.formatMoney(candidate.fareCents):'—')),
    ...(draft.second?[el('div',{},el('span',{},'Seconda presa'),el('strong',{},!draft.sumPickupFares?'Non sommata':draft.secondClient&&draft.secondCity?D.formatMoney(candidate.secondFareCents):'—'))]:[]),
+   ...D.extraPickupRows(candidate).map((p,i)=>el('div',{},el('span',{},'Presa '+(i+3)),el('strong',{},!draft.sumPickupFares?'Non sommata':p.client&&p.city?D.formatMoney(p.fareCents):'—'))),
    el('div',{},el('span',{},'Servizi extra'),el('strong',{},D.formatMoney(amount.extraCents)))
   );
   saturdayNote.textContent=saturdayNoteText(saturday.status);saturdayNote.hidden=saturday.status==='none';saturdayNote.dataset.saturdayStatus=saturday.status;
-  const hasAny=Boolean(draft.client||draft.city||draft.services.length);const unknown=(candidate.fareCents===null&&Boolean(draft.client&&draft.city))||(draft.second&&draft.sumPickupFares&&candidate.secondFareCents===null&&Boolean(draft.secondClient&&draft.secondCity))||draft.services.some(key=>extraCents[key]===null&&!(key==='sabatoTrasferta'&&saturday.status==='included'));
+  const hasAny=Boolean(draft.client||draft.city||draft.services.length);const unknown=(candidate.fareCents===null&&Boolean(draft.client&&draft.city))||(draft.second&&draft.sumPickupFares&&candidate.secondFareCents===null&&Boolean(draft.secondClient&&draft.secondCity))||(draft.sumPickupFares&&D.extraPickupRows(candidate).some(p=>p.client&&p.city&&p.fareCents===null))||draft.services.some(key=>extraCents[key]===null&&!(key==='sabatoTrasferta'&&saturday.status==='included'));
   missingEstimateTariffs=Boolean(hasAny&&unknown);
   missing.textContent=missingEstimateTariffs?'Alcune tariffe non sono impostate. Prima del salvataggio dovrai confermare il totale parziale.':'';
   missing.style.marginBottom=missing.textContent?'16px':'0';
  }
- for(const {input}of[date,container,client,city,...(secondClient?[secondClient,secondCity]:[])])input.addEventListener('input',()=>{collect();updateEstimate();});
+ for(const {input}of[date,container,client,city,...(secondClient?[secondClient,secondCity]:[]),...extraFields.flatMap(p=>[p.client,p.city])])input.addEventListener('input',()=>{collect();updateEstimate();});
  client.input.addEventListener('change',()=>{autofillCity(client.input,city.input);const next=datalist(cityListId,citySuggestions(client.input.value));cities.replaceWith(next);cities=next;updateEstimate();});
  container.input.addEventListener('blur',()=>{container.input.value=D.normalizeContainer(container.input.value);collect();keepEditorScratchpad();});
  form.addEventListener('input',()=>{collect();keepEditorScratchpad();});
@@ -991,6 +1008,7 @@ function renderInsert(main){
    const sameSecond=Boolean(existing&&D.normalizeText(existing.secondClient)===trip.secondClient&&D.normalizeText(existing.secondCity)===trip.secondCity);
    trip.fareCents=companyFareSnapshot(companyRates,companyRatesLoaded,trip.client,trip.city,{unchanged:sameFirst,previous:existing?.fareCents});
    trip.secondFareCents=trip.secondCity?companyFareSnapshot(companyRates,companyRatesLoaded,trip.secondClient,trip.secondCity,{unchanged:sameSecond,previous:existing?.secondFareCents}):null;
+   if(trip.extraPickups?.length)trip.extraPickups=extraSnapshots(trip.extraPickups,existing);
    // Override legacy private defaults: company extras are identical for all drivers.
    // Previously saved service amounts are snapshots and are never repriced here.
    for(const service of trip.services)
@@ -998,16 +1016,16 @@ function renderInsert(main){
      unchanged:Boolean(existing?.services?.includes(service)),
      previous:existing?.extraCents?.[service]});
    let next={...state,trips:existing?state.trips.map(t=>t.id===existing.id?trip:t):[...state.trips,trip]};
-   const clients=[{name:trip.client,city:trip.city},...(trip.secondClient?[{name:trip.secondClient,city:trip.secondCity}]:[])];
+   const clients=D.tripPickupRows(trip).map(p=>({name:p.client,city:p.city}));
    for(const customer of clients)if(!next.customers.some(c=>c.name===customer.name))next=D.upsertCustomer(next,customer);
    const persisted=await persist(next);
    const savedTrip=persisted.trips.find(item=>item.id===trip.id);
-   if(!savedTrip||(savedTrip.adminNote??'')!==(trip.adminNote??'')||(savedTrip.note??'')!==(trip.note??'')){
+   if(!savedTrip||JSON.stringify(D.extraPickupRows(savedTrip))!==JSON.stringify(D.extraPickupRows(trip))||(savedTrip.adminNote??'')!==(trip.adminNote??'')||(savedTrip.note??'')!==(trip.note??'')){
     // Keep the draft and never report a successful save if the returned note differs.
     // Retain the attempted identity so a retry cannot create a duplicate.
     editingId=trip.id;editingBaseline=tripEditVersion(savedTrip||null);
     keepEditorScratchpad();
-    throw new Error('Le note del viaggio non sono state confermate. La bozza resta disponibile: verifica la sincronizzazione prima di riprovare o generare il PDF.');
+    throw new Error('Le note o le prese del viaggio non sono state confermate. La bozza resta disponibile: verifica la sincronizzazione prima di riprovare o generare il PDF.');
    }
    const pending=store.getSyncInfo?.().pending;
    const savedDate=draft.date;
@@ -1044,7 +1062,7 @@ function renderInsert(main){
  layout.append(form);
  main.append(layout);
  refreshView=()=>{
-  client.input.value=draft.client;if(secondClient)secondClient.input.value=draft.secondClient;
+  client.input.value=draft.client;if(secondClient)secondClient.input.value=draft.secondClient;for(const p of extraFields){const row=D.extraPickupRows(draft).find(r=>r.id===p.id);if(row)p.client.input.value=row.client;}
   updateEstimate();
   const list=form.querySelector(`#${customerListId}`);
   list?.replaceWith(datalist(customerListId,[...state.customers.map(c=>c.name),...state.trips.map(t=>t.client),...companyCustomers.map(c=>c.name)]));
@@ -1054,7 +1072,7 @@ function renderInsert(main){
 
  };
 }
-function citySuggestions(client){const normalized=D.normalizeText(client);if(!normalized)return [];return unique([...companyRates.filter(t=>D.normalizeText(t.client)===normalized).map(t=>D.normalizeText(t.city)),...state.tariffs.filter(t=>D.normalizeText(t.client)===normalized).map(t=>D.normalizeText(t.city)),...state.customers.filter(c=>D.normalizeText(c.name)===normalized).map(c=>D.normalizeText(c.city)),...state.trips.flatMap(t=>[...(D.normalizeText(t.client)===normalized?[D.normalizeText(t.city)]:[]),...(D.normalizeText(t.secondClient)===normalized?[D.normalizeText(t.secondCity)]:[])]),...companyCustomers.filter(c=>D.normalizeText(c.name)===normalized).map(c=>D.normalizeText(c.city))]);}
+function citySuggestions(client){const normalized=D.normalizeText(client);if(!normalized)return [];return unique([...companyRates.filter(t=>D.normalizeText(t.client)===normalized).map(t=>D.normalizeText(t.city)),...state.tariffs.filter(t=>D.normalizeText(t.client)===normalized).map(t=>D.normalizeText(t.city)),...state.customers.filter(c=>D.normalizeText(c.name)===normalized).map(c=>D.normalizeText(c.city)),...state.trips.flatMap(t=>D.tripPickupRows(t).filter(p=>D.normalizeText(p.client)===normalized).map(p=>D.normalizeText(p.city))),...companyCustomers.filter(c=>D.normalizeText(c.name)===normalized).map(c=>D.normalizeText(c.city))]);}
 function autofillCity(client,city){if(!city.value.trim())city.value=uniqueTripCity(citySuggestions(client.value));}
 function editTrip(trip,{focusNote=false}={}){
  const apply=()=>{
@@ -1089,6 +1107,7 @@ function tripCard(trip,amountContext){
  const amount=D.tripAmounts(trip,amountContext);const saturday=D.saturdayAllowanceStatus(trip,amountContext);
  const card=el('article',{class:'panel trip-card'},el('div',{class:'trip-meta'},el('span',{class:'date-badge'},formatDate(trip.date)),el('span',{class:'trip-money',title:amount.missingTariff?'Totale parziale: alcune tariffe non sono impostate':'Trasferta ed extra'},D.formatMoney(amount.totalCents),amount.missingTariff?' *':'')),el('h3',{class:'trip-container'},trip.container),el('p',{class:'trip-client'},trip.client),el('p',{class:'trip-location'},icon('pin'),trip.city));
  if(trip.secondClient)card.append(el('p',{class:'trip-location'},icon('plus'),`${trip.secondClient} · ${trip.secondCity}`));
+ D.extraPickupRows(trip).forEach((p,i)=>card.append(el('p',{class:'trip-location'},icon('plus'),`${i+3}. ${p.client} · ${p.city}`)));
  if(trip.services.length)card.append(el('div',{class:'trip-services'},trip.services.map(key=>{
   const label=D.SERVICES.find(s=>s.key===key)?.label||key;
   const value=key==='sabatoTrasferta'&&saturday.status==='included'
@@ -1144,7 +1163,7 @@ function duplicateRegisteredTrip(trip){
  const apply=()=>{
   editingId=null;editFromRegister=false;editingBaseline=null;
   draft={...newDraft(),date:today(),client:trip.client,city:trip.city,
-   secondClient:trip.secondClient||'',secondCity:trip.secondCity||'',
+   secondClient:trip.secondClient||'',secondCity:trip.secondCity||'',...(trip.extraPickups?.length?{extraPickups:trip.extraPickups.map(({id,client,city})=>({id,client,city}))}:{}),
    second:Boolean(trip.secondCity),sumPickupFares:Boolean(trip.secondCity)&&trip.sumPickupFares!==false,services:[...(trip.services||[])],
    note:trip.note||'',noteOpen:Boolean(trip.note),servicesOpen:Boolean(trip.services?.length)};
   draftBaselineDate=draft.date;keepEditorScratchpad();navigate('insert',{keepDraft:true});
@@ -1254,9 +1273,9 @@ function renderRegister(main){
  const searchWrap=el('div',{class:'register-search-wrap'},icon('search'));
  let registerSearchInput=null;
  const search=el('input',{id:'register-search',type:'search',value:registerQuery,
-  placeholder:'Container, cliente, località, data o nota',
+  placeholder:'Cerca nei viaggi',
   maxlength:120,autocapitalize:'characters',autocomplete:'off',
-  'aria-label':'Cerca tra i viaggi del mese',
+  'aria-label':'Cerca tra i viaggi del mese: container, cliente, località, data o nota',
   on:{input:event=>{registerQuery=event.target.value;registerLimit=REGISTER_PAGE_SIZE;updateRegisterList();}}});
  registerSearchInput=search;
  const clear=el('button',{type:'button',class:'register-clear',hidden:!registerQuery,

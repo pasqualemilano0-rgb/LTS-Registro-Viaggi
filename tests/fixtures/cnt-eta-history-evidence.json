@@ -1,0 +1,91 @@
+{
+  "archive": {
+    "version": 1,
+    "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
+    "generated_at": "2026-12-28T13:30:16.476Z",
+    "entries": [
+      {
+        "name": "BGBLUE",
+        "eta_day": "2026-12-30",
+        "ids": [
+          "202600438"
+        ],
+        "conflict": false,
+        "first_seen": "2026-12-18T09:00:16.195Z",
+        "last_seen": "2026-12-23T07:00:16.269Z"
+      },
+      {
+        "name": "BGBLUE",
+        "eta_day": "2027-01-05",
+        "ids": [
+          "202600438"
+        ],
+        "conflict": false,
+        "first_seen": "2026-12-23T07:30:16.208Z",
+        "last_seen": "2026-12-28T13:30:16.476Z"
+      },
+      {
+        "name": "BGBLUE",
+        "eta_day": "2027-01-07",
+        "ids": [
+          "202600439"
+        ],
+        "conflict": false,
+        "first_seen": "2026-12-18T09:00:16.195Z",
+        "last_seen": "2026-12-23T07:30:16.208Z"
+      },
+      {
+        "name": "BGBLUE",
+        "eta_day": "2027-01-12",
+        "ids": [
+          "202600439"
+        ],
+        "conflict": false,
+        "first_seen": "2026-12-23T08:00:16.209Z",
+        "last_seen": "2026-12-28T13:30:16.476Z"
+      }
+    ]
+  },
+  "current": {
+    "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
+    "source_updated_at": null,
+    "acquired_at": "2026-12-28T13:30:16.476Z",
+    "rows": [
+      {
+        "vessel": "BG BLUE",
+        "voyage": "651N",
+        "eta": "2027-01-05 00:00",
+        "vessel_status": "PRE",
+        "category": "PREVISTE",
+        "voyage_id": "202600438",
+        "carrier": "DIAMOND LINE",
+        "acceptance_flag": "1",
+        "acceptance_icon": "ACCETTA_CARICO",
+        "stop_cargo": "",
+        "external_depot": "",
+        "opening": "2026-12-23 08:00",
+        "closing": "2027-01-04 12:00",
+        "notes": "",
+        "source_conflict": false
+      },
+      {
+        "vessel": "BG BLUE",
+        "voyage": "701S",
+        "eta": "2027-01-12 00:00",
+        "vessel_status": "PRE",
+        "category": "PREVISTE",
+        "voyage_id": "202600439",
+        "carrier": "DIAMOND LINE",
+        "acceptance_flag": "0",
+        "acceptance_icon": "",
+        "stop_cargo": "",
+        "external_depot": "",
+        "opening": "",
+        "closing": "",
+        "notes": "",
+        "source_conflict": false
+      }
+    ]
+  },
+  "reference": "9c51a32dd79f4a8677a59a86c4169abd7193aa6c"
+}
