@@ -1,35 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-30T22:30:16.251Z",
+  "acquired_at": "2026-12-30T23:00:16.230Z",
   "rows": [
-    {
-      "vessel": "OYKU A",
-      "voyage": "539",
-      "eta": "29/12/2026 00:00",
-      "closing": "28/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "JAKARTA EXPRESS",
-      "voyage": "15W01",
-      "eta": "29/12/2026 00:00",
-      "closing": "28/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
-      "eta": "29/12/2026 13:00",
-      "closing": "29/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "MIRIAM BORCHARD",
       "voyage": "1048",
@@ -40,8 +13,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ATRIA",
-      "voyage": "ATI0726E",
+      "vessel": "MARIO A",
+      "voyage": "MAS35E26",
       "eta": "31/12/2026 00:00",
       "closing": "30/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -49,8 +22,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MARIO A",
-      "voyage": "MAS35E26",
+      "vessel": "ATRIA",
+      "voyage": "ATI0726E",
       "eta": "31/12/2026 00:00",
       "closing": "30/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -157,6 +130,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "MAERSK GATESHEAD",
+      "voyage": "652W",
+      "eta": "05/01/2027 00:00",
+      "closing": "04/01/2027 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "GRANDE INGHILTERRA",
       "voyage": "GED0626",
       "eta": "05/01/2027 00:00",
@@ -170,17 +152,8 @@
       "voyage": "181W",
       "eta": "05/01/2027 00:00",
       "closing": "06/01/2027 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MAERSK GATESHEAD",
-      "voyage": "652W",
-      "eta": "05/01/2027 00:00",
-      "closing": "04/01/2027 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -209,8 +182,44 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "LIVORNO EXPRESS",
+      "voyage": "89W02",
+      "eta": "07/01/2027 00:00",
+      "closing": "06/01/2027 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ECO OSTRO",
+      "voyage": "701W",
+      "eta": "07/01/2027 00:00",
+      "closing": "24/11/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "KOBE EXPRESS",
+      "voyage": "653W",
+      "eta": "07/01/2027 00:00",
+      "closing": "06/01/2027 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MAIKE D",
+      "voyage": "0127W",
+      "eta": "07/01/2027 08:00",
+      "closing": "06/01/2027 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-30T22:30:16.251Z",
-  "data_changed_at": "2026-12-30T17:00:16.278Z"
+  "updated_at": "2026-12-30T23:00:16.230Z",
+  "data_changed_at": "2026-12-30T23:00:16.230Z"
 }
