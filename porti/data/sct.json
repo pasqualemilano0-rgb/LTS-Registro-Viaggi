@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-30T14:00:16.473Z",
+  "acquired_at": "2026-12-30T14:30:16.243Z",
   "rows": [
     {
       "vessel": "OYKU A",
@@ -175,6 +175,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-30T14:00:16.473Z",
+  "updated_at": "2026-12-30T14:30:16.243Z",
   "data_changed_at": "2026-12-30T09:45:16.304Z"
 }
