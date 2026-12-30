@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-30T16:30:16.247Z",
+  "acquired_at": "2026-12-30T17:00:16.278Z",
   "rows": [
     {
       "vessel": "OYKU A",
@@ -40,8 +40,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MARIO A",
-      "voyage": "MAS35E26",
+      "vessel": "ATRIA",
+      "voyage": "ATI0726E",
       "eta": "31/12/2026 00:00",
       "closing": "30/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -49,8 +49,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ATRIA",
-      "voyage": "ATI0726E",
+      "vessel": "MARIO A",
+      "voyage": "MAS35E26",
       "eta": "31/12/2026 00:00",
       "closing": "30/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -107,6 +107,15 @@
       "voyage": "650N",
       "eta": "01/01/2027 19:00",
       "closing": "29/12/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "JUDITH BORCHARD",
+      "voyage": "1080",
+      "eta": "02/01/2027 00:00",
+      "closing": "01/01/2027 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -202,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-30T16:30:16.247Z",
-  "data_changed_at": "2026-12-30T16:00:16.204Z"
+  "updated_at": "2026-12-30T17:00:16.278Z",
+  "data_changed_at": "2026-12-30T17:00:16.278Z"
 }
