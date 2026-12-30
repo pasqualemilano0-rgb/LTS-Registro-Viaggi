@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
-  "generated_at": "2026-12-30T10:00:16.261Z",
+  "generated_at": "2026-12-30T18:30:16.236Z",
   "entries": [
     {
       "name": "ANTHEAY",
@@ -632,6 +632,16 @@
       "conflict": false,
       "first_seen": "2026-12-28T17:30:16.278Z",
       "last_seen": "2026-12-30T00:00:16.162Z"
+    },
+    {
+      "name": "JOLLYORO",
+      "eta_day": "2027-01-08",
+      "ids": [
+        "202600419"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-30T18:30:16.236Z",
+      "last_seen": "2026-12-30T18:30:16.236Z"
     },
     {
       "name": "LIBERTASH",
