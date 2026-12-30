@@ -67,6 +67,7 @@ function zip(entries){
  for(const part of parts){output.set(part,at);at+=part.length;}
  return output;
 }
+const laterPickups=t=>[...(t.secondClient?[{client:t.secondClient,city:t.secondCity}]:[]),...(Array.isArray(t.extraPickups)?t.extraPickups:[])];
 export function makeXlsx(data){
  valid(data);
  const overview=[
@@ -81,8 +82,9 @@ export function makeXlsx(data){
   ['',''],
   ['AVVISO','Importi registrati, non fatturato, utile netto o stipendio. Solo viaggi sincronizzati.']
  ];
- const records=[['Data','Autista','Container','Cliente principale','Localita principale','Valore registrato (EUR)','Tariffa mancante'],...data.records.map(t=>[
-  t.date,t.driverName,t.container,t.client,t.city,Number(cents(t.amountCents)),t.missingTariff?'SI':'NO'
+ const moreCount=Math.max(0,...data.records.map(t=>laterPickups(t).length));
+ const records=[['Data','Autista','Container','Cliente principale','Localita principale','Valore registrato (EUR)','Tariffa mancante',...Array.from({length:moreCount},(_,i)=>'Presa '+(i+2))],...data.records.map(t=>[
+  t.date,t.driverName,t.container,t.client,t.city,Number(cents(t.amountCents)),t.missingTariff?'SI':'NO',...Array.from({length:moreCount},(_,i)=>{const p=laterPickups(t)[i];return p?p.client+' / '+p.city:'';})
  ])];
  const trend=[['Mese','Viaggi','Importo registrato (EUR)'],...(data.monthly||[]).map(m=>[m.month,m.trips,Number(cents(m.totalCents))])];
  const alerts=[['Tipo','Gravita','Autista','Data','Dettaglio'],...(data.alerts||[]).map(x=>[
@@ -128,7 +130,7 @@ export function makeXlsx(data){
  return zip([['[Content_Types].xml',ct],['_rels/.rels',root],['xl/workbook.xml',workbook],
   ['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',styles],
   ['xl/worksheets/sheet1.xml',sheetXml(overview,{widths:[40,72],moneyColumns:[1],moneyRows:[7],title:true})],
-  ['xl/worksheets/sheet2.xml',sheetXml(records,{widths:[16,29,22,34,29,24,19],moneyColumns:[5],filter:true,freeze:true})],
+  ['xl/worksheets/sheet2.xml',sheetXml(records,{widths:[16,29,22,34,29,24,19,...Array(moreCount).fill(42)],moneyColumns:[5],filter:true,freeze:true})],
   ['xl/worksheets/sheet3.xml',sheetXml(trend,{widths:[20,16,26],moneyColumns:[2],filter:true,freeze:true})],
   ['xl/worksheets/sheet4.xml',sheetXml(alerts,{widths:[16,16,28,20,64],filter:true,freeze:true})]]);
 }
@@ -182,6 +184,13 @@ export function makePdf(data){
    textAt(260,y,8,trim(item.container,16)),textAt(365,y,8,cents(item.amountCents)+(item.missingTariff?' *':'')));
   ops.push(textAt(122,y-11,7,trim((item.client||'')+' / '+(item.city||''),63)));
   y-=27;rowCount++;
+  for(const [i,p] of laterPickups(item).entries()){
+   const line='Presa '+(i+2)+': '+p.client+' / '+p.city;
+   for(const chunk of line.match(/.{1,63}/gu)||[]){
+    if(y<66){ops.push(textAt(42,34,8,'LTS | Solo trasferte sincronizzate - non utile netto o stipendio'));next();ops.push(textAt(42,y,11,'Prese del container '+trim(item.container,25)+' (continua)'));y-=23;}
+    ops.push(textAt(122,y,7,chunk));y-=12;
+   }
+  }
  }
  ops.push(textAt(42,34,8,'LTS | Solo trasferte sincronizzate - non utile netto o stipendio'));
  pages.push(ops.join(''));

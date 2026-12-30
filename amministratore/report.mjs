@@ -2,9 +2,9 @@
 import {setupEquityChart} from './report-equity.mjs?v=20261226-equita-v1';
 import {setupInsights} from './report-insights.mjs?v=20261111-control-center-v1';
 import {setupCustomerOverview} from './customer-overview.mjs?v=20261228-admin-review-v1';
-import {setupCompanyRates} from './company-rates.mjs?v=20261228-admin-rate-review-v3';
+import {setupCompanyRates} from './company-rates.mjs?v=20261230-admin-multipresa-v2';
 import {hasUnsubmittedTariffDraft} from './tariff-draft-guard.mjs?v=20261110-audit-v1';
-import {setupDriverRecords} from './driver-records.mjs?v=20261228-admin-rate-review-v3';
+import {setupDriverRecords} from './driver-records.mjs?v=20261230-admin-multipresa-v2';
 import {setupCompanyExtras} from './company-extras.mjs?v=20261111-reefer-retired-v2';
 const el=id=>document.getElementById(id);
 function node(tag,className='',value=''){
@@ -149,6 +149,7 @@ function tableRow(trip){
  const text=node('div','report-row-details');
  const fields=[
   ['Seconda presa',trip.secondClient?(trip.secondClient+' · '+trip.secondCity):'Non presente'],
+  ...(trip.extraPickups||[]).map((p,i)=>['Presa '+(i+3),p.client+' · '+p.city]),
   ['Servizi',trip.services?.length?trip.services.join(', '):'Nessuno'],
   ['Nota amministrativa',trip.adminNote||'Nessuna'],
   ['Ultima modifica',trip.updatedAt?new Date(trip.updatedAt).toLocaleString('it-IT'):'—'],
@@ -229,14 +230,14 @@ export function setupReport(account){
  function startRateTask(target){
   if(!account.isVerified()||account.getRole()!=='admin'||el('dashboard').hidden||el('dashboard').inert||
      el('dashboard').dataset.view!=='records'||typeof target?.id!=='string'||!target.id||
-     typeof target.driverId!=='string'||!target.driverId||!['first','second'].includes(target.side)||
+     typeof target.driverId!=='string'||!target.driverId||!(['first','second'].includes(target.side)||(typeof target.side==='string'&&target.side.startsWith('extra:')&&target.side.length>6&&target.side.length<=134))||
      typeof target.name!=='string'||target.name.trim().length<2||target.name.length>500||
      typeof target.city!=='string'||target.city.trim().length<2||target.city.length>500)return false;
   const owner=account.getAccountId();if(typeof owner!=='string'||!owner)return false;
   const pending=open('rates');if(!pending||el('dashboard').dataset.view!=='rates')return false;
   const task={owner,id:target.id,driverId:target.driverId,side:target.side,name:target.name,city:target.city};
   rateReview=task;rateReviewPanel.hidden=false;
-  el('company-rate-review-site').textContent=(task.side==='first'?'Prima presa':'Seconda presa')+' · '+task.name+' · '+task.city;
+  el('company-rate-review-site').textContent=(task.side==='first'?'Prima presa':task.side==='second'?'Seconda presa':'Presa aggiuntiva')+' · '+task.name+' · '+task.city;
   void prepareRateReview(task,Promise.resolve(pending));return true;
  }
  el('company-rate-review-retry').addEventListener('click',()=>{

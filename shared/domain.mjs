@@ -1,5 +1,7 @@
 /** Shared, dependency-free rules for LTS Registro Viaggi. Amounts are integer cents. */
 export const SCHEMA_VERSION = 1;
+export const MULTIPICKUP_SCHEMA_VERSION = 2;
+export const MAX_PICKUPS = 20;
 export const MAX_CENTS = 99999999;
 export const SERVICES = Object.freeze([
   { key: 'facchinaggioBilico', label: 'FACCHINAGGIO BILICO' },
@@ -108,6 +110,28 @@ function timestamp(value, fallback) {
   return new Date(value).toISOString();
 }
 
+/** Legacy first/second pickup fields remain intact. Extra pickups are ordered,
+ * individually identified snapshots; absence means an old one/two-pickup trip. */
+export function extraPickupRows(trip) { return Array.isArray(trip?.extraPickups) ? trip.extraPickups : []; }
+export function tripPickupRows(trip) {
+  return [{client:trip.client,city:trip.city,fareCents:trip.fareCents},
+    ...(trip.secondCity ? [{client:trip.secondClient,city:trip.secondCity,fareCents:trip.secondFareCents}] : []),
+    ...extraPickupRows(trip)];
+}
+function validateExtraPickups(input, hasSecond, amounts=false) {
+  if (input === undefined) return [];
+  if (!Array.isArray(input) || input.length > MAX_PICKUPS-2 || (input.length && !hasSecond))
+    throw new Error('Elenco prese non valido: occorrono prima e seconda presa (massimo 20).');
+  const ids=new Set();
+  return input.map((row,index)=>{
+    object(row,'Presa');
+    const key=id(row.id,'Identificativo presa');
+    if(ids.has(key))throw new Error('Identificativo presa duplicato.'); ids.add(key);
+    const result={id:key,client:textField(row.client,`Cliente presa ${index+3}`,true),city:textField(row.city,`Località presa ${index+3}`,true)};
+    if(amounts)result.fareCents=checkCents(row.fareCents,'Trasferta presa',true);
+    return result;
+  });
+}
 export function validateTrip(input) {
   const errors = {};
   const draft = {};
@@ -125,6 +149,7 @@ export function validateTrip(input) {
     if (!draft.secondClient) errors.secondClient = 'Inserisci il cliente della seconda presa.';
     if (!draft.secondCity) errors.secondCity = 'Inserisci la località della seconda presa.';
   }
+  try { const pickups=validateExtraPickups(input.extraPickups,Boolean(draft.secondClient&&draft.secondCity)); if(pickups.length)draft.extraPickups=pickups; } catch(error) { errors.extraPickups=error.message; }
   if (input.sumPickupFares !== undefined && typeof input.sumPickupFares !== 'boolean') errors.sumPickupFares = 'Modalità tariffa non valida.';
   const services = input.services ?? [];
   if (!Array.isArray(services) || services.some(key => !SERVICE_KEYS.has(key))) errors.services = 'Servizio non riconosciuto.';
@@ -177,6 +202,10 @@ export function createTrip(input, state, existing = null) {
     fareCents: checkCents(findTariff(state, trip.client, trip.city)?.cents ?? (sameFirst ? existing.fareCents : null), 'Trasferta', true),
     secondFareCents: trip.secondCity ? checkCents(findTariff(state, trip.secondClient, trip.secondCity)?.cents ?? (sameSecond ? existing.secondFareCents : null), 'Seconda trasferta', true) : null,
     sumPickupFares: Boolean(trip.secondCity) && (input.sumPickupFares ?? (existing?.secondCity ? existing.sumPickupFares : true) ?? true),
+    ...(trip.extraPickups?.length ? {extraPickups:trip.extraPickups.map(row=>{
+      const prior=extraPickupRows(existing).find(p=>p.id===row.id&&normalizeText(p.client)===row.client&&normalizeText(p.city)===row.city);
+      return {...row,fareCents:checkCents(prior ? prior.fareCents : findTariff(state,row.client,row.city)?.cents,'Trasferta presa',true)};
+    })}:{}),
     extraCents,
     createdAt: timestamp(existing?.createdAt, now),
     updatedAt: now,
@@ -188,8 +217,10 @@ function calculateTripAmounts(trip, includeSaturdayAllowance = true) {
   const selected = new Set(trip.services ?? []);
   let pickupCents = checkCents(trip.fareCents, 'Trasferta', true) ?? 0;
   if (hasSecond) pickupCents += checkCents(trip.secondFareCents, 'Seconda trasferta', true) ?? 0;
+  if(hasSecond)for(const pickup of extraPickupRows(trip))pickupCents+=checkCents(pickup.fareCents,'Trasferta presa',true)??0;
   let extraCents = 0;
   let missing = trip.fareCents === null || trip.fareCents === undefined || (hasSecond && (trip.secondFareCents === null || trip.secondFareCents === undefined));
+  if(hasSecond)missing ||= extraPickupRows(trip).some(p=>p.fareCents==null);
   for (const service of selected) {
     if (!SERVICE_KEYS.has(service)) throw new Error('Servizio non riconosciuto.');
     const cents = checkCents(trip.extraCents?.[service], 'Extra', true);
@@ -324,10 +355,10 @@ function unique(items, key, label) {
 
 export function validateState(input) {
   object(input, 'Archivio');
-  if (input.schemaVersion !== SCHEMA_VERSION) throw new Error('Versione archivio non supportata.');
+  if (![SCHEMA_VERSION,MULTIPICKUP_SCHEMA_VERSION].includes(input.schemaVersion)) throw new Error('Versione archivio non supportata.');
   const profile = object(input.profile, 'Profilo');
   const normalized = {
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: input.schemaVersion,
     profile: { firstName: textField(profile.firstName, 'Nome', false, 200), lastName: textField(profile.lastName, 'Cognome', false, 200) },
     customers: list(input.customers, 'Clienti').map(customer => {
       object(customer, 'Cliente');
@@ -349,12 +380,14 @@ export function validateState(input) {
         fareCents: checkCents(trip.fareCents, 'Trasferta', true),
         secondFareCents: hasSecond ? checkCents(trip.secondFareCents, 'Seconda trasferta', true) : null,
         sumPickupFares: hasSecond && trip.sumPickupFares !== false,
+        ...(checked.value.extraPickups?.length ? {extraPickups:validateExtraPickups(trip.extraPickups,hasSecond,true)} : {}),
         extraCents: normalizeRates(trip.extraCents ?? {}, 'Extra viaggio'),
         createdAt: timestamp(trip.createdAt, `${trip.date}T00:00:00.000Z`),
         updatedAt: timestamp(trip.updatedAt, `${trip.date}T00:00:00.000Z`),
       };
     }),
   };
+  if(normalized.trips.some(t=>t.extraPickups?.length))normalized.schemaVersion=MULTIPICKUP_SCHEMA_VERSION;
   unique(normalized.customers, customer => customer.id, 'Clienti');
   unique(normalized.customers, customer => customer.name, 'Nomi clienti');
   unique(normalized.tariffs, tariff => tariff.id, 'Tariffe');
@@ -394,7 +427,7 @@ export function importBackup(source) {
 function updateTripFields(trip, fields, updatedAt) {
   const changed = Object.entries(fields).some(([key, value]) => key === 'extraCents'
     ? SERVICES.some(service => trip.extraCents?.[service.key] !== value[service.key])
-    : trip[key] !== value);
+    : key==='extraPickups'?JSON.stringify(trip[key])!==JSON.stringify(value):trip[key] !== value);
   return changed ? { ...trip, ...fields, updatedAt } : trip;
 }
 
@@ -433,6 +466,7 @@ export function upsertCustomer(state, input) {
   const trips = existing && existing.name !== customer.name ? state.trips.map(trip => updateTripFields(trip, {
     client: normalizeText(trip.client) === existing.name ? customer.name : trip.client,
     secondClient: normalizeText(trip.secondClient) === existing.name ? customer.name : trip.secondClient,
+    ...(trip.extraPickups?.length ? {extraPickups:trip.extraPickups.map(p=>({...p,client:normalizeText(p.client)===existing.name?customer.name:p.client}))}:{}),
   }, now)) : state.trips;
   return validateState({ ...state, customers, tariffs, trips });
 }

@@ -144,6 +144,7 @@ export function setupSmartConsole({
    const cents=record.totalCents??record.amountCents;
    if(Number.isSafeInteger(cents)&&cents>=0)field('Valore registrato',new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(cents/100));
    field('Seconda presa',record.secondClient?[record.secondClient,record.secondCity].filter(Boolean).join(' · '):'');
+   for(const [i,p] of (record.extraPickups||[]).entries())field('Presa '+(i+3),p.client+' · '+p.city);
    field('Nota',record.note);
    appendAction(detailActions,'Apri registro del periodo',()=>goTo('trips'));
   }
