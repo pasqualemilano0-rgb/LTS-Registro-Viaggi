@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
-  "generated_at": "2026-12-30T18:30:16.236Z",
+  "generated_at": "2026-12-30T19:00:16.208Z",
   "entries": [
     {
       "name": "ANTHEAY",
@@ -641,7 +641,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-30T18:30:16.236Z",
-      "last_seen": "2026-12-30T18:30:16.236Z"
+      "last_seen": "2026-12-30T19:00:16.208Z"
     },
     {
       "name": "LIBERTASH",
