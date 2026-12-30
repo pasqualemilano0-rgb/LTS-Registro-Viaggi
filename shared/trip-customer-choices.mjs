@@ -25,6 +25,7 @@ export function combinedTripCustomerChoices({personal=[],trips=[],shared=[]}={})
  for(const trip of trips){
   add(trip,'trip','client','city');
   add(trip,'trip','secondClient','secondCity');
+  for(const p of trip.extraPickups||[])add(p,'trip','client','city');
  }
  for(const entry of shared)add(entry,'shared');
  return [...result.values()].sort((a,b)=>

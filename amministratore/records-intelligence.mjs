@@ -105,7 +105,7 @@ export function archiveMatchesSearch(item,category,term){
  const query=normalized(term).split(/\s+/u).filter(Boolean);
  if(!query.length)return true;
  const fields=category==='trip'?
-  [item.client,item.city,item.container,item.date,item.note,item.secondClient,item.secondCity]:
+  [item.client,item.city,item.container,item.date,item.note,item.secondClient,item.secondCity,...(item.extraPickups||[]).flatMap(p=>[p.client,p.city])]:
   category==='customer'?
    [item.name,item.city,item.address,item.phone,item.vat]:
   category==='tariff'?[item.client,item.city]:

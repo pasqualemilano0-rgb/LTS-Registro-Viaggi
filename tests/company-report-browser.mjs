@@ -14,6 +14,7 @@ const mockAccount=String.raw`
 const mockAdminPresent=()=>globalThis.__mockAdminAuthorized!==false;
 export const denyUnofficialAccountPage=()=>false;
 export const hasSession=()=>mockAdminPresent();
+export const supportsMultipickup=()=>true;
 export const isVerified=()=>mockAdminPresent();
 export const getRole=()=>mockAdminPresent()?'admin':null;
 export const getAccountId=()=> 'account:33333333-3333-4333-8333-333333333333';
@@ -1458,6 +1459,22 @@ try{
  assert.equal(await review.locator('#records-editor [name=fareCents]').inputValue(),'19,00');
  assert.equal(await review.locator('#records-editor [name=secondFareCents]').inputValue(),'');
  assert.equal((await snapshot()).revision,4);
+ // Third pickup is independently visible and editable; keep first and second unchanged.
+ await review.locator('#overview-tab').click();
+ await review.evaluate(async()=> (await import('/account-access.mjs?v=20261107-realtime-v1')).mockReviewTrip({extraPickups:[{id:'qa-third',client:'CLIENTE DEMO C',city:'AVELLINO',fareCents:null}]}));
+ await editReviewTrip();
+ assert.equal(await review.locator('#records-editor [name="extra-client-qa-third"]').inputValue(),'CLIENTE DEMO C');
+ const extraTask=review.locator('.records-site-picker').nth(2).locator('.records-site-rate-task');
+ await extraTask.waitFor({state:'visible'});await extraTask.click();
+ await review.waitForFunction(()=>document.getElementById('company-rate-review-status').textContent.includes('precompilati'));
+ assert.equal(await review.locator('#company-rate-client').inputValue(),'CLIENTE DEMO C');
+ assert.equal(await review.locator('#company-rate-city').inputValue(),'AVELLINO');
+ review.once('dialog',d=>d.accept());await review.locator('#company-rate-review-return').click();
+ await review.locator('#records-editor [name="extra-fare-qa-third"]').fill('25,00');
+ await review.locator('#records-editor button[type=submit]').click();
+ await review.waitForFunction(()=>document.querySelector('#records-revision').textContent==='5');
+ assert.equal((await snapshot()).trip.extraPickups[0].fareCents,2500);
+ assert.equal((await snapshot()).trip.fareCents,1900);
  assert.equal(reviewErrors.length,0,reviewErrors.join(';'));
  await review.close();
  console.log('PASS guided company tariff from trip, dirty guard, atomic company save, exact return, explicit historical correction, concurrent rate guard, second pickup and offline retry');

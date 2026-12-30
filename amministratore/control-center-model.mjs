@@ -183,6 +183,7 @@ export function deriveTripReview(insights,customerStats){
    if(!sites.has(key(name,city)))unmatched.push({name,city,position});
   };
   check(trip.client,trip.city,'Prima presa');check(trip.secondClient,trip.secondCity,'Seconda presa');
+  for(const [i,p] of (trip.extraPickups||[]).entries())check(p.client,p.city,'Presa '+(i+3));
   if(missingAmount)partialCount++;
   if(unmatched.length)unlistedCount++;
   if(missingAmount||unmatched.length)rows.push({trip:{id:trip.id,driverId:trip.driverId,date:trip.date,

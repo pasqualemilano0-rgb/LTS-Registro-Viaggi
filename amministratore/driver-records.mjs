@@ -615,6 +615,7 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
   if(category==='trip')return [item.date,item.client+' · '+item.city,
    'Container: '+item.container+' · Trasferta: '+money(item.fareCents),
    item.secondClient?'Seconda presa: '+item.secondClient+' · '+item.secondCity:'',
+   ...(item.extraPickups||[]).map((p,i)=>'Presa '+(i+3)+': '+p.client+' · '+p.city),
    item.adminNote?'Nota amministrativa: '+item.adminNote:''].filter(Boolean);
   if(category==='customer')return [item.name,item.city||'Località non indicata',
    item.address||'Indirizzo non disponibile',item.phone?'Telefono: '+item.phone:''].filter(Boolean);
@@ -645,6 +646,7 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
    if(item.sumPickupFares!==false)row('Seconda trasferta',money(item.secondFareCents));
    else row('Seconda trasferta','Non sommata');
   }
+  for(const [i,p] of (item.extraPickups||[]).entries()){row('Presa '+(i+3),p.client+' · '+p.city);row('Trasferta presa '+(i+3),item.sumPickupFares!==false?money(p.fareCents):'Non sommata');}
   if(item.services?.length){
    row('Extra',money(amounts.extraCents));
    const services=make('div','records-trip-services');
@@ -861,7 +863,7 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
    'La modifica viene registrata nell’audit amministrativo e sincronizzata sul registro dell’autista.');
   form.append(note);
   const values=item||{};
-  let serviceBoxes=[],pickers=[],companyPicker=null;
+  let serviceBoxes=[],pickers=[],companyPicker=null,extraPickupFields=[],pickupCatalog=null;
   if(kind==='customer'){
    const owner=drivers.find(driver=>driver.id===selectedId);
    form.append(make('p','records-private-note',
@@ -891,7 +893,22 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
     fare:secondFare,keepFare:Boolean(item),onRateTask:beginRateTask('second')});
    form.insertBefore(secondPicker.panel,secondClient.parentElement);
    pickers.push(secondPicker);activePickerDisposers.push(secondPicker.dispose);
-   field(form,'Somma le due prese','sumPickupFares',values.sumPickupFares!==false,
+   const more=make('fieldset','records-services');more.append(make('legend','','Prese aggiuntive'));
+   const appendPickup=(p={id:crypto.randomUUID(),client:'',city:'',fareCents:null})=>{
+    const group=make('div','records-extra-pickup');
+    const c=field(group,'Cliente presa aggiuntiva','extra-client-'+p.id,p.client);
+    const loc=field(group,'Località presa aggiuntiva','extra-city-'+p.id,p.city);
+    const fare=field(group,'Tariffa presa aggiuntiva (€)','extra-fare-'+p.id,euro(p.fareCents),{inputmode:'decimal'});
+    const row={id:p.id,client:c,city:loc,fare};extraPickupFields.push(row);
+    const existingPickup=Boolean(values.extraPickups?.some(x=>x.id===p.id));
+    const picker=sitePicker(group,{title:'Cliente presa aggiuntiva',client:c,city:loc,fare,keepFare:existingPickup,onRateTask:existingPickup?beginRateTask('extra:'+p.id):null});
+    group.insertBefore(picker.panel,c.parentElement);pickers.push(picker);activePickerDisposers.push(picker.dispose);if(pickupCatalog)picker.catalog(...pickupCatalog);
+    const remove=make('button','remove-button','Rimuovi presa');remove.type='button';remove.onclick=()=>{extraPickupFields=extraPickupFields.filter(r=>r!==row);pickers=pickers.filter(r=>r!==picker);picker.dispose();group.remove();};group.append(remove);more.append(group);
+   };
+   for(const p of values.extraPickups||[])appendPickup(p);
+   const addPickup=make('button','secondary-button','Aggiungi presa');addPickup.type='button';addPickup.onclick=()=>{if(extraPickupFields.length>=18)return;appendPickup();};
+   if(account.supportsMultipickup?.()||state.schemaVersion===2||extraPickupFields.length)form.append(more,addPickup);
+   field(form,'Somma tutte le prese','sumPickupFares' ,values.sumPickupFares!==false,
     {kind:'checkbox'});
    const section=make('fieldset','records-services');
    section.append(make('legend','','Servizi extra del viaggio'));
@@ -984,6 +1001,8 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
    try{
     if(kind==='trip'){
      Object.assign(patch,buildAdminTripPatch(snapshotAdminTripForm(input,serviceBoxes),tripBaseline,price));
+     const more=extraPickupFields.map(p=>({id:p.id,client:p.client.value,city:p.city.value,fareCents:price(p.fare.value)}));
+     if(JSON.stringify(more)!==JSON.stringify(values.extraPickups||[]))patch.extraPickups=more;
      if(item&&!Object.keys(patch).length)throw new Error('Nessuna modifica selezionata.');
     }else if(kind==='customer'){
      for(const field of ['name','city','address','phone','vat'])patch[field]=input(field).value;
@@ -1029,12 +1048,12 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
      sharedSites:customers,companyRates:tariffs,personalCustomers
     });
     if(companyPicker)companyPicker.catalog(combined,{mapsAvailable,tariffsAvailable});
-    else pickers.forEach(p=>p.catalog(combined,tariffs,{mapsAvailable,tariffsAvailable}));
+    else {pickupCatalog=[combined,tariffs,{mapsAvailable,tariffsAvailable}];pickers.forEach(p=>p.catalog(...pickupCatalog));}
    }).catch(()=>{
     if(catalogToken!==catalogRequest||!editor.contains(form))return;
     const combined=buildDriverCustomerCatalog({personalCustomers});
     if(companyPicker)companyPicker.catalog(combined,{mapsAvailable:false,tariffsAvailable:false});
-    else pickers.forEach(p=>p.catalog(combined,[],{mapsAvailable:false,tariffsAvailable:false}));
+    else {pickupCatalog=[combined,[],{mapsAvailable:false,tariffsAvailable:false}];pickers.forEach(p=>p.catalog(...pickupCatalog));}
    });
   }
   if(focusCertification&&kind==='customer'&&item){
