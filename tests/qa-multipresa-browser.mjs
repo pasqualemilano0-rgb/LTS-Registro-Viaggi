@@ -37,6 +37,7 @@ const ok=body=>({status:200,headers:{...cors,'content-type':'application/json'},
 
 const cors2=cors;
 const serverState={state:{...emptyState(),profile:{firstName:'QA',lastName:'LTS'}},revision:1,writes:0};
+let offlineWrite=false;
 async function open(browser){
  const context=await browser.newContext({...devices[process.env.LTS_QA_DEVICE||(engine===webkit?'iPhone 13':'Pixel 7')],serviceWorkers:'block'});
  const page=await context.newPage();
@@ -52,7 +53,7 @@ async function open(browser){
     tariffs:[['A','NAPOLI',1500],['B','CASERTA',2000],['C','AVELLINO',2500],['D','SALERNO',3000]].map(([suffix,city,cents])=>({id:'demo-'+suffix,client:'CLIENTE DEMO '+suffix,city,cents})),
     extraRates:['facchinaggioBilico','facchinaggioReefer','reefer','adr','pernotto','sabatoPorto','sabatoTrasferta','preOrario'].map(serviceKey=>({serviceKey,cents:0,revision:1}))}));
   if(request.url().includes('lts-account-state')){
-   if(body.action==='write'){serverState.state=body.state;serverState.revision++;serverState.writes++;}
+   if(body.action==='write'){if(offlineWrite)return route.abort('failed');serverState.state=body.state;serverState.revision++;serverState.writes++;}
    return route.fulfill(ok({user:{id:'account:'+ID,linked:true},state:serverState.state,multipickupSchema:2,revision:serverState.revision,updatedAt:new Date().toISOString(),linked:true}));
   }
   return route.fulfill({status:500,headers:{...cors,'content-type':'application/json'},body:'{"error":"stop"}'});
@@ -103,14 +104,22 @@ try{
  await page.getByRole('button',{name:/^Modifica viaggio TEST123456\.?7/}).click();
  await page.locator('button[data-save]',{hasText:'Salva modifiche'}).waitFor();
  assert.equal(await val(page,'extraCity4'),'SALERNO');
+ await page.waitForFunction(async()=>{const store=await import('/LTS-Registro-Viaggi/client-store.mjs');const snapshot=await store.readTripEditorDraft();return snapshot?.draft?.extraPickups?.length===2;});
+ await page.reload();await page.locator('button[data-save]',{hasText:'Salva modifiche'}).waitFor({timeout:30000});
+ assert.equal(await val(page,'extraCity4'),'SALERNO');
  await page.getByRole('button',{name:'Rimuovi presa 3'}).click();
  await page.getByRole('button',{name:'Rimuovi presa',exact:true}).click();
  assert.equal(await val(page,'extraCity3'),'SALERNO');
- await save(page);
- await page.locator('.trip-card').first().waitFor();
+ offlineWrite=true;await save(page);
+ await page.locator('.trip-card').first().waitFor({timeout:30000});
+ assert.equal(trips()[0].extraPickups.length,2,'offline does not change remote');
+ assert.match(await page.locator('.trip-card').first().textContent(),/CLIENTE DEMO D/);
+ assert.doesNotMatch(await page.locator('.trip-card').first().textContent(),/CLIENTE DEMO C/);
+ offlineWrite=false;await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ for(let i=0;i<60&&trips()[0].extraPickups.length!==1;i++)await page.waitForTimeout(500);
  assert.equal(trips()[0].extraPickups.length,1);assert.equal(trips()[0].extraPickups[0].city,'SALERNO');
  assert.equal(trips().length,1);
  assert.deepEqual(errors,[]);
- console.log('Multipresa browser PASS: add, 4 pickups, single record, edit, remove middle, correct index, no overflow.');
+ console.log('Multipresa browser PASS: add, 4 pickups, single record, edit/reload, remove middle offline, sync replay, correct index, no overflow.');
  await context.close();
 }finally{await browser.close();await new Promise(ok=>server.close(ok));}
