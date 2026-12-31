@@ -61,7 +61,7 @@ test('driver admin editor prevents stale owner and unsaved form races',()=>{
   /token!==epoch\|\|owner!==selectedId/,
   /navigation=\[choose,filter,add/,
   /finally\{if\(token===epoch\)\{loading=false;refresh[.]disabled=false;/,
-  /choose[.]value=selectedId;return;/,
+  /choose[.]value=selectedId;picker[.]sync\(\);return;/,
   /Nessun altro archivio è stato aperto/
  ])assert.match(editor,pattern);
  assert.match(report,/lastView==='records'&&view!=='records'&&!records[.]canLeave\(\)/);

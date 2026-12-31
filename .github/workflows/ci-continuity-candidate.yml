@@ -217,6 +217,7 @@ jobs:
           set -eu
           export LTS_BROWSER_PLAYWRIGHT="$HOME/lts-playwright"
           mkdir -p browser-evidence
+          LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-admin-driver-picker-browser.mjs
           node tests/company-report-browser.mjs
           LTS_CONTROL_REPORT="$PWD/browser-evidence/control-center-chromium.json" node tests/control-center-browser.mjs
           node tests/qa-register-browser.mjs
@@ -241,6 +242,7 @@ jobs:
           export LTS_BROWSER_PLAYWRIGHT="$HOME/lts-playwright"
           export LTS_BROWSER_ENGINE=webkit
           mkdir -p browser-evidence
+          LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-admin-driver-picker-browser.mjs
           node tests/company-report-browser.mjs
           LTS_CONTROL_REPORT="$PWD/browser-evidence/control-center-webkit.json" node tests/control-center-browser.mjs
           node tests/qa-register-browser.mjs
