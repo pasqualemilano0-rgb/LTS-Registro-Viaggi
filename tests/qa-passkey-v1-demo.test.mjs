@@ -32,3 +32,28 @@ test('unknown events have no side effects; mock never creates a token',()=>{
   const n=t(s,e);assert.equal(n.simulated,true);assert.equal('access_token' in n,false);
  }
 });
+
+test('exhaustive reachable state transitions retain simulation-only invariant',()=>{
+ const events=['password-demo','enrol','confirm-enrol','cancel-enrol','logout','passkey-demo','confirm-passkey','cancel-passkey','remove','confirm-remove','cancel-remove','unknown'];
+ const todo=[initialDemo()],seen=new Map();
+ while(todo.length){const s=todo.pop();const id=JSON.stringify(s);if(seen.has(id))continue;seen.set(id,s);
+  for(const event of events){const n=t(s,event);assert.equal(n.simulated,true);
+   assert.deepEqual(Object.keys(n).sort(),['busy','enrolled','notice','screen','simulated']);
+   assert.ok(['login','profile','activation','verification','removal'].includes(n.screen));
+   if(['verification','removal'].includes(n.screen))assert.equal(n.enrolled,true);
+   if(n.screen==='activation')assert.equal(n.enrolled,false);
+   if(s.screen==='login' && n.screen==='profile')assert.equal(event,'password-demo');
+   if(event==='confirm-passkey' && s.screen!=='verification')assert.deepEqual(n,s);
+   todo.push(n);
+  }
+ }
+ assert.ok(seen.size>8);
+});
+test('standalone inline demo matches tested reducer byte-for-byte',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const html=await readFile(new URL('../docs/qa/passkey-v1/anteprima.html',import.meta.url),'utf8');
+ const mod=await readFile(new URL('../docs/qa/passkey-v1/model.mjs',import.meta.url),'utf8');
+ const inline=html.match(/<script>([\s\S]*?)\n\nlet state=/u)?.[1];
+ assert.equal(inline?.trim(),mod.replaceAll('export ','').trim());
+ assert.match(html,/connect-src 'none'; form-action 'none'/u);
+});

@@ -1,35 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-30T22:00:16.187Z",
+  "acquired_at": "2026-12-31T19:00:16.272Z",
   "rows": [
-    {
-      "vessel": "OYKU A",
-      "voyage": "539",
-      "eta": "29/12/2026 00:00",
-      "closing": "28/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "JAKARTA EXPRESS",
-      "voyage": "15W01",
-      "eta": "29/12/2026 00:00",
-      "closing": "28/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MEDKON NLS",
-      "voyage": "327",
-      "eta": "29/12/2026 13:00",
-      "closing": "29/12/2026 12:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "MIRIAM BORCHARD",
       "voyage": "1048",
@@ -79,7 +52,7 @@
       "vessel": "TONAL",
       "voyage": "010127",
       "eta": "01/01/2027 00:00",
-      "closing": "31/12/2026 17:00",
+      "closing": "31/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -88,7 +61,7 @@
       "vessel": "X-PRESS ANTLIA",
       "voyage": "021W",
       "eta": "01/01/2027 06:00",
-      "closing": "31/12/2026 17:00",
+      "closing": "31/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -97,7 +70,7 @@
       "vessel": "GRANDE MICHIGAN",
       "voyage": "GMH0726",
       "eta": "01/01/2027 06:00",
-      "closing": "31/12/2026 17:00",
+      "closing": "31/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -123,6 +96,15 @@
     {
       "vessel": "MSC CORNELIA",
       "voyage": "CD652A",
+      "eta": "03/01/2027 00:00",
+      "closing": "02/01/2027 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "POL STELLA",
+      "voyage": "030127E",
       "eta": "03/01/2027 00:00",
       "closing": "02/01/2027 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -166,21 +148,21 @@
       "status": "PENDING"
     },
     {
-      "vessel": "BERNHARD SCHULTE",
-      "voyage": "181W",
-      "eta": "05/01/2027 00:00",
-      "closing": "06/01/2027 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MAERSK GATESHEAD",
       "voyage": "652W",
       "eta": "05/01/2027 00:00",
       "closing": "04/01/2027 17:00",
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "BERNHARD SCHULTE",
+      "voyage": "181W",
+      "eta": "05/01/2027 00:00",
+      "closing": "06/01/2027 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -209,8 +191,44 @@
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "LIVORNO EXPRESS",
+      "voyage": "89W02",
+      "eta": "07/01/2027 00:00",
+      "closing": "06/01/2027 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "ECO OSTRO",
+      "voyage": "701W",
+      "eta": "07/01/2027 00:00",
+      "closing": "24/11/2026 17:00 CLOSED",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "KOBE EXPRESS",
+      "voyage": "653W",
+      "eta": "07/01/2027 00:00",
+      "closing": "06/01/2027 17:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MAIKE D",
+      "voyage": "0127W",
+      "eta": "07/01/2027 08:00",
+      "closing": "06/01/2027 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-30T22:00:16.187Z",
-  "data_changed_at": "2026-12-30T17:00:16.278Z"
+  "updated_at": "2026-12-31T19:00:16.272Z",
+  "data_changed_at": "2026-12-31T16:00:16.237Z"
 }

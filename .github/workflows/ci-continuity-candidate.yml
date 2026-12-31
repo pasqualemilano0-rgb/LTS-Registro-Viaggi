@@ -217,6 +217,7 @@ jobs:
           set -eu
           export LTS_BROWSER_PLAYWRIGHT="$HOME/lts-playwright"
           mkdir -p browser-evidence
+          LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-admin-driver-picker-browser.mjs
           node tests/company-report-browser.mjs
           LTS_CONTROL_REPORT="$PWD/browser-evidence/control-center-chromium.json" node tests/control-center-browser.mjs
           node tests/qa-register-browser.mjs
@@ -235,13 +236,14 @@ jobs:
           node tests/qa-monthly-pdf-a4-browser.mjs
           LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-passkey-v1-browser.mjs
           LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-trip-customer-suggestions-browser.mjs
-          node tests/qa-multipresa-browser.mjs
+          LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-multipresa-browser.mjs
       - name: "Safari WebKit mobile, offline and account isolation"
         run: |
           set -eu
           export LTS_BROWSER_PLAYWRIGHT="$HOME/lts-playwright"
           export LTS_BROWSER_ENGINE=webkit
           mkdir -p browser-evidence
+          LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-admin-driver-picker-browser.mjs
           node tests/company-report-browser.mjs
           LTS_CONTROL_REPORT="$PWD/browser-evidence/control-center-webkit.json" node tests/control-center-browser.mjs
           node tests/qa-register-browser.mjs
@@ -253,7 +255,7 @@ jobs:
           node tests/qa-security-device-browser.mjs
           node tests/qa-monthly-pdf-a4-browser.mjs
           LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-passkey-v1-browser.mjs
-          node tests/qa-multipresa-browser.mjs
+          LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-multipresa-browser.mjs
       - name: Preserve synthetic browser evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

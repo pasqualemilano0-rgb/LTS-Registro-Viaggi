@@ -3,7 +3,7 @@
  * All deletion/sync authorization remains with the server.
  */
 import {normalizedStreetKey} from '../shared/customer-site-matches.mjs';
-import {buildTripAmountContext,tripAmounts} from '../shared/domain.mjs';
+import {buildTripAmountContext,tripAmounts} from './admin-pickups.mjs?v=20261231-admin-pickups-v2';
 
 const normalized=value=>String(value??'').normalize('NFD')
  .replace(/\p{M}/gu,'').trim().toLocaleUpperCase('it-IT');

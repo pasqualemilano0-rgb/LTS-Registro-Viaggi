@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {tripDraftHasWork,possibleTripDuplicate,restoreTripEditorSnapshot,TRIP_DRAFT_VERSION} from '../shared/trip-editor-safety.mjs';
+import {tripDraftHasWork,tripDraftHasContent,possibleTripDuplicate,restoreTripEditorSnapshot,TRIP_DRAFT_VERSION} from '../shared/trip-editor-safety.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const base={date:'2026-11-09',container:'',client:'',city:'',secondClient:'',secondCity:'',
@@ -105,4 +105,47 @@ test('unconfirmed administrative note prevents success and draft deletion',()=>{
  assert.ok(guard.includes('editingId=trip.id;editingBaseline=tripEditVersion(savedTrip||null)'));
  assert.ok(guard.includes('keepEditorScratchpad();'));
  assert.ok(guard.includes('throw new Error('));
+});
+
+test('date-only legacy drafts are not meaningful durable trip content',()=>{
+ assert.equal(tripDraftHasContent({...base,date:'2026-11-08'}),false);
+ assert.equal(tripDraftHasContent({...base,date:'2026-11-08',noteOpen:true}),false);
+ for(const patch of [{container:'QA1234567'},{client:'QA'},{city:'NAPOLI'},{note:'note'},{adminNote:'note'},{services:['preOrario']},{second:true},{extraPickups:[{id:'p',client:'QA'}]}])
+  assert.equal(tripDraftHasContent({...base,...patch}),true,JSON.stringify(patch));
+ assert.equal(tripDraftHasContent(base,'edit'),true);
+ assert.equal(tripDraftHasWork({...base,date:'2026-11-08'},null,base.date),true,'date preference still guarded while in the editor');
+});
+test('discard suspends autosave and resets only after durable deletion; recovery filters date-only snapshots',()=>{
+ const app=read('app.mjs');
+ assert.match(app,/if\(discardingEditorDraft\|\|!store\.usingAccount\(\)/);
+ assert.match(app,/if\(!tripDraftHasContent\(recovered\.draft,recovered\.editingId\)&&!recovered\.removedEdit\)\{[\s\S]*?await store\.clearTripEditorDraft\(\);[\s\S]*?return;/);
+ assert.match(app,/discardingEditorDraft=true;\s*try\{\s*await store\.clearTripEditorDraft\(\);[\s\S]*?draft=newDraft\(\);[\s\S]*?render\(\);\s*\}finally\{discardingEditorDraft=false;\}/);
+ assert.match(app,/function collect\(\)\{if\(editorIsStale\(\)\)return;/);
+});
+
+test('actual editor cancel waits for deletion, rejects late autosave, and preserves work on error',async()=>{
+ const app=read('app.mjs');
+ const source=app.slice(app.indexOf("let editingId = null;"),app.indexOf("let busy = false;"));
+ const date=base.date;
+ const newDraft=()=>({...base,date});
+ let stored=null,release,fail=false,writes=0,renders=0;
+ const store={usingAccount:()=>true,saveTripEditorDraft:async value=>{stored=value;writes++;},
+  clearTripEditorDraft:()=>new Promise((resolve,reject)=>{release=()=>{if(fail)reject(Error('disk error'));else{stored=null;resolve();}}})};
+ const make=new Function('newDraft','store','accountAccess','tripDraftHasContent','TRIP_DRAFT_VERSION','document','render',source+
+  ';return {set:value=>{draft=value;},save:saveEditorScratchpad,discard:discardEditorScratchpad,get:()=>draft};');
+ const editor=make(newDraft,store,{isVerified:()=>true},tripDraftHasContent,TRIP_DRAFT_VERSION,{querySelector:()=>null},()=>renders++);
+ editor.set({...base,container:'TEST1234567'});
+ await editor.save();
+ const pending=editor.discard();
+ await editor.save();
+ assert.equal(writes,1,'no autosave during delete');
+ release();await pending;
+ assert.equal(stored,null);
+ assert.equal(editor.get().container,'');assert.equal(renders,1);
+ editor.set({...base,client:'DEMO'});
+ await editor.save();
+ fail=true;const denied=editor.discard();release();
+ await assert.rejects(denied,/disk error/);
+ assert.equal(editor.get().client,'DEMO');assert.equal(stored.draft.client,'DEMO');
+ await editor.save();assert.equal(writes,3,'autosave resumes after failure');
 });

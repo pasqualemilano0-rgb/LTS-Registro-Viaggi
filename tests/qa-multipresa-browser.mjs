@@ -79,6 +79,48 @@ const browser=await engine.launch(engine===webkit?{headless:true}:{headless:true
 try{
  const {context,page}=await open(browser);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+
+ // Recovery of a date-only scratchpad from a prior day must not show a ghost.
+ const originalDate=await page.locator('input[name=date]').inputValue();
+ const past='2026-01-02';
+ await page.evaluate(async date=>{
+  const store=await import('/LTS-Registro-Viaggi/client-store.mjs');
+  await store.saveTripEditorDraft({version:1,draft:{date,container:'',client:'',city:'',services:[]}});
+ },past);
+ await page.reload();await page.locator('.app-frame').waitFor({timeout:30000});
+ assert.equal(await val(page,'date'),originalDate);
+ assert.equal(await page.locator('.trip-recovery-notice').count(),0);
+ assert.equal(await page.evaluate(async()=>{const store=await import('/LTS-Registro-Viaggi/client-store.mjs');return await store.readTripEditorDraft();}),null);
+ // A real unsaved trip must survive reload, but the explicit cancel must win
+ // over a background visibility change during the IndexedDB delete transaction.
+ await fill(page,{container:'GHOST123456',client:'CLIENTE DEMO A',city:'NAPOLI'});
+ await page.waitForFunction(async()=>{const store=await import('/LTS-Registro-Viaggi/client-store.mjs');return Boolean((await store.readTripEditorDraft())?.draft?.container);});
+ await page.reload();await page.getByRole('button',{name:'Annulla bozza'}).waitFor({timeout:30000});
+ assert.equal(await val(page,'client'),'CLIENTE DEMO A');
+ await page.evaluate(()=>{
+  const original=IDBObjectStore.prototype.delete;
+  IDBObjectStore.prototype.delete=function(key){
+   const request=original.call(this,key);
+   if(typeof key==='string'&&key.startsWith('trip-editor-v1:')){
+    IDBObjectStore.prototype.delete=original;
+    // The visibility-handler previously queued a replacement after the delete.
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.hidden;
+   }
+   return request;
+  };
+ });
+ await page.getByRole('button',{name:'Annulla bozza'}).click();
+ await page.getByRole('button',{name:'Elimina bozza'}).click();
+ await page.waitForFunction(()=>!document.querySelector('input[name=container]')?.value);
+ assert.equal(await page.evaluate(async()=>{const store=await import('/LTS-Registro-Viaggi/client-store.mjs');return await store.readTripEditorDraft();}),null);
+ await page.reload();await page.locator('.app-frame').waitFor({timeout:30000});
+ assert.equal(await page.locator('.trip-recovery-notice').count(),0);
+ assert.equal(await val(page,'container'),'');
+ assert.equal(serverState.writes,0,'draft cancellation never writes remote trips');
+ if(process.env.LTS_QA_SCREENSHOTS)await page.screenshot({path:resolve(process.env.LTS_QA_SCREENSHOTS,'draft-clean-'+(engine===webkit?'webkit':'android')+'.png')});
+ console.log('Draft recovery PASS: old date, actual draft reload, cancel during visibility event, persistent deletion, no remote write.');
  await fill(page,{client:'CLIENTE DEMO A',city:'NAPOLI',container:'TEST1234567'});
  await page.getByRole('button',{name:'Aggiungi una seconda presa'}).click();
  await fill(page,{secondClient:'CLIENTE DEMO B',secondCity:'CASERTA'});

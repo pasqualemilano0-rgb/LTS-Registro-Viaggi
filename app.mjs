@@ -1,7 +1,7 @@
 import * as D from '/LTS-Registro-Viaggi/shared/domain.mjs';
 import { quickTripFromRoute } from '/LTS-Registro-Viaggi/shared/quick-trip.mjs';
 import {REGISTER_PAGE_SIZE,registerTripCounts,filterRegisterTrips,paginateRegisterTrips,stepRegisterMonth} from '/LTS-Registro-Viaggi/shared/register-explorer.mjs';
-import {TRIP_DRAFT_VERSION,tripDraftHasWork,possibleTripDuplicate,restoreTripEditorSnapshot} from '/LTS-Registro-Viaggi/shared/trip-editor-safety.mjs';
+import {TRIP_DRAFT_VERSION,tripDraftHasWork,tripDraftHasContent,possibleTripDuplicate,restoreTripEditorSnapshot} from '/LTS-Registro-Viaggi/shared/trip-editor-safety.mjs';
 import {unionStates,SyncConflictError} from '/LTS-Registro-Viaggi/shared/sync-merge.mjs';
 import {mustRevalidateOnReturn} from '/LTS-Registro-Viaggi/shared/foreground-resume.mjs';
 import {describeBackupConflict} from '/LTS-Registro-Viaggi/shared/backup-conflict-details.mjs';
@@ -63,14 +63,16 @@ let editingBaseline = null;
 let draft = newDraft();
 let draftBaselineDate=draft.date;
 let tripDraftRecoveryMessage='';
+let discardingEditorDraft=false;
 function editorDraftSnapshot(){return {version:TRIP_DRAFT_VERSION,draft:structuredClone(draft),editingId,editingBaseline,editFromRegister:Boolean(editingId)&&editFromRegister};}
 function saveEditorScratchpad(){
- if(!store.usingAccount()||!accountAccess.isVerified())return Promise.resolve();
- const action=tripDraftHasWork(draft,editingId,draftBaselineDate)?
+ if(discardingEditorDraft||!store.usingAccount()||!accountAccess.isVerified())return Promise.resolve();
+ const hasContent=tripDraftHasContent(draft,editingId);
+ const action=hasContent?
   store.saveTripEditorDraft(editorDraftSnapshot()):store.clearTripEditorDraft();
  return action.then(()=>{
   const node=document.querySelector('#trip-draft-state');
-  if(node){node.textContent='Bozza aggiornata sul dispositivo.';node.dataset.status='saved';}
+  if(node){node.textContent=hasContent?'Bozza aggiornata sul dispositivo.':'Nessuna bozza da conservare.';node.dataset.status='saved';}
  }).catch(error=>{
   const node=document.querySelector('#trip-draft-state');
   if(node){node.textContent='Attenzione: bozza non conservata ('+(error.message||'errore di memoria')+').';node.dataset.status='error';}
@@ -85,12 +87,29 @@ async function recoverEditorScratchpad(){
   const snapshot=await store.readTripEditorDraft();
   const recovered=restoreTripEditorSnapshot(snapshot,state.trips);
   if(!recovered)return;
-  if(!tripDraftHasWork(recovered.draft,recovered.editingId,today()))return;
+  if(!tripDraftHasContent(recovered.draft,recovered.editingId)&&!recovered.removedEdit){
+   // Legacy date-only scratchpads must not reappear after midnight or reload.
+   await store.clearTripEditorDraft();
+   if(!tripDraftHasContent(draft,editingId)){draft=newDraft();draftBaselineDate=draft.date;}
+   return;
+  }
   draftBaselineDate=today();draft=recovered.draft;editingId=recovered.editingId;editingBaseline=recovered.editingBaseline;editFromRegister=recovered.editFromRegister;
   tripDraftRecoveryMessage=recovered.removedEdit?
    'La versione originale del viaggio non è più presente. I dati sono stati recuperati come nuovo viaggio: controllali prima di salvare.':
    'Bozza recuperata dal dispositivo. Controlla e salva quando sei pronto.';
  }catch(error){tripDraftRecoveryMessage='Non è stato possibile leggere la bozza precedente: '+(error.message||'memoria non disponibile');}
+}
+// Suspend autosaves (including blur/visibility events) until the queued deletion
+// has committed and the old editor has been replaced. On failure keep the draft.
+async function discardEditorScratchpad(){
+ if(discardingEditorDraft)return;
+ discardingEditorDraft=true;
+ try{
+  await store.clearTripEditorDraft();
+  editingId=null;editFromRegister=false;editingBaseline=null;draft=newDraft();draftBaselineDate=draft.date;
+  tripDraftRecoveryMessage='';
+  render();
+ }finally{discardingEditorDraft=false;}
 }
 let busy = false;
 let searchValue = '';
@@ -716,6 +735,8 @@ function renderInsert(main){
 
  const estimateId=editingId||crypto.randomUUID();const estimateCreatedAt=new Date().toISOString();
  const layout=el('div',{class:'form-layout'});const form=el('form',{class:'panel form-panel',novalidate:true});
+ let editorFormMounted=false;
+ const editorIsStale=()=>editorFormMounted&&(discardingEditorDraft||!form.isConnected);
  const error=el('div',{class:'form-error',role:'alert'});
  form.append(error);
  const hasCurrentDraft=tripDraftHasWork(draft,editingId,draftBaselineDate);
@@ -726,11 +747,7 @@ function renderInsert(main){
   if(hasCurrentDraft)banner.append(el('button',{type:'button',class:'remove-button',on:{click:()=>{
    if(busy){toast('Attendi il completamento del salvataggio.',true);return;}
    confirmAction('Annullare la bozza?','Eliminerai soltanto i dati non salvati del modulo, anche dalla memoria del dispositivo. I viaggi già registrati resteranno invariati.',async()=>{
-    // Clear persistent scratchpad first: a storage error must not silently discard work.
-    await store.clearTripEditorDraft();
-    editingId=null;editFromRegister=false;editingBaseline=null;draft=newDraft();draftBaselineDate=draft.date;
-    tripDraftRecoveryMessage='';
-    render();
+    await discardEditorScratchpad();
     toast('Bozza annullata. Puoi iniziare un nuovo viaggio.');
    },'Elimina bozza');
   }}},'Annulla bozza'));
@@ -739,7 +756,7 @@ function renderInsert(main){
  }
  if(editingId)form.append(el('div',{class:'editing-banner'},'Stai modificando un viaggio',el('button',{type:'button',class:'remove-button',on:{click:()=>confirmAction('Annullare la modifica?',
   'Le modifiche non ancora salvate saranno eliminate. Il viaggio già registrato non verrà cambiato.',
-  async()=>{editingId=null;editFromRegister=false;editingBaseline=null;draft=newDraft();draftBaselineDate=draft.date;await saveEditorScratchpad();render();},'Scarta la bozza')}},'Annulla')));
+  async()=>{await discardEditorScratchpad();},'Scarta la bozza')}},'Annulla')));
  const date=field('Data','date',draft.date,{type:'date',required:true,min:'1900-01-01',max:'2199-12-31'});
  date.wrap.classList.add('date-capsule');
  const dateCaptionText=el('span',{},'Data');
@@ -940,13 +957,14 @@ function renderInsert(main){
  const draftStatus=el('p',{id:'trip-draft-state',class:'trip-draft-state',role:'status','aria-live':'polite'},'Le modifiche vengono conservate sul dispositivo durante la compilazione.');
  const syncDetail=el('p',{id:'trip-save-hint',class:'trip-save-hint',role:'status','aria-live':'polite'});
  form.append(save,draftStatus,syncDetail,el('p',{class:'privacy-footnote'},icon('lock'),'Le note viaggio restano private; solo le note per amministrazione sono riportate nel PDF.'));
- function collect(){draft={date:date.input.value,container:container.input.value,client:client.input.value,city:city.input.value,secondClient:secondClient?.input.value||'',secondCity:secondCity?.input.value||'',...(extraFields.length?{extraPickups:extraFields.map(p=>({id:p.id,client:p.client.input.value,city:p.city.input.value}))}:{}),services:[...form.querySelectorAll('[name=service]:checked')].map(n=>n.value).concat(retiredReeferInEdit?['reefer']:[]),second:draft.second,sumPickupFares:Boolean(draft.second&&fareMode?.value==='two'),note:noteInput.value,adminNote:adminNoteInput.value,noteOpen:Boolean(draft.noteOpen),servicesOpen:Boolean(draft.servicesOpen)};}
+ function collect(){if(editorIsStale())return;draft={date:date.input.value,container:container.input.value,client:client.input.value,city:city.input.value,secondClient:secondClient?.input.value||'',secondCity:secondCity?.input.value||'',...(extraFields.length?{extraPickups:extraFields.map(p=>({id:p.id,client:p.client.input.value,city:p.city.input.value}))}:{}),services:[...form.querySelectorAll('[name=service]:checked')].map(n=>n.value).concat(retiredReeferInEdit?['reefer']:[]),second:draft.second,sumPickupFares:Boolean(draft.second&&fareMode?.value==='two'),note:noteInput.value,adminNote:adminNoteInput.value,noteOpen:Boolean(draft.noteOpen),servicesOpen:Boolean(draft.servicesOpen)};}
  function extraSnapshots(rows,existing){return rows.map(row=>{
   const prior=D.extraPickupRows(existing).find(p=>p.id===row.id&&D.normalizeText(p.client)===D.normalizeText(row.client)&&D.normalizeText(p.city)===D.normalizeText(row.city));
   return {...row,fareCents:row.client&&row.city?companyFareSnapshot(companyRates,companyRatesLoaded,row.client,row.city,{unchanged:Boolean(prior),previous:prior?.fareCents}):null};
  });}
  let missingEstimateTariffs=false;
  function updateEstimate(){
+  if(editorIsStale())return;
   collect();
   const firstTariff=companyRatesLoaded?D.findTariff({tariffs:companyRates},draft.client,draft.city):null;
   const existing=state.trips.find(trip=>trip.id===editingId)||null;
@@ -1061,7 +1079,9 @@ function renderInsert(main){
   info.status==='synced'?'Registro sincronizzato online.':'Verifica lo stato di sincronizzazione nella barra in alto.';
  layout.append(form);
  main.append(layout);
+ editorFormMounted=true;
  refreshView=()=>{
+  if(editorIsStale())return;
   client.input.value=draft.client;if(secondClient)secondClient.input.value=draft.secondClient;for(const p of extraFields){const row=D.extraPickupRows(draft).find(r=>r.id===p.id);if(row)p.client.input.value=row.client;}
   updateEstimate();
   const list=form.querySelector(`#${customerListId}`);
