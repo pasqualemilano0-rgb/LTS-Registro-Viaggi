@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
-  "generated_at": "2026-12-31T10:00:16.208Z",
+  "generated_at": "2026-12-31T10:30:16.263Z",
   "entries": [
     {
       "name": "ANTHEAY",
@@ -265,6 +265,16 @@
     },
     {
       "name": "CONTSHIPJOY",
+      "eta_day": "2027-01-06",
+      "ids": [
+        "202600433"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-31T10:30:16.263Z",
+      "last_seen": "2026-12-31T10:30:16.263Z"
+    },
+    {
+      "name": "CONTSHIPJOY",
       "eta_day": "2027-01-23",
       "ids": [
         "202700018"
@@ -511,7 +521,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-31T10:00:16.208Z",
-      "last_seen": "2026-12-31T10:00:16.208Z"
+      "last_seen": "2026-12-31T10:30:16.263Z"
     },
     {
       "name": "JOLLYBLUE",
@@ -981,7 +991,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-11T16:00:16.258Z",
-      "last_seen": "2026-12-16T06:30:16.247Z"
+      "last_seen": "2026-12-31T10:30:16.263Z"
     },
     {
       "name": "MSCALDEBARANI",
@@ -1183,7 +1193,7 @@
       ],
       "conflict": false,
       "first_seen": "2026-12-16T07:00:16.139Z",
-      "last_seen": "2026-12-29T00:00:16.215Z"
+      "last_seen": "2026-12-31T10:30:16.263Z"
     },
     {
       "name": "MSCBEIJINGVII",

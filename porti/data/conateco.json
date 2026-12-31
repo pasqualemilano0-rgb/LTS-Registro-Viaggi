@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-31T10:00:16.208Z",
+  "acquired_at": "2026-12-31T10:30:16.263Z",
   "rows": [
     {
       "vessel": "MICHIGAN",
@@ -225,23 +225,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC ALDEBARAN I",
-      "voyage": "YZ653R",
-      "eta": "2027-01-04 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202700002",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "2026-12-29 13:00",
-      "closing": "2027-01-02 10:00",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
       "vessel": "BG BLUE",
       "voyage": "651N",
       "eta": "2027-01-05 00:00",
@@ -259,9 +242,26 @@
       "source_conflict": false
     },
     {
+      "vessel": "MSC BEIJING VII",
+      "voyage": "MZ653A",
+      "eta": "2027-01-05 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202700003",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "2026-12-30 14:00",
+      "closing": "2027-01-05 17:00",
+      "notes": "ACCETT.RETROPORTO 28/12 08:00",
+      "source_conflict": false
+    },
+    {
       "vessel": "CONTSHIP JOY",
       "voyage": "AG653A",
-      "eta": "2027-01-05 00:00",
+      "eta": "2027-01-06 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202600433",
@@ -271,7 +271,7 @@
       "stop_cargo": "",
       "external_depot": "",
       "opening": "2026-12-31 06:30",
-      "closing": "2027-01-04 17:00",
+      "closing": "2027-01-05 17:00",
       "notes": "",
       "source_conflict": false
     },
@@ -293,6 +293,23 @@
       "source_conflict": false
     },
     {
+      "vessel": "MSC ALDEBARAN I",
+      "voyage": "YZ653R",
+      "eta": "2027-01-06 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202700002",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "2026-12-29 13:00",
+      "closing": "2027-01-05 17:00",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
       "vessel": "MSC AZOV",
       "voyage": "NL649R",
       "eta": "2027-01-06 00:00",
@@ -307,23 +324,6 @@
       "opening": "2026-12-28 06:30",
       "closing": "2027-01-05 12:00",
       "notes": "ACCETT.RETROPORTO 22/12 14:00",
-      "source_conflict": false
-    },
-    {
-      "vessel": "MSC BEIJING VII",
-      "voyage": "MZ653A",
-      "eta": "2027-01-06 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202700003",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "1",
-      "acceptance_icon": "ACCETTA_CARICO",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "2026-12-30 14:00",
-      "closing": "2027-01-05 12:00",
-      "notes": "ACCETT.RETROPORTO 28/12 08:00",
       "source_conflict": false
     },
     {
