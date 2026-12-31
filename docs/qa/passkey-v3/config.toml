@@ -1,0 +1,37 @@
+project_id = "lts-passkey-v3-ci"
+[api]
+enabled = true
+port = 54321
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+[db.seed]
+enabled = false
+[studio]
+enabled = false
+[inbucket]
+enabled = true
+[storage]
+enabled = false
+[realtime]
+enabled = false
+[edge_runtime]
+enabled = false
+[analytics]
+enabled = false
+[auth]
+enabled = true
+site_url = "http://localhost:4173"
+additional_redirect_urls = []
+enable_signup = false
+enable_anonymous_sign_ins = false
+[auth.email]
+enable_signup = false
+enable_confirmations = true
+[auth.passkey]
+enabled = true
+[auth.webauthn]
+rp_display_name = "LTS isolated CI"
+rp_id = "localhost"
+rp_origins = ["http://localhost:4173"]

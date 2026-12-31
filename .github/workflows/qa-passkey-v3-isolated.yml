@@ -1,0 +1,74 @@
+name: QA Passkey V3 local Auth (draft only)
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'docs/qa/passkey-v3/**'
+      - 'docs/qa/passkey-v2/**'
+      - '.github/workflows/qa-passkey-v3-isolated.yml'
+permissions:
+  contents: read
+concurrency:
+  group: passkey-v3-isolated-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  auth-local:
+    if: github.event.pull_request.number == 308 && github.head_ref == 'draft/passkey-v1-isolated' && github.event.pull_request.head.repo.full_name == github.repository && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        with:
+          version: '3.8.0'
+      - name: Pinned dependencies
+        working-directory: docs/qa/passkey-v3
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node --check run.mjs
+      - name: Launch only the disposable local stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_WORKDIR SUPABASE_PROJECT_REF
+          umask 077
+          mkdir -p "$RUNNER_TEMP/lts-passkey-v3/supabase"
+          cp docs/qa/passkey-v3/config.toml "$RUNNER_TEMP/lts-passkey-v3/supabase/config.toml"
+          cd "$RUNNER_TEMP/lts-passkey-v3"
+          supabase --version
+          supabase start --help >/dev/null
+          supabase status --help >/dev/null
+          # Never emit status keys or local database credentials to logs.
+          if ! supabase start > "$RUNNER_TEMP/lts-passkey-start.log" 2>&1; then
+            echo "Local stack startup failed; no hosted connection used."
+            grep -Ei 'failed to (start|pull|inspect)|health check (failed|timed out)|invalid config|error reading config|unknown field|invalid value' "$RUNNER_TEMP/lts-passkey-start.log" | cut -c1-180 | head -15 || true
+            exit 1
+          fi
+          supabase status -o env > "$RUNNER_TEMP/lts-passkey-status.env"
+          echo "Disposable local stack started."
+      - name: Real WebAuthn with virtual authenticator and dummy users
+        working-directory: docs/qa/passkey-v3
+        run: |
+          set -euo pipefail
+          timeout 150s node run.mjs "$RUNNER_TEMP/lts-passkey-status.env"
+      - name: Destroy local test stack and credentials
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_WORKDIR SUPABASE_PROJECT_REF
+          if test -f "$RUNNER_TEMP/lts-passkey-v3/supabase/config.toml"; then
+            cd "$RUNNER_TEMP/lts-passkey-v3"
+            supabase stop --help >/dev/null
+            supabase stop --no-backup >/dev/null 2>&1
+          fi
+          rm -f "$RUNNER_TEMP/lts-passkey-status.env" "$RUNNER_TEMP/lts-passkey-start.log"
