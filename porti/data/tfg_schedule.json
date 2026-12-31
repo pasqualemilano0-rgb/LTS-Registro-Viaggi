@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2026-12-31T11:17:49.000Z",
-  "acquired_at": "2026-12-31T11:30:16.877Z",
+  "source_updated_at": "2026-12-31T11:34:39.000Z",
+  "acquired_at": "2026-12-31T12:00:16.243Z",
   "rows": [
     {
       "vessel": "HANNA",
@@ -109,7 +109,7 @@
       "eta": "03/01/27 14:00",
       "acceptance": "NON ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "",
+      "fast_corridor_cut_off": "31/12/2612:00:00",
       "gate_cut_off": "",
       "destination": "SOLO IMPORTAZIONE"
     },
