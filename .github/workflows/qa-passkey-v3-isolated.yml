@@ -40,20 +40,34 @@ jobs:
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
           unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_WORKDIR SUPABASE_PROJECT_REF
+          export SUPABASE_TELEMETRY_DISABLED=1
           umask 077
           mkdir -p "$RUNNER_TEMP/lts-passkey-v3/supabase"
           cp docs/qa/passkey-v3/config.toml "$RUNNER_TEMP/lts-passkey-v3/supabase/config.toml"
           cd "$RUNNER_TEMP/lts-passkey-v3"
           supabase --version
+          supabase config validate
           supabase start --help >/dev/null
           supabase status --help >/dev/null
           # Never emit status keys or local database credentials to logs.
           if ! supabase start > "$RUNNER_TEMP/lts-passkey-start.log" 2>&1; then
             echo "Local stack startup failed; no hosted connection used."
-            grep -Ei 'failed to (start|pull|inspect)|health check (failed|timed out)|invalid config|error reading config|unknown field|invalid value' "$RUNNER_TEMP/lts-passkey-start.log" | cut -c1-180 | head -15 || true
+            # Report only the error category (no status values or raw logs).
+            python - <<'PYCODE'
+          import json, os, re
+          from pathlib import Path
+          for line in (Path(os.environ["RUNNER_TEMP"])/"lts-passkey-start.log").read_text().splitlines():
+              try:
+                  error=json.loads(line).get("error", {})
+                  code=error.get("code","")
+                  if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{1,80}",code):
+                      print("Local CLI diagnostic:", code)
+              except (ValueError,AttributeError):
+                  pass
+          PYCODE
             exit 1
           fi
-          supabase status -o env > "$RUNNER_TEMP/lts-passkey-status.env"
+          supabase status -o env --override-name api.url=API_URL --override-name auth.anon_key=ANON_KEY --override-name auth.service_role_key=SERVICE_ROLE_KEY --override-name auth.publishable_key=PUBLISHABLE_KEY --override-name auth.secret_key=SECRET_KEY > "$RUNNER_TEMP/lts-passkey-status.env"
           echo "Disposable local stack started."
       - name: Real WebAuthn with virtual authenticator and dummy users
         working-directory: docs/qa/passkey-v3
@@ -66,9 +80,10 @@ jobs:
         run: |
           set -euo pipefail
           unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_WORKDIR SUPABASE_PROJECT_REF
+          export SUPABASE_TELEMETRY_DISABLED=1
           if test -f "$RUNNER_TEMP/lts-passkey-v3/supabase/config.toml"; then
             cd "$RUNNER_TEMP/lts-passkey-v3"
             supabase stop --help >/dev/null
-            supabase stop --no-backup >/dev/null 2>&1
+            supabase stop --project-id lts-passkey-v3-ci --no-backup >/dev/null 2>&1 || { rm -f "$RUNNER_TEMP/lts-passkey-status.env" "$RUNNER_TEMP/lts-passkey-start.log"; exit 1; }
           fi
           rm -f "$RUNNER_TEMP/lts-passkey-status.env" "$RUNNER_TEMP/lts-passkey-start.log"
