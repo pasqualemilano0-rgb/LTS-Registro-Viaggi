@@ -65,7 +65,9 @@ test('consultazione aziendale prima della pubblicazione: informativa esplicita',
  assert.match(privacy,/note per l’amministrazione e importi registrati/);
  assert.match(privacy,/non sono consultabili dall'amministratore/);
  assert.match(privacy,/non sostituisce l'informativa e gli adempimenti del datore di lavoro/);
- assert.match(privacy,/Aggiornamento: 26 novembre 2026/);
+ assert.match(privacy,/15 minuti di inattività/);
+ assert.match(privacy,/azzerati le bozze dei moduli e i caricamenti/);
+ assert.match(privacy,/Aggiornamento: 11 dicembre 2026/);
 });
 
 test('anagrafica dashboard: dati verificati dalla sessione, soli campi pubblici, nessun dato simulato', async()=>{
@@ -390,4 +392,108 @@ test('admin archive displays verified operational filters and conservative statu
  assert.match(css,/records-quality-grid/);
  assert.match(helper,/normalizedStreetKey/);
  assert.doesNotMatch(helper,/deleteRecord|window[.]confirm|localStorage/);
+});
+
+
+test('privacy v2 preserves note boundaries, document receipt semantics and approval gate',()=>{
+ const privacy=read('privacy/index.html');
+ for(const section of ['basi-giuridiche','documenti','accessi','cookie','destinatari','diritti']) assert.ok(privacy.includes('id="'+section+'"'),section);
+ assert.match(privacy,/note personali e note per l’amministrazione, distinte e facoltative/);
+ assert.match(privacy,/Importi economici e note personali restano esclusi dal PDF/);
+ assert.match(privacy,/periodo ordinario proposto di 12 mesi/);
+ assert.match(privacy,/conferma esplicita della messa a disposizione precede la prima apertura/);
+ assert.match(privacy,/CU e altri documenti non richiedono tale conferma/);
+ assert.match(privacy,/non richiede biometria, passkey o WebAuthn/);
+ assert.match(privacy,/da validare prima della pubblicazione/);
+ assert.match(privacy,/attivazione produttiva per gli autisti resta subordinata al collaudo autenticato/);
+ assert.match(privacy,/IndexedDB/);
+ assert.doesNotMatch(privacy,/<script\b/i);
+ const policy=read('docs/privacy-security-policy-v2.md');
+ assert.match(policy,/GitHub Actions/);
+ assert.match(policy,/nessun APK, riattivazione CircleCI o ripristino QA remoto/);
+ assert.match(policy,/Approvazione aziendale/);
+});
+
+
+test('privacy draft identifies LTS service without personal technical contact and preserves legal gate',()=>{
+ const privacy=read('privacy/index.html');
+ assert.match(privacy,/<strong>L\.T\.S\. \(Logistica, Trasporti e Servizi\) S\.r\.l\.<\/strong>/);
+ assert.match(privacy,/07190331210/);
+ assert.match(privacy,/Via Tommaso Fasano, 6/);
+ assert.match(privacy,/da confermare con visura aggiornata/);
+ const contacts=[...privacy.matchAll(/href="mailto:([^"?]+)(?:\?[^"\s]*)?"/gi)].map(m=>m[1].toLowerCase());
+ assert.deepEqual(contacts,['info@lts-trasporti.it','ltstrasporti@pec.it','info@lts-trasporti.it']);
+ assert.match(privacy,/Recapito ufficiale LTS per assistenza e privacy: <a href="mailto:info@lts-trasporti\.it">/);
+ assert.match(privacy,/ruolo di titolare del trattamento deve essere confermato dall’azienda/);
+ assert.match(privacy,/recapito del titolare effettivo, se distinto, deve essere indicato prima della pubblicazione/);
+ assert.match(privacy,/da validare prima della pubblicazione/);
+});
+
+
+test('privacy governance preserves proposed retention, technical inventory and approval gates',()=>{
+ const privacy=read('privacy/index.html');
+ const policy=read('docs/privacy-security-policy-v2.md');
+ assert.match(privacy,/credenziale di rinnovo della sessione autista, cifrata con chiave locale non esportabile/);
+ assert.match(privacy,/non è una garanzia contro codice malevolo/);
+ assert.match(privacy,/rotazione di 30 giorni/);
+ assert.match(privacy,/massimo ordinario di 90 giorni/);
+ assert.match(privacy,/Sono proposte da approvare, non tempi già attuati/);
+ assert.match(policy,/12 mesi dalla sostituzione\/cancellazione \(F52, proposta non attiva\)/);
+ assert.match(policy,/Inventario tecnico preliminare della PWA/);
+ assert.match(policy,/inventario non esaustivo/);
+ assert.match(policy,/La presenza di DPA pubblici non certifica accettazione/);
+ assert.match(policy,/RLS attiva non dimostra la correttezza/);
+ assert.match(policy,/Non dichiarare conformità GDPR certificata/);
+ assert.match(policy,/mantenere PR draft/);
+});
+
+
+test('privacy v2 covers the personal document archive, abuse limits and the inactive device protection',()=>{
+ const privacy=read('privacy/index.html');
+ const policy=read('docs/privacy-security-policy-v2.md');
+ assert.ok(privacy.includes('id="documenti-personali"'));
+ assert.ok(privacy.includes('id="protezioni"'));
+ assert.match(privacy,/patente, CQC, tachigrafo, identità, documenti sanitari, formazione e altro/);
+ assert.match(privacy,/gli amministratori non hanno accesso a questo archivio/);
+ assert.match(privacy,/categorie particolari di dati \(art\. 9 GDPR\)/);
+ assert.match(privacy,/non è ancora prevista una cancellazione definitiva automatica/);
+ assert.match(privacy,/identificativo pseudonimizzato tramite funzione di hash/);
+ assert.match(privacy,/È predisposta, ma non attiva, una protezione facoltativa del dispositivo/);
+ assert.match(privacy,/L’attivazione richiede l’aggiornamento preventivo di questa informativa/);
+ assert.match(privacy,/chiave privata non esportabile del dispositivo/);
+ // The existing gates stay in place.
+ assert.match(privacy,/attivazione produttiva per gli autisti resta subordinata al collaudo autenticato/);
+ assert.match(privacy,/da validare prima della pubblicazione/);
+ assert.match(policy,/Archivio personale documenti/);
+ assert.match(policy,/Contatori limiti di frequenza/);
+ assert.match(policy,/Installazioni ed eventi di sicurezza \(protezione dispositivo, non attiva\)/);
+ assert.match(policy,/IndexedDB protezione dispositivo \(non attiva\)/);
+ assert.match(policy,/nessun backup dati\/Auth\/Storage di produzione risulta certificato/);
+ assert.match(policy,/i file Storage non sono compresi nei dump del database/);
+ assert.match(policy,/il titolare decide se sospenderli o pubblicare tempestivamente un'informativa approvata/);
+ assert.match(policy,/mantenere PR draft/);
+});
+
+test('privacy v2 lists the real browser storage inventory and the Smart Scadenze processing',()=>{
+ const privacy=read('privacy/index.html');
+ for(const key of ['lts-supabase-account-session-v1','lts-admin-pending-totp-v1','lts-admin-position-v1',
+   'lts-supabase-account-mode-v1','lts-registro-record-changed-v1','lts-legacy-imported-v1:','lts-control-center-actions-v1:',
+   'lts-registro-iphone-v1','lts-driver-login-v1','lts-doc-expiry-v1','lts-security-device-v1'])
+  assert.ok(privacy.includes(key),'storage key missing from privacy page: '+key);
+ assert.match(privacy,/Il codice di LTS non imposta cookie/);
+ assert.ok(privacy.includes('id="scadenze"'));
+ assert.match(privacy,/Un tuo documento personale è in scadenza\. Apri LTS per verificare\./);
+ assert.match(privacy,/L’invio automatico delle notifiche è predisposto ma non ancora attivo/);
+});
+
+test('every browser storage key used by the app is declared in the privacy page',()=>{
+ const privacy=read('privacy/index.html');
+ const sources=['account-access.mjs','client-store.mjs','driver-session-vault.mjs','security-device-vault.mjs',
+  'shared/expiry-summary-cache.mjs','amministratore/admin-position.mjs','amministratore/control-center-home.mjs'];
+ for(const file of sources){
+  for(const [,key] of read(file).matchAll(/['"](lts-[a-z0-9-]+-v1:?)['"]/g)){
+   if(key==='lts-doc-expiry-summary-v1')continue; // legacy key, only removed
+   assert.ok(privacy.includes(key),`${file}: ${key} not declared in privacy/index.html`);
+  }
+ }
 });
