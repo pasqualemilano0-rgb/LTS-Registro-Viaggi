@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-31T09:30:16.465Z",
+  "acquired_at": "2026-12-31T10:00:16.208Z",
   "rows": [
     {
       "vessel": "MICHIGAN",
@@ -210,7 +210,7 @@
     {
       "vessel": "JOLLY BLUE",
       "voyage": "006",
-      "eta": "2027-01-03 00:00",
+      "eta": "2027-01-04 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
       "voyage_id": "202700001",

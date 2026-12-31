@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
-  "generated_at": "2026-12-31T00:00:16.230Z",
+  "generated_at": "2026-12-31T10:00:16.208Z",
   "entries": [
     {
       "name": "ANTHEAY",
@@ -502,6 +502,16 @@
       "conflict": false,
       "first_seen": "2026-12-04T17:30:16.235Z",
       "last_seen": "2026-12-31T00:00:16.230Z"
+    },
+    {
+      "name": "JOLLYBLUE",
+      "eta_day": "2027-01-04",
+      "ids": [
+        "202700001"
+      ],
+      "conflict": false,
+      "first_seen": "2026-12-31T10:00:16.208Z",
+      "last_seen": "2026-12-31T10:00:16.208Z"
     },
     {
       "name": "JOLLYBLUE",
