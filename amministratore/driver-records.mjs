@@ -1,15 +1,14 @@
 /** Audited driver records console. Never stores someone else's archive in localStorage.
  * All actions need a verified admin session/MFA and a server-side revision CAS.
  */
-import {SERVICES,ACTIVE_SERVICES,formatMoney,toCents,buildTripAmountContext,tripAmounts,saturdayAllowanceStatus} from '../shared/domain.mjs';
-import {linkedCustomerTripCount} from '../shared/admin-record-operations.mjs?v=20261109-customer-trip-sync-v1';
+import {SERVICES,ACTIVE_SERVICES,formatMoney,toCents,buildTripAmountContext,tripAmounts,saturdayAllowanceStatus,linkedCustomerTripCount} from './admin-pickups.mjs?v=20261231-admin-pickups-v2';
 import {sharedMapsCustomers} from '../shared-maps-client.mjs';
 import {companyFareSnapshot} from '../shared/company-fares.mjs';
 import {buildDriverCustomerCatalog,filterDriverCustomerCatalog} from './driver-customer-catalog.mjs?v=20261109-personal-company-v1';
 import {attachPersonalCustomerCertification} from './personal-customer-maps-ui.mjs?v=20261108-certify-v1';
 import {RECORD_FILTERS,assessPersonalCustomer,archiveCustomerMetrics,
  customerMatchesQuickFilter,tripWorklistSummary,archiveMatchesSearch,archivedRestoreStatus}
- from './records-intelligence.mjs?v=20261108-rc3-v1';
+ from './records-intelligence.mjs?v=20261108-rc3-v1-admin-pickups-v2';
 import {setupDriverPicker} from './driver-picker.mjs?v=20261231-driver-picker-qa';
 import {snapshotAdminTripForm,buildAdminTripPatch} from './admin-trip-patch.mjs?v=20261127-partial-v1';
 const $=id=>document.getElementById(id);
