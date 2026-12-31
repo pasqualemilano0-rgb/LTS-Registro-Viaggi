@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-31T15:30:16.282Z",
+  "acquired_at": "2026-12-31T16:00:16.237Z",
   "rows": [
     {
       "vessel": "MIRIAM BORCHARD",
@@ -52,7 +52,7 @@
       "vessel": "TONAL",
       "voyage": "010127",
       "eta": "01/01/2027 00:00",
-      "closing": "31/12/2026 17:00",
+      "closing": "31/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -61,7 +61,7 @@
       "vessel": "X-PRESS ANTLIA",
       "voyage": "021W",
       "eta": "01/01/2027 06:00",
-      "closing": "31/12/2026 17:00",
+      "closing": "31/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -70,7 +70,7 @@
       "vessel": "GRANDE MICHIGAN",
       "voyage": "GMH0726",
       "eta": "01/01/2027 06:00",
-      "closing": "31/12/2026 17:00",
+      "closing": "31/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -229,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-31T15:30:16.282Z",
-  "data_changed_at": "2026-12-31T08:00:16.264Z"
+  "updated_at": "2026-12-31T16:00:16.237Z",
+  "data_changed_at": "2026-12-31T16:00:16.237Z"
 }
