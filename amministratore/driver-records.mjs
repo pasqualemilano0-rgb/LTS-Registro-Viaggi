@@ -10,6 +10,7 @@ import {attachPersonalCustomerCertification} from './personal-customer-maps-ui.m
 import {RECORD_FILTERS,assessPersonalCustomer,archiveCustomerMetrics,
  customerMatchesQuickFilter,tripWorklistSummary,archiveMatchesSearch,archivedRestoreStatus}
  from './records-intelligence.mjs?v=20261108-rc3-v1';
+import {setupDriverPicker} from './driver-picker.mjs?v=20261231-driver-picker-qa';
 import {snapshotAdminTripForm,buildAdminTripPatch} from './admin-trip-patch.mjs?v=20261127-partial-v1';
 const $=id=>document.getElementById(id);
 const make=(tag,className='',txt='')=>{
@@ -440,6 +441,7 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
   quickBar=$('records-quick-filters'),quality=$('records-data-quality'),
   sharedStatus=$('records-shared-status'),worklistSubtitle=$('records-worklist-subtitle'),
   worklistPrimary=$('records-worklist-primary');
+ const picker=setupDriverPicker(choose);
  let drivers=[],selectedId='',revision=null,state=null,audit=[],
   category='trip',busy=false,loading=false,editing=false,epoch=0,
   desiredPhone='',visibleLimit=35,catalogRequest=0,activePickerDisposers=[],
@@ -586,8 +588,8 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
  function options(){
   choose.replaceChildren();
   for(const driver of drivers){
-   const opt=make('option','',driver.name+' · '+(driver.phone||'senza telefono')+
-    (driver.status==='removed'?' (rimosso)':''));
+   const opt=make('option','',driver.name);
+   if(driver.status==='removed')opt.dataset.removed='1';
    opt.value=driver.id;choose.append(opt);
   }
   if(selectedId&&drivers.some(x=>x.id===selectedId))choose.value=selectedId;
@@ -595,6 +597,7 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
    const placeholder=make('option','','Seleziona un autista');
    placeholder.value='';choose.prepend(placeholder);choose.value='';
   }
+  picker.sync();
  }
  function source(){
   if(!state)return [];
@@ -835,7 +838,7 @@ export function setupDriverRecords(account,{onRateTask=null}={}){
     'nessun archivio online. Le modifiche saranno disponibili dopo la prima sincronizzazione.'));
  }
  async function selectDriver(){
-  if(!authorized()||!canLeave()){choose.value=selectedId;return;}
+  if(!authorized()||!canLeave()){choose.value=selectedId;picker.sync();return;}
   // Invalidate an older driver read/list, including its loading state.
   const target=choose.value,token=++epoch;
   loading=false;refresh.disabled=false;
