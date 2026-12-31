@@ -30,7 +30,7 @@ try{
    await ck(p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
    if(out)await p.screenshot({path:resolve(out,'LTS_Selettore_Autisti_'+name+'.png')});
    await search.fill('alfa');await ck(optsList.count().then(n=>n===1),'accent-insensitive search');
-   await ck(optsList.first().innerText().then(x=>x==='Àlfa Demo'),'exact name');
+   await ck(optsList.first().locator('.drv-name').textContent().then(x=>x==='Àlfa Demo'),'exact name');await ck(optsList.first().locator('.drv-name').isVisible(),'name visible');
    const row=optsList.first();
    await row.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:1,clientX:10,clientY:100,bubbles:true});await ck(value().then(v=>v===''),'no premature selection');
    await row.dispatchEvent('pointermove',{pointerType:'touch',pointerId:1,clientX:10,clientY:170,bubbles:true});await row.dispatchEvent('pointerup',{pointerType:'touch',pointerId:1,clientX:10,clientY:170,bubbles:true});await row.dispatchEvent('click');
