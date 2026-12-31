@@ -13,7 +13,7 @@ function fixture(){
   Date:{now:()=>time},document,account:{getAccountId:()=>owner},
   active:()=>verified&&!document.hidden,
   setTimeout:fn=>{callback=fn;return 1;},clearTimeout:()=>{},
-  generation:0,busy:false,records:[],attachments:{},filter:'all',expanded:new Map(),$:()=>null
+  generation:0,push:{pending:null},busy:false,records:[],attachments:{},filter:'all',expanded:new Map(),$:()=>null
  });
  return {dialog,document,api,advance:ms=>{time+=ms;},changeOwner:()=>{owner='driver:B';},deny:()=>{verified=false;},expire:()=>callback()};
 }
