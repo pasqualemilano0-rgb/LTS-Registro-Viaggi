@@ -26,7 +26,7 @@ try {
   });
   p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/u.test(r.url()))network.push(r.url())});
   await ctx.route(/^https?:/u,r=>r.abort());
-  await ctx.setOffline(true);
+  // WebKit can fail to open file:// with the offline network process enabled.\n  // Android Chromium remains truly offline; WebKit still blocks every HTTP(S) request.\n  if(engine==='chromium')await ctx.setOffline(true);
   await p.goto(file);
   const ck=async(v,label)=>{assert.ok(await v,name+': '+label);count++};
   const button=label=>p.getByRole('button',{name:label,exact:true});
