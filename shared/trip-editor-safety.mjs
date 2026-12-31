@@ -5,14 +5,19 @@ const allowedServices=new Set(SERVICES.map(service=>service.key));
 const text=(value,max=500)=>typeof value==='string'?value.slice(0,max):'';
 export const TRIP_DRAFT_VERSION=1;
 
-export function tripDraftHasWork(draft,editingId=null,currentDate=''){
+// A selected date alone is a form preference, not recoverable trip content.
+export function tripDraftHasContent(draft,editingId=null){
  if(editingId)return true;
  if(!draft||typeof draft!=='object')return false;
  return Boolean(text(draft.container).trim()||text(draft.client).trim()||
   text(draft.city).trim()||text(draft.secondClient).trim()||text(draft.secondCity).trim()||
   (Array.isArray(draft.extraPickups)&&draft.extraPickups.length)||text(draft.note,2000).trim()||text(draft.adminNote,2000).trim()||draft.second||
-  (Array.isArray(draft.services)&&draft.services.length)||
-  (draft.date&&draft.date!==currentDate));
+  (Array.isArray(draft.services)&&draft.services.length));
+}
+
+export function tripDraftHasWork(draft,editingId=null,currentDate=''){
+ // Keep the existing in-session navigation warning for an explicitly selected date.
+ return tripDraftHasContent(draft,editingId)||Boolean(draft?.date&&draft.date!==currentDate);
 }
 
 /** A warning rather than a hard block: a driver may legitimately repeat a route. */
