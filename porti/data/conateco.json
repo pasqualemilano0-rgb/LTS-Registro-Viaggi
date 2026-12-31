@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2026-12-31T11:00:16.267Z",
+  "acquired_at": "2026-12-31T11:30:16.877Z",
   "rows": [
     {
       "vessel": "MICHIGAN",
@@ -322,7 +322,7 @@
       "stop_cargo": "",
       "external_depot": "",
       "opening": "2026-12-28 06:30",
-      "closing": "2027-01-05 12:00",
+      "closing": "2027-01-05 17:00",
       "notes": "ACCETT.RETROPORTO 22/12 14:00",
       "source_conflict": false
     },
@@ -358,23 +358,6 @@
       "opening": "2027-01-02 06:30",
       "closing": "2027-01-07 17:00",
       "notes": "ACCETT.RETROPORTO 28/12 12:30",
-      "source_conflict": false
-    },
-    {
-      "vessel": "TBN",
-      "voyage": "AG701A",
-      "eta": "2027-01-09 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202700004",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "",
-      "closing": "",
-      "notes": "",
       "source_conflict": false
     },
     {
@@ -480,23 +463,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC EDITH II",
-      "voyage": "AG702A",
-      "eta": "2027-01-14 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202700010",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "",
-      "closing": "",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
       "vessel": "TBN",
       "voyage": "AC702A",
       "eta": "2027-01-14 00:00",
@@ -521,6 +487,23 @@
       "category": "PREVISTE",
       "voyage_id": "202700014",
       "carrier": "LINEA I.MESSINA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "",
+      "closing": "",
+      "notes": "",
+      "source_conflict": false
+    },
+    {
+      "vessel": "MSC EDITH II",
+      "voyage": "AG702A",
+      "eta": "2027-01-16 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202700010",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
