@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
-  "generated_at": "2026-12-31T12:00:16.243Z",
+  "generated_at": "2026-12-31T16:30:16.234Z",
   "entries": [
     {
       "name": "ANTHEAY",
@@ -1385,16 +1385,6 @@
       "conflict": false,
       "first_seen": "2026-12-31T11:30:16.877Z",
       "last_seen": "2026-12-31T12:00:16.243Z"
-    },
-    {
-      "name": "MSCESTHI",
-      "eta_day": "2026-11-19",
-      "ids": [
-        "202600386"
-      ],
-      "conflict": false,
-      "first_seen": "2026-11-13T13:30:16.863Z",
-      "last_seen": "2026-11-16T16:00:16.919Z"
     },
     {
       "name": "MSCESTHI",
