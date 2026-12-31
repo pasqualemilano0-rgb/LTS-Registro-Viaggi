@@ -24,7 +24,7 @@ try{
    const select=p.locator('#records-driver'),value=()=>select.inputValue();
    await ck(button.innerText().then(s=>s.includes('Seleziona un autista')),'initial placeholder');
    await button.click();await panel.waitFor();await ck(optsList.allTextContents().then(xs=>xs.join('|')==='Àlfa Demo|Beta Demo|Zeta Demo|Archivio Storico'),'alphabetic active then history; disabled excluded');
-   await ck(p.locator('.drv-group').innerText().then(s=>s.includes('sola consultazione')),'removed group');
+   await ck(p.locator('.drv-group').textContent().then(s=>s.includes('sola consultazione')),'removed group');await ck(p.locator('.drv-group').isVisible(),'removed heading visible');
    await ck(optsList.first().boundingBox().then(b=>b.height>=48),'48px tap row');
    await ck(search.getAttribute('aria-expanded').then(v=>v==='true'),'combobox expanded');
    await ck(p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
