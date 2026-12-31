@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-31T07:30:16.201Z",
+  "acquired_at": "2026-12-31T08:00:16.264Z",
   "rows": [
     {
       "vessel": "MIRIAM BORCHARD",
@@ -13,8 +13,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MARIO A",
-      "voyage": "MAS35E26",
+      "vessel": "ATRIA",
+      "voyage": "ATI0726E",
       "eta": "31/12/2026 00:00",
       "closing": "30/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -22,8 +22,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ATRIA",
-      "voyage": "ATI0726E",
+      "vessel": "MARIO A",
+      "voyage": "MAS35E26",
       "eta": "31/12/2026 00:00",
       "closing": "30/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -103,6 +103,15 @@
       "status": "PENDING"
     },
     {
+      "vessel": "POL STELLA",
+      "voyage": "030127E",
+      "eta": "03/01/2027 00:00",
+      "closing": "02/01/2027 10:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
       "vessel": "GRANDE ANGOLA",
       "voyage": "GRA0127",
       "eta": "03/01/2027 08:00",
@@ -130,21 +139,21 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MAERSK GATESHEAD",
-      "voyage": "652W",
-      "eta": "05/01/2027 00:00",
-      "closing": "04/01/2027 17:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "GRANDE INGHILTERRA",
       "voyage": "GED0626",
       "eta": "05/01/2027 00:00",
       "closing": "04/01/2027 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MAERSK GATESHEAD",
+      "voyage": "652W",
+      "eta": "05/01/2027 00:00",
+      "closing": "04/01/2027 17:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -220,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-31T07:30:16.201Z",
-  "data_changed_at": "2026-12-30T23:00:16.230Z"
+  "updated_at": "2026-12-31T08:00:16.264Z",
+  "data_changed_at": "2026-12-31T08:00:16.264Z"
 }
