@@ -1,17 +1,8 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2026-12-31T22:30:16.271Z",
+  "acquired_at": "2026-12-31T23:00:16.147Z",
   "rows": [
-    {
-      "vessel": "MIRIAM BORCHARD",
-      "voyage": "1048",
-      "eta": "30/12/2026 00:00",
-      "closing": "29/12/2026 17:00 CLOSED",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
     {
       "vessel": "ATRIA",
       "voyage": "ATI0726E",
@@ -227,8 +218,17 @@
       "acceptance_dry": "CARGO NOT ACCEPTED",
       "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
+    },
+    {
+      "vessel": "MSC ELENI",
+      "voyage": "CD653A",
+      "eta": "08/01/2027 00:00",
+      "closing": "09/01/2027 10:00",
+      "acceptance_dry": "CARGO NOT ACCEPTED",
+      "acceptance_reef": "CARGO NOT ACCEPTED",
+      "status": "PENDING"
     }
   ],
-  "updated_at": "2026-12-31T22:30:16.271Z",
-  "data_changed_at": "2026-12-31T16:00:16.237Z"
+  "updated_at": "2026-12-31T23:00:16.147Z",
+  "data_changed_at": "2026-12-31T23:00:16.147Z"
 }
