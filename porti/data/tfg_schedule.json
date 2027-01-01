@@ -1,19 +1,8 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
   "source_updated_at": "2026-12-31T11:34:39.000Z",
-  "acquired_at": "2027-01-01T22:30:16.231Z",
+  "acquired_at": "2027-01-01T23:00:16.134Z",
   "rows": [
-    {
-      "vessel": "MICHIGAN",
-      "arrival_voyage": "AC651H",
-      "departure_voyage": "AC651H",
-      "eta": "22/12/26 06:00",
-      "acceptance": "NAVE CHIUSA",
-      "custom_close_time": "21/12/26 17:00:00",
-      "fast_corridor_cut_off": "21/12/2617:00:00",
-      "gate_cut_off": "",
-      "destination": "INTERNO PORTO"
-    },
     {
       "vessel": "MSC ROSSELLA III",
       "arrival_voyage": "AC652A",
