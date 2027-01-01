@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2027-01-01T07:00:16.218Z",
+  "acquired_at": "2027-01-01T07:30:16.185Z",
   "rows": [
     {
       "vessel": "ATRIA",
@@ -55,7 +55,7 @@
       "closing": "31/12/2026 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
+      "status": "ARRIVED"
     },
     {
       "vessel": "GRANDE MICHIGAN",
@@ -229,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2027-01-01T07:00:16.218Z",
-  "data_changed_at": "2026-12-31T23:00:16.147Z"
+  "updated_at": "2027-01-01T07:30:16.185Z",
+  "data_changed_at": "2027-01-01T07:30:16.185Z"
 }
