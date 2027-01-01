@@ -234,6 +234,7 @@ jobs:
           node tests/qa-frame-guard-browser.mjs
           node tests/qa-security-device-browser.mjs
           node tests/qa-monthly-pdf-a4-browser.mjs
+          LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-passkey-v1-browser.mjs
           LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-trip-customer-suggestions-browser.mjs
           LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-multipresa-browser.mjs
       - name: "Safari WebKit mobile, offline and account isolation"
@@ -253,6 +254,7 @@ jobs:
           node tests/qa-frame-guard-browser.mjs
           node tests/qa-security-device-browser.mjs
           node tests/qa-monthly-pdf-a4-browser.mjs
+          LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-passkey-v1-browser.mjs
           LTS_QA_SCREENSHOTS="$PWD/browser-evidence" node tests/qa-multipresa-browser.mjs
       - name: Preserve synthetic browser evidence
         if: always()

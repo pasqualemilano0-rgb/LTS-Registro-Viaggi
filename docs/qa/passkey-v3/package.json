@@ -1,0 +1,1 @@
+{"name":"lts-passkey-v3-isolated-qa","private":true,"type":"module","version":"0.0.0","dependencies":{"@supabase/supabase-js":"2.121.0","esbuild":"0.28.2","playwright":"1.66.1"}}
