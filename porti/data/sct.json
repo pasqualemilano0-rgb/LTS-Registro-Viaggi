@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2027-01-01T15:30:16.260Z",
+  "acquired_at": "2027-01-01T16:00:16.287Z",
   "rows": [
     {
       "vessel": "ATRIA",
@@ -79,7 +79,7 @@
       "vessel": "JUDITH BORCHARD",
       "voyage": "1080",
       "eta": "02/01/2027 00:00",
-      "closing": "01/01/2027 17:00",
+      "closing": "01/01/2027 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -115,7 +115,7 @@
       "vessel": "CONTSHIP ERA",
       "voyage": "96E",
       "eta": "04/01/2027 00:00",
-      "closing": "01/01/2027 17:00",
+      "closing": "01/01/2027 17:00 CLOSED",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -229,6 +229,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2027-01-01T15:30:16.260Z",
-  "data_changed_at": "2027-01-01T07:30:16.185Z"
+  "updated_at": "2027-01-01T16:00:16.287Z",
+  "data_changed_at": "2027-01-01T16:00:16.287Z"
 }
