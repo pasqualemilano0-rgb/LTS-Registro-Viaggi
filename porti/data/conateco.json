@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2027-01-02T06:00:16.245Z",
+  "acquired_at": "2027-01-02T07:00:16.225Z",
   "rows": [
     {
       "vessel": "ANTHEA Y",
@@ -106,28 +106,11 @@
       "source_conflict": false
     },
     {
-      "vessel": "JOLLY ARGENTO",
-      "voyage": "375",
-      "eta": "2027-01-02 00:00",
-      "vessel_status": "PRE",
-      "category": "PRESENTI",
-      "voyage_id": "202600407",
-      "carrier": "LINEA I.MESSINA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "NO_ACCETTA_CARICO",
-      "stop_cargo": "S",
-      "external_depot": "",
-      "opening": "2026-12-23 06:30",
-      "closing": "2026-12-31 10:00",
-      "notes": "ACCETT.RETROPORTO 14/12 12:00",
-      "source_conflict": false
-    },
-    {
       "vessel": "RIJNBORG",
       "voyage": "039S",
       "eta": "2027-01-02 00:00",
-      "vessel_status": "PRE",
-      "category": "PRESENTI",
+      "vessel_status": "ARR",
+      "category": "ORMEGGIATE",
       "voyage_id": "202600428",
       "carrier": "X-PRESS CONTAINER LINE",
       "acceptance_flag": "0",
@@ -154,6 +137,23 @@
       "opening": "",
       "closing": "",
       "notes": "ONLY DISCHARGE",
+      "source_conflict": false
+    },
+    {
+      "vessel": "JOLLY ARGENTO",
+      "voyage": "375",
+      "eta": "2027-01-02 01:00",
+      "vessel_status": "ARR",
+      "category": "ORMEGGIATE",
+      "voyage_id": "202600407",
+      "carrier": "LINEA I.MESSINA",
+      "acceptance_flag": "0",
+      "acceptance_icon": "NO_ACCETTA_CARICO",
+      "stop_cargo": "S",
+      "external_depot": "",
+      "opening": "2026-12-23 06:30",
+      "closing": "2026-12-31 10:00",
+      "notes": "ACCETT.RETROPORTO 14/12 12:00",
       "source_conflict": false
     },
     {
@@ -300,10 +300,10 @@
       "category": "PREVISTE",
       "voyage_id": "202600419",
       "carrier": "LINEA I.MESSINA",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
+      "acceptance_flag": "1",
+      "acceptance_icon": "ACCETTA_CARICO",
       "stop_cargo": "",
-      "external_depot": "S",
+      "external_depot": "",
       "opening": "2027-01-02 06:30",
       "closing": "2027-01-07 17:00",
       "notes": "ACCETT.RETROPORTO 28/12 12:30",
