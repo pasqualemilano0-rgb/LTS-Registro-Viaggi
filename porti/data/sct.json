@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2027-01-02T08:00:16.237Z",
+  "acquired_at": "2027-01-02T08:30:16.217Z",
   "rows": [
     {
       "vessel": "TONAL",
@@ -58,15 +58,6 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MSC CORNELIA",
-      "voyage": "CD652A",
-      "eta": "03/01/2027 00:00",
-      "closing": "02/01/2027 10:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "GRANDE ANGOLA",
       "voyage": "GRA0127",
       "eta": "03/01/2027 08:00",
@@ -88,7 +79,16 @@
       "vessel": "CONTSHIP ERA",
       "voyage": "96E",
       "eta": "04/01/2027 00:00",
-      "closing": "01/01/2027 17:00 CLOSED",
+      "closing": "04/01/2027 12:00",
+      "acceptance_dry": "CARGO ACCEPTED",
+      "acceptance_reef": "CARGO ACCEPTED",
+      "status": "PENDING"
+    },
+    {
+      "vessel": "MSC CORNELIA V",
+      "voyage": "CD652A",
+      "eta": "04/01/2027 01:00",
+      "closing": "02/01/2027 10:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -121,8 +121,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "ONUR G. A",
-      "voyage": "0HWLSE1MA",
+      "vessel": "MESSINIAKOS",
+      "voyage": "652W",
       "eta": "06/01/2027 00:00",
       "closing": "05/01/2027 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -130,8 +130,8 @@
       "status": "PENDING"
     },
     {
-      "vessel": "MESSINIAKOS",
-      "voyage": "652W",
+      "vessel": "ONUR G. A",
+      "voyage": "0HWLSE1MA",
       "eta": "06/01/2027 00:00",
       "closing": "05/01/2027 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
@@ -151,7 +151,7 @@
       "vessel": "ECO OSTRO",
       "voyage": "701W",
       "eta": "07/01/2027 00:00",
-      "closing": "24/11/2026 17:00 CLOSED",
+      "closing": "07/01/2027 12:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
       "status": "PENDING"
@@ -166,30 +166,12 @@
       "status": "PENDING"
     },
     {
-      "vessel": "KOBE EXPRESS",
-      "voyage": "653W",
-      "eta": "07/01/2027 00:00",
-      "closing": "06/01/2027 17:00",
-      "acceptance_dry": "CARGO ACCEPTED",
-      "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
       "vessel": "MAIKE D",
       "voyage": "0127W",
       "eta": "07/01/2027 08:00",
       "closing": "06/01/2027 17:00",
       "acceptance_dry": "CARGO ACCEPTED",
       "acceptance_reef": "CARGO ACCEPTED",
-      "status": "PENDING"
-    },
-    {
-      "vessel": "MSC ELENI",
-      "voyage": "CD653A",
-      "eta": "08/01/2027 00:00",
-      "closing": "09/01/2027 10:00",
-      "acceptance_dry": "CARGO NOT ACCEPTED",
-      "acceptance_reef": "CARGO NOT ACCEPTED",
       "status": "PENDING"
     },
     {
@@ -229,6 +211,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2027-01-02T08:00:16.237Z",
-  "data_changed_at": "2027-01-02T06:30:16.157Z"
+  "updated_at": "2027-01-02T08:30:16.217Z",
+  "data_changed_at": "2027-01-02T08:30:16.217Z"
 }

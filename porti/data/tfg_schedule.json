@@ -1,7 +1,7 @@
 {
   "source": "https://tfg.bucci.it/@/TFGW_TP_ETA",
-  "source_updated_at": "2027-01-02T07:12:04.000Z",
-  "acquired_at": "2027-01-02T08:00:16.237Z",
+  "source_updated_at": "2027-01-02T08:15:46.000Z",
+  "acquired_at": "2027-01-02T08:30:16.217Z",
   "rows": [
     {
       "vessel": "MSC ROSSELLA III",
@@ -70,26 +70,26 @@
       "destination": "INTERNO PORTO"
     },
     {
-      "vessel": "MSC ALDEBARAN III",
-      "arrival_voyage": "YZ653R",
-      "departure_voyage": "YZ653R",
-      "eta": "03/01/27 14:00",
-      "acceptance": "NON ACCETTA CARICO",
-      "custom_close_time": "&nbsp;",
-      "fast_corridor_cut_off": "31/12/2612:00:00",
-      "gate_cut_off": "",
-      "destination": "SOLO IMPORTAZIONE"
-    },
-    {
       "vessel": "CHRISTINA",
       "arrival_voyage": "AGA0M0S19",
       "departure_voyage": "AGA0M0S19",
-      "eta": "04/01/27 20:00",
+      "eta": "02/01/27 22:00",
       "acceptance": "ACCETTA CARICO",
       "custom_close_time": "&nbsp;",
       "fast_corridor_cut_off": "",
       "gate_cut_off": "",
       "destination": "INTERNO PORTO"
+    },
+    {
+      "vessel": "MSC ALDEBARAN III",
+      "arrival_voyage": "YZ653R",
+      "departure_voyage": "YZ653R",
+      "eta": "04/01/27 08:00",
+      "acceptance": "NON ACCETTA CARICO",
+      "custom_close_time": "&nbsp;",
+      "fast_corridor_cut_off": "31/12/2612:00:00",
+      "gate_cut_off": "",
+      "destination": "SOLO IMPORTAZIONE"
     },
     {
       "vessel": "ARGENTINIAN",
