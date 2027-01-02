@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
-  "generated_at": "2027-01-02T00:00:16.151Z",
+  "generated_at": "2027-01-02T09:30:16.225Z",
   "entries": [
     {
       "name": "ANTHEAY",
@@ -95,6 +95,16 @@
     },
     {
       "name": "BGBLUE",
+      "eta_day": "2027-01-13",
+      "ids": [
+        "202600439"
+      ],
+      "conflict": false,
+      "first_seen": "2027-01-02T09:30:16.225Z",
+      "last_seen": "2027-01-02T09:30:16.225Z"
+    },
+    {
+      "name": "BGBLUE",
       "eta_day": "2027-01-20",
       "ids": [
         "202700020"
@@ -102,6 +112,16 @@
       "conflict": false,
       "first_seen": "2026-12-29T14:30:16.372Z",
       "last_seen": "2027-01-02T00:00:16.151Z"
+    },
+    {
+      "name": "BGBLUE",
+      "eta_day": "2027-01-21",
+      "ids": [
+        "202700020"
+      ],
+      "conflict": false,
+      "first_seen": "2027-01-02T09:30:16.225Z",
+      "last_seen": "2027-01-02T09:30:16.225Z"
     },
     {
       "name": "BILBAOTRADER",

@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2027-01-02T09:00:16.207Z",
+  "acquired_at": "2027-01-02T09:30:16.225Z",
   "rows": [
     {
       "vessel": "ANTHEA Y",
@@ -270,7 +270,7 @@
       "acceptance_icon": "",
       "stop_cargo": "",
       "external_depot": "",
-      "opening": "2027-01-04 12:00",
+      "opening": "2027-01-04 08:00",
       "closing": "2027-01-07 12:00",
       "notes": "",
       "source_conflict": false
@@ -327,23 +327,6 @@
       "source_conflict": false
     },
     {
-      "vessel": "BG BLUE",
-      "voyage": "701S",
-      "eta": "2027-01-12 00:00",
-      "vessel_status": "PRE",
-      "category": "PREVISTE",
-      "voyage_id": "202600439",
-      "carrier": "DIAMOND LINE",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "",
-      "closing": "",
-      "notes": "",
-      "source_conflict": false
-    },
-    {
       "vessel": "MSC ALDEBARAN I",
       "voyage": "YZ702R",
       "eta": "2027-01-12 00:00",
@@ -375,6 +358,23 @@
       "opening": "",
       "closing": "",
       "notes": "ACCETT.RETROPORTO 31/12 06:30",
+      "source_conflict": false
+    },
+    {
+      "vessel": "BG BLUE",
+      "voyage": "701S",
+      "eta": "2027-01-13 00:00",
+      "vessel_status": "PRE",
+      "category": "PREVISTE",
+      "voyage_id": "202600439",
+      "carrier": "DIAMOND LINE",
+      "acceptance_flag": "0",
+      "acceptance_icon": "",
+      "stop_cargo": "",
+      "external_depot": "",
+      "opening": "",
+      "closing": "",
+      "notes": "",
       "source_conflict": false
     },
     {
@@ -480,13 +480,13 @@
       "source_conflict": false
     },
     {
-      "vessel": "BG BLUE",
-      "voyage": "702S",
+      "vessel": "MSC ALDEBARAN I",
+      "voyage": "YZ703R",
       "eta": "2027-01-20 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202700020",
-      "carrier": "DIAMOND LINE",
+      "voyage_id": "202700016",
+      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
@@ -497,13 +497,13 @@
       "source_conflict": false
     },
     {
-      "vessel": "MSC ALDEBARAN I",
-      "voyage": "YZ703R",
-      "eta": "2027-01-20 00:00",
+      "vessel": "BG BLUE",
+      "voyage": "702S",
+      "eta": "2027-01-21 00:00",
       "vessel_status": "PRE",
       "category": "PREVISTE",
-      "voyage_id": "202700016",
-      "carrier": "MEDITERRANEAN SHIPPING CO. GENEVA",
+      "voyage_id": "202700020",
+      "carrier": "DIAMOND LINE",
       "acceptance_flag": "0",
       "acceptance_icon": "",
       "stop_cargo": "",
