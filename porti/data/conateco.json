@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2027-01-02T14:30:16.453Z",
+  "acquired_at": "2027-01-02T15:00:16.428Z",
   "rows": [
     {
       "vessel": "ANTHEA Y",
