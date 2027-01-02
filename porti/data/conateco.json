@@ -1,7 +1,7 @@
 {
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
   "source_updated_at": null,
-  "acquired_at": "2027-01-02T07:00:16.225Z",
+  "acquired_at": "2027-01-02T07:30:16.194Z",
   "rows": [
     {
       "vessel": "ANTHEA Y",
@@ -103,23 +103,6 @@
       "opening": "2026-12-16 06:30",
       "closing": "2026-12-29 17:00",
       "notes": "",
-      "source_conflict": false
-    },
-    {
-      "vessel": "RIJNBORG",
-      "voyage": "039S",
-      "eta": "2027-01-02 00:00",
-      "vessel_status": "ARR",
-      "category": "ORMEGGIATE",
-      "voyage_id": "202600428",
-      "carrier": "X-PRESS CONTAINER LINE",
-      "acceptance_flag": "0",
-      "acceptance_icon": "",
-      "stop_cargo": "",
-      "external_depot": "",
-      "opening": "",
-      "closing": "",
-      "notes": "ONLY DISCHARGE",
       "source_conflict": false
     },
     {
