@@ -1,7 +1,7 @@
 {
   "source": "https://www.salernocontainerterminal.com/ca/an/vessel_schedule.php",
   "source_updated_at": null,
-  "acquired_at": "2027-01-02T15:00:16.428Z",
+  "acquired_at": "2027-01-02T16:00:16.198Z",
   "rows": [
     {
       "vessel": "TONAL",
@@ -202,6 +202,6 @@
       "status": "PENDING"
     }
   ],
-  "updated_at": "2027-01-02T15:00:16.428Z",
+  "updated_at": "2027-01-02T16:00:16.198Z",
   "data_changed_at": "2027-01-02T11:00:16.188Z"
 }
