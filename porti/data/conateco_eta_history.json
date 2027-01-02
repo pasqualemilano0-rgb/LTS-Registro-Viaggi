@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "https://api.conateco.it/ConatecoServicesApi/BerthForecast",
-  "generated_at": "2027-01-02T10:00:16.183Z",
+  "generated_at": "2027-01-02T13:30:16.249Z",
   "entries": [
     {
       "name": "ANTHEAY",
@@ -815,16 +815,6 @@
     },
     {
       "name": "MSCABIDJAN",
-      "eta_day": "2026-11-25",
-      "ids": [
-        "202600394"
-      ],
-      "conflict": false,
-      "first_seen": "2026-11-13T13:30:16.863Z",
-      "last_seen": "2026-11-18T12:30:16.515Z"
-    },
-    {
-      "name": "MSCABIDJAN",
       "eta_day": "2026-11-26",
       "ids": [
         "202600394"
@@ -1388,16 +1378,6 @@
     },
     {
       "name": "MSCESTHI",
-      "eta_day": "2026-11-20",
-      "ids": [
-        "202600386"
-      ],
-      "conflict": false,
-      "first_seen": "2026-11-16T16:30:16.643Z",
-      "last_seen": "2026-11-18T12:30:16.515Z"
-    },
-    {
-      "name": "MSCESTHI",
       "eta_day": "2026-11-21",
       "ids": [
         "202600386"
@@ -1515,16 +1495,6 @@
       "conflict": false,
       "first_seen": "2026-11-25T11:00:16.577Z",
       "last_seen": "2026-11-26T13:30:16.244Z"
-    },
-    {
-      "name": "MSCHARMONYIII",
-      "eta_day": "2026-11-22",
-      "ids": [
-        "202600387"
-      ],
-      "conflict": false,
-      "first_seen": "2026-11-13T13:30:16.863Z",
-      "last_seen": "2026-11-18T12:30:16.515Z"
     },
     {
       "name": "MSCHARMONYIII",
